@@ -1,18 +1,12 @@
 extends RefCounted
 ################################################################################################
-# Every tuning number in the prototype lives in this one file.
+# Every tuning number and content list in the game lives in this one file.
 # Change a value, press F5, feel the difference.
+# Design source: Game Design Document Revision 25 (section numbers in the comments below).
+# Numbers marked "tune" are first guesses the GDD leaves open.
 ################################################################################################
 
-######################################## World and Look ########################################
-
-# --- World (pixels; x grows to the right, ground is y = 0) ---
-const WORLD_LEFT := -3000.0       # the west wall closes the village; room beyond it to explore
-const WORLD_RIGHT := 2680.0
-const SPAWN_X := 2520.0         # demons come out of the hell portal (PORTAL_X)
-
-# --- Building for free (testing): holding E builds and recruits without coins.
-const FREE_BUILD := false     # every building already stands at the start; only recruiting costs coins
+########################################## Look ###############################################
 
 # --- Colour grade over the whole picture (dark fantasy look). 1.0 = untouched.
 # Kept gentle: the art is already drab, so a heavy grade made everything grey and dim.
@@ -21,79 +15,185 @@ const GRADE_CONTRAST := 1.03
 const GRADE_BRIGHTNESS := 1.02
 const GRADE_TINT := Color(0.99, 0.99, 1.0)
 
-# --- Time of day (the prologue drives the clock: morning in the village, dusk while
-#     preparing, night for the invasion). Lengths used by the sky colours.
-const DAY_LEN := 60.0
-const NIGHT_LEN := 70.0
-const SUN_BURN := 7.0           # damage per second to demons caught by daylight
+###################################### Races (GDD 3.2) #######################################
 
-###################################### Economy and Squad #######################################
+# Six attributes (GDD 4.2). Every character starts at ATTR_BASE in each, then adds their
+# class's main attributes, their race's bonuses and (humans) one free point.
+const ATTRS := ["str", "vit", "agi", "int", "wil", "lck"]
+const ATTR_NAMES := {"str": "Strength", "vit": "Vitality", "agi": "Agility", "int": "Intellect",
+	"wil": "Will", "lck": "Luck"}
+const ATTR_BASE := 5
+const CLASS_MAIN_BONUS := 2         # added to each of the class's two main attributes
+const SIGNATURE_BONUS := 1          # signature classes (GDD 3.4 *): extra point on the first main attribute
+const HUMAN_GIFT := 1               # humans: +1 to any one attribute, chosen at creation
 
-# --- Treasury and logistics (no coin drops: gold equips people, it does not create them) ---
-const START_GOLD := 12
-const START_MATERIALS := 10     # Reclamation Materials: barricades, gate work, repairs
-const START_MEDICINE := 1
-const START_RATIONS := 3
-const REPAIR_HP_PER_MATERIAL := 40.0
-
-# --- Squad readiness ---
-const MORALE_START := 70.0
-const MORALE_ALLY_DIES := 8.0
-const MORALE_WALL_FALLS := 20.0
-const MORALE_VILLAGER_DIES := 4.0 # each villager the demons cut down
-const MORALE_RALLY := 30.0
-const RALLY_CD := 25.0
-const MORALE_PANIC := 15.0      # below this the garrison falls back on its own
-const FATIGUE_COMBAT := 1.1     # per second while demons are near the squad
-const SHIELD_WALL_BLOCK := 0.6  # damage taken off while in shield wall
-const SHIELD_WALL_SLOW := 1.4   # attack cooldown multiplier in shield wall
-const SPEAR_HOLD_REACH := 12.0  # extra reach for spears holding still
-const INJURY_CHANCE := 0.25     # named characters: a heavy hit may cause an injury
-const INJURIES := {
-	"head": "Head wound: skills recover slower",
-	"body": "Body wound: less maximum health",
-	"arm": "Arm wound: weaker attacks",
-	"leg": "Leg wound: slower movement",
+# bonus   = attribute changes
+# pools   = which magic the race can have: mana (arcane), faith (prayer), qi (beastfolk, replaces both)
+# mods    = the race's trait and drawback as numbers the rules read:
+#   mind_loss: x Mind lost   eat: rations per road (1 = normal)   poison_resist: chance to shrug off poison
+#   dark_slow: turn-speed loss in darkness   ambush_guard: chance to cancel an enemy ambush first turn
+#   bond_rate: x bond growth
+# height  = sprite height in px at GDD scale (9.2); ready = we have class sprites for this race
+const RACES := {
+	"human": {"name": "Human", "bonus": {}, "pools": ["mana", "faith"], "mods": {"bond_rate": 1.5},
+		"trait": "Forms bonds faster", "drawback": "No standout edge", "ready": true},
+	"elf": {"name": "Elf", "bonus": {"int": 2, "wil": 1, "vit": -2}, "pools": ["mana", "faith"],
+		"mods": {"mind_loss": 0.75}, "trait": "Loses Mind more slowly", "drawback": "Low health", "ready": false},
+	"dwarf": {"name": "Dwarf", "bonus": {"vit": 2, "wil": 1, "agi": -1, "int": -1}, "pools": ["faith"],
+		"mods": {"dark_sight": true}, "trait": "Sees better in low light", "drawback": "Slow; no Mana (Faith only)", "ready": false},
+	"beastfolk": {"name": "Beastfolk", "bonus": {"agi": 2, "str": 1, "int": -2}, "pools": ["qi"],
+		"mods": {"ambush_guard": 0.5, "eat": 1.5}, "trait": "Hard to ambush", "drawback": "Hungry and thirsty faster", "ready": false},
+	"lizardfolk": {"name": "Lizardfolk", "bonus": {"str": 2, "vit": 1, "wil": -2}, "pools": ["mana", "faith"],
+		"mods": {"poison_resist": 0.5, "dark_slow": 2}, "trait": "Resists poison and infection; tough hide",
+		"drawback": "Slowed by cold and dark; low Mind", "ready": false},
 }
+const RACE_ORDER := ["human", "elf", "dwarf", "beastfolk", "lizardfolk"]
 
-########################################### The Hero ###########################################
+##################################### Classes (GDD 3.3) #######################################
 
-# --- The leader (you). Base numbers; the class chosen at character creation overrides them.
-const PLAYER := {
-	"hp": 70.0, "walk": 58.0, "sprint": 98.0,
-	"dmg": 7.0, "atk_cd": 0.55, "hit_at": 0.45, "atk_range": 28.0, "knock": 5.0, "max_hits": 2,
-	"regen": 1.0, "respawn": 6.0,
-}
-
-# --- Character creation: humans only for now. A look = sex + appearance preset; the class
-#     decides the basic gear, so every preset wears exactly that class's kit.
-#     kind: melee (hits what is in front), arrow (shoots the nearest demon ahead),
-#     fireball (exploding bolt), smite (holy strike; heals a wounded ally when nothing is near).
-# --- The hero's stamina and mana (HUD bars: health red, mana blue, stamina green).
-# Every swing or shot costs stamina; mages and priests pay for their spells with mana instead.
-# Sprinting drains stamina; a blocked blow costs stamina, and an empty bar breaks the guard.
-# Both refill once you stop spending for a moment.
-const STAMINA := {"max": 100.0, "regen": 30.0, "delay": 0.7, "sprint": 18.0, "block_hit": 14.0,
-	"guard_break": 0.8}           # seconds the guard stays down after it breaks
-const ATTACK_STAMINA := {"warrior": 16.0, "spearman": 18.0, "thief": 11.0, "ranger": 13.0}
-const MANA := {"max": 100.0, "regen": 10.0, "delay": 1.0}
-const ATTACK_MANA := {"mage": 22.0, "priest": 16.0}
+# main   = the two main attributes (+CLASS_MAIN_BONUS each)
+# magic  = which magic the class's skills spend ("" = Stamina only). The race decides what that
+#          becomes: a dwarf mage casts with Faith, any beastfolk caster with Qi (see magic_pool()).
+# row    = where they stand by default (GDD 4.1); the thief stands in front until a tank class exists
+# hp     = extra maximum health on top of the Vitality formula
+# names  = the race's own version of the class (GDD 3.4)
+# kits   = gear sets that race can wear for this class (KITS below); only humans have sprites yet
 const CLASSES := {
-	"warrior":  {"name": "Warrior", "role": "soldier", "gear": "Iron nasal helmet, padded gambeson, arming sword, round shield",
-		"kind": "melee", "hp": 70.0, "dmg": 7.0, "atk_cd": 0.55, "atk_range": 28.0, "knock": 5.0, "max_hits": 2},
-	"spearman": {"name": "Spearman", "role": "spear", "gear": "Kettle hat, padded gambeson, ash spear, small round shield",
-		"kind": "melee", "hp": 66.0, "dmg": 7.0, "atk_cd": 0.7, "atk_range": 42.0, "knock": 9.0, "max_hits": 3},
-	"ranger":   {"name": "Ranger", "role": "archer", "gear": "Wool hood, leather jerkin, longbow, quiver",
-		"kind": "arrow", "hp": 54.0, "dmg": 6.0, "atk_cd": 0.8, "atk_range": 170.0},
-	"mage":     {"name": "Mage", "role": "mage", "gear": "Plain wool robe, satchel, knotted staff",
-		"kind": "fireball", "hp": 48.0, "dmg": 8.0, "atk_cd": 1.15, "atk_range": 170.0, "radius": 24.0},
-	"priest":   {"name": "Priest", "role": "priest", "gear": "Brown wool habit, wooden cross, walking staff",
-		"kind": "smite", "hp": 58.0, "dmg": 6.0, "atk_cd": 0.9, "atk_range": 120.0, "heal": 6.0},
-	"thief":    {"name": "Thief", "role": "thief", "gear": "Capuchon hood, plain tunic, dagger",
-		"kind": "melee", "hp": 56.0, "dmg": 5.0, "atk_cd": 0.38, "atk_range": 24.0, "knock": 3.0, "max_hits": 1,
-		"walk": 64.0, "sprint": 108.0},
+	"warrior": {"name": "Warrior", "main": ["str", "vit"], "magic": "", "row": "front", "hp": 12,
+		"names": {"human": "Soldier", "elf": "Bladedancer", "dwarf": "Guardian", "lizardfolk": "Spearman", "beastfolk": "Brawler"},
+		"kits": {"human": ["sword", "spear"]}},
+	"thief": {"name": "Thief", "main": ["agi", "lck"], "magic": "", "row": "front", "hp": 4,
+		"names": {"human": "Spy", "elf": "Shade", "dwarf": "Sapper", "lizardfolk": "Stalker", "beastfolk": "Assassin"},
+		"kits": {"human": ["dagger"]}},
+	"ranger": {"name": "Ranger", "main": ["agi", "str"], "magic": "", "row": "back", "hp": 2,
+		"names": {"human": "Scout", "elf": "Archer", "dwarf": "Crossbowman", "lizardfolk": "Hunter", "beastfolk": "Slinger"},
+		"kits": {"human": ["bow"]}},
+	"mage": {"name": "Mage", "main": ["int", "wil"], "magic": "mana", "row": "back", "hp": 0,
+		"names": {"human": "Mage", "elf": "Sorcerer", "dwarf": "Runesmith", "lizardfolk": "Tidecaller", "beastfolk": "Talisman"},
+		"kits": {"human": ["staff"]}},
+	"priest": {"name": "Priest", "main": ["wil", "int"], "magic": "faith", "row": "back", "hp": 4,
+		"names": {"human": "Cleric", "elf": "Druid", "dwarf": "Forge Priest", "lizardfolk": "Shaman", "beastfolk": "Monk"},
+		"kits": {"human": ["holy"]}},
 }
-const CLASS_ORDER := ["warrior", "spearman", "ranger", "mage", "priest", "thief"]
+const CLASS_ORDER := ["warrior", "thief", "ranger", "mage", "priest"]
+# Signature classes (GDD 3.4 *): a small bonus, and common at the tavern.
+const SIGNATURE := {"elf": ["ranger", "mage"], "dwarf": ["warrior", "priest"],
+	"lizardfolk": ["warrior", "ranger"], "beastfolk": ["warrior", "thief"]}
+
+# Gear sets. sheet = which character sheet they wear (assets/sprites/characters/humans/<sheet>_...).
+# dmg = weapon damage, armour = damage soaked per hit, shield = can Defend better,
+# two_hand = needs both arms (an arm injury stops it), reach = can strike from the back row.
+const KITS := {
+	"sword":  {"name": "Sword and shield", "sheet": "warrior", "dmg": 6, "armour": 3, "shield": true,
+		"gear": "Iron nasal helmet, padded gambeson, arming sword, round shield"},
+	"spear":  {"name": "Spear and shield", "sheet": "spearman", "dmg": 6, "armour": 3, "shield": true, "reach": true,
+		"gear": "Kettle hat, padded gambeson, ash spear, small round shield"},
+	"dagger": {"name": "Dagger", "sheet": "thief", "dmg": 5, "armour": 2,
+		"gear": "Capuchon hood, plain tunic, dagger"},
+	"bow":    {"name": "Longbow", "sheet": "ranger", "dmg": 5, "armour": 2, "two_hand": true, "reach": true,
+		"gear": "Wool hood, leather jerkin, longbow, quiver"},
+	"staff":  {"name": "Knotted staff", "sheet": "mage", "dmg": 3, "armour": 1, "two_hand": true, "reach": true,
+		"gear": "Plain wool robe, satchel, knotted staff"},
+	"holy":   {"name": "Walking staff", "sheet": "priest", "dmg": 3, "armour": 1, "reach": true,
+		"gear": "Brown wool habit, wooden cross, walking staff"},
+}
+
+############################### Derived Numbers (GDD 4.2) ####################################
+
+# Maximums from attributes (tune). a = attribute value.
+#   health   HP_BASE + Vitality x HP_PER_VIT + class hp
+#   stamina  STAMINA_BASE + (Vitality + Agility) x STAMINA_PER
+#   mana     Intellect x MANA_PER        (only races that have Mana)
+#   faith    Will x FAITH_PER            (only races that have Faith)
+#   qi       (Intellect + Will) x QI_PER (beastfolk)
+#   mind     MIND_BASE + Will x MIND_PER
+const HP_BASE := 20
+const HP_PER_VIT := 4
+const STAMINA_BASE := 20
+const STAMINA_PER := 2
+const MANA_PER := 5
+const FAITH_PER := 5
+const QI_PER := 3
+const MIND_BASE := 40
+const MIND_PER := 4
+# Battle numbers (used by the battle in Phase 2): accuracy %, evasion %, crit %.
+const ACCURACY_BASE := 70
+const ACCURACY_PER_AGI := 2
+const EVASION_PER_AGI := 1.0
+const EVASION_PER_LCK := 0.5
+const CRIT_PER_LCK := 1.0
+const CARRY_BASE := 4               # inventory slots (a body takes CORPSE_SLOTS)
+const CARRY_PER_STR := 0.5
+const CORPSE_SLOTS := 4
+
+# Adventurer tiers (GDD 3.6).
+const TIERS := ["nameless", "blooded", "renowned", "legend"]
+const TIER_NAMES := {"nameless": "Nameless", "blooded": "Blooded", "renowned": "Renowned", "legend": "Legend"}
+
+################################### Survival (GDD Part 5) ####################################
+
+# --- Needs (5.1): tracked for the whole party. Each need counts points; crossing a threshold
+#     moves it a stage (0 normal, 1, 2). Health only drains at stage 2; needs never kill.
+const NEEDS := {
+	"hunger":    {"stages": ["Fed", "Hungry", "Starving"], "at": [2, 4]},
+	"thirst":    {"stages": ["Watered", "Thirsty", "Dehydrated"], "at": [2, 4]},
+	"tiredness": {"stages": ["Rested", "Tired", "Exhausted"], "at": [4, 7]},
+}
+const NEED_ORDER := ["hunger", "thirst", "tiredness"]
+# What raises them (tune). A ration feeds and waters one person for one road (7.4).
+const ROAD_NEEDS := {"hunger": 1.0, "thirst": 1.0, "tiredness": 1.0}
+const BATTLE_NEEDS := {"thirst": 0.5, "tiredness": 1.0}
+const RATION_EASES := {"hunger": 1.0, "thirst": 1.0}   # per road, when everyone eats
+const STAGE2_HP_DRAIN := 0.05       # fraction of max health lost per road at stage 2 (never below 1)
+# What each stage does in battle (multipliers; 1 = no change). Read by the battle.
+const NEED_EFFECTS := {
+	"hunger":    [{}, {"phys_dmg": 0.85, "max_stamina": 0.85}, {"phys_dmg": 0.75, "max_stamina": 0.7, "stamina_regen": 0.25, "carry": 0.75}],
+	"thirst":    [{}, {"stamina_regen": 0.6, "mana_regen": 0.6, "spell_cost": 1.25}, {"accuracy": 0.85, "evasion": 0.85, "max_mana": 0.8}],
+	"tiredness": [{}, {"speed": 0.85, "accuracy": 0.92}, {"speed": 0.75, "accuracy": 0.85, "lose_turn": 0.15, "stress": 1.5}],
+}
+
+# --- Injuries (5.2): one per body location. "untreated" until field treatment "offsets" it;
+#     only a cathedral (or an ancestor shrine) mends it. Multipliers, read by the battle.
+const INJURY_LOCS := ["head", "body", "arm", "leg", "meridian"]
+const INJURY_NAMES := {"head": "Head", "body": "Body", "arm": "Arm", "leg": "Leg", "meridian": "Meridian"}
+const INJURY_EFFECTS := {
+	"head":     {"untreated": {"max_mana": 0.7, "mana_regen": 0.5, "accuracy": 0.9, "spell_fail": 0.2, "stress": 1.3},
+				 "offset":    {"max_mana": 0.85, "accuracy": 0.95}},
+	"body":     {"untreated": {"max_hp": 0.75, "stamina_regen": 0.5},
+				 "offset":    {"max_hp": 0.9}},
+	"arm":      {"untreated": {"phys_dmg": 0.7, "no_two_hand": true, "no_shield": true},
+				 "offset":    {"phys_dmg": 0.9}},
+	"leg":      {"untreated": {"speed": 0.7, "evasion": 0.6, "flee": 0.5},
+				 "offset":    {"speed": 0.9}},
+	"meridian": {"untreated": {"max_qi": 0.6, "qi_drain": 2},
+				 "offset":    {"max_qi": 0.85}},
+}
+const INJURY_CHANCE := 0.25         # a heavy hit (HEAVY_HIT of max health or more) may injure
+const HEAVY_HIT := 0.2
+
+# --- Mind (5.3). Losses on events, before race modifiers (tune).
+const MIND_LOSS := {"ally_down": 8, "ally_dies": 15, "hub_breached": 10, "terror": 6, "darkness": 3}
+const MIND_GAIN := {"victory": 8, "camp": 15, "hub_rest": 100}
+
+# --- Death and Time Rewind (4.5).
+const STATES := ["alive", "dead", "ash"]
+const REWINDS := 3                  # the leader's temporal anchor (tune)
+
+################################ Company and Treasury (GDD 3, 6) #############################
+
+const PARTY_MAX := 6                # leader + up to 5 (3.1)
+const RESERVE_MAX := 2              # tavern reserve
+const START_GOLD := 20
+const START_MATERIALS := 0
+const START_SUPPLIES := {"rations": 12, "medicine": 2, "camp_kits": 1, "torches": 4}
+const SUPPLY_NAMES := {"rations": "Rations", "medicine": "Medicine", "camp_kits": "Camp kits", "torches": "Torches"}
+const SAVE_PATH := "user://save.json"
+const SAVE_VERSION := 2
+
+######################################## Prologue ############################################
+
+# --- Character creation: humans only until the other races have class sprites (RACES.ready).
+#     A look = sex + appearance preset; the kit decides the gear.
 const SEXES := {"m": "Man", "f": "Woman"}
 const PRESETS := {"light": "White", "dark": "Black", "asian": "East Asian"}
 const PRESET_ORDER := ["light", "dark", "asian"]
@@ -101,200 +201,64 @@ const DEFAULT_NAMES := {"m": "Aldric", "f": "Wren"}
 const NAME_MAX := 14
 # Swatch shown in the menu for each preset (the sheets themselves are recoloured offline).
 const PRESET_SWATCH := {"light": Color("f0bca8"), "dark": Color("784e36"), "asian": Color("e2ba80")}
-# Which class sheet each garrison role wears.
-const ROLE_CLASS := {"soldier": "warrior", "spear": "spearman", "archer": "ranger", "mage": "mage", "priest": "priest", "thief": "thief"}
 
-
-# Townsfolk sheets (h_...) wear their class's helmets and hoods; hero sheets (hero_...) are
-# bareheaded with one fixed haircut per sex, so your character keeps the same head in every class.
-static func human_key(cls: String, sex: String, preset: String, hero := false) -> String:
-	return "%s_%s_%s_%s" % ["hero" if hero else "h", cls, sex, preset]
-
-
-############################### Companions, Garrison and Skills ################################
-
-# --- Founding companions. They idle in the village; talk to them (E) to ask them along.
-#     id, name, class, sex, preset, where they wait (x), what they say.
-const PARTY_SIZE := 3
+# --- Founding companions (GDD 3.5): chosen villagers, not childhood friends.
+#     id, name, class, kit, sex, preset, origin, what they say when asked.
+const COMPANIONS_MAX := 3           # how many you can ask along in the prologue (tune)
 const CANDIDATES := [
-	{"id": "bertram", "name": "Bertram", "cls": "warrior", "sex": "m", "preset": "light", "x": -470.0,
+	{"id": "bertram", "name": "Bertram", "cls": "warrior", "kit": "sword", "sex": "m", "preset": "light", "origin": "Village guard",
 		"lines": ["Bertram, gate watch. Twelve winters on that wall and nothing worse than wolves.", "If you're going looking for trouble, I'd rather be beside you than hear about it after."]},
-	{"id": "maren", "name": "Maren", "cls": "spearman", "sex": "f", "preset": "dark", "x": -610.0,
+	{"id": "maren", "name": "Maren", "cls": "warrior", "kit": "spear", "sex": "f", "preset": "dark", "origin": "Farmer's daughter",
 		"lines": ["Maren. My father taught me the spear before he taught me to read.", "Keep them at the end of this and they never reach you. Want me along?"]},
-	{"id": "jun", "name": "Jun", "cls": "ranger", "sex": "m", "preset": "asian", "x": -1360.0,
+	{"id": "jun", "name": "Jun", "cls": "ranger", "kit": "bow", "sex": "m", "preset": "asian", "origin": "Hunter",
 		"lines": ["Jun. I hunt the eastern woods - or did. Nothing's left there to hunt.", "The deer fled three days ago. Whatever scared them, I want to see it first."]},
-	{"id": "isolde", "name": "Isolde", "cls": "mage", "sex": "f", "preset": "light", "x": -1215.0,
+	{"id": "isolde", "name": "Isolde", "cls": "mage", "kit": "staff", "sex": "f", "preset": "light", "origin": "Mage apprentice",
 		"lines": ["Isolde, the tower-keeper's apprentice. He's away and I'm alone with his books.", "I can light a fire at forty paces. Mostly on purpose. Shall I come?"]},
-	{"id": "anselm", "name": "Brother Anselm", "cls": "priest", "sex": "m", "preset": "dark", "x": -880.0,
+	{"id": "anselm", "name": "Brother Anselm", "cls": "priest", "kit": "holy", "sex": "m", "preset": "dark", "origin": "Chapel acolyte",
 		"lines": ["Peace on you. I am Anselm; I keep the chapel and bind the wounds.", "If there is darkness in the woods, you will want someone to pray - and to stitch."]},
-	{"id": "sela", "name": "Sela", "cls": "thief", "sex": "f", "preset": "asian", "x": -1730.0,
+	{"id": "sela", "name": "Sela", "cls": "thief", "kit": "dagger", "sex": "f", "preset": "asian", "origin": "Local scout",
 		"lines": ["Sela. Don't ask what I do for coin and I won't ask what you do.", "Quiet feet are worth more than a sword out there. I'll come, if you'll have me."]},
-	{"id": "tomas", "name": "Tomas", "cls": "warrior", "sex": "m", "preset": "asian", "x": 330.0,
+	{"id": "tomas", "name": "Tomas", "cls": "warrior", "kit": "sword", "sex": "m", "preset": "asian", "origin": "Blacksmith apprentice",
 		"lines": ["Tomas, smith's apprentice. Good with a hammer, fair with a sword.", "And if a gate needs mending I know which end of the nail goes in. Need a hand?"]},
 ]
-# Each volunteer waits by their building; talking during the preparation hires them
-# (gold for the kit). They are the village's manpower: once hired, they are gone.
-const VOLUNTEERS := [
-	{"role": "soldier", "x": -600.0}, {"role": "soldier", "x": -540.0}, {"role": "spear", "x": -420.0},
-	{"role": "archer", "x": -1480.0}, {"role": "archer", "x": -1400.0},
-	{"role": "priest", "x": -975.0}, {"role": "mage", "x": -1130.0}, {"role": "thief", "x": -1810.0},
-]
-# What volunteers say before and during the preparation, per role.
-const VOLUNTEER_LINES := {
-	"soldier": ["Quiet morning. If it ever comes to it, I can hold a shield.", "Demons at the gate? Then arm me. Pay for the kit and I'll hold the line."],
-	"spear": ["Fields first, then drill. That's the order of things.", "Give me a spear and a place in the line. I won't step back."],
-	"archer": ["Mind the butts - I'm still sighting this bow.", "From the wall I can drop them before they reach the gate. Hire me?"],
-	"priest": ["The chapel bell needs a new rope. Again.", "Someone must tend the wounded tonight. Let me."],
-	"mage": ["Don't touch the jars. Any of the jars.", "Fire is what they fear. I can give them plenty."],
-	"thief": ["Looking for something? I might know where it is.", "Coin up front and I'll be wherever they least expect."],
-}
-const PARTY_HP_MULT := 1.2
 
-# --- Garrison troops: recruiting needs gold (equipment) AND a free villager (manpower). ---
-const UNITS := {
-	"soldier": {"hp": 40.0, "speed": 44.0, "cost": 2, "cap": 6},
-	"spear":   {"hp": 36.0, "speed": 44.0, "cost": 2, "cap": 4},
-	"archer":  {"hp": 22.0, "speed": 46.0, "cost": 2, "cap": 4},
-	"priest":  {"hp": 22.0, "speed": 40.0, "cost": 3, "cap": 2},
-	"mage":    {"hp": 20.0, "speed": 40.0, "cost": 3, "cap": 2},
-	"thief":   {"hp": 24.0, "speed": 54.0, "cost": 2, "cap": 2},
-}
-# Roles that carry a shield (they can form a shield wall).
-const SHIELD_ROLES := ["soldier", "spear"]
-
-# --- Skills. Garrison units only use the first one. Party members pick
-#     at random from whatever is off cooldown and has a valid target. ---
-const SKILLS := {
-	"soldier": [
-		{"name": "Strike", "kind": "melee", "cd": 1.0, "dmg": 6.0, "rng": 30.0},
-		{"name": "Shield Bash", "kind": "bash", "cd": 6.0, "dmg": 4.0, "rng": 26.0, "knock": 26.0, "stun": 1.2},
-		{"name": "Cleave", "kind": "cleave", "cd": 7.0, "dmg": 6.0, "rng": 30.0},
-	],
-	"spear": [
-		{"name": "Thrust", "kind": "melee", "cd": 1.1, "dmg": 6.0, "rng": 40.0},
-		{"name": "Brace", "kind": "bash", "cd": 7.0, "dmg": 5.0, "rng": 40.0, "knock": 30.0, "stun": 1.0},
-	],
-	"thief": [
-		{"name": "Stab", "kind": "melee", "cd": 0.7, "dmg": 4.0, "rng": 24.0},
-		{"name": "Hamstring", "kind": "bash", "cd": 6.0, "dmg": 6.0, "rng": 24.0, "knock": 6.0, "stun": 1.6},
-	],
-	"archer": [
-		{"name": "Shot", "kind": "arrow", "cd": 1.5, "dmg": 6.0, "rng": 150.0},
-		{"name": "Volley", "kind": "volley", "cd": 7.0, "dmg": 5.0, "rng": 150.0, "count": 3},
-		{"name": "Piercing Shot", "kind": "pierce", "cd": 9.0, "dmg": 8.0, "rng": 130.0},
-	],
-	"priest": [
-		{"name": "Heal", "kind": "heal", "cd": 2.6, "amt": 9.0, "rng": 110.0},
-		{"name": "Blessing", "kind": "bless", "cd": 10.0, "amt": 6.0, "radius": 70.0},
-		{"name": "Smite", "kind": "smite", "cd": 4.5, "dmg": 7.0, "rng": 120.0},
-	],
-	"mage": [
-		{"name": "Fireball", "kind": "fireball", "cd": 3.4, "dmg": 9.0, "rng": 170.0, "radius": 24.0},
-		{"name": "Frost", "kind": "frost", "cd": 9.0, "dmg": 3.0, "rng": 150.0, "radius": 36.0, "dur": 3.0},
-	],
-}
-const TOWER_RANGE_BONUS := 35.0
-
-#################################### Demons and the Nights #####################################
-
-# --- Demons ---
-const DEMONS := {
-	"thrall":  {"sprite": "anim:thrall",  "hp": 20.0, "speed": 34.0, "dmg": 5.0, "atk_cd": 0.9, "reach": 14.0, "struct_mult": 0.7, "coins": 0, "coin_chance": 0.0},
-	"warclan": {"sprite": "anim:warclan", "hp": 110.0, "speed": 21.0, "dmg": 14.0, "atk_cd": 1.4, "reach": 16.0, "struct_mult": 2.5, "coins": 0, "coin_chance": 0.0},
-	# red demon orcs
-	"grunt":     {"sprite": "anim:orc_grunt", "hp": 26.0, "speed": 40.0, "dmg": 6.0, "atk_cd": 0.9, "reach": 14.0, "struct_mult": 0.8, "coins": 0, "coin_chance": 0.0},
-	"berserker": {"sprite": "anim:orc_berserk", "hp": 48.0, "speed": 36.0, "dmg": 9.0, "atk_cd": 0.8, "reach": 15.0, "struct_mult": 1.2, "coins": 0, "coin_chance": 0.0},
-	"brute":     {"sprite": "anim:orc_brute", "hp": 170.0, "speed": 18.0, "dmg": 18.0, "atk_cd": 1.6, "reach": 18.0, "struct_mult": 3.5, "coins": 0, "coin_chance": 0.0},
-}
-
-# --- The prologue's finite enemy force: three opening detachments, then the full invasion.
-#     The last one cannot be beaten: it is the signal to escape west.
-# Orcs come in sparingly: one grunt the first night, two the second, two and a berserker the third.
-const DETACHMENTS := [
-	{"thrall": 8, "grunt": 1, "warclan": 0},
-	{"thrall": 9, "grunt": 2, "warclan": 1},
-	{"thrall": 10, "grunt": 2, "berserker": 1, "warclan": 2},
-]
-# The escape: the whole horde with its brutes. Far more than any garrison can hold.
-const FINAL_ASSAULT := {"thrall": 48, "grunt": 16, "berserker": 9, "warclan": 9, "brute": 3}
-const FINAL_ASSAULT_SPREAD := 30.0         # seconds over which the full horde pours out
-# After that the portal keeps feeding packs until you escape: holding the village is impossible.
-const COLLAPSE_REINFORCE := {"thrall": 5, "grunt": 2, "berserker": 1, "warclan": 1}
-const COLLAPSE_REINFORCE_EVERY := 7.0      # seconds between packs
-const MAX_LIVE_DEMONS := 90                # no new packs while this many are on the field or queued
-const PATROL := {"thrall": 3}              # met in the forest on the way to the portal
-
-########################################### Prologue ###########################################
-
-# --- Prologue choices ---
-const PREP_POINTS := 4                     # worker-hours before nightfall
-const PREP_TIME := 50.0                    # seconds of dusk to prepare (N starts the night early)
+# --- Prologue choices (GDD 7.8). Content kept from the real-time prologue; the converted
+#     prologue (still scenes and a node map) will read these.
 const DISCOVERY := [
 	{"id": "return", "text": "Return at once and warn the village", "prep": 2, "risk": 0.0},
 	{"id": "formation", "text": "Study the demon formation (know what is coming)", "prep": -1, "risk": 0.0},
 	{"id": "runes", "text": "Study the portal runes (arcane clue, risky)", "prep": -1, "risk": 0.4},
 	{"id": "sabotage", "text": "Sabotage their staging (smaller first wave, risky)", "prep": -1, "risk": 0.5},
 ]
+const PREP_POINTS := 4                     # worker-hours before nightfall
 const PREP := [
 	{"id": "warn", "text": "Warn the villagers to pack and leave early", "cost": 1, "mat": 0},
 	{"id": "gate", "text": "Reinforce the east gate", "cost": 2, "mat": 4},
 	{"id": "barricade", "text": "Raise a barricade outside the gate", "cost": 2, "mat": 3},
-	{"id": "militia", "text": "Organise the militia (+3 volunteers, +2 guards)", "cost": 1, "mat": 0},
+	{"id": "militia", "text": "Organise the militia", "cost": 1, "mat": 0},
 	{"id": "trail", "text": "Clear an escape trail to the west", "cost": 1, "mat": 0},
 	{"id": "relic", "text": "Secure the chapel relic", "cost": 1, "mat": 0},
 	{"id": "tools", "text": "Save the blacksmith's tools", "cost": 1, "mat": 0},
 	{"id": "medicine", "text": "Gather medicines (+2)", "cost": 1, "mat": 0},
 ]
-const RECOVERY := [
-	{"id": "treat", "text": "Treat the wounded (uses medicine if any)"},
-	{"id": "repair", "text": "Repair the gate (2 materials)"},
-	{"id": "rest", "text": "Rest and eat (uses 1 ration)"},
-]
-const COMPANY_SAVE := "user://company.json"
 
-##################################### Buildings and Props ######################################
+################################ Scenery (village art) ########################################
+# The old village lane's layout. The scenery scripts in scripts/world still read these; they
+# become the backdrops of the prologue's still area scenes.
 
-# --- Buildings. "art" = PNG in assets/sprites/buildings (bottom-centre sits on the ground).
-#     Buildings without art are drawn as placeholder boxes.
-#     levels = one entry per level: coin cost, hit points, height (placeholders only), build seconds.
-#     post = where a unit stands on top: [x offset from centre, height above ground].
-#     recruit = the unit this building sells for coins once it is built (cost and cap in UNITS).
-const BUILD_REPAIR_RATE := 14.0
-# A building looks battered below the first fraction of its hit points and ruined below the second.
-const DAMAGE_STAGES := [0.66, 0.33]
-const BUILDINGS := {
-	"keep": {"name": "Tavern (Keep)", "x": -110.0, "art": "tavern", "blocks": true, "start_built": true,
-		"levels": [{"cost": 0, "hp": 500.0, "h": 0.0, "time": 0.0}]},
-	# The gate: a stone gate tower like the archer tower, its lower half a wooden gate;
-	# walk = height of its archer platform.
-	"wall": {"name": "East Gate", "x": 860.0, "art": "wall", "start_built": true, "blocks": true, "walk": 171.0,
-		"levels": [
-			{"cost": 3, "hp": 140.0, "h": 0.0, "time": 4.0},
-			{"cost": 6, "hp": 320.0, "h": 0.0, "time": 6.0},
-			{"cost": 10, "hp": 600.0, "h": 0.0, "time": 8.0}]},
-	"wall_w": {"name": "West Gate", "x": -2776.0, "art": "wall", "start_built": true,
-		"levels": [{"cost": 0, "hp": 600.0, "h": 184.0, "time": 0.0}]},
-	# Village homes (thatched, timber-framed): lived in, not recruiting buildings.
-	"cottage": {"name": "Cottage", "x": -2087.0, "art": "cottage", "start_built": true,
-		"levels": [{"cost": 0, "hp": 200.0, "h": 0.0, "time": 0.0}]},
-	"longhouse": {"name": "Longhouse", "x": -2487.0, "art": "longhouse", "start_built": true,
-		"levels": [{"cost": 0, "hp": 240.0, "h": 0.0, "time": 0.0}]},
-	"barricade": {"name": "Barricade", "x": 1040.0, "art": "barricade", "locked": true, "blocks": true,
-		"levels": [{"cost": 0, "hp": 160.0, "h": 0.0, "time": 9.0}]},
-	"blacksmith": {"name": "Blacksmith", "x": 276.0, "art": "blacksmith", "start_built": true,
-		"levels": [{"cost": 0, "hp": 250.0, "h": 0.0, "time": 0.0}]},
-	"archer_tower": {"name": "Archer Tower", "x": 700.0, "art": "archer_tower", "start_built": true, "blocks": true, "slots": 1, "post": [0.0, 171.0],
-		"levels": [{"cost": 4, "hp": 160.0, "h": 0.0, "time": 6.0}]},
-	"mage_tower": {"name": "Mage Tower", "x": -1167.0, "art": "mage_tower", "start_built": true, "blocks": true, "slots": 0,
-		"levels": [{"cost": 6, "hp": 160.0, "h": 0.0, "time": 8.0}]},
-	"barracks": {"name": "Barracks", "x": -529.0, "art": "barracks", "start_built": true,
-		"levels": [{"cost": 3, "hp": 200.0, "h": 0.0, "time": 5.0}]},
-	"church": {"name": "Church", "x": -932.0, "art": "church", "start_built": true,
-		"levels": [{"cost": 4, "hp": 200.0, "h": 0.0, "time": 6.0}]},
-	"range": {"name": "Archery Range", "x": -1448.0, "art": "range", "start_built": true,
-		"levels": [{"cost": 3, "hp": 200.0, "h": 0.0, "time": 5.0}]},
-	"guild": {"name": "Thieves' Guild", "x": -1783.0, "art": "guild", "start_built": true,
-		"levels": [{"cost": 6, "hp": 200.0, "h": 0.0, "time": 6.0}]},
+const WORLD_LEFT := -3000.0
+const WORLD_RIGHT := 2680.0
+const DAY_LEN := 60.0
+const NIGHT_LEN := 70.0
+# Buildings: art = PNG in assets/sprites/buildings (bottom-centre on the ground), x = where it stood.
+const VILLAGE_BUILDINGS := {
+	"keep": {"art": "tavern", "x": -110.0}, "wall": {"art": "wall", "x": 860.0},
+	"wall_w": {"art": "wall", "x": -2776.0}, "cottage": {"art": "cottage", "x": -2087.0},
+	"longhouse": {"art": "longhouse", "x": -2487.0}, "barricade": {"art": "barricade", "x": 1040.0},
+	"blacksmith": {"art": "blacksmith", "x": 276.0}, "archer_tower": {"art": "archer_tower", "x": 700.0},
+	"mage_tower": {"art": "mage_tower", "x": -1167.0}, "barracks": {"art": "barracks", "x": -529.0},
+	"church": {"art": "church", "x": -932.0}, "range": {"art": "range", "x": -1448.0},
+	"guild": {"art": "guild", "x": -1783.0},
 }
 # Village props: [name, x] (PNG in assets/sprites/props, bottom-centre on the ground).
 const PROPS := [
@@ -304,7 +268,6 @@ const PROPS := [
 # Villagers: sprite names (ANIMS) spawned at the start; they wander inside VILLAGE_BOUNDS by day
 # and shelter in the keep at night.
 const VILLAGERS := ["villager_man", "villager_woman", "villager_boy", "villager_girl", "villager_man2", "villager_woman2"]
-const VILLAGER_HP := 16.0         # villagers can be cut down when caught outside the tavern
 const ELDER_X := -180.0           # the village elder waits by the tavern door
 const VILLAGE_BOUNDS := [-2650.0, 600.0]
 # Animated props: name -> [frames, frames per second] (a horizontal strip in assets/sprites/props).
@@ -328,7 +291,6 @@ const VFX := {
 }
 # --- Hell portal deep in the woods east of the wall. hole = centre of the arch's opening (px in portal.png).
 const PORTAL_X := 2520.0
-# Demons rush through the woods (x RUSH_MULT) until they are within RUSH_DIST of the east wall.
 # The demon camp around the portal: props (PNG in assets/sprites/props, x relative to the portal)
 # and demons with something to do. act: fire (warm at the bonfire), patrol (walk between two
 # points), drill (hack at the weapon rack), rest (stand about). Camp demons are scenery: they
@@ -343,8 +305,6 @@ const CAMP_DEMONS := [
 ]
 const CAMP_GLOOM := 0.55           # how dark the forest gets right at the camp (0 = no change)
 const CAMP_GLOOM_DIST := 1100.0    # it starts this far from the camp
-const RUSH_MULT := 2.6
-const RUSH_DIST := 350.0
 const PORTAL := {"glow": 0.32}     # the arch's red void is painted in; it pulses as the portal wakes
 
 ##################################### Foliage and Parallax #####################################
@@ -411,6 +371,14 @@ const BRUTE_SLAM := [140, 170, 230, 60, 260, 200, 170, 170]
 const HUMAN_DIR := CHAR_DIR + "humans/"
 const HUMAN_ATTACK := {"warrior": SWORD_ATTACK, "spearman": SPEAR_ATTACK, "ranger": BOW_ATTACK,
 	"mage": CAST_ATTACK, "priest": PRAY_ATTACK, "thief": DAGGER_ATTACK}
+# The human sheets that exist (one per kit's "sheet"; see KITS).
+const SHEET_CLASSES := ["warrior", "spearman", "ranger", "mage", "priest", "thief"]
+
+
+# Townsfolk sheets (h_...) wear their kit's helmets and hoods; hero sheets (hero_...) are
+# bareheaded with one fixed haircut per sex, so your character keeps the same head in every class.
+static func human_key(sheet: String, sex: String, preset: String, hero := false) -> String:
+	return "%s_%s_%s_%s" % ["hero" if hero else "h", sheet, sex, preset]
 const ANIMS := {
 	# --- villagers: walk + idle only (they never fight) ---
 	"villager_man": {"file": CHAR_DIR + "villagers/man.png", "cols": 8, "rows": 2, "height": 56,
@@ -461,7 +429,7 @@ static func anim_def(key: String) -> Dictionary:
 
 static func all_anim_keys() -> Array:
 	var out: Array = ANIMS.keys()
-	for c in CLASS_ORDER:
+	for c in SHEET_CLASSES:
 		for sx in SEXES:
 			for pr in PRESET_ORDER:
 				out.append(human_key(c, sx, pr))
@@ -472,7 +440,6 @@ static func all_anim_keys() -> Array:
 ######################################### Combat Feel ##########################################
 
 const DEATH_LINGER := 2.5     # seconds a body lies on the ground before fading
-const BLOCK_REDUCTION := 0.75   # damage blocked while holding the block key
 
 # --- Animation feel (drawn frames + a little body motion in code, whole pixels only).
 # Block: the guard comes up through block frames 0 -> 1 -> 2 and goes back down the same way.

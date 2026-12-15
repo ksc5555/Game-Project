@@ -1,21 +1,30 @@
 extends CanvasLayer
-# Character creation, shown before the prologue. Humans only for now.
+# Character creation (GDD 3.1): name, sex, colour, class and the human gift.
 #   Name:   type it (Backspace deletes); empty = a default name
 #   Sex:    Man / Woman
 #   Colour: pick a skin colour swatch (Cfg.PRESET_SWATCH); it sets skin and hair colour
-#   Class:  decides the basic gear; every look wears that class's kit
-# Up/Down pick a row, Left/Right change it, Enter begins. Emits done({name, cls, sex, preset}).
+#   Class:  the race's version of each class (a human warrior is a Soldier); soldiers pick
+#           sword or spear. The kit decides the gear.
+#   Gift:   humans put +1 on any one attribute (GDD 3.2)
+# Race is Human until the other races have class sprites (Cfg.RACES.ready).
+# Up/Down pick a row, Left/Right change it, Enter begins.
+# Emits done({name, race, cls, kit, sex, preset, gift}).
 # Your character is always bareheaded with the same haircut (one for men, one for women);
-# the look changes skin and hair colour only, the class changes the gear.
+# the look changes skin and hair colour only, the kit changes the gear.
 
 signal done(hero: Dictionary)
 
 const Cfg = preload("res://scripts/core/cfg.gd")
+const CharS = preload("res://scripts/data/character_data.gd")
 const UI = preload("res://scripts/ui/ui_theme.gd")
 const SCALE := 3.0
 const GOLD := UI.GOLD
 const DIM := UI.DIM
 const TEXT := UI.PARCHMENT
+const ROWS := 5
+const ROW_Y := 78
+const ROW_H := 24
+const RACE := "human"
 
 var row := 0
 var hero_name := ""
@@ -23,9 +32,12 @@ var _blink := 0.0
 var sex_i := 0
 var preset_i := 0
 var cls_i := 0
+var gift_i := -1                # -1 = the class's first main attribute
+var choices: Array = []         # [{cls, kit, label}] for the race
 var rows_l: Array = []
 var gear_l: Label
 var stats_l: Label
+var race_l: Label
 var preview: Sprite2D
 var swatches: Array = []        # one ColorRect per colour choice
 var swatch_frame: Panel         # bronze frame around the chosen colour
@@ -38,6 +50,13 @@ var _sheet := ""
 func _ready() -> void:
 	layer = 5
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	for c in Cfg.CLASS_ORDER:
+		var kits: Array = Cfg.CLASSES[c].kits.get(RACE, [])
+		for k in kits:
+			var lbl: String = Cfg.CLASSES[c].names[RACE]
+			if kits.size() > 1:
+				lbl += " (%s)" % str(Cfg.KITS[k].name).split(" ")[0].to_lower()
+			choices.append({"cls": c, "kit": k, "label": lbl})
 	var bg := ColorRect.new()
 	bg.color = Color(0.05, 0.04, 0.045)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -72,9 +91,9 @@ func _ready() -> void:
 	preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(preview)
 	# Options
-	for i in 4:
+	for i in ROWS:
 		var l := _label("", 11, TEXT)
-		l.position = Vector2(330, 80 + i * 30)
+		l.position = Vector2(330, ROW_Y + i * ROW_H)
 		rows_l.append(l)
 	# Colour row: just the swatches, the chosen one framed
 	swatch_frame = Panel.new()
@@ -85,18 +104,20 @@ func _ready() -> void:
 		var r := ColorRect.new()
 		r.size = Vector2(12, 12)
 		r.color = Cfg.PRESET_SWATCH[Cfg.PRESET_ORDER[i]]
-		r.position = Vector2(396 + i * 24, 80 + 2 * 30 + 1)
+		r.position = Vector2(396 + i * 24, ROW_Y + 2 * ROW_H + 1)
 		add_child(r)
 		swatches.append(r)
-	var close := _label(">", 11, TEXT)
-	close.position = Vector2(396 + Cfg.PRESET_ORDER.size() * 24, 80 + 2 * 30)
 	gear_l = _label("", 8, TEXT)
-	gear_l.position = Vector2(330, 206)
-	gear_l.size = Vector2(270, 30)
+	gear_l.position = Vector2(330, 202)
+	gear_l.size = Vector2(270, 22)
 	gear_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stats_l = _label("", 8, DIM)
-	stats_l.position = Vector2(330, 238)
-	stats_l.size = Vector2(270, 30)
+	stats_l.position = Vector2(330, 234)
+	stats_l.size = Vector2(270, 50)
+	race_l = _label("", 8, DIM)
+	race_l.position = Vector2(330, 274)
+	race_l.size = Vector2(270, 24)
+	race_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var foot := _label("Up / Down  choose      Left / Right  change      type your name      Enter  begin", 8, DIM)
 	foot.position = Vector2(0, 326)
 	foot.size = Vector2(640, 12)
@@ -114,50 +135,60 @@ func _panel(pos: Vector2, size: Vector2) -> void:
 
 
 func _label(t: String, size: int, col: Color) -> Label:
-	var l := Label.new()
-	l.text = t
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", col)
-	l.add_theme_constant_override("outline_size", 3)
-	l.add_theme_color_override("font_outline_color", Color(0.03, 0.02, 0.02, 0.95))
+	var l := UI.label(t, size, col)
 	add_child(l)
 	return l
 
 
 ######################################## Current Choice ########################################
 
+func _gift(cls: String) -> String:
+	return Cfg.ATTRS[gift_i] if gift_i >= 0 else str(Cfg.CLASSES[cls].main[0])
+
+
 func _hero() -> Dictionary:
 	var sx: String = Cfg.SEXES.keys()[sex_i]
 	var n := hero_name.strip_edges()
-	return {"name": n if n != "" else Cfg.DEFAULT_NAMES[sx], "cls": Cfg.CLASS_ORDER[cls_i], "sex": sx, "preset": Cfg.PRESET_ORDER[preset_i]}
+	var ch: Dictionary = choices[cls_i]
+	return {"name": n if n != "" else Cfg.DEFAULT_NAMES[sx], "race": RACE, "cls": ch.cls, "kit": ch.kit,
+		"sex": sx, "preset": Cfg.PRESET_ORDER[preset_i], "gift": _gift(ch.cls)}
 
 
 func _refresh() -> void:
 	var h := _hero()
-	var c: Dictionary = Cfg.CLASSES[h.cls]
 	var shown := hero_name
 	if row == 0 and fmod(_blink, 1.0) < 0.5:
 		shown += "_"
 	elif hero_name == "":
 		shown = Cfg.DEFAULT_NAMES[h.sex]
 	rows_l[0].text = "%sName    %s" % ["> " if row == 0 else "  ", shown]
-	var vals := [Cfg.SEXES[h.sex], "", c.name]
-	var names := ["Sex", "Colour", "Class"]
-	for i in 3:
+	var vals := [Cfg.SEXES[h.sex], "", choices[cls_i].label, "+1 " + str(Cfg.ATTR_NAMES[h.gift])]
+	var names := ["Sex", "Colour", "Class", "Gift"]
+	for i in 4:
 		var sel := i + 1 == row
 		if i == 1:
 			rows_l[i + 1].text = "%s%-6s  <" % ["> " if sel else "  ", names[i]]
 		else:
 			rows_l[i + 1].text = "%s%-6s  <  %s  >" % ["> " if sel else "  ", names[i], vals[i]]
-	for i in 4:
+	for i in ROWS:
 		rows_l[i].add_theme_color_override("font_color", GOLD if i == row else TEXT)
 	var chosen: ColorRect = swatches[preset_i]
 	swatch_frame.position = chosen.position - Vector2(3, 3)
-	gear_l.text = "Basic gear:  " + str(c.gear)
-	var how: String = {"melee": "close combat", "arrow": "shoots from range", "fireball": "fire from range",
-		"smite": "smites, heals allies"}[c.kind]
-	stats_l.text = "Health %d    Damage %d    %s" % [int(c.hp), int(c.dmg), how]
-	var key := Cfg.human_key(h.cls, h.sex, h.preset, true)
+	# The numbers come from the same rules the game uses (data/character_data.gd).
+	var c = CharS.make("leader", h.name, RACE, h.cls, h.kit, h.sex, h.preset, h.gift)
+	c.is_leader = true
+	gear_l.text = "Gear:  " + str(c.kit_def().gear)
+	var attrs: Array = []
+	for k in Cfg.ATTRS:
+		attrs.append("%s %d" % [str(Cfg.ATTR_NAMES[k]).substr(0, 3), int(c.attrs[k])])
+	var pools := "Health %d    Stamina %d    " % [c.max_hp(), c.max_stamina()]
+	if c.magic_pool() != "":
+		pools += "%s %d    " % [c.magic_name(), c.max_magic()]
+	pools += "Mind %d" % c.max_mind()
+	stats_l.text = "  ".join(attrs) + "\n" + pools
+	var r: Dictionary = Cfg.RACES[RACE]
+	race_l.text = "Race: %s. %s; %s. Other races arrive with their sprites." % [r.name, r.trait, str(r.drawback).to_lower()]
+	var key: String = c.sheet()
 	if key != _sheet:
 		_sheet = key
 		var a: Dictionary = Cfg.anim_def(key)
@@ -169,7 +200,7 @@ func _refresh() -> void:
 		_t = 0.0
 
 
-# Show the kit in motion: idle, a short walk, then the class's attack.
+# Show the kit in motion: idle, then the class's attack (no walking: travel is click-based).
 ###################################### Preview Animation #######################################
 
 func _process(dt: float) -> void:
@@ -181,18 +212,15 @@ func _process(dt: float) -> void:
 	if preview.texture == null:
 		return
 	var a: Dictionary = Cfg.anim_def(_sheet)
-	var loop := fmod(_t, 5.0)
+	var loop := fmod(_t, 4.0)
 	var r := 2
 	var f := 0
-	if loop < 2.0:
+	if loop < 2.6:
 		r = int(a.idle[0])
 		f = int(loop / float(a.idle[2])) % int(a.idle[1])
-	elif loop < 3.6:
-		r = int(a.walk[0])
-		f = int((loop - 2.0) / float(a.walk[2])) % int(a.walk[1])
 	else:
 		r = int(a.attack[0])
-		f = mini(7, int((loop - 3.6) / 0.11))
+		f = mini(7, int((loop - 2.6) / 0.11))
 	preview.frame = r * int(a.cols) + f
 
 
@@ -221,9 +249,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	var step := 0
 	match k:
 		KEY_UP, KEY_W:
-			row = (row + 3) % 4
+			row = (row + ROWS - 1) % ROWS
 		KEY_DOWN, KEY_S:
-			row = (row + 1) % 4
+			row = (row + 1) % ROWS
 		KEY_LEFT, KEY_A:
 			step = -1
 		KEY_RIGHT, KEY_D:
@@ -244,5 +272,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			2:
 				preset_i = posmod(preset_i + step, Cfg.PRESET_ORDER.size())
 			3:
-				cls_i = posmod(cls_i + step, Cfg.CLASS_ORDER.size())
+				cls_i = posmod(cls_i + step, choices.size())
+				gift_i = -1           # the gift follows the new class until you change it
+			4:
+				var cur: int = Cfg.ATTRS.find(_gift(choices[cls_i].cls))
+				gift_i = posmod(cur + step, Cfg.ATTRS.size())
 	_refresh()
