@@ -1,0 +1,83 @@
+extends Node2D
+# The strip at the top left: hunger, thirst, tiredness and the worst stress in the party, each
+# an icon, its stage in words and a bar that empties. The mark on a bar is where the next stage
+# begins. On the road and in the city the supplies and the purse stand at the right.
+# A change of stage is said once, in a line below. Tapping the strip opens the pack.
+
+const UI = preload("res://scripts/ui/ui_theme.gd")
+const Cfg = preload("res://scripts/core/cfg.gd")
+const CELL := 66.0
+const ICONS := {"hunger": "meat", "thirst": "water", "tiredness": "moon"}
+const COLS := [Color(0.4, 0.47, 0.27), Color(0.76, 0.56, 0.25), Color(0.74, 0.22, 0.16)]
+const SUPPLY_ICONS := {"rations": "bread", "water": "water", "medicine": "medicine", "camp_kits": "tent", "torches": "torch"}
+
+var party
+var gold := -1                      # below 0: no supplies or purse shown (battles)
+var stress := -1.0                  # battles pass their own; below 0 = ask the party
+var _t := 0.0
+var _said: Array = []
+var _said_t := 0.0
+var _drawn := 0
+var _worst := false                 # some need is at its last stage: it pulses
+
+
+func say(lines: Array) -> void:
+	if not lines.is_empty():
+		_said = lines
+		_said_t = 5.0
+
+
+func _process(dt: float) -> void:
+	_t += dt
+	_said_t = maxf(0.0, _said_t - dt)
+	if party == null:
+		return
+	# Draw again only when a number changed, or something moves (a pulse, a fading line).
+	var now := [party.needs, party.supplies, gold, snappedf(stress if stress >= 0.0 else party.stress(), 0.01)].hash()
+	if now != _drawn or _said_t > 0.0 or _worst:
+		_drawn = now
+		queue_redraw()
+
+
+func rect() -> Rect2:
+	return Rect2(4, 4, CELL * 4 + 4, 22)
+
+
+func _draw() -> void:
+	if party == null:
+		return
+	if gold >= 0 or stress < 0.0:       # a battle shades its own top
+		UI.shade(self, Rect2(-40, 0, 720, 38), 0.75, 0.0)
+	_worst = false
+	var i := 0
+	for n in Cfg.NEED_ORDER:
+		var at: Array = Cfg.NEEDS[n].at
+		_cell(i, ICONS[n], party.stage_name(n), 1.0 - float(party.needs[n]) / float(at[1]), 1.0 - float(at[0]) / float(at[1]), party.stage(n))
+		i += 1
+	var s: float = party.stress() if stress < 0.0 else stress
+	var k: int = party.stress_stage(s)
+	_cell(i, "dread", Cfg.STRESS_STAGES[k], 1.0 - s, 1.0 - Cfg.STRESS_AT[1], k)
+	if gold >= 0:
+		var x := 634.0
+		for e in [["coin", gold]] + SUPPLY_ICONS.keys().map(func(q): return [SUPPLY_ICONS[q], int(party.supplies[q])]):
+			var word := str(e[1])
+			x -= UI.text_w(word, 9)
+			UI.draw_text(self, word, Vector2(x, 19), 9, UI.PARCHMENT if e[1] > 0 else UI.BAD_COL)
+			x -= 18.0
+			draw_texture(UI.icon(e[0], true), Vector2(x, 7))
+			x -= 7.0
+	if _said_t > 0.0:
+		for q in _said.size():
+			UI.draw_text(self, _said[q], Vector2(8, 38 + q * 11), 9, Color(UI.GOLD, minf(1.0, _said_t)))
+
+
+func _cell(i: int, icon: String, word: String, part: float, mark: float, stage: int) -> void:
+	var p := Vector2(7 + CELL * i, 7)
+	var c: Color = COLS[stage]
+	_worst = _worst or stage == 2
+	if stage == 2:                      # the worst stage beats like a pulse
+		c = c.lightened(0.25 + 0.25 * sin(_t * 5.0))
+	draw_texture(UI.icon(icon, true), p)
+	UI.draw_text(self, word, p + Vector2(18, 8), 8, UI.PARCHMENT if stage == 0 else c.lightened(0.25))
+	UI.draw_bar(self, p + Vector2(19, 11), Vector2(42, 3), maxf(part, 0.0), c)
+	draw_rect(Rect2(p + Vector2(19 + roundf(42 * mark), 11), Vector2(1, 3)), Color(0.02, 0.015, 0.015))

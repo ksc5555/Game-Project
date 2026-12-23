@@ -1,0 +1,615 @@
+extends RefCounted
+# The rules of the turn-based battle (GDD 3.1 to 3.3), without any picture: who is next, who can
+# be reached, what a blow does. battle.gd shows what happens here; tests run it on its own.
+#
+#   units      one Dictionary per fighter (see _hero, _foe). hp 0 = down.
+#   order      turn order of this round, fastest first (Agility, with a little luck)
+#   act(...)   does one command and returns what happened: [{on, dmg, miss, crit, heal, stun, ...}]
+
+const Cfg = preload("res://scripts/core/cfg.gd")
+const Skills = preload("res://scripts/data/skills.gd")
+
+const DEFEND := 0.5                 # x damage while defending; shields do better
+const DEFEND_SHIELD := 0.35
+const GUARD_TAKEN := 0.7            # x damage for someone taking the blows for the others
+const REST := 3                     # Stamina back every turn
+const REST_DEFEND := 6              # more when defending
+const WEAK := 0.65                  # x damage of someone weakened
+const EDGE := 1.35                  # x damage of someone strengthened (or in a rage)
+
+var party                           # PartyState, for supplies and needs
+var units: Array = []
+var order: Array = []
+var round_no := 0
+var hold := 0                       # it is enough to last this many rounds (0 = beat them all)
+var solo := false                   # a duel: only the leader fights
+var doomed := false                 # nobody wins this one: it ends when the leader falls
+var rng := RandomNumberGenerator.new()
+var lit := false                    # a torch burns that can be put out (the Labyrinth)
+var snuffed := false                # ... and somebody did
+var eaten := 0                      # squares of light the moths have had from the torch
+var last_used := {}                 # the last blow a hero struck, for those who borrow it
+
+const IN_THE_DARK := 0.88           # x accuracy of the party once its torch is out
+const BORROWED := 0.7               # a borrowed blow is a weaker one
+const BEAT := 0.12                  # each drumbeat: this much more harm by the others ...
+const BEATS := 3                    # ... this many times at most
+const MURMUR := 3                   # every so many rounds the Unremembered speaks to everyone
+
+
+######################################### Setup ##############################################
+
+func begin(party_, foe_ids: Array, guests: Array, ease := 1.0, solo_ := false) -> void:   # ease: the demons' toughness (the war map: Skills.MAP_EASE)
+	party = party_
+	solo = solo_
+	rng.randomize()
+	for row in ["front", "back"]:
+		for g in guests:
+			if Skills.GUESTS[g].row == row:
+				units.append(_guest(g))
+		for c in party.in_row(row):
+			if c.is_leader or not solo:
+				units.append(_hero(c, row))
+	units = units.slice(0, Cfg.PARTY_MAX + Cfg.STORY_SPOT)
+	var k: float = Skills.SCALE[clampi(units.size() - guests.size(), 1, 5)] * ease
+	for id in foe_ids:
+		var f := _foe(id)
+		if Skills.FOES[id].get("fixed", false):
+			doomed = true
+			units.append(f)
+			continue
+		f.max_hp = int(round(f.max_hp * k))
+		f.hp = f.max_hp
+		f.atk *= k
+		units.append(f)
+	if foe_ids.any(func(id): return Skills.FOES[id].get("terror", false)):
+		for u in living(false):
+			_dread(u, Cfg.MIND_LOSS.terror)
+
+
+func _hero(c, row: String) -> Dictionary:
+	var d: Dictionary = c.class_def()
+	var atk: float = c.power()
+	if d.get("two_hand", false) and c.has_flag("no_two_hand"):
+		atk *= 0.5
+	var u := {"who": c, "id": c.id, "name": c.name, "cls": c.cls, "foe": false, "row": row, "reach": d.get("reach", false),
+		"hp": c.hp, "max_hp": c.max_hp(), "pool": c.magic if c.magic_pool() != "" else c.stamina,
+		"max_pool": int(c.max_magic() * party.need_mult("max_mana")) if c.magic_pool() != "" else int(c.max_stamina() * party.need_mult("max_stamina")),
+		"mind": c.mind, "max_mind": c.max_mind(),
+		"pool_name": c.magic_name() if c.magic_pool() != "" else "Stamina",
+		"rest": 1.0 if c.magic_pool() != "" else float(Cfg.RACES[c.race].mods.get("stamina_regen", 1.0)),
+		"atk": atk * party.need_mult("phys_dmg"), "def": c.defence(), "acc": c.accuracy() * party.need_mult("accuracy"),
+		"eva": c.evasion() * party.need_mult("evasion"), "spd": c.speed() * party.need_mult("speed"),
+		"crit": c.crit(), "will": c.attr("wil"),
+		"shield": d.get("shield", false) and not c.has_flag("no_shield")}.merged(_clean())
+	u.pool = mini(u.pool, u.max_pool)
+	u.out = c.hp <= 0                   # went down in an earlier wave, bandaged but not back up
+	return u
+
+
+func _guest(id: String) -> Dictionary:
+	var g: Dictionary = Skills.GUESTS[id].duplicate()
+	var all: Array = party.living()
+	var level: float = all.reduce(func(n, c): return n + c.level, 0.0) / maxf(1.0, all.size())
+	for k in g.get("grows", {}):
+		g[k] = g[k] + g.grows[k] * (level - 1.0)
+	g.hp = int(round(g.hp))
+	g.stamina = int(round(g.stamina))
+	return {"who": null, "id": id, "name": g.name, "cls": g.cls, "foe": false, "row": g.row, "reach": g.reach,
+		"hp": g.hp, "max_hp": g.hp, "pool": g.stamina, "max_pool": g.stamina, "pool_name": "Stamina", "rest": 1.0, "mind": 40, "max_mind": 40,
+		"atk": float(g.atk), "def": float(g.def), "acc": float(g.acc), "eva": float(g.eva), "spd": float(g.spd),
+		"crit": 6.0, "will": 6, "shield": false}.merged(_clean())
+
+
+func _foe(id: String) -> Dictionary:
+	var g: Dictionary = Skills.FOES[id]
+	return {"who": null, "id": id, "name": g.name, "cls": "", "foe": true, "row": g.row, "reach": g.reach,
+		"hp": g.hp, "max_hp": g.hp, "pool": 0, "max_pool": 0, "pool_name": "", "rest": 0.0, "mind": 1, "max_mind": 1,
+		"atk": float(g.atk), "def": float(g.def), "acc": float(g.acc), "eva": float(g.eva), "spd": float(g.spd),
+		"crit": 4.0, "will": 0, "shield": false}.merged(_clean())
+
+
+func _clean() -> Dictionary:
+	return {"defend": false, "guard": false, "counter": false, "stun": false, "poison": 0, "poison_t": 0, "ward": 0, "ward_t": 0,
+		"weak_t": 0, "edge_t": 0, "bare": 0, "bare_t": 0, "wounds": [], "bleed": BLEED, "dead": false, "out": false, "use": 0, "item": "medicine", "beat": 0, "raised": false}
+
+
+######################################### Turns ##############################################
+
+func living(foe: bool) -> Array:
+	return units.filter(func(u): return u.foe == foe and u.hp > 0)
+
+
+# "" while it goes on, else "won" or "lost".
+func result() -> String:
+	if doomed:
+		return "lost" if living(false).filter(func(u): return _leads(u)).is_empty() else ""
+	if living(true).is_empty():
+		return "won"
+	if living(false).is_empty():
+		return "lost"
+	return "won" if hold > 0 and round_no >= hold and order.all(func(u): return u.hp <= 0) else ""
+
+
+# The kinds of demon that were killed.
+func slain() -> Array:
+	return units.filter(func(u): return u.foe and u.hp <= 0).map(func(u): return u.id)
+
+
+# On the war map and in the Labyrinth a companion on the ground bleeds: medicine gets
+# them up again (weak: a third of what it mends), and nothing else does. But after BLEED new rounds it is too late. The leader and the people
+# of the story never die this way, and nobody does in the prologue.
+const BLEED := 3
+const LIFTED := 3
+var mortal := false
+var gone: Array = []                    # who died just now (the battle takes them off this list)
+
+
+func bleeds(u: Dictionary) -> bool:
+	return mortal and u.who != null and not u.foe and not u.dead and not u.out and u.hp <= 0 and not _leads(u)
+
+
+func _bleed_out() -> void:
+	for u in units:
+		if bleeds(u):
+			u.bleed -= 1
+			if u.bleed <= 0:
+				u.dead = true
+				gone.append(u)
+
+
+# On the ground, but not beyond help. Nobody gets up again while the black knight stands there.
+func helpable() -> Array:
+	return [] if doomed else units.filter(func(u): return not u.foe and u.hp <= 0 and not u.dead)
+
+
+func dead() -> Array:
+	return units.filter(func(u): return u.dead)
+
+
+# Our own who are on the ground, or were until the others helped them up.
+var helped: Array = []
+func fallen() -> Array:
+	return helped if not helped.is_empty() else units.filter(func(u): return not u.foe and u.hp <= 0)
+
+
+func _leads(u: Dictionary) -> bool:
+	return u.who != null and u.who.is_leader
+
+
+# The next one to act. Starts a new round when everyone has had a turn.
+func next() -> Dictionary:
+	while true:
+		if order.is_empty():
+			round_no += 1
+			_bleed_out()
+			var roll := {}
+			for i in units.size():
+				roll[i] = units[i].spd + rng.randf() * 3.0
+			var idx: Array = range(units.size())
+			idx.sort_custom(func(a, b): return roll[a] > roll[b])
+			order = idx.map(func(i): return units[i])
+		var u: Dictionary = order.pop_front()
+		if u.hp > 0:
+			return u
+	return {}
+
+
+# What happens as someone's turn starts: poison bites, guards drop, breath comes back.
+# lose = true: they are stunned and do nothing.
+func start_turn(u: Dictionary) -> Dictionary:
+	var out := {"poison": 0, "lose": u.stun, "word": "stunned" if u.stun else ""}
+	if u.stun:                                  # a stunned arm lets the blade sink
+		u.raised = false
+	u.stun = false
+	u.defend = false
+	u.guard = false
+	u.counter = false
+	if u.poison_t > 0:
+		u.poison_t -= 1
+		out.poison = mini(u.hp, u.poison)
+		u.hp -= out.poison
+	if u.ward_t > 0:
+		u.ward_t -= 1
+		if u.ward_t == 0:
+			u.ward = 0
+	if u.bare_t > 0:
+		u.bare_t -= 1
+		if u.bare_t == 0:
+			u.bare = 0
+	if u.cls == "druid" and u.hp > 0:           # living bark
+		u.hp = mini(u.max_hp, u.hp + 2)
+	u.pool = mini(u.max_pool, u.pool + int(round(REST * u.rest * _breath(u))))
+	if u.hp > 0 and not u.foe and not out.lose:
+		_nerve(u, out)
+	return out
+
+
+# How well strength comes back when hungry or thirsty.
+func _breath(u: Dictionary) -> float:
+	return 1.0 if u.foe else party.need_mult("stamina_regen" if u.pool_name == "Stamina" else "mana_regen")
+
+
+# Weakness and strength wear off after their own turns.
+func end_turn(u: Dictionary) -> void:
+	u.weak_t = maxi(0, u.weak_t - 1)
+	u.edge_t = maxi(0, u.edge_t - 1)
+
+
+# Exhausted people may nod off; people at the end of their nerves panic, rage or find resolve.
+func _nerve(u: Dictionary, out: Dictionary) -> void:
+	if party.stage("tiredness") == 2 and rng.randf() < float(Cfg.NEED_EFFECTS.tiredness[2].lose_turn):
+		out.lose = true
+		out.word = "too tired"
+		return
+	if stress_stage(u) < 2 or rng.randf() >= Cfg.NERVE_CHANCE:
+		return
+	var roll := rng.randf()
+	if roll < 0.5:
+		out.lose = true
+		out.word = "panics"
+	elif roll < 0.85:
+		out.word = "rages"
+		out["rage"] = true
+		u.edge_t = maxi(u.edge_t, 1)
+	else:
+		out.word = "finds resolve"
+		u.mind = mini(u.max_mind, u.mind + int(u.max_mind * 0.4))
+		u.pool = u.max_pool
+
+
+func stress_stage(u: Dictionary) -> int:
+	return party.stress_stage(1.0 - float(u.mind) / maxf(1.0, u.max_mind))
+
+
+func _dread(u: Dictionary, amount: int) -> void:
+	var m := 1.0 if u.who == null else float(Cfg.RACES[u.who.race].mods.get("mind_loss", 1.0))
+	u.mind = maxi(0, u.mind - int(round(amount * m * party.need_mult("stress"))))
+
+
+######################################### Reach ##############################################
+
+# Everything someone knows, and the one picked now (u.use).
+func skills(u: Dictionary) -> Array:
+	return Skills.SKILLS.get(u.cls, [])
+
+
+func skill(u: Dictionary) -> Dictionary:
+	return {} if skills(u).is_empty() else skills(u)[u.use]
+
+
+# Thirst makes spells dearer.
+func cost(u: Dictionary, s: Dictionary) -> int:
+	return int(ceil(s.cost * (1.0 if u.pool_name == "Stamina" else party.need_mult("spell_cost"))))
+
+
+func can_skill(u: Dictionary) -> bool:
+	return not skill(u).is_empty() and u.pool >= cost(u, skill(u))
+
+
+# Who a command can be aimed at. Short weapons reach the back row only when the front is gone.
+func targets(u: Dictionary, command: String) -> Array:
+	var s := skill(u) if command == "skill" else {}
+	var kind: String = s.get("kind", "hit")
+	if s.get("self", false):
+		return [u]
+	if command == "item" and u.item == "medicine":
+		return living(u.foe) + ([] if u.foe else helpable())
+	if command == "item" or kind in ["heal", "ward", "edge"]:
+		return living(u.foe)
+	if command == "defend" or kind in ["guard", "healall", "wardall", "edgeall", "all", "calm"]:
+		return []
+	var list := living(not u.foe)
+	if not (u.reach or s.get("anyrow", false)):
+		var front := list.filter(func(x): return x.row == "front")
+		if not front.is_empty():
+			list = front
+	return list
+
+
+######################################### Acting #############################################
+
+func act(u: Dictionary, command: String, target = null) -> Array:
+	match command:
+		"defend":
+			u.defend = true
+			u.pool = mini(u.max_pool, u.pool + int(round(REST_DEFEND * u.rest)))
+			return []
+		"item":
+			var it: Dictionary = Skills.ITEMS[u.item]
+			party.supplies[u.item] = int(party.supplies[u.item]) - 1
+			if it.has("need"):
+				party.ease_need(it.need, it.eases)
+			if u.item == "medicine":
+				target.poison_t = 0
+			if it.has("pool"):
+				var v := mini(int(it.pool), target.max_pool - target.pool)
+				target.pool += v
+				return [{"on": target, "pool": v}]
+			return [_mend(target, int(it.heal))]
+		"skill":
+			var s := skill(u)
+			u.pool -= cost(u, s)
+			if not u.foe and s.kind in ["hit", "row", "all"]:
+				last_used = s
+			match s.kind:
+				"guard":
+					u.guard = true
+					u.counter = s.get("counter", false)
+					return []
+				"heal":
+					return [_mend(target, int(s.power) + u.will)]
+				"healall":
+					return living(u.foe).map(func(x): return _mend(x, int(s.power) + u.will / 2))
+				"edgeall":
+					for x in living(u.foe):
+						x.edge_t = 3 if not is_same(u, x) else 4
+						if s.has("calms"):
+							x.mind = mini(x.max_mind, x.mind + int(s.calms) + u.will / 2)
+					return living(u.foe).map(func(x): return {"on": x, "word": "strengthened"})
+				"wardall":
+					for x in living(u.foe):
+						x.ward = int(s.power) + u.will / 3       # grows with the one who casts it
+						x.ward_t = 3 if not is_same(u, x) else 4
+					return living(u.foe).map(func(x): return {"on": x, "ward": true})
+				"edge":
+					target.edge_t = 3 if not is_same(u, target) else 4
+					return [{"on": target, "word": "strengthened"}] + ([_mend(target, int(s.mends) + u.will)] if s.has("mends") else [])
+				"calm":
+					var eased: Array = []
+					for x in living(u.foe):
+						x.mind = mini(x.max_mind, x.mind + int(s.power) + u.will / 2)
+						eased.append({"on": x, "word": "calmer"})
+					return eased
+				"ward":
+					target.ward = int(s.power)
+					target.ward_t = 3
+					u.guard = u.guard or s.get("guards", false)
+					return [{"on": target, "ward": true}] + ([_mend(target, int(s.mends) + u.will)] if s.has("mends") else [])
+				"all":
+					return living(not u.foe).map(func(x): return _blow(u, x, s))
+				"row":
+					var row: String = target.row
+					return living(not u.foe).filter(func(x): return x.row == row).map(func(x): return _blow(u, x, s))
+			var out: Array = []
+			for i in int(s.get("hits", 1)):
+				if target.hp > 0:
+					out.append(_blow(u, target, s))
+			return out
+	if not u.foe:
+		last_used = {}
+	elif drums(u):
+		var others: Array = living(true).filter(func(x): return not is_same(x, u))
+		for x in others:
+			x.beat = mini(x.beat + 1, BEATS)
+		for x in living(false):
+			_dread(x, Cfg.MIND_LOSS.drum)
+		return others.map(func(x): return {"on": x, "word": "fiercer"})
+	elif winds_up(u):
+		u.raised = true
+		return [{"on": u, "word": "rears up" if Skills.FOES[u.id].has("rears") else "blade raised"}]
+	elif u.raised:
+		u.raised = false
+		return _strike(u, target, {"power": float(Skills.FOES[u.id].heavy)})
+	elif murmurs(u):
+		return living(false).map(func(x): return _blow(u, x, {"power": 0.45}))
+	return _strike(u, target)
+
+
+# A drummer beats its drum as long as there is somebody left to drive on.
+func drums(u: Dictionary) -> bool:
+	return u.foe and Skills.FOES[u.id].get("drums", false) and living(true).size() > 1
+
+
+# Does this one spend the turn raising its blade? The heavy blow comes on its next turn.
+func winds_up(u: Dictionary) -> bool:
+	return u.foe and Skills.FOES[u.id].has("heavy") and not u.raised
+
+
+func murmurs(u: Dictionary) -> bool:
+	return u.foe and Skills.FOES[u.id].get("murmurs", false) and round_no % MURMUR == 0
+
+
+# What a borrowed face does with what it has just seen: the same blow, weaker. {} = nothing seen.
+func borrowed(u: Dictionary) -> Dictionary:
+	if not u.foe or not Skills.FOES[u.id].get("borrows", false) or last_used.is_empty():
+		return {}
+	return {"name": last_used.name, "power": minf(float(last_used.get("power", 1.0)), 1.6) * BORROWED, "weak": float(last_used.get("weak", 0.0)) * 0.5, "stun": float(last_used.get("stun", 0.0)) * 0.5}
+
+
+# A plain attack. Someone standing guard takes it for the others, and a monk answers.
+func _strike(u: Dictionary, target: Dictionary, s := {}) -> Array:
+	for g in living(target.foe):
+		if g.guard:
+			target = g
+	var out := [_blow(u, target, borrowed(u) if s.is_empty() else s)]
+	if target.counter and target.hp > 0 and not u.reach:
+		var back := _blow(target, u, {"power": 0.7})
+		back["counter"] = true
+		out.append(back)
+	return out
+
+
+func _blow(u: Dictionary, x: Dictionary, s: Dictionary) -> Dictionary:
+	if not s.get("sure", false) and rng.randf() * 100.0 >= chance(u, x):
+		return {"on": x, "miss": true}
+	var crit: bool = rng.randf() * 100.0 < u.crit
+	var dmg := mini(x.hp, _damage(u, x, s, rng.randf_range(0.85, 1.15) * (1.5 if crit else 1.0)))
+	x.hp -= dmg
+	if doomed and (x.foe or round_no < 2):     # he never falls, and nobody falls before their first round is over
+		x.hp = maxi(x.hp, 1)
+	var out := {"on": x, "dmg": dmg, "crit": crit}
+	if u.foe and not x.foe:
+		if Skills.FOES[u.id].has("fear"):
+			_dread(x, int(Skills.FOES[u.id].fear))
+		if lit and not snuffed and Skills.FOES[u.id].get("snuffs", false):
+			snuffed = true
+			out["word"] = "the torch is out"
+		elif lit and not snuffed and Skills.FOES[u.id].has("gnaws"):
+			eaten += int(Skills.FOES[u.id].gnaws)
+			out["word"] = "eats the light"
+	if x.hp > 0:
+		if rng.randf() < float(s.get("stun", 0.0)) and not (doomed and x.foe and round_no > 5):      # nothing holds the black knight for long
+			x.stun = true
+			out["stun"] = true
+		if rng.randf() < float(s.get("weak", 0.0)):
+			x.weak_t = 2
+			out["word"] = "weakened"
+		if s.has("bare"):
+			x.bare = int(s.bare)
+			x.bare_t = 3
+			out["word"] = "armour broken"
+		if s.has("poison"):
+			x.poison = mini(x.poison + int(s.poison), int(s.poison) * 3)     # builds up, three times at most
+			x.poison_t = 3
+			out["poison"] = true
+		if not x.foe and x.who != null and not doomed and dmg >= x.max_hp * Cfg.HEAVY_HIT and rng.randf() < Cfg.INJURY_CHANCE:
+			_wound(x, out)
+	elif not x.foe:                             # seeing a friend fall
+		for y in living(false):
+			_dread(y, Cfg.MIND_LOSS.ally_down)
+	return out
+
+
+# Chance to hit in percent, and the harm of a middling blow: used by the blow and by the cards.
+func chance(u: Dictionary, x: Dictionary) -> float:
+	return clampf(u.acc * (IN_THE_DARK if snuffed and not u.foe else 1.0) - x.eva, 30.0, 97.0)
+
+
+func _damage(u: Dictionary, x: Dictionary, s: Dictionary, luck: float) -> int:
+	var v: float = u.atk * float(s.get("power", 1.0)) * luck
+	if u.weak_t > 0:
+		v *= WEAK
+	if u.edge_t > 0:
+		v *= EDGE
+	if u.beat > 0 and living(true).any(func(x): return Skills.FOES[x.id].get("drums", false)):
+		v *= 1.0 + BEAT * u.beat
+	if not s.get("pierce", false):
+		v -= x.def - x.bare if x.bare > 0 else maxf(0.0, x.def)      # broken armour: every blow finds the gap
+	v -= x.ward
+	if x.defend:
+		v *= DEFEND_SHIELD if x.shield else DEFEND
+	if x.guard:
+		v *= GUARD_TAKEN * (0.75 if x.shield else 1.0)
+	return maxi(1, int(round(v)))
+
+
+# {hit: percent, dmg: about how much} for the target cards.
+func preview(u: Dictionary, x: Dictionary, s: Dictionary) -> Dictionary:
+	return {"hit": 100 if s.get("sure", false) else int(chance(u, x)), "dmg": _damage(u, x, s, 1.0) * int(s.get("hits", 1))}
+
+
+# A heavy blow can leave a wound (GDD 4.2). It counts at once and is written back in finish().
+func _wound(x: Dictionary, out: Dictionary) -> void:
+	var places: Array = Cfg.INJURY_LOCS.filter(func(l): return not l in x.wounds and not x.who.injuries.has(l) and (l != "meridian" or x.who.race == "beastfolk"))
+	if places.is_empty() or not x.wounds.is_empty():       # one a fight is enough
+		return
+	var loc: String = places[rng.randi() % places.size()]
+	x.wounds.append(loc)
+	var e: Dictionary = Cfg.INJURY_EFFECTS[loc].untreated
+	for k in {"phys_dmg": "atk", "accuracy": "acc", "evasion": "eva", "speed": "spd"}:
+		if e.has(k):
+			var stat: String = {"phys_dmg": "atk", "accuracy": "acc", "evasion": "eva", "speed": "spd"}[k]
+			x[stat] *= float(e[k])
+	if e.has("max_hp"):
+		x.max_hp = int(x.max_hp * e.max_hp)
+		x.hp = mini(x.hp, x.max_hp)
+	if e.has("no_shield"):
+		x.shield = false
+	out["word"] = "%s wound" % Cfg.INJURY_NAMES[loc].to_lower()
+
+
+func _mend(x: Dictionary, amount: int) -> Dictionary:
+	var v := mini(amount if x.hp > 0 else maxi(1, amount / LIFTED), x.max_hp - x.hp)
+	x.hp += v
+	x.bleed = BLEED
+	x.out = false
+	return {"on": x, "heal": v}
+
+
+# What a demon does: strike someone it can reach, a little more often whoever is weakest.
+func choose_foe(u: Dictionary) -> Dictionary:
+	var list := targets(u, "attack")
+	if doomed:
+		u.atk += float(Skills.FOES[u.id].grows) * (4.0 if round_no > 7 else 1.0)     # a long duel ends quickly
+		return list.filter(func(x): return _leads(x))[0]
+	list.sort_custom(func(a, b): return a.hp < b.hp)
+	return list[0] if rng.randf() < 0.3 else list[rng.randi() % list.size()]
+
+
+# A sensible choice for a hero. Used by the tests to play whole battles.
+func choose_hero(u: Dictionary) -> Array:
+	var down := helpable()
+	down.sort_custom(func(a, b): return a.bleed < b.bleed)
+	if not down.is_empty():              # somebody is on the ground: that comes first
+		if int(party.supplies.medicine) > 0:
+			u.item = "medicine"
+			return ["item", down[0]]
+	var hurt := living(false).filter(func(x): return x.hp < x.max_hp * 0.5)
+	hurt.sort_custom(func(a, b): return a.hp < b.hp)
+	var best := {}
+	var most := 0.0
+	var all: Array = range(skills(u).size())
+	all.sort_custom(func(i, j): return skills(u)[i].kind == "heal" and skills(u)[j].kind != "heal")      # mending before hardening
+	for i in all:
+		u.use = i
+		var s := skill(u)
+		if not can_skill(u):
+			continue
+		if s.kind in ["heal", "ward"] and not hurt.is_empty():
+			if not s.get("self", false):
+				return ["skill", hurt[0]]
+			if u in hurt:
+				return ["skill", u]
+		if s.kind == "healall" and hurt.size() >= 2:
+			return ["skill", null]
+		if s.kind == "wardall" and living(true).size() > 1 and living(false).all(func(x): return x.ward_t == 0):
+			return ["skill", null]
+		if s.kind == "edgeall" and living(false).size() > 2 and living(false).all(func(x): return x.edge_t == 0):
+			return ["skill", null]
+		if s.kind == "guard" and u.hp > u.max_hp * 0.5 and not hurt.is_empty():
+			return ["skill", null]
+		if s.kind == "calm" and living(false).any(func(x): return stress_stage(x) == 2):
+			return ["skill", null]
+		if s.kind in ["hit", "row", "all"]:
+			for x in (living(true) if s.kind == "all" else targets(u, "skill")):
+				var v := 0.0
+				for y in living(true).filter(func(y): return s.kind == "all" or is_same(x, y) or (s.kind == "row" and y.row == x.row)):
+					var p := preview(u, y, s)
+					v += minf(p.dmg, y.hp) * p.hit
+				if v > most:
+					most = v
+					best = {"use": i, "on": null if s.kind == "all" else x}
+	u.use = 0
+	if not hurt.is_empty() and hurt[0].hp < hurt[0].max_hp * 0.3 and int(party.supplies.medicine) > 0:
+		u.item = "medicine"
+		return ["item", hurt[0]]
+	if not best.is_empty():
+		u.use = best.use
+		return ["skill", best.on]
+	var list := targets(u, "attack")
+	list.sort_custom(func(a, b): return a.hp < b.hp)
+	return ["attack", list[0]]
+
+
+######################################### After ##############################################
+
+# Write what is left back to the people. Whoever went down gets up again with 1 health, but only
+# when the whole fight is over: with more = true another wave follows, and they stay down (0).
+var cheer: int = Cfg.MIND_GAIN.victory         # how much a won fight calms (less on the war map)
+func finish(more := false) -> void:
+	for u in units:
+		if u.who == null:
+			continue
+		if u.dead:
+			u.who.die()
+			continue
+		for loc in u.wounds:
+			u.who.injure(loc)
+		u.who.hp = clampi(u.hp, 0 if more else 1, u.who.max_hp())
+		u.who.mind = u.mind
+		u.who.gain_mind(cheer)
+		if u.who.magic_pool() != "":
+			u.who.magic = u.pool
+		else:
+			u.who.stamina = u.pool

@@ -6,15 +6,40 @@ extends RefCounted
 
 const UI_DIR := "res://assets/sprites/ui/"
 const TITLE_FONT := preload("res://assets/fonts/demonwar_gothic.ttf")
+const BODY_FONT := preload("res://assets/fonts/grenze.ttf")      # Grenze, free under the OFL (grenze_OFL.txt)
+const GROW := 2                 # Grenze is small for its size: added to every size asked for
+
+# The font of everything but titles: medium weight, figures of one height, clear gaps between
+# words. Letters may stand on a quarter of a pixel, or their spacing goes uneven at this size.
+static var _body: FontVariation
+
+static func body() -> FontVariation:
+	if _body == null:
+		var f: FontFile = BODY_FONT
+		f.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
+		f.hinting = TextServer.HINTING_NONE
+		f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_ONE_QUARTER
+		_body = FontVariation.new()
+		_body.base_font = f
+		_body.variation_opentype = {"wght": 500}
+		_body.opentype_features = {"lnum": 1}
+		_body.set_spacing(TextServer.SPACING_SPACE, 1)
+	return _body
+
 
 ########################################### Colours ############################################
 const PARCHMENT := Color(0.86, 0.78, 0.64)     # body text
-const GOLD := Color(0.93, 0.78, 0.52)          # titles, selected rows, numbers
+const GOLD := Color(0.88, 0.74, 0.5)           # titles, selected rows, numbers
 const DIM := Color(0.6, 0.55, 0.48)            # footers, hints, disabled
-const BRONZE := Color(0.59, 0.42, 0.27)
+const BRONZE := Color(0.5, 0.37, 0.26)
+const EDGE := Color(0.29, 0.225, 0.175)        # frames: seen, but behind everything else
+const TRAY := Color(0.05, 0.04, 0.04)          # the dark the bottom panels lie on
 const HP_COL := Color(0.62, 0.13, 0.11)
 const MANA_COL := Color(0.18, 0.32, 0.58)
 const STAM_COL := Color(0.3, 0.5, 0.22)
+const FAITH_COL := Color(0.78, 0.58, 0.2)       # candle gold
+const QI_COL := Color(0.17, 0.47, 0.42)         # deep jade, as quiet as the others
+const POOLS := {"Stamina": STAM_COL, "Mana": MANA_COL, "Faith": FAITH_COL, "Qi": QI_COL}      # what a class draws on -> its bar
 const BAR_BACK := Color(0.07, 0.06, 0.06, 0.95)
 
 
@@ -65,10 +90,14 @@ static func label(text: String, size: int, col: Color, title: bool = false) -> L
 	l.text = text
 	if title:
 		l.add_theme_font_override("font", TITLE_FONT)
-	l.add_theme_font_size_override("font_size", size)
+	else:
+		l.add_theme_font_override("font", body())
+	l.add_theme_font_size_override("font_size", size if title else size + GROW)
 	l.add_theme_color_override("font_color", col)
 	l.add_theme_constant_override("outline_size", 3)
 	l.add_theme_color_override("font_outline_color", Color(0.03, 0.02, 0.02, 0.95))
+	if not title:                   # the font leaves a lot of air between lines
+		l.add_theme_constant_override("line_spacing", -3)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
 
@@ -89,3 +118,97 @@ static func divider(width: float) -> TextureRect:
 	t.custom_minimum_size = Vector2(width, 5)
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return t
+
+
+####################################### Small Pictures #########################################
+const STRESS_COL := Color(0.62, 0.3, 0.2)
+const GOOD_COL := Color(0.62, 0.8, 0.42)
+const BAD_COL := Color(0.9, 0.36, 0.28)
+
+# Kept here once loaded: a picture nobody holds on to is gone before it is drawn.
+static var _icons := {}
+
+static func icon(name: String, small := false) -> Texture2D:
+	var k := name + ("_s" if small else "")
+	if not _icons.has(k):
+		_icons[k] = load(UI_DIR + "icons/%s.png" % k)
+	return _icons[k]
+
+
+# Head and shoulders of whoever `file` shows (cut by Race Sprites/_tier1_tools/portraits.py), or null.
+static var _faces := {}
+
+static func portrait(file: String) -> Texture2D:
+	if not _faces.has(file):
+		var p := "res://assets/sprites/characters/portraits/" + file.get_file()
+		_faces[file] = load(p) if file != "" and ResourceLoader.exists(p) else null
+	return _faces[file]
+
+
+######################################## Drawing By Hand #######################################
+# For everything that draws itself in _draw(): one dark panel, one bar, one line of text.
+
+static func draw_panel(on: CanvasItem, r: Rect2, edge := EDGE, fill := Color(0.075, 0.062, 0.06, 0.96)) -> void:
+	on.draw_rect(r.grow(1), Color(0.02, 0.015, 0.015, 0.95))
+	on.draw_rect(r, edge)
+	on.draw_rect(r.grow(-1), fill)
+	on.draw_rect(Rect2(r.position + Vector2(1, 1), Vector2(r.size.x - 2, 1)), Color(1, 0.9, 0.75, 0.07))
+
+
+# The bottom of the screen: no frame, the picture just sinks into the dark. y = where it is fully dark.
+static func draw_tray(on: CanvasItem, y: float, x0 := 0.0, x1 := 640.0) -> void:
+	shade(on, Rect2(x0, y - 12.0, x1 - x0, 12.0), 0.0, 1.0)
+	on.draw_rect(Rect2(x0, y, x1 - x0, 400.0), TRAY)
+
+
+# A soft shadow from alpha a (top) to alpha b (bottom).
+static func shade(on: CanvasItem, r: Rect2, a: float, b: float) -> void:
+	var top := Color(TRAY, a)
+	var low := Color(TRAY, b)
+	on.draw_polygon(PackedVector2Array([r.position, r.position + Vector2(r.size.x, 0), r.end, r.position + Vector2(0, r.size.y)]), PackedColorArray([top, top, low, low]))
+
+
+static func draw_bar(on: CanvasItem, at: Vector2, size: Vector2, part: float, col: Color) -> void:
+	on.draw_rect(Rect2(at - Vector2.ONE, size + Vector2(2, 2)), Color(0.02, 0.015, 0.015))
+	on.draw_rect(Rect2(at, size), Color(0.16, 0.13, 0.12))
+	var w := roundf(size.x * clampf(part, 0.0, 1.0))
+	if part > 0.0:
+		w = maxf(1.0, w)
+	on.draw_rect(Rect2(at, Vector2(w, size.y)), col)
+	if size.y >= 4.0:
+		on.draw_rect(Rect2(at, Vector2(w, 1)), col.lightened(0.25))
+	if size.y >= 3.0 and col == FAITH_COL:
+		for x in range(5, int(w), 6):   # strung like prayer beads
+			on.draw_rect(Rect2(at + Vector2(x, 0), Vector2(1, size.y)), col.darkened(0.45))
+
+
+# The colour of a class's power, by its name (Stamina, Mana, Faith, Qi).
+static func pool_col(pool_name: String) -> Color:
+	return POOLS.get(pool_name, MANA_COL)
+
+
+# y = the baseline. align: 0 left, 1 centre, 2 right (needs w).
+static func draw_text(on: CanvasItem, text: String, at: Vector2, size: int, col: Color, w := -1.0, align := 0) -> void:
+	var f := body()
+	size += GROW
+	on.draw_string_outline(f, at, text, align as HorizontalAlignment, w, size, 3, Color(0.03, 0.02, 0.02, 0.9))
+	on.draw_string(f, at, text, align as HorizontalAlignment, w, size, col)
+
+
+static func text_w(text: String, size: int) -> float:
+	return body().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size + GROW).x
+
+
+# Words broken into lines that fit.
+static func wrap(text: String, size: int, w: float) -> Array:
+	var out: Array = []
+	var line := ""
+	for word in text.split(" "):
+		var longer := word if line == "" else line + " " + word
+		if line != "" and text_w(longer, size) > w:
+			out.append(line)
+			line = word
+		else:
+			line = longer
+	out.append(line)
+	return out

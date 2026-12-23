@@ -1,27 +1,34 @@
 extends Node2D
-# The company screen: the party standing in its two rows on the shared stage, the chosen
-# member's sheet, and what the company carries. It is the first still scene of the new game,
-# laid out the way the turn-based battle will be (GDD 4.1): travelling right, the party
-# stands on the left facing right, back row behind (further left), front row nearer the enemy.
+# The company screen: the party alone in the dark, as in the black scene after the first death.
+# The chosen one stands in the light with their sheet beside them. Back row on the left, front
+# row on the right, nearer the enemy.
 #
 #   Left / Right (or click someone)  choose a member
 #   R                                move them to the other row
-#   Enter                            set out (the war map is the next phase)
+#   G                                equipment
+#   Enter                            back to the street
+#   L                                look at every place of the act
 # Every change is saved at once.
 
 signal set_out
+signal look                         # a tour of every painted place
 
 const Cfg = preload("res://scripts/core/cfg.gd")
+const Gear = preload("res://scripts/data/gear.gd")
+const GearS = preload("res://scripts/ui/gear_screen.gd")
 const UI = preload("res://scripts/ui/ui_theme.gd")
 
-const SLOT := 46.0              # px between people in a row
-const ROW_GAP := 22.0           # extra space between the back row and the front row
-const FRONT_X := -40.0          # world x of the front row's foremost slot (camera at x 0)
-const FEET_Y := 0.0
+const VoidS = preload("res://scripts/battle/battle_scene.gd")
+
+const SLOT := 78.0              # px between people in a row
+const ROW_GAP := 26.0           # extra space between the back row and the front row
+const DIMMED := 0.42            # brightness of everybody but the chosen one
 
 var company
 var sel := 0
-var figures: Array = []         # [{c, sprite, label}] in party order
+var figures: Array = []         # [{c, f, label}] in party order
+var dark                        # the black stage they stand on
+var pool: Sprite2D              # the light under the chosen one
 var marker: Polygon2D
 var ui: CanvasLayer
 var details: Control
@@ -38,13 +45,37 @@ func setup(company_) -> void:
 	marker.polygon = PackedVector2Array([Vector2(-4, 0), Vector2(4, 0), Vector2(0, 5)])
 	marker.color = UI.GOLD
 	marker.z_index = 5
-	add_child(marker)
+	dark = VoidS.new()
+	add_child(dark)
+	dark.setup("void", [], [])
+	dark.hint.visible = false
+	dark.set_process_unhandled_input(false)      # its keys are for the look test
+	_make_pool()
+	dark.ground.add_child(marker)
 	ui = CanvasLayer.new()
-	ui.layer = 2
+	ui.layer = 3
 	add_child(ui)
 	_build_ui()
 	_place()
 	_refresh()
+
+
+# A soft round light on the ground.
+func _make_pool() -> void:
+	var g := Gradient.new()
+	g.colors = PackedColorArray([Color(0.84, 0.72, 0.48, 0.34), Color(0.84, 0.72, 0.48, 0.0)])
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = 64
+	gt.height = 64
+	pool = Sprite2D.new()
+	pool.texture = gt
+	pool.scale = Vector2(1.9, 0.42)
+	dark.ground.add_child(pool)
+	dark.ground.move_child(pool, 1)      # over the ground picture, under everybody
 
 
 func _build_ui() -> void:
@@ -69,52 +100,48 @@ func _build_ui() -> void:
 	details.position = Vector2(406, 20)
 	details.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(details)
-	var foot := UI.label("Left / Right  choose      R  change row      Enter  set out", 8, UI.DIM)
-	foot.position = Vector2(0, 344)
+	var foot := UI.label("Left / Right  choose      R  change row      G  equipment      Enter  back to the city      L  places", 8, UI.DIM)
+	foot.position = Vector2(0, 347)
 	foot.size = Vector2(640, 12)
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ui.add_child(foot)
 
 
-# One sprite per member, lined up back row first (left) then front row (right).
+# One figure per member, back row first (left), then the front row (right), centred.
 func _place() -> void:
 	for f in figures:
-		f.sprite.queue_free()
+		f.f.shadow.queue_free()
+		f.f.queue_free()
 		f.label.queue_free()
 	figures.clear()
 	var p = company.party
 	var front: Array = p.in_row("front", false)
 	var back: Array = p.in_row("back", false)
-	# Front row: its first member stands foremost (rightmost).
-	var x := FRONT_X
+	var n := front.size() + back.size()
+	var wide := (n - 1) * SLOT + (ROW_GAP if not front.is_empty() and not back.is_empty() else 0.0)
+	var x := (VoidS.VIEW.x + wide) / 2.0      # the front row's first member stands foremost (rightmost)
 	for c in front:
-		_figure(c, x)
+		_figure(c, x, false)
 		x -= SLOT
 	if not front.is_empty():
 		x -= ROW_GAP
 	for c in back:
-		_figure(c, x)
+		_figure(c, x, true)
 		x -= SLOT
 	# Selection follows party order.
 	figures.sort_custom(func(a, b): return p.members.find(a.c) < p.members.find(b.c))
 
 
-func _figure(c, x: float) -> void:
-	var a: Dictionary = Cfg.anim_def(c.sheet())
-	var s := Sprite2D.new()
-	s.texture = load(a.file)
-	s.hframes = int(a.cols)
-	s.vframes = int(a.rows)
-	s.centered = false
-	s.offset = Vector2(-Cfg.ANIM_CELL / 2.0, -Cfg.ANIM_FEET - 1)
-	s.position = Vector2(x, FEET_Y)
-	add_child(s)
-	var l := UI.label(c.name.split(" ")[-1] if c.name.length() > 9 else c.name, 8, UI.PARCHMENT)
-	l.size = Vector2(60, 10)
-	l.position = Vector2(x - 30, FEET_Y + 4)
+func _figure(c, x: float, back: bool) -> void:
+	var f = dark._fighter(Cfg.anim_def(c.sheet()).file, false, false, x, dark.ground.get_child(3), dark.ground.get_child(2))
+	f.place(f.position - Vector2(0, 22.0 if back else 16.0))
+	var l := UI.label((c.name.split(" ")[-1] if c.name.length() > 9 else c.name) + "\n" + ("back" if back else "front"), 8, UI.PARCHMENT)
+	l.size = Vector2(70, 22)
+	l.position = Vector2(f.position.x - 35, Cfg.BATTLE_FRONT_Y - 14)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_child(l)
-	figures.append({"c": c, "sprite": s, "label": l, "height": int(a.height)})
+	l.add_theme_constant_override("line_spacing", -2)
+	dark.ground.add_child(l)
+	figures.append({"c": c, "f": f, "label": l})
 
 
 ######################################## Refresh #############################################
@@ -125,7 +152,11 @@ func _refresh() -> void:
 	for i in figures.size():
 		figures[i].label.add_theme_color_override("font_color", UI.GOLD if i == sel else UI.PARCHMENT)
 	var f: Dictionary = figures[sel]
-	marker.position = f.sprite.position + Vector2(0, -float(f.height) - 8.0)
+	marker.position = f.f.position
+	pool.position = f.f.position + Vector2(0, -1)
+	for i in figures.size():
+		var alive: bool = figures[i].c.alive()
+		figures[i].f.mat.set_shader_parameter("brightness", (0.95 if i == sel else DIMMED) if alive else 0.18)     # still pictures cannot fall, so the dead go dark
 	# Company status
 	var needs: Array = []
 	for n in Cfg.NEED_ORDER:
@@ -147,7 +178,7 @@ func _details(c) -> void:
 	var name_l := UI.label(c.name, 12, UI.GOLD, true)
 	details.add_child(name_l)
 	y += 18
-	var who := "%s %s  -  %s" % [c.race_name(), c.class_title(), Cfg.TIER_NAMES[c.tier]]
+	var who := "%s %s  -  Level %d" % [c.race_name(), c.class_title(), c.level]
 	_text(who, Vector2(0, y), UI.PARCHMENT)
 	y += 11
 	var role: String = "Leader" if c.is_leader else c.origin
@@ -158,23 +189,24 @@ func _details(c) -> void:
 	_bar("Stamina", c.stamina, c.max_stamina(), UI.STAM_COL, y)
 	y += 12
 	if c.magic_pool() != "":
-		var col: Color = {"mana": UI.MANA_COL, "faith": Color(0.7, 0.6, 0.3), "qi": Color(0.35, 0.55, 0.55)}[c.magic_pool()]
-		_bar(c.magic_name(), c.magic, c.max_magic(), col, y)
+		_bar(c.magic_name(), c.magic, c.max_magic(), UI.pool_col(c.magic_name()), y)
 		y += 12
 	_bar("Mind", c.mind, c.max_mind(), Color(0.5, 0.38, 0.6), y)
 	y += 16
 	for i in Cfg.ATTRS.size():
 		var k: String = Cfg.ATTRS[i]
-		_text("%s  %d" % [Cfg.ATTR_NAMES[k], int(c.attrs[k])], Vector2((i % 3) * 72, y + (i / 3) * 11), UI.PARCHMENT)
+		_text("%s  %d" % [Cfg.ATTR_NAMES[k], c.attr(k)], Vector2((i % 3) * 72, y + (i / 3) * 11), UI.PARCHMENT)
 	y += 28
 	var inj: Array = []
 	for loc in c.injuries:
 		inj.append("%s (%s)" % [Cfg.INJURY_NAMES[loc], c.injuries[loc]])
 	_text("Injuries:  " + (", ".join(inj) if not inj.is_empty() else "none"), Vector2(0, y), UI.PARCHMENT)
 	y += 13
-	var g := _text("Gear:  " + str(c.kit_def().gear), Vector2(0, y), UI.DIM)
-	g.size = Vector2(212, 24)
+	var on: Array = Gear.SLOTS.filter(func(s): return s in ["weapon", "armour"] or c.gear[s] != "").map(func(s): return Gear.worn_name(c, s))
+	var g := _text("Wears (G):  " + ", ".join(on), Vector2(0, y), UI.DIM)
 	g.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	g.custom_minimum_size.x = 212
+	g.size = Vector2(212, 24)
 	side.size.y = y + 46.0
 
 
@@ -187,31 +219,18 @@ func _text(t: String, pos: Vector2, col: Color) -> Label:
 
 func _bar(what: String, v: int, mx: int, col: Color, y: float) -> void:
 	_text(what, Vector2(0, y - 2), UI.PARCHMENT)
-	var back := ColorRect.new()
-	back.color = UI.BAR_BACK
-	back.position = Vector2(56, y + 1)
-	back.size = Vector2(110, 6)
-	details.add_child(back)
-	var fill := ColorRect.new()
-	fill.color = col
-	fill.position = back.position + Vector2(1, 1)
-	fill.size = Vector2(108.0 * clampf(float(v) / maxf(1.0, mx), 0.0, 1.0), 4)
-	details.add_child(fill)
+	var bar := Control.new()
+	bar.position = Vector2(57, y + 2)
+	bar.draw.connect(func(): UI.draw_bar(bar, Vector2.ZERO, Vector2(108, 4), float(v) / maxf(1.0, mx), col))
+	details.add_child(bar)
 	_text("%d / %d" % [v, mx], Vector2(172, y - 2), UI.DIM)
 
 
-###################################### Idle Animation ########################################
+########################################## Marker ############################################
 
 func _process(dt: float) -> void:
 	_t += dt
-	for f in figures:
-		var a: Dictionary = Cfg.anim_def(f.c.sheet())
-		var s: Sprite2D = f.sprite
-		if f.c.alive():
-			s.frame = int(a.idle[0]) * int(a.cols) + int(_t / float(a.idle[2])) % int(a.idle[1])
-		else:
-			s.frame = int(a.death[0]) * int(a.cols) + int(a.death[1]) - 1
-	marker.position.y = figures[sel].sprite.position.y - float(figures[sel].height) - 12.0 + (1.0 if fmod(_t, 1.0) < 0.5 else 0.0)
+	marker.position.y = figures[sel].f.position.y - figures[sel].f.height - 12.0 + (1.0 if fmod(_t, 1.0) < 0.5 else 0.0)
 
 
 ########################################## Input #############################################
@@ -220,10 +239,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if get_tree().paused:
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var m := get_global_mouse_position()
 		for i in figures.size():
-			var sp: Vector2 = figures[i].sprite.position
-			if Rect2(sp + Vector2(-18, -float(figures[i].height)), Vector2(36, float(figures[i].height) + 14)).has_point(m):
+			var at: Vector2 = figures[i].f.get_global_transform().origin
+			var h: float = figures[i].f.height
+			if Rect2(at + Vector2(-30, -h), Vector2(60, h + 24)).has_point(event.position):
 				sel = i
 				_refresh()
 				get_viewport().set_input_as_handled()
@@ -239,6 +258,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			swap_row()
 		KEY_ENTER, KEY_KP_ENTER:
 			set_out.emit()
+		KEY_G:
+			var g = GearS.new()
+			add_child(g)
+			g.who = sel
+			g.open(company)
+			g.closed.connect(_refresh)
+		KEY_L:
+			look.emit()
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -246,11 +273,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # Left / Right move the marker by where people stand on screen, not party order.
 func _select_dir(d: int) -> void:
-	var cur: float = figures[sel].sprite.position.x
+	var cur: float = figures[sel].f.position.x
 	var best := -1
 	var best_dx := INF
 	for i in figures.size():
-		var dx: float = (figures[i].sprite.position.x - cur) * d
+		var dx: float = (figures[i].f.position.x - cur) * d
 		if dx > 0.0 and dx < best_dx:
 			best_dx = dx
 			best = i

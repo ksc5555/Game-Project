@@ -1,7 +1,7 @@
 extends RefCounted
 # The people on a run and what they carry (GDD 3.1, 5.1, 7.4, 10.2 PartyState).
-#   members  up to Cfg.PARTY_MAX (leader + 5), each standing in the front or back row
-#   reserve  up to Cfg.RESERVE_MAX waiting at the tavern
+#   members  up to Cfg.PARTY_MAX (leader + 4), each standing in the front or back row
+#   reserve  up to Cfg.RESERVE_MAX waiting at the guild, with their level and their things
 #   supplies rations, medicine, camp kits, torches
 #   needs    hunger, thirst, tiredness for the whole party, as points (stages from Cfg.NEEDS)
 #
@@ -14,7 +14,7 @@ const CharS = preload("res://scripts/data/character_data.gd")
 
 var members: Array = []      # CharacterData, in party order
 var rows := {}               # member id -> "front" | "back"
-var reserve: Array = []      # CharacterData waiting at the tavern
+var reserve: Array = []      # CharacterData waiting at the guild
 var supplies := {}
 var needs := {}              # need -> points (float)
 
@@ -40,8 +40,7 @@ func add(c) -> bool:
 	return true
 
 
-# To the tavern reserve. Returns false if both reserve slots are taken (the GDD makes the
-# player dismiss someone for good first).
+# To wait at the guild. False if there is no place left.
 func to_reserve(c) -> bool:
 	if reserve.size() >= Cfg.RESERVE_MAX or c.is_leader:
 		return false
@@ -105,6 +104,10 @@ func in_row(row: String, living_only := true) -> Array:
 
 func living() -> Array:
 	return members.filter(func(c): return c.alive())
+
+
+func the_dead() -> Array:
+	return members.filter(func(c): return c.state == "dead")
 
 
 func wiped() -> bool:
@@ -172,6 +175,59 @@ func road() -> Array:
 	return notes
 
 
+# One screen of a road walked for the first time ("forest" or "trek"). Nobody eats by
+# themselves here: the player opens the pack.
+func walked(road_kind: String) -> Array:
+	var notes: Array = []
+	var before := _stages()
+	_raise(Cfg.WALK_NEEDS[road_kind])
+	_stage2_drain(notes)
+	_report_stages(before, notes)
+	return notes
+
+
+# A meal for everyone: one ration each. With too few, nobody eats.
+func eat() -> bool:
+	if int(supplies.rations) < ration_cost() or float(needs.hunger) <= 0.0:
+		return false
+	supplies.rations = int(supplies.rations) - ration_cost()
+	_raise({"hunger": -Cfg.MEAL_EASES})
+	return true
+
+
+# One waterskin passed round.
+func drink() -> bool:
+	if int(supplies.water) <= 0 or float(needs.thirst) <= 0.0:
+		return false
+	supplies.water = int(supplies.water) - 1
+	_raise({"thirst": -Cfg.DRINK_EASES})
+	return true
+
+
+func ease_need(need: String, amount: float) -> void:
+	_raise({need: -amount})
+
+
+# 0..1, how much is gone of someone's Mind; and of whoever is worst off.
+static func stress_of(c) -> float:
+	return 1.0 - float(c.mind) / maxf(1.0, c.max_mind())
+
+
+func stress() -> float:
+	var v := 0.0
+	for c in living():
+		v = maxf(v, stress_of(c))
+	return v
+
+
+static func stress_stage(v: float) -> int:
+	return 2 if v >= Cfg.STRESS_AT[1] else (1 if v >= Cfg.STRESS_AT[0] else 0)
+
+
+func wounded() -> Array:
+	return living().filter(func(c): return c.injuries.values().has("untreated"))
+
+
 # After a battle: thirst and tiredness rise.
 func battle_done() -> Array:
 	var notes: Array = []
@@ -181,30 +237,18 @@ func battle_done() -> Array:
 	return notes
 
 
-# Camping (GDD 5.4): uses a camp kit and a ration each; meets basic needs and eases stress.
-# It does not mend injuries. Returns false (and changes nothing) without a camp kit.
-func camp() -> bool:
-	if int(supplies.camp_kits) <= 0:
-		return false
-	supplies.camp_kits = int(supplies.camp_kits) - 1
-	var cost := ration_cost()
-	var eaten := mini(cost, int(supplies.rations))
-	supplies.rations = int(supplies.rations) - eaten
-	needs.tiredness = 0.0
-	if eaten == cost:
-		needs.hunger = 0.0
-		needs.thirst = 0.0
-	for c in living():
-		c.gain_mind(Cfg.MIND_GAIN.camp)
-	return true
-
-
 # A hub: everyone fed, watered and rested (supplies are bought, not used, there).
 func rest_at_hub() -> void:
 	for n in Cfg.NEED_ORDER:
 		needs[n] = 0.0
 	for c in living():
 		c.restore()
+
+
+# Back inside the walls: soup and water at the gate, but no bed (that is the tavern's).
+func rest_from_road() -> void:
+	needs.hunger = 0.0
+	needs.thirst = 0.0
 
 
 # Field treatment: one medicine per wounded person, until it runs out.

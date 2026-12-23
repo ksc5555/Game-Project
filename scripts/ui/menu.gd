@@ -50,7 +50,8 @@ func _ready() -> void:
 
 func _label(box: Control, size: int, col: Color) -> Label:
 	var l := Label.new()
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_override("font", UI.body())
+	l.add_theme_font_size_override("font_size", size + (0 if size > 12 else UI.GROW))      # the title has its own font
 	l.add_theme_color_override("font_color", col)
 	l.add_theme_constant_override("outline_size", 3)
 	l.add_theme_color_override("font_outline_color", Color(0.03, 0.02, 0.02, 0.95))

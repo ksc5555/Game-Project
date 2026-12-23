@@ -3,25 +3,45 @@ extends Node2D
 # camera, the colour grade, the choice menu) and runs the flow between screens:
 #
 #   saved company?  ->  Continue / New company
-#   New company     ->  character creation  ->  choose founding companions  ->  company screen
-#   Continue        ->  company screen
+#   New company     ->  character creation  ->  the village (meet people, ask companions)
+#                       ->  the forest (two fights, the portal)
+#                       ->  the warning  ->  the raid (three waves, the black knight)
+#                       ->  the black scene  ->  the same morning again, the escape
+#                       ->  the road to the capital  ->  the streets of the Grand City
+#   Continue        ->  where the prologue was left, or the company screen
 #
 # Game rules live in scripts/data (characters, party, company save); tuning in cfg.gd.
-# The turn-based battle and the war map (GDD Rev 25, 10.4 steps 2 and 3) plug in here next.
+#   City gate       ->  the war map of Act 1 (scripts/data/missions.gd), and back
 
 const Cfg = preload("res://scripts/core/cfg.gd")
 const CompanyS = preload("res://scripts/data/company.gd")
-const BackdropS = preload("res://scripts/world/backdrop.gd")
-const GroundS = preload("res://scripts/world/ground.gd")
 const MenuS = preload("res://scripts/ui/menu.gd")
 const CreateS = preload("res://scripts/ui/create.gd")
 const RosterS = preload("res://scripts/ui/roster.gd")
+const VillageS = preload("res://scripts/world/village_scene.gd")
+const ForestS = preload("res://scripts/world/forest_scene.gd")
+const TrekS = preload("res://scripts/world/trek_scene.gd")
+const RestS = preload("res://scripts/world/rest_scene.gd")
+const PassageS = preload("res://scripts/ui/passage.gd")
+const CityS = preload("res://scripts/world/city_scene.gd")
+const MapS = preload("res://scripts/world/map_scene.gd")
+const Missions = preload("res://scripts/data/missions.gd")
+const Meetings = preload("res://scripts/data/meetings.gd")
+const LabyS = preload("res://scripts/world/labyrinth_scene.gd")
+const Laby = preload("res://scripts/data/labyrinth.gd")
+const StoryS = preload("res://scripts/world/story_scene.gd")
+const FightS = preload("res://scripts/battle/battle.gd")
+const Camp = preload("res://scripts/data/camp.gd")
+const Skills = preload("res://scripts/data/skills.gd")
+const Prologue = preload("res://scripts/data/prologue.gd")
+const BattleS = preload("res://scripts/battle/battle_scene.gd")
 
 const CAM_POS := Vector2(0, -112)   # ground (y 0) sits 68 px above the bottom of the screen
 
 # Read by the backdrop's sky (late afternoon until the prologue sets its own times).
 var is_day := true
 var phase_t := 34.0
+var _halving := false
 
 var company
 var cam: Camera2D
@@ -33,13 +53,10 @@ var screen: Node                    # the screen currently shown on the stage
 
 func _ready() -> void:
 	randomize()
-	# Crisp pixel text everywhere (no smoothing on the fallback font).
-	var ff = ThemeDB.fallback_font
-	if ff is FontFile:
-		ff.antialiasing = TextServer.FONT_ANTIALIASING_NONE
-		ff.hinting = TextServer.HINTING_NORMAL
-		ff.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+	ThemeDB.fallback_font = preload("res://scripts/ui/ui_theme.gd").body()
 	_stage()
+	get_viewport().size_changed.connect(_lighter)
+	_lighter()
 	menu = MenuS.new()
 	add_child(menu)
 	if OS.has_environment("DW_AUTOTEST"):
@@ -54,51 +71,59 @@ func _stage() -> void:
 	cam.position = CAM_POS
 	add_child(cam)
 	cam.make_current()
-	# Sky and landscape on their own layer behind the world.
-	var sky_layer := CanvasLayer.new()
-	sky_layer.layer = -10
-	sky_layer.follow_viewport_enabled = true
-	add_child(sky_layer)
-	var bg = BackdropS.new()
-	bg.main = self
-	bg.cam = cam
-	sky_layer.add_child(bg)
-	var ground = GroundS.new()
-	ground.cam = cam
-	add_child(ground)
-	# Whole-screen colour grade (dark fantasy look), between the world and the UI.
-	var grade_layer := CanvasLayer.new()
-	grade_layer.layer = 1
-	add_child(grade_layer)
-	var grade := ColorRect.new()
-	grade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	grade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var gm := ShaderMaterial.new()
-	gm.shader = preload("res://assets/shaders/grade.gdshader")
-	gm.set_shader_parameter("saturation", Cfg.GRADE_SATURATION)
-	gm.set_shader_parameter("contrast", Cfg.GRADE_CONTRAST)
-	gm.set_shader_parameter("brightness", Cfg.GRADE_BRIGHTNESS)
-	gm.set_shader_parameter("tint", Cfg.GRADE_TINT)
-	grade.material = gm
-	grade_layer.add_child(grade)
+	# Behind the title and between screens it is black. (The old painted sky and its colour filter are retired.)
+	RenderingServer.set_default_clear_color(Color.BLACK)
 
 
-func _show(n: Node) -> void:
-	if screen != null:
-		screen.queue_free()
+# On very sharp screens (Retina, 4K in full screen) one picture pixel covers 4 or 6 screen pixels each way.
+# Drawing that many is what made the game stutter, so we draw at 2 or 3 and let the screen double it.
+func _lighter() -> void:
+	if _halving:                    # changing the letters' sharpness reports a new size again
+		return
+	_halving = true
+	var win := get_window()
+	var k := int(win.get_final_transform().get_scale().x)
+	var half := k >= 4 and k % 2 == 0
+	var letters := k / 2.0 if half else 0.0
+	if win.oversampling_override != letters:
+		win.oversampling_override = letters
+	if half:
+		var rid := win.get_viewport_rid()
+		var full: Vector2i = win.size
+		RenderingServer.viewport_set_size(rid, full.x / 2, full.y / 2)
+		RenderingServer.viewport_set_global_canvas_transform(rid, Transform2D(0.0, Vector2.ONE * k / 2.0, 0.0, Vector2.ZERO))
+		RenderingServer.viewport_attach_to_screen(rid, Rect2(Vector2.ZERO, full), win.get_window_id())
+	_halving = false
+
+
+# dir: 1 / -1 = the new screen slides in from the right / left, 0 = a plain change.
+func _show(n: Node, dir := 0) -> void:
+	var old = screen
 	screen = n
 	add_child(n)
+	if old == null:
+		return
+	if dir != 0:
+		n.quiet = true
+		PassageS.slide(self, old, n, dir)
+	else:
+		old.queue_free()
+
+
+# Walking from one screen straight into the next (side = where the leader comes in).
+func _along(n: Node, side: int) -> void:
+	_show(n, -side if screen != null and screen.get("walking_on") == true else 0)
 
 
 ########################################## Flow ##############################################
 
 func _title() -> void:
 	if CompanyS.has_save() and CompanyS.load_saved() != null:
-		menu.open("The Demon War", "Your company waits in the Grand City.",
+		menu.open("The Demon War", "Your company is waiting in the Grand City.",
 			[{"text": "Continue"}, {"text": "New company (the saved one is lost)"}], -1, func(r):
 				if r[0] == 0:
 					company = CompanyS.load_saved()
-					_company_screen()
+					_resume()
 				else:
 					_create())
 	else:
@@ -113,31 +138,603 @@ func _create() -> void:
 
 func _founded(hero: Dictionary) -> void:
 	company = CompanyS.found(hero)
-	var opts: Array = []
-	for d in Cfg.CANDIDATES:
-		opts.append({"text": "%s  -  %s, %s" % [d.name, d.origin, _class_label(d)], "cost": 1})
-	menu.open("Chosen Villagers",
-		"Something is wrong in the eastern woods. Ask up to %d villagers to come with you." % Cfg.COMPANIONS_MAX,
-		opts, Cfg.COMPANIONS_MAX, _companions_chosen)
+	_village(0, -1)
 
 
-func _class_label(d: Dictionary) -> String:
-	var t: String = Cfg.CLASSES[d.cls].names.human
-	if Cfg.CLASSES[d.cls].kits.human.size() > 1:
-		t += " (%s)" % str(Cfg.KITS[d.kit].name).split(" ")[0].to_lower()
-	return t
+# The hometown on its last quiet morning: three screens, people to meet, companions to ask.
+# side: -1 the leader comes in from the left, 1 from the right.
+func _village(part: int, side: int) -> void:
+	var v = VillageS.new()
+	_along(v, side)
+	v.open(company, part, side)
+	v.go.connect(func(d): _village(part + d, -d))
+	v.set_out.connect(func():
+		_stage_is("forest")
+		_forest(0, -1))
 
 
-func _companions_chosen(picked: Array) -> void:
-	for i in picked:
-		company.add_candidate(Cfg.CANDIDATES[i].id)
+# Remember how far the prologue has come, so Continue picks it up again there.
+func _stage_is(s: String) -> void:
+	company.flags["stage"] = s
 	company.save()
-	_company_screen()
 
 
-func _company_screen() -> void:
+func _resume() -> void:
+	match company.flags.get("stage", ""):
+		"forest":
+			_forest(0, -1)
+		"warning":
+			_warning()
+		"raid":
+			_raid()
+		"stand":
+			_last_stand()
+		"black":
+			_black()
+		"again":
+			_again()
+		"trek":
+			_trek(0, -1)
+		"city":
+			_city()
+		"act1" when company.flags.get("lab", {}).get("on", false):
+			_below(int(company.flags.lab.cell), -1, 320.0)
+		"act1" when company.flags.get("on_map", false):
+			_map()
+		"act1":
+			_streets(int(company.flags.get("street", 0)), 1 if int(company.flags.get("street", 0)) >= CityS.City.STREETS else -1)
+		_:
+			_company_screen()
+
+
+# Through the woods to the portal, with demons on the road.
+func _forest(part: int, side: int, at := -1.0) -> void:
+	var f = ForestS.new()
+	_walk_screen(f, part, side, at, _forest)
+	f.done.connect(func(): _story("overheard", func():
+		_stage_is("warning")
+		_warning()))
+
+
+# One walkable screen of a road (forest or trek): arrows to the next, demons in the way.
+func _walk_screen(f, part: int, side: int, at: float, again: Callable) -> void:
+	_along(f, side)
+	f.open(company, part, side, at)
+	var spot: String = f.world().PARTS[part].place       # a new stretch of road makes hungry
+	if not spot in company.flags.get("walked", []):
+		company.flags["walked"] = company.flags.get("walked", []) + [spot]
+		f.needs.say(company.party.walked("trek" if f is TrekS else "forest"))
+	f.go.connect(func(d): again.call(part + d, -d, -1.0))
+	f.fight.connect(func(list):
+		var d: Dictionary = f.danger
+		_fight(f.world().PARTS[part].place, list, ["niamh"] if company.flags.get("niamh_here", false) else [], func():
+			company.flags.beaten.append(d.id)
+			company.party.battle_done()
+			_breathe(0.35)
+			company.save()
+			again.call(part, -1, d.block)))
+
+
+# Back home with the news; one thing can be done before dark (company.flags.prep).
+func _warning() -> void:
+	_story("warning", func():
+		company.flags["niamh_here"] = true
+		_breathe(1.0)
+		company.party.needs.hunger = 0.0          # they ate at home
+		company.party.needs.thirst = 0.0
+		_stage_is("raid")
+		_raid())
+
+
+# The night the village falls: three waves beside Niamh, and the black knight.
+func _raid() -> void:
+	var w1: Dictionary = Prologue.FIGHTS.raid_1
+	var w2: Dictionary = Prologue.FIGHTS.raid_2
+	var foes: Array = _for_party(w1.foes)
+	var prep := int(company.flags.get("prep", 0))
+	if prep == 0:
+		foes.pop_front()                # the braced gate held one of them back
+	_story("raid", func():
+		_fight(w1.place, foes, w1.guests, func():
+			company.party.battle_done()
+			_breathe(0.5, true)
+			_story("second_wave", func():
+				_fight(w2.place, _for_party(w2.foes), w2.guests, func():
+					company.party.battle_done()
+					_breathe(0.5, true)
+					_stage_is("stand")
+					_last_stand(), 0.0, Callable(), 1.0, true)), Prologue.MILITIA_HURT if prep == 1 else 0.0, Callable(), 1.0, true))
+
+
+# The third wave, then the black knight, who cannot be beaten: the leader dies here.
+func _last_stand() -> void:
+	var w3: Dictionary = Prologue.FIGHTS.raid_ogre
+	var k: Dictionary = Prologue.FIGHTS.knight
+	_story("third_wave", func():
+		_fight(w3.place, _for_party(w3.foes), w3.guests, func():
+			_breathe(1.0, true)
+			company.party.leader().heal(company.party.leader().max_hp())      # the leader has to face him standing
+			_story("knight_comes", func():
+				_fight(k.place, k.foes, k.guests, func():
+					_story("the_fall", _after_the_fall))), 0.0, Callable(), 1.0, true))
+
+
+# The morning again: nothing of that night has happened to anybody's body or pack. Only the
+# leader remembers, and carries it.
+func _after_the_fall() -> void:
+	company.flags.erase("guest_hp")
+	company.flags.erase("fallen")
+	company.party.rest_at_hub()
+	company.party.supplies = Cfg.START_SUPPLIES.duplicate()
+	for c in company.party.members:
+		c.mend()
+		c.restore()
+	company.party.leader().lose_mind(int(company.party.leader().max_mind() * 0.35))
+	company.flags["rewinds_used"] = 1
+	_stage_is("black")
+	_black()
+
+
+# Nothing but dark, and two who talk. Then the same morning again, and it still is not enough.
+func _black() -> void:
+	_story("black", func():
+		_story("wake", func():
+			_stage_is("again")
+			_again()))
+
+
+func _again() -> void:
+	var w: Dictionary = Prologue.FIGHTS.raid_3
+	_story("again", func():
+		_fight(w.place, _for_party(w.foes), w.guests, func():
+			company.party.battle_done()
+			_story("escape", func():
+				_story("west_end", func():
+					_breathe(0.6)
+					_stage_is("trek")
+					_trek(0, -1)))))
+
+
+# The road to the capital: the night forest, the mountain pass, the last hill.
+func _trek(part: int, side: int, at := -1.0) -> void:
+	var f = TrekS.new()
+	_walk_screen(f, part, side, at, _trek)
+	f.done.connect(func():
+		_stage_is("city")
+		_city())
+
+
+func _city() -> void:
+	_story("city_gate", func():
+		_story("capital", func():
+			company.flags["niamh_here"] = false
+			_breathe(1.0)
+			_stage_is("act1")
+			_streets(0, -1)))
+
+
+# The Grand City, street by street. The company screen opens from anywhere in it.
+# The first time in the castle court, the queen speaks from its steps.
+func _streets(part: int, side: int, at := -1.0, words := "") -> void:
+	if part == CityS.City.CASTLE and not company.flags.get("queen", false):
+		_story("queen_speaks", func():
+			company.flags["queen"] = true
+			_streets(part, side, 236.0))
+		return
+	company.flags["street"] = part
+	company.flags["on_map"] = false
+	company.save()
+	var f = CityS.new()
+	_along(f, side)
+	f.open(company, part, side, at)
+	f.go.connect(func(d): _streets(part + d, -d))
+	f.enter.connect(func(p, x): _streets(p, 1, x))
+	f.out.connect(func(): _map())
+	f.below.connect(_descend)
+	f.errand.connect(_errand)
+	f.slept.connect(_night)
+	f.company_wanted.connect(func(): _company_screen(f._x(f.leader)))
+	if words != "":
+		f.aloud(words)
+
+
+# What somebody at the guild asked for: a scene, the fight, a scene. The duel is fought where they
+# stand; Tekle waits at the bridge on the war map, once he has our word. Nobody dies for it.
+const Guild = preload("res://scripts/data/guild.gd")
+var quest := {}                     # the one being fought for just now
+
+func _errand(id: String) -> void:
+	var q: Dictionary = Guild.QUESTS[id]
+	var duel: bool = q.get("solo", false)
+	var who = company.party.leader()
+	var had := {"hp": who.hp, "stamina": who.stamina, "magic": who.magic, "mind": who.mind}
+	var wounds: Dictionary = who.injuries.duplicate()
+	var home := func(won: bool):
+		quest = {}
+		if duel:                            # they only sparred
+			for k in had:
+				who.set(k, had[k])
+			who.injuries = wounds
+		if won:
+			company.flags["guild"] = company.flags.get("guild", []) + [id]
+			company.flags.met.erase(id)      # they introduce themselves properly now
+			_found += Growth.reward(company, q.xp)
+		if q.has("at"):                     # it happened out there: they join at the guild
+			var said: Array = [q.home] + _found if won else q.fail
+			_found = []
+			_map(said)
+			return
+		var words := _found
+		_found = []
+		_streets(CityS.City.PEOPLE[id].part, 1, CityS.City.PEOPLE[id].x - 58.0)
+		screen.talk.open(screen.people[id], screen.name_of(id), q.won if won else q.fail, [], func(_i):
+			if won:
+				screen.lesson(words, func(): screen.speak.call_deferred(id)))
+	_story("q_%s_before" % id, func():
+		quest = q
+		_fight(q.place, q.foes.duplicate(), [q.guest] if q.has("guest") else [], func():
+			if duel:
+				home.call(true)
+				return
+			company.party.battle_done()
+			_breathe(0.35)
+			_found = Growth.learn(company, q.foes, maxi(Guild.MIN_LEVEL, Growth.company_level(company))) + Bounties.count(company, screen.rules.slain())
+			_story("q_%s_after" % id, func(): home.call(true)), 0.0, func(): home.call(false), float(q.get("fierce", 1.0))))
+
+
+# A night in the room over the tavern, and breakfast.
+func _night() -> void:
+	var r = RestS.new()
+	_show(r)
+	r.done.connect(func():
+		_streets(CityS.City.TAVERN, 1, 214.0)
+		screen.morning())
+	r.sleep(company.party)
+
+
+######################################### Spoils #############################################
+
+const Gear = preload("res://scripts/data/gear.gd")
+const Growth = preload("res://scripts/data/growth.gd")
+const Bounties = preload("res://scripts/data/bounties.gd")
+var _found: Array = []              # what to say about it once the mission is over
+
+# After a won fight on the road: what counts for a bounty, sometimes something to wear, and
+# the iron the demons carried. Gold comes from the bounties (scripts/data/bounties.gd).
+func _spoils(foes: Array) -> Array:
+	var lvl := Missions.level(company.flags.get("map_at", Missions.START))
+	var words: Array = Growth.learn(company, foes, lvl)
+	words += Bounties.count(company, screen.rules.slain())
+	var id: String = Gear.BOSS_PRIZE if "captain" in foes else Gear.drop(company, "map", _dice, lvl)
+	if id != "":
+		company.stash.append(id)
+		words.append("Found: %s. Press G to put it on." % Gear.ITEMS[id].name)
+	var n := Gear.iron_on(foes, _dice)
+	if n > 0:
+		company.iron += n
+		words.append("Demon iron: %d." % n)
+	return words
+
+
+######################################### Labyrinth ##########################################
+
+var _dice := RandomNumberGenerator.new()
+
+func _descend() -> void:
+	Laby.begin(company)
+	_dice.randomize()
+	_below(Laby.START, -1, 320.0, ["Mind the last step."])
+
+
+# One square of the Labyrinth. words: what has just happened.
+func _below(cell: int, side: int, at := -1.0, words := []) -> void:
+	var notes: Array = [] if cell == Laby.run(company).cell and cell in Laby.seen(company) else Laby.step(company, cell, _dice)
+	company.save()
+	var f = LabyS.new()
+	_along(f, side)
+	f.open(company, cell, side, at)
+	f.needs.say(words + notes)
+	f.stepped.connect(func(c, s, x): _below(c, s, x))
+	f.fight.connect(func(foes): _lab_fight(cell, side, f._x(f.leader), foes))
+	f.out.connect(func(): _back_up(true, "We're out, and the air is fresh again. We found %s gold%s" % ["%d", ", and everyone is alive." if company.party.the_dead().is_empty() else ". Now we have to carry our dead to the cathedral."]))
+	f.lifted.connect(func():
+		var paid: Array = Laby.PAID[cell]
+		var first: bool = not company.flags.get(paid[0], false)
+		company.flags[paid[0]] = true
+		company.gold += int(paid[1]) if first else 0
+		var learnt: Array = Growth.reward(company, paid[2]) if first else []
+		_back_up(true, "One more step, and there is the sky. We bring back %d gold from the bag" + (", and %d from the Unbound Tome for the news." % paid[1] if first else ".") + "".join(learnt.map(func(w): return " " + w))))
+
+
+func _lab_fight(cell: int, side: int, x: float, foes: Array) -> void:
+	var l: Dictionary = Laby.run(company)
+	var list: Array = _for_party(foes)
+	var boss: String = Laby.boss(company, cell) if l.get("wander", []).is_empty() else ""
+	var level: int = Laby.LEVEL[Laby.storey(cell)]
+	_fight(Laby.room(cell)[0], list, [], func():
+		l.torch = maxi(0, l.torch - screen.rules.eaten)
+		if screen.rules.snuffed:
+			l.torch = 0
+		Laby.beaten(company, list)
+		var paper: Array = Bounties.count(company, screen.rules.slain())
+		var id := Gear.drop(company, "lab", _dice, level)
+		if id != "" and boss == "":
+			l.gear.append(id)
+		var left: String = Gear.ITEMS[id].name if id != "" and boss == "" else (Gear.ITEMS[Laby.PRIZES[cell]].name if boss != "" else "")
+		company.party.battle_done()
+		var learnt: Array = Growth.learn(company, list, level)
+		_breathe(Laby.BREATH)
+		if boss == "mother":
+			company.flags.merge({"lab_mother": true, "lab_mulu": true, "lab_gate": true}, true)
+			learnt += Growth.reward(company, Laby.RESCUE)
+		elif boss != "":
+			company.flags["lab_two"] = true
+		_below(cell, side, x, (["They left something behind: %s. It goes into the bag." % left] if left != "" else ["It is quiet again."]) + paper + learnt.slice(1) + (["The torch has gone out. Press T to light another."] if l.torch == 0 else []))
+		if boss == "mother":
+			screen.rescue()
+		elif boss != "":
+			screen.last_words(), 0.0, func():
+		_breathe(0.5)
+		for c in company.party.living():
+			c.lose_mind(4)
+		_back_up(false, "We ran away. The bag is still down there."))
+
+
+# Out by the hands. Only what is carried out counts.
+func _back_up(with_bag: bool, words: String) -> void:
+	var gold := Laby.leave(company, with_bag)
+	_streets(CityS.City.STREETS - 1, 1, 326.0, words % gold if "%d" in words else words)
+
+
+######################################### War Map ############################################
+
+# The Borderlands. words: what has just happened, said once at the top.
+func _map(words := []) -> void:
+	company.flags["on_map"] = true
+	company.save()
+	var m = MapS.new()
+	_show(m)
+	m.city.connect(func():
+		company.party.rest_from_road()
+		_streets(0, -1))
+	m.arrived.connect(_mission)
+	m.quest.connect(_errand)
+	m.meet.connect(func(who):
+		_story("r_" + who, func(): _map(Meetings.settle(company, who))))
+	m.ambush.connect(func(foes):
+		_fight("forest_road", _for_party(foes), [], func():
+			company.party.battle_done()
+			_breathe(0.2)
+			_map(["They were waiting for us, but we drove them off."] + _spoils(foes)), 0.0, _fall_back))
+	m.hunt.connect(func(foes, place):
+		_fight(place, _for_party(foes), [], func():
+			company.party.battle_done()
+			_breathe(0.2)
+			_map(["The hunt went well."] + _spoils(foes)), 0.0, _fall_back))
+	m.night_attack.connect(func(foes, place):
+		_fight(Camp.picture(place), _for_party(foes), [], func():
+			company.party.battle_done()
+			_breathe(0.2)
+			_map(["They came in the night. They will not come again."] + _spoils(foes)), 0.0, _fall_back))
+	m.company_wanted.connect(func(): _company_screen())
+	m.open(company, words)
+
+
+# One place: the scene and the choice, the fight (or fights), the scene after it, and the reward.
+func _mission(id: String) -> void:
+	var fl: Dictionary = company.flags
+	fl.erase("guest_hp")                 # who joins us here comes rested
+	fl["lit"] = false
+	if Missions.NODES[id].get("dark", false):
+		if int(company.party.supplies.torches) > 0:
+			company.party.supplies.torches = int(company.party.supplies.torches) - 1
+			fl["lit"] = true
+		else:
+			for c in company.party.living():
+				c.lose_mind(Missions.BLIND)
+	_story("m_%s_before" % id, func():
+		var way: Dictionary = Missions.TALES[id].ways[int(fl.way)]
+		var left: Dictionary = company.party.supplies
+		for k in way.get("cost", {}):
+			left[k] = maxi(0, int(left[k]) - int(way.cost[k]))
+		company.party.ease_need("tiredness", -float(way.get("tired", 0.0)))
+		_mission_fight(id, way, Missions.fights(company, id, int(fl.way))))
+
+
+func _mission_fight(id: String, way: Dictionary, list: Array) -> void:
+	if list[0].is_empty():               # our own people: nobody fights
+		_story("m_%s_after" % id, func(): _mission_won(id, way))
+		return
+	var help: Array = [Missions.HELP[id]] if Missions.HELP.has(id) else []
+	_fight(Missions.NODES[id].place, _for_party(list[0]), help, func():
+		company.party.battle_done()
+		_breathe(Missions.REST_BOSS if id == Missions.BOSS else Missions.REST, list.size() > 1)
+		_found += _spoils(list[0])
+		if list.size() > 1:                # the next rank of the Raid Captain, or deeper into the mine
+			var calm := way.duplicate()
+			calm.erase("hurt")               # what we prepared only helps in the first fight
+			_story("m_%s_%s" % [id, Missions.between(id, list.size() - 1)], func(): _mission_fight(id, calm, list.slice(1)))
+		else:
+			_story("m_%s_after" % id, func(): _mission_won(id, way)), float(way.get("hurt", 0.0)), _fall_back, Missions.fierce(id, list[0], not help.is_empty()), list.size() > 1)
+
+
+func _mission_won(id: String, way: Dictionary) -> void:
+	var fl: Dictionary = company.flags
+	var n: Dictionary = Missions.NODES[id]
+	var words: Array = []
+	fl["map_won"] = Missions.won(company) + [id]
+	if int(n.get("gold", 0)) > 0:
+		company.gold += int(n.gold)
+		words.append("%s: done. The crown pays you %d gold." % [n.name, n.gold])
+	if n.has("iron"):
+		company.iron += int(n.iron)
+		words.append("Demon iron: %d." % n.iron)
+	if n.has("paper"):
+		fl["contract_won"] = true
+		words.append("%s: done. Go to Guildmaster Hale for your pay." % n.name)
+	for gain in [way.get("gain", {}), Missions.TALES[id].get("gain", {})]:
+		for k in gain:
+			company.party.supplies[k] = int(company.party.supplies[k]) + int(gain[k])
+			words.append("Found: %d %s." % [gain[k], Cfg.SUPPLY_NAMES[k].to_lower()])
+	if way.has("calm"):
+		for c in company.party.living():
+			c.gain_mind(int(way.calm))
+		words.append("Everyone feels calmer.")
+	words += _found
+	_found = []
+	var was := Missions.alert(company)
+	fl["alert"] = clampi(was + (1 if way.get("loud", false) else -1), 0, 2)
+	if fl.alert > was:
+		words.append("They heard us. Alert: %s." % Missions.ALERTS[fl.alert].to_lower())
+	if id == Missions.BOSS:
+		fl["act1_won"] = true
+		words = ["Act 1 is won. The portal is closed, and the borderlands are free."]
+	_map(words)
+
+
+# Beaten, but not broken: back the way they came, with less in the packs and on their minds.
+# What to do about a lost fight. A hungry, thirsty and tired party loses to things it could beat.
+func _why_beaten(boss: bool) -> String:
+	var p = company.party
+	var worn: Array = []
+	for n in [["hunger", "hungry"], ["thirst", "thirsty"], ["tiredness", "tired"]]:
+		if p.stage(n[0]) > 0:
+			worn.append(n[1])
+	if worn.size() == 1:
+		return "Nobody fights well when they're %s. Let's see to that before we try again." % worn[0]
+	if worn.size() > 1:
+		return "We're %s and %s. Let's eat, drink and sleep before we try again." % [", ".join(worn.slice(0, -1)), worn[-1]]
+	return "He is too strong for us. We need higher levels and better gear." if boss else "We should hunt weaker demons first, and come back stronger."
+
+
+func _fall_back() -> void:
+	var fl: Dictionary = company.flags
+	_found = []
+	var beaten_at: String = fl.get("map_at", "")
+	fl["map_at"] = fl.get("map_from", Missions.START)
+	fl["map_goal"] = ""
+	company.party.supplies.rations = maxi(0, int(company.party.supplies.rations) - 3)
+	for c in company.party.living():
+		c.lose_mind(3)
+	_breathe(0.5)
+	_map(["We had to fall back, and we lost three rations on the way.", _why_beaten(beaten_at == Missions.BOSS)])
+
+
+# Someone who fights alone meets one demon fewer.
+func _for_party(foes: Array) -> Array:
+	return foes.slice(0, foes.size() - 1) if company.party.living().size() == 1 else foes.duplicate()
+
+
+func _story(id: String, then: Callable) -> void:
+	var s = StoryS.new()
+	_show(s)
+	s.done.connect(then)
+	s.play(company, id)
+
+
+# A battle. Losing it means trying again from its start; the party is only changed by a win.
+# more: another wave of the same fight follows, so whoever is down stays down until the last one.
+func _fight(place: String, foes: Array, guests: Array, then: Callable, hurt := 0.0, back := Callable(), fierce := 1.0, more := false) -> void:
+	var had: Dictionary = company.party.supplies.duplicate()
+	var felt: Dictionary = company.party.needs.duplicate()
+	var below: bool = company.flags.get("lab", {}).get("on", false)
+	var b = FightS.new()
+	b.more = more
+	_show(b)
+	b.ended.connect(func(r):
+		if r == "won" or b.rules.doomed:     # the black knight is meant to win
+			_remember(b.rules, more)
+			company.flags.erase("edge")        # sharpened weapons last one battle
+			then.call()
+			return
+		company.party.supplies = had
+		company.party.needs = felt
+		menu.open("The company falls", "It must not end here.", [{"text": "Fight again"}] + ([{"text": "Fall back"}] if back.is_valid() else []), -1, func(r2):
+			if r2[0] == 1:
+				back.call()
+			else:
+				if not back.is_valid():      # nowhere to fall back to: they pull everyone up and try again
+					_breathe(0.0)
+				_fight(place, foes, guests, then, hurt, back, fierce, more)))
+	var tough: float = Skills.PROLOGUE_EASE
+	if below:
+		tough = Skills.MAP_EASE * Laby.strength(int(company.flags.lab.cell))
+	elif not quest.is_empty():
+		tough = Skills.MAP_EASE * Growth.toughness(company.party.leader().level if quest.get("solo", false) else maxi(Guild.MIN_LEVEL, Growth.company_level(company)))
+	elif company.flags.get("on_map", false):
+		tough = Skills.MAP_EASE * Growth.toughness(Missions.level(company.flags.get("map_at", Missions.START)))
+	b.fight(company, place, foes, guests, tough * fierce, quest.get("solo", false))
+	b.rules.hold = int(quest.get("hold", 0))
+	if company.flags.get("on_map", false) and not below:
+		b.rules.cheer = Cfg.MIND_GAIN.war_victory
+	for u in b.rules.living(true):
+		u.max_hp = int(u.max_hp * float(quest.get("tough", 1.0)))
+		u.hp = u.max_hp
+	if below:                               # by torchlight, or without it
+		b.rules.lit = int(company.flags.lab.torch) > 0
+		b.rules.snuffed = not b.rules.lit
+		b.stage.modulate = Color.WHITE if b.rules.lit else b.DARK
+	b.rules.mortal = (below or company.flags.get("on_map", false)) and quest.is_empty()
+	for u in b.rules.living(false):
+		u.atk *= 1.0 + float(company.flags.get("edge", 0.0))
+	for u in b.rules.living(true):
+		u.hp -= int(u.max_hp * hurt)
+	for u in b.rules.living(false):
+		if u.id == "niamh":                 # Niamh brings her wounds along from the last fight
+			u.hp = clampi(int(company.flags.get("guest_hp", u.max_hp)), 0, u.max_hp)
+			if u.hp <= 0:
+				b.node_of(u).fall().custom_step(9.0)
+
+
+# Who was knocked down (story scenes read it), and how Niamh came out of it.
+func _remember(rules, more := false) -> void:
+	company.flags["fallen"] = rules.fallen().map(func(u): return "leader" if rules._leads(u) else u.id)
+	for u in rules.units:
+		if u.id == "niamh":
+			company.flags["guest_hp"] = maxi(0 if more else 1, u.hp)
+			company.flags["guest_max"] = u.max_hp
+
+
+const UP := 0.25                    # someone pulled back to their feet has at least this much
+
+# A moment to catch breath: part of what is missing comes back (1 = all of it).
+# still: the fight goes on, so whoever is on the ground stays there. Else everybody gets up.
+func _breathe(part: float, still := false) -> void:
+	if company.flags.has("guest_hp") and not (still and int(company.flags.guest_hp) <= 0):
+		var full: int = int(company.flags.get("guest_max", Skills.GUESTS.niamh.hp))
+		company.flags["guest_hp"] = int(company.flags.guest_hp) + int(ceil((full - int(company.flags.guest_hp)) * (part if int(company.flags.guest_hp) > 0 else maxf(part, UP))))
+	for c in company.party.members:
+		if still and c.hp <= 0:
+			continue
+		c.heal(int(ceil((c.max_hp() - c.hp) * (part if c.hp > 0 else maxf(part, UP)))))
+		c.stamina += int(ceil((c.max_stamina() - c.stamina) * maxf(part, 0.6)))
+		c.magic += int(ceil((c.max_magic() - c.magic) * maxf(part, 0.6)))
+
+
+# From the city, Enter goes back to the same spot in the street; L shows every place of the act.
+func _company_screen(at := -1.0) -> void:
 	var r = RosterS.new()
 	_show(r)
 	r.setup(company)
+	r.look.connect(func(): _battle_look(0))
 	r.set_out.connect(func():
-		menu.open("Not Yet", "The war map and the turn-based battle are the next phases of the rework.", [], -1, func(_r): pass))
+		if company.flags.get("on_map", false):
+			_map()
+		elif company.flags.get("stage", "") == "act1":
+			_streets(int(company.flags.get("street", 0)), -1, at)
+		else:
+			_battle_look(0))
+
+
+# The look of a battle, with the real party (the rules come next). Esc returns to the company.
+func _battle_look(place: int) -> void:
+	var p = company.party
+	var list: Array = []
+	for row in ["front", "back"]:
+		for c in p.in_row(row, false):
+			list.append({"file": Cfg.anim_def(c.sheet()).file, "back": row == "back"})
+	var b = BattleS.new()
+	_show(b)
+	b.setup(Cfg.BATTLE_ACT1[place], list, Cfg.BATTLE_TEST_FOES)
+	b.left.connect(func(): _company_screen())
+	b.go.connect(func(d): _battle_look(posmod(place + d, Cfg.BATTLE_ACT1.size())))

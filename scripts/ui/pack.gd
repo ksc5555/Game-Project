@@ -1,0 +1,160 @@
+extends CanvasLayer
+# The pack: how everybody is, and what can be done about it. Opens on the road and in the city
+# with I (or a tap on the strip at the top). The game stands still while it is open.
+#
+#   1-4, Left / Right + Enter, or tap    eat, drink, treat wounds, make camp
+#   I / Esc                              close
+# Rules: scripts/data/party_state.gd. can_camp is false inside walls (there is a tavern).
+
+signal closed
+signal camp                         # "Make camp" was chosen (the pack has closed itself)
+
+const UI = preload("res://scripts/ui/ui_theme.gd")
+const Cfg = preload("res://scripts/core/cfg.gd")
+const CardsS = preload("res://scripts/ui/cards.gd")
+const NeedsS = preload("res://scripts/ui/needs_bar.gd")
+const VIEW := Vector2(640, 360)
+
+var party
+var company
+var can_camp := false
+var cards
+var needs
+var sheet: Node2D
+var line := ""
+
+
+func open(co, can_camp_: bool) -> void:
+	layer = 4
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	company = co
+	party = co.party
+	can_camp = can_camp_
+	var dark := ColorRect.new()
+	dark.color = Color(0.02, 0.015, 0.015, 0.94)
+	dark.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(dark)
+	sheet = Node2D.new()
+	add_child(sheet)
+	sheet.position = ((get_viewport().get_visible_rect().size - VIEW) / 2.0).round()
+	sheet.draw.connect(_paint)
+	needs = NeedsS.new()
+	needs.party = party
+	needs.gold = company.gold
+	sheet.add_child(needs)
+	cards = CardsS.new()
+	cards.width = 624.0
+	cards.max_card = 153.0
+	cards.position = Vector2(8, 274)
+	sheet.add_child(cards)
+	line = "What does the party need?"
+	_fill()
+	get_tree().paused = true
+
+
+func _fill() -> void:
+	var s: Dictionary = party.supplies
+	var hurt: int = party.wounded().size()
+	cards.show_cards([
+		{"icon": UI.icon("bread"), "title": "Eat", "sub": "%d of %d rations" % [party.ration_cost(), s.rations], "text": "A meal for everyone. It eases hunger.",
+			"ok": int(s.rations) >= party.ration_cost() and party.needs.hunger > 0.0},
+		{"icon": UI.icon("water"), "title": "Drink", "sub": "1 of %d skins" % s.water, "text": "Everyone shares a waterskin. It eases thirst.",
+			"ok": int(s.water) > 0 and party.needs.thirst > 0.0},
+		{"icon": UI.icon("bandage"), "title": "Treat wounds", "sub": "%d of %d medicine" % [hurt, s.medicine], "text": "Wounds hurt less until a cathedral heals them.",
+			"ok": hurt > 0 and int(s.medicine) > 0},
+		{"icon": UI.icon("tent"), "title": "Make camp", "sub": "%d kit, %d rations" % [mini(1, s.camp_kits), party.ration_cost()] if can_camp else "the tavern has beds",
+			"text": "Sleep and eat. It eases stress and restores health.", "ok": can_camp and int(s.camp_kits) > 0},
+	], cards.pick)
+	sheet.queue_redraw()
+
+
+func choose(i: int) -> void:
+	cards.pick = i
+	if not cards.list[i].ok:
+		_fill()
+		return
+	match i:
+		0:
+			party.eat()
+			line = "Everyone eats. Nobody talks for a while, and that is a good sign."
+		1:
+			party.drink()
+			line = "The waterskin goes around, and it comes back lighter."
+		2:
+			line = "%d bandaged. A cathedral will have to do the rest." % party.treat_wounded()
+		3:
+			close()
+			camp.emit()
+			return
+	company.save()
+	_fill()
+
+
+func close() -> void:
+	get_tree().paused = false
+	closed.emit()
+	queue_free()
+
+
+# Everybody in a row each: face, bars, wounds.
+func _paint() -> void:
+	UI.draw_panel(sheet, Rect2(8, 32, 624, 220))
+	var n: int = party.members.size()
+	var h := 42.0
+	var y := 32.0 + (220.0 - h * n) / 2.0
+	for c in party.members:
+		var p := Vector2(18, y)
+		sheet.draw_rect(Rect2(p + Vector2(0, 3), Vector2(34, 34)), Color(0.03, 0.025, 0.025))
+		var face := UI.portrait(Cfg.anim_def(c.sheet()).file)
+		if face != null:
+			sheet.draw_texture(face, p + Vector2(1, 4))
+		UI.draw_text(sheet, c.name, p + Vector2(42, 15), 10, UI.GOLD)
+		UI.draw_text(sheet, "%s %s" % [c.race_name(), c.class_title()], p + Vector2(42, 29), 8, UI.DIM)
+		_meter(p + Vector2(170, 10), "Health", c.hp, c.max_hp(), UI.HP_COL)
+		if c.magic_pool() != "":
+			_meter(p + Vector2(272, 10), c.magic_name(), c.magic, c.max_magic(), UI.pool_col(c.magic_name()))
+		else:
+			_meter(p + Vector2(272, 10), "Stamina", c.stamina, c.max_stamina(), UI.STAM_COL)
+		var v: float = party.stress_of(c)
+		UI.draw_text(sheet, "Stress", p + Vector2(374, 17), 8, UI.DIM)
+		UI.draw_text(sheet, Cfg.STRESS_STAGES[party.stress_stage(v)], p + Vector2(374, 17), 8, UI.PARCHMENT, 88, 2)
+		UI.draw_bar(sheet, p + Vector2(374, 22), Vector2(88, 5), v, UI.STRESS_COL)
+		var w: Array = []
+		for loc in c.injuries:
+			w.append("%s wound%s" % [Cfg.INJURY_NAMES[loc], "" if c.injuries[loc] == "untreated" else " (bandaged)"])
+		if not c.alive():
+			w = ["Dead. Carry them", "to the cathedral."]
+		for k in maxi(1, mini(3, w.size())):
+			UI.draw_text(sheet, "No wounds" if w.is_empty() else w[k], p + Vector2(478, 23 if w.size() < 2 else 14 + k * 10), 8, UI.DIM if w.is_empty() else UI.BAD_COL.lightened(0.2))
+		y += h
+	UI.draw_text(sheet, line, Vector2(8, 265), 9, UI.PARCHMENT, 624, 1)
+	UI.draw_text(sheet, "1-4  choose      I  close", Vector2(0, 352), 8, UI.DIM, 640, 1)
+
+
+func _meter(p: Vector2, word: String, v: int, top: int, col: Color) -> void:
+	UI.draw_text(sheet, word, p + Vector2(0, 7), 8, UI.DIM)
+	UI.draw_text(sheet, "%d / %d" % [v, top], p + Vector2(0, 7), 8, UI.PARCHMENT, 88, 2)
+	UI.draw_bar(sheet, p + Vector2(0, 12), Vector2(88, 5), float(v) / maxi(1, top), col)
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var i: int = cards.at(event.position - sheet.position - cards.position)
+		if i >= 0:
+			choose(i)
+		else:
+			close()
+	elif event is InputEventKey and event.pressed and not event.echo:
+		var k: int = event.physical_keycode
+		if k in [KEY_I, KEY_ESCAPE, KEY_BACKSPACE]:
+			close()
+		elif k >= KEY_1 and k <= KEY_4:
+			choose(k - KEY_1)
+		elif k in [KEY_LEFT, KEY_A, KEY_RIGHT, KEY_D]:
+			cards.pick = posmod(cards.pick + (-1 if k in [KEY_LEFT, KEY_A] else 1), 4)
+		elif k in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E]:
+			choose(cards.pick)
+	else:
+		return
+	get_viewport().set_input_as_handled()

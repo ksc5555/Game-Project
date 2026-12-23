@@ -1,0 +1,323 @@
+extends SceneTree
+# Plays the prologue's battles by themselves, hundreds of times, and checks the rules:
+#   godot --headless --path . --script tests/test_battle.gd
+# Prints how often a sensible player wins, so the numbers in data/skills.gd can be tuned.
+
+const Cfg = preload("res://scripts/core/cfg.gd")
+const CompanyS = preload("res://scripts/data/company.gd")
+const Rules = preload("res://scripts/battle/rules.gd")
+const Skills = preload("res://scripts/data/skills.gd")
+const Growth = preload("res://scripts/data/growth.gd")
+const RUNS := 30
+var EASE := float(OS.get_environment("DW_EASE")) if OS.has_environment("DW_EASE") else Skills.PROLOGUE_EASE
+
+var left := 0.0                      # health left after a fight, summed
+var bad := 0
+var checks := 0
+
+
+func ok(v: bool, what: String) -> void:
+	checks += 1
+	if not v:
+		bad += 1
+		print("FAIL ", what)
+
+
+func _init() -> void:
+	for c in Cfg.CLASSES:
+		ok(Skills.SKILLS.has(c) and Skills.SKILLS[c].size() == 3, "three skills for " + c)
+		for k in Skills.SKILLS[c]:
+			ok(ResourceLoader.exists("res://assets/sprites/ui/icons/%s.png" % k.icon), "icon " + k.icon)
+	_reach()
+	_knight()
+	_effects()
+	_war_clan()
+	_sixth()
+	_bleeding()
+	# DW_WHO=bertram,anselm picks one party, so parties can be tested side by side.
+	var asked := OS.get_environment("DW_WHO")
+	for who in [Array(asked.split(",", false))]:
+		var fights := {"deep": ["hound", "imp"], "dead": ["goblin", "hound", "thrall"], "raid 1": ["goblin", "goblin", "hound", "imp"], "raid 2": ["orc", "goblin", "thrall", "imp"], "ogre": ["ogre", "goblin", "thrall"], "raid 3": ["orc", "hound", "goblin", "imp"], "pass": ["hound", "hound", "imp"]}
+		for f in fights:
+			var line := ""
+			left = 0.0
+			var low := 1.0
+			for cls in Cfg.CLASSES:
+				var won := 0
+				for i in RUNS:
+					if _play(cls, who, fights[f], ["niamh"] if f.begins_with("raid") or f in ["pass", "ogre"] else []):
+						won += 1
+				low = minf(low, float(won) / RUNS)
+				line += " %s %d" % [cls.substr(0, 6), 100 * won / RUNS]
+			print("%-7s party of %d  health left %d%%  lowest win rate %d%%" % [f, who.size() + 1, 100 * left / (RUNS * Cfg.CLASSES.size()), 100 * low])
+
+			ok(low >= 0.6, "%s is too hard" % f)
+	_night(Array(OS.get_environment("DW_WHO").split(",", false)))
+	print("ALL PASSED (%d checks)" % checks if bad == 0 else "%d FAILED" % bad)
+	quit(0 if bad == 0 else 1)
+
+
+# The three waves one after another, wounds and all, as main.gd plays them.
+func _night(who: Array) -> void:
+	var tries := 0
+	var through := 0
+	var falls := 0
+	for cls in Cfg.CLASSES:
+		for i in 12:
+			tries += 1
+			var co = _company(cls, who)
+			var hp: int = Skills.GUESTS.niamh.hp
+			var ok_ := true
+			for foes in [["goblin", "goblin", "hound", "imp"], ["orc", "goblin", "thrall", "imp"], ["ogre", "goblin", "thrall"]]:
+				var r = Rules.new()
+				r.begin(co.party, foes.slice(0, foes.size() - 1) if who.is_empty() else foes, ["niamh"], EASE)
+				var n: Dictionary = r.units.filter(func(u): return u.id == "niamh")[0]
+				n.hp = hp
+				var last: bool = foes[0] == "ogre"
+				while r.result() == "" and r.round_no < 60:
+					var u: Dictionary = r.next()
+					if r.start_turn(u).lose or u.hp <= 0:
+						continue
+					var a: Array = ["attack", r.choose_foe(u)] if u.foe else r.choose_hero(u)
+					r.act(u, a[0], a[1])
+					r.end_turn(u)
+				if r.result() != "won":
+					ok_ = false
+					break
+				falls += r.fallen().size()
+				hp = n.hp + int(ceil((n.max_hp - n.hp) * 0.5)) if n.hp > 0 else 0      # down is down until morning
+				r.finish(not last)
+				for c in co.party.members:
+					if c.hp <= 0:
+						continue
+					c.heal(int(ceil((c.max_hp() - c.hp) * 0.5)))
+					c.stamina += int(ceil((c.max_stamina() - c.stamina) * 0.6))
+					c.magic += int(ceil((c.max_magic() - c.magic) * 0.6))
+			through += int(ok_)
+	print("the night  party of %d  all three waves won at the first try %d%%  knocked down per night %.1f" % [who.size() + 1, 100 * through / tries, float(falls) / tries])
+
+
+func _company(cls: String, who: Array):
+	var co = CompanyS.found({"name": "T", "cls": cls, "sex": "m", "gift": ""})
+	for id in who:
+		co.add_candidate(id)
+	return co
+
+
+# As in the game: someone alone meets one demon fewer in the raids.
+func _play(cls: String, who: Array, foes: Array, guests: Array) -> bool:
+	var co = _company(cls, who)
+	var r = Rules.new()
+	r.begin(co.party, foes.slice(0, 3) if who.is_empty() else foes, guests, EASE)
+	var turns := 0
+	while r.result() == "" and turns < 600:
+		turns += 1
+		var u: Dictionary = r.next()
+		var s: Dictionary = r.start_turn(u)
+		if u.hp <= 0 or s.lose:
+			continue
+		var a: Array = ["attack", r.choose_foe(u)] if u.foe else r.choose_hero(u)
+		r.act(u, a[0], a[1])
+		r.end_turn(u)
+		for x in r.units:
+			if x.hp < 0 or x.hp > x.max_hp or x.pool < 0:
+				ok(false, "numbers out of range")
+	if turns >= 600:
+		ok(false, "a battle never ended")
+	if r.result() == "won":
+		r.finish()
+		for m in co.party.members:
+			left += float(m.hp) / m.max_hp() / co.party.members.size()
+		for m in co.party.members:
+			if m.hp < 1 or m.hp > m.max_hp():
+				ok(false, "health after battle")
+	return r.result() == "won"
+
+
+func _reach() -> void:
+	var co = _company("oathsworn", ["isolde"])
+	var r = Rules.new()
+	r.begin(co.party, ["goblin", "imp"], [])
+	var me = r.units.filter(func(u): return u.cls == "oathsworn")[0]
+	var far = r.units.filter(func(u): return u.cls == "alchemist")[0]
+	ok(r.targets(me, "attack").size() == 1, "sword reaches only the front row")
+	ok(r.targets(far, "attack").size() == 2, "flask reaches both rows")
+	r.units.filter(func(u): return u.id == "goblin")[0].hp = 0
+	ok(r.targets(me, "attack").size() == 1 and r.targets(me, "attack")[0].id == "imp", "front gone: back row reachable")
+	r.act(me, "skill")
+	ok(me.guard, "guarding")
+	var imp = r.units.filter(func(u): return u.id == "imp")[0]
+	var before: int = far.hp
+	for i in 20:
+		me.hp = me.max_hp
+		r.act(imp, "attack", far)
+	ok(far.hp == before, "the guard takes the blows")
+
+
+# The black knight always wins, but never at once, and never drags on.
+func _knight() -> void:
+	var low := 99
+	var high := 0
+	for cls in Cfg.CLASSES:
+		for who in [[], ["bertram", "anselm", "isolde"], ["jun"]]:
+			for i in 5:
+				var r = Rules.new()
+				r.begin(_company(cls, who).party, ["knight"], ["niamh"])
+				while r.result() == "" and r.round_no < 40:
+					var u: Dictionary = r.next()
+					if r.start_turn(u).lose or u.hp <= 0:
+						continue
+					var a: Array = ["attack", r.choose_foe(u)] if u.foe else r.choose_hero(u)
+					r.act(u, a[0], a[1])
+				ok(r.result() == "lost", "the knight must win against " + cls)
+				low = mini(low, r.round_no)
+				high = maxi(high, r.round_no)
+	print("black knight: the leader falls in round %d to %d" % [low, high])
+	ok(low >= 2 and high <= 12, "knight fight length")
+
+
+# Wounds, stress, food and water in a fight.
+func _effects() -> void:
+	var co = _company("arbalister", ["isolde"])
+	var r = Rules.new()
+	r.begin(co.party, ["orc", "imp"], [])
+	var me = r.units.filter(func(u): return u.cls == "arbalister")[0]
+	var orc = r.units.filter(func(u): return u.id == "orc")[0]
+	var plain: int = r.preview(orc, me, {}).dmg
+	orc.weak_t = 2
+	ok(r.preview(orc, me, {}).dmg < plain, "a weakened demon strikes more softly")
+	var water: int = co.party.supplies.water
+	co.party.needs.thirst = 2.0
+	me.pool = 0
+	me.item = "water"
+	r.act(me, "item", me)
+	ok(me.pool > 0 and co.party.supplies.water == water - 1 and co.party.stage("thirst") == 0, "water in a fight")
+	var other = r.units.filter(func(u): return u.cls == "alchemist")[0]
+	var mind: int = other.mind
+	for i in 60:
+		if me.hp > 0:
+			r.act(orc, "attack", me)
+	ok(me.hp == 0 and other.mind < mind, "seeing a friend fall costs Mind")
+	ok(me.wounds.size() <= 1, "one wound a fight")
+	other.mind = 0
+	var words := {}
+	for i in 200:
+		other.mind = 0
+		words[r.start_turn(other).word] = true
+	ok(words.has("panics") and words.has("rages") and words.has("finds resolve"), "all three reactions")
+	me.wounds = ["arm"]
+	r.finish()
+	ok(co.party.leader().injuries.has("arm") and co.party.leader().hp == 1, "wounds are written back")
+	co.party.needs.hunger = 3.0
+	ok(co.party.eat() and co.party.stage("hunger") == 0, "a meal")
+	co.party.supplies.water = 0
+	co.party.needs.thirst = 3.0
+	ok(not co.party.drink(), "no water, no drink")
+
+
+# The drummer drives the others on until it falls; the cleaver needs a turn to raise its blade.
+func _war_clan() -> void:
+	var r = Rules.new()
+	r.begin(_company("oathsworn", ["bertram"]).party, ["cleaver", "goblin", "drummer"], [])
+	var foes: Array = r.living(true)
+	var hero: Dictionary = r.living(false)[0]
+	var before: int = r.preview(foes[1], hero, {}).dmg
+	for i in 5:
+		ok(r.drums(foes[2]), "it drums while others stand")
+		r.act(foes[2], "attack", hero)
+	ok(foes[1].beat == Rules.BEATS and r.preview(foes[1], hero, {}).dmg > before, "the drum makes them hit harder")
+	foes[2].hp = 0
+	ok(r.preview(foes[1], hero, {}).dmg == before, "it stops with the drummer")
+	var hp: int = hero.hp
+	r.act(foes[0], "attack", hero)
+	ok(foes[0].raised and hero.hp == hp, "first it raises the blade")
+	foes[0].stun = true
+	r.start_turn(foes[0])
+	ok(not foes[0].raised, "a stun lowers the blade")
+	r.act(foes[0], "attack", hero)
+	hero.max_hp = 999
+	hero.hp = 999
+	for i in 12:
+		foes[0].raised = true
+		r.act(foes[0], "attack", hero)
+	ok(not foes[0].raised and hero.hp < 999, "then it falls")
+	foes[0].hp = 0
+	foes[1].hp = 0
+	foes[2].hp = 10
+	ok(not r.drums(foes[2]), "alone, the drummer fights")
+	for id in Skills.FOES:
+		for f in Skills.FOES[id].get("looks", [Skills.FOES[id].file]):
+			ok(ResourceLoader.exists((f if f.begins_with("res://") else Cfg.BATTLE_FOE_DIR + f + ".png")) and ResourceLoader.exists("res://assets/sprites/characters/portraits/%s.png" % f.get_file().get_basename()), "picture of " + f)
+	for place in ["village_burning", "forest_deep", "old_mine"]:
+		var l: Array = Skills.looks(["goblin", "goblin", "hound", "hound"], place)
+		ok(l[0] != l[1] and l[2] != l[3], "no twins at " + place)
+
+
+# A story character stands beside a full party of five: nobody has to step back for them.
+func _sixth() -> void:
+	for level in [1, 5, 10]:                # Niamh keeps up with the company
+		var co = _company("oathsworn", ["anselm", "isolde"])
+		for c in co.party.members:
+			Growth.catch_up(c, level)
+		var r = Rules.new()
+		r.begin(co.party, ["orc"], ["niamh"])
+		var n = r.living(false).filter(func(u): return u.id == "niamh")[0]
+		ok(absi(n.max_hp - (48 + 6 * (level - 1))) <= 1, "Niamh at level %d: %d" % [level, n.max_hp])
+	ok(Cfg.BATTLE_SCENES.forest_portal.layers == "captains_camp" and Cfg.BATTLE_SCENES.forest_portal.portal == Cfg.BATTLE_SCENES.captains_camp.portal, "one portal, one camp")
+	for g in Skills.GUESTS:
+		var r = Rules.new()
+		r.begin(_company("oathsworn", ["bertram", "anselm", "isolde", "jun"]).party, ["orc", "goblin"], [g])
+		var ours: Array = r.living(false)
+		ok(ours.size() == Cfg.PARTY_MAX + Cfg.STORY_SPOT and ours.filter(func(u): return u.who != null).size() == Cfg.PARTY_MAX, "a sixth spot for " + g)
+	ok(Cfg.BATTLE_HERO_X6.size() == Cfg.PARTY_MAX + Cfg.STORY_SPOT, "a place to stand for all six")
+
+
+# On the ground on the war map: help comes in time, or it does not.
+func _bleeding() -> void:
+	var co = _company("oathsworn", ["bertram", "anselm"])
+	var r = Rules.new()
+	r.begin(co.party, ["ogre"], ["niamh"])
+	var by := {}
+	for u in r.units:
+		by[u.id] = u
+	by.bertram.hp = 0
+	ok(not r.bleeds(by.bertram), "nobody bleeds to death in the prologue")
+	r.mortal = true
+	by.leader.hp = 0
+	by.niamh.hp = 0
+	ok(r.bleeds(by.bertram) and not r.bleeds(by.leader) and not r.bleeds(by.niamh), "only companions bleed")
+	by.anselm.item = "medicine"
+	ok(r.targets(by.anselm, "item").has(by.bertram) and not r.targets(by.anselm, "attack").has(by.bertram), "medicine reaches those on the ground")
+	r._bleed_out()
+	r.act(by.anselm, "item", by.bertram)
+	ok(by.bertram.hp > 0 and by.bertram.bleed == Rules.BLEED, "back on their feet")
+	by.bertram.hp = 0
+	for i in Rules.BLEED:
+		r._bleed_out()
+	ok(by.bertram.dead and r.gone.size() == 1 and not r.helpable().has(by.bertram) and not by.leader.dead, "too late for one, the leader holds on")
+	r.finish()
+	ok(not co.party.find("bertram").alive() and co.party.leader().hp == 1, "dead after the battle, and the leader is up")
+	ok(co.party.living().size() == 2 and co.party.the_dead().size() == 1, "the body comes along")
+	# --- several waves: whoever is down stays down until the last one is over
+	r = Rules.new()
+	r.begin(co.party, ["goblin"], [])
+	r.living(false).filter(func(u): return u.id == "anselm")[0].hp = 0
+	r.finish(true)
+	var an = co.party.find("anselm")
+	Growth.reward(co, 500)
+	ok(an.hp == 0 and an.alive(), "still down after the first wave, even with a new level")
+	co.party.supplies.medicine = 1
+	r = Rules.new()
+	r.begin(co.party, ["goblin"], [])
+	r.mortal = true
+	var lying: Dictionary = r.units.filter(func(u): return u.id == "anselm")[0]
+	ok(lying.hp <= 0 and not r.bleeds(lying) and r.living(false).size() == 1, "the second wave begins without them, and they are bandaged")
+	for i in Rules.BLEED + 1:
+		r._bleed_out()
+	ok(not lying.dead and r.helpable().has(lying), "they do not die of it")
+	r.living(false)[0].item = "medicine"
+	r.act(r.living(false)[0], "item", lying)
+	ok(lying.hp > 0 and not lying.out, "medicine still lifts them")
+	lying.hp = 0
+	r.finish()
+	ok(an.hp == 1, "up again when it is over")

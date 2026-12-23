@@ -1,0 +1,194 @@
+extends RefCounted
+# What everyone can do in battle besides Attack: three skills per class, and the numbers of the
+# demons and guests. All numbers are first guesses (tune).
+#
+# SKILLS  cost  = Stamina, or the class's own pool if it has one (Mana, Faith, Qi)
+#         icon  = file in assets/sprites/ui/icons
+#         kind  = hit     strike one enemy            row   strike everyone in one enemy row
+#                 all     strike every enemy          heal  mend one ally (self: only themselves)
+#                 healall mend the whole party        guard take the blows meant for the others
+#                 ward    harden one ally's skin      edge  one ally strikes harder
+#                 calm    ease the whole party's stress
+#         power = x normal damage (hits), or how much is mended, hardened or eased
+#         hits, pierce (ignores armour), sure (never misses), anyrow (slips past the front row),
+#         stun (chance to lose the next turn), poison (damage each turn, three turns),
+#         mends (ward, edge: and mends this much),
+#         weak (chance: strikes more softly for two turns), bare (armour lost for three turns, and what is more than that is extra harm),
+#         counter (answers blows), calms (edgeall: and eases this much stress),
+#         guards (ward: and takes the blows meant for the others)
+
+const SKILLS := {
+	"oathsworn": [
+		{"name": "Sworn Shield", "cost": 8, "kind": "guard", "icon": "shield", "text": "Take every blow meant for the others."},
+		{"name": "Shield bash", "cost": 7, "kind": "hit", "icon": "stun", "power": 0.7, "stun": 0.5, "text": "A blow with the shield. It may stun."},
+		{"name": "Rally", "cost": 12, "kind": "edgeall", "icon": "sun", "calms": 8, "text": "Everyone grows calmer and strikes harder."},
+	],
+	"arbalister": [
+		{"name": "Piercing bolt", "cost": 11, "kind": "hit", "icon": "crossbow", "power": 1.8, "pierce": true, "text": "One heavy bolt, straight through armour."},
+		{"name": "Sure aim", "cost": 9, "kind": "hit", "icon": "arrows", "power": 1.25, "sure": true, "text": "Slow and careful. Never misses."},
+		{"name": "Pinning shot", "cost": 8, "kind": "hit", "icon": "bone", "power": 0.9, "weak": 1.0, "stun": 0.3, "text": "A bolt in the arm: weaker blows, or none at all."},
+	],
+	"alchemist": [
+		{"name": "Fire flask", "cost": 12, "kind": "all", "icon": "fire", "power": 0.75, "text": "Burns every enemy."},
+		{"name": "Acid flask", "cost": 9, "kind": "hit", "icon": "poison", "power": 1.0, "bare": 6, "text": "Eats armour. Everyone hits that enemy harder."},
+		{"name": "Healing draught", "cost": 9, "kind": "heal", "icon": "medicine", "power": 17, "text": "Bitter, but it mends one ally."},
+	],
+	"dawnpriest": [
+		{"name": "Dawnlight", "cost": 9, "kind": "heal", "icon": "heart", "power": 17, "text": "Mends one ally."},
+		{"name": "Morning ward", "cost": 9, "kind": "wardall", "icon": "shield", "power": 4, "text": "Morning light softens the blows on everyone."},
+		{"name": "Steady hearts", "cost": 9, "kind": "calm", "icon": "sun", "power": 14, "text": "A prayer. Everyone's stress eases."},
+	],
+	"archer": [
+		{"name": "Twin Thorns", "cost": 10, "kind": "hit", "icon": "arrows", "power": 0.9, "hits": 2, "text": "Two shots at one enemy."},
+		{"name": "Falling Leaves", "cost": 13, "kind": "row", "icon": "arrows", "power": 0.85, "text": "Arrows fall on a whole enemy row."},
+		{"name": "Hand shot", "cost": 8, "kind": "hit", "icon": "bone", "power": 0.8, "weak": 0.9, "text": "Hits the hand that holds the weapon."},
+	],
+	"arcanist": [
+		{"name": "Binding Song", "cost": 8, "kind": "hit", "icon": "book", "power": 0.8, "stun": 0.8, "text": "A low song ties an enemy up: it may lose its turn."},
+		{"name": "Cutting Verse", "cost": 13, "kind": "hit", "icon": "sword", "power": 1.6, "pierce": true, "text": "One sharp verse, and the threads cut through armour."},
+		{"name": "Snaring Chorus", "cost": 14, "kind": "row", "icon": "stun", "power": 0.5, "stun": 0.35, "text": "The song's threads trip a whole enemy row."},
+	],
+	"druid": [
+		{"name": "Spring", "cost": 12, "kind": "healall", "icon": "leaf", "power": 8, "text": "Mends the whole party a little."},
+		{"name": "Summer", "cost": 8, "kind": "edge", "icon": "sun", "mends": 6, "text": "Mends one ally, who then strikes harder."},
+		{"name": "Winter", "cost": 11, "kind": "ward", "icon": "stone", "power": 4, "mends": 5, "guards": true, "text": "Bark mends one ally, and you take the blows for all."},
+	],
+	"shieldbearer": [
+		{"name": "Mountain Wall", "cost": 7, "kind": "guard", "icon": "shield", "text": "Take every blow meant for the others."},
+		{"name": "Rockslide", "cost": 7, "kind": "hit", "icon": "stun", "power": 1.0, "stun": 0.5, "text": "The whole shield, at once. It may stun."},
+		{"name": "Dig in", "cost": 7, "kind": "ward", "icon": "stone", "power": 9, "self": true, "text": "Heels down. Blows hardly land."},
+	],
+	"forgepriest": [
+		{"name": "Stoneskin", "cost": 11, "kind": "wardall", "icon": "stone", "power": 4, "text": "Everyone's skin turns hard as stone."},
+		{"name": "Forge-fire", "cost": 10, "kind": "heal", "icon": "fire", "power": 14, "text": "Seals the wounds of one ally."},
+		{"name": "Hot iron", "cost": 11, "kind": "edgeall", "icon": "hammer", "text": "Blesses every weapon: the whole party strikes harder."},
+	],
+	"runesmith": [
+		{"name": "Hammerfall", "cost": 12, "kind": "hit", "icon": "hammer", "power": 1.7, "text": "One enormous blow."},
+		{"name": "Breaking rune", "cost": 9, "kind": "hit", "icon": "bone", "power": 1.0, "bare": 7, "text": "Cracks armour. Everyone hits that enemy harder."},
+		{"name": "Raised stone", "cost": 13, "kind": "row", "icon": "stone", "power": 0.8, "stun": 0.2, "text": "The ground hits a whole enemy row. It may stun."},
+	],
+	"tidespear": [
+		{"name": "Tide Thrust", "cost": 12, "kind": "row", "icon": "spear", "power": 0.85, "stun": 0.15, "text": "Runs through a whole enemy row. It may knock them down."},
+		{"name": "Into the shell", "cost": 8, "kind": "guard", "icon": "shield", "text": "Take every blow meant for the others."},
+		{"name": "Hook", "cost": 9, "kind": "hit", "icon": "glaive", "power": 1.1, "anyrow": true, "weak": 0.9, "text": "Reaches past the front row and wounds."},
+	],
+	"tidecaller": [
+		{"name": "Dance of the Wave", "cost": 12, "kind": "row", "icon": "wave", "power": 1.0, "text": "A turning step, and water crashes over an enemy row."},
+		{"name": "Dance of the Undertow", "cost": 10, "kind": "hit", "icon": "wave", "power": 0.9, "stun": 0.6, "text": "A pulling step drags one enemy off its feet."},
+		{"name": "Dance of Dusk Rain", "cost": 14, "kind": "all", "icon": "water", "power": 0.65, "text": "A slow dance. Cold rain falls on every enemy."},
+	],
+	"stalker": [
+		{"name": "Frog poison", "cost": 8, "kind": "hit", "icon": "poison", "power": 0.9, "poison": 5, "text": "A small cut. The poison does the rest."},
+		{"name": "From the wall", "cost": 11, "kind": "hit", "icon": "daggers", "power": 1.4, "anyrow": true, "text": "Drops behind the front row."},
+		{"name": "Dust in the eyes", "cost": 9, "kind": "row", "icon": "stun", "power": 0.3, "weak": 0.8, "text": "A whole row strikes more softly."},
+	],
+	"monk": [
+		{"name": "Iron body", "cost": 9, "kind": "guard", "icon": "stone", "counter": true, "text": "Take the blows for others, and answer."},
+		{"name": "Ox charge", "cost": 11, "kind": "hit", "icon": "fist", "power": 1.5, "text": "Head down, and through."},
+		{"name": "Ox Breath", "cost": 8, "kind": "ward", "icon": "moon", "power": 5, "self": true, "mends": 14, "text": "Breathe. Your wounds close, and blows land softer."},
+	],
+	"ninja": [
+		{"name": "Silent cut", "cost": 11, "kind": "hit", "icon": "daggers", "power": 1.6, "anyrow": true, "text": "Slip past the front row, strike hard."},
+		{"name": "Twin knives", "cost": 9, "kind": "hit", "icon": "sword", "power": 0.8, "hits": 2, "text": "Two quick cuts at one enemy."},
+		{"name": "Smoke Veil", "cost": 10, "kind": "all", "icon": "dread", "power": 0.25, "weak": 0.7, "text": "Every enemy strikes more softly."},
+	],
+	"slinger": [
+		{"name": "Ram's Knock", "cost": 9, "kind": "hit", "icon": "stun", "power": 1.0, "stun": 0.5, "text": "A stone to the head. The enemy may lose its next turn."},
+		{"name": "Mountain Stone", "cost": 11, "kind": "hit", "icon": "stone", "power": 1.6, "text": "The big one from the bottom of the bag."},
+		{"name": "Skipping stone", "cost": 12, "kind": "row", "icon": "bone", "power": 0.85, "text": "Bounces along a whole enemy row."},
+	],
+	"talisman": [
+		{"name": "Sealing charm", "cost": 9, "kind": "hit", "icon": "charm", "power": 1.1, "stun": 0.5, "text": "A paper charm that burns and binds."},
+		{"name": "Burning charms", "cost": 13, "kind": "all", "icon": "fire", "power": 0.7, "text": "One for every enemy."},
+		{"name": "Quiet charm", "cost": 8, "kind": "calm", "icon": "moon", "power": 12, "text": "Everyone's stress eases."},
+	],
+	"saintess": [
+		{"name": "Dawnstrike", "cost": 10, "kind": "row", "icon": "sun", "power": 1.0, "text": "A blade of sunlight cuts through an enemy row."},
+		{"name": "Hail the Dawn", "cost": 12, "kind": "healall", "icon": "sun", "power": 7, "text": "Her light mends the whole party."},
+		{"name": "Hold the line", "cost": 8, "kind": "guard", "icon": "shield", "text": "Take every blow meant for the others."},
+	],
+	"niamh": [
+		{"name": "Thorn sweep", "cost": 10, "kind": "row", "icon": "glaive", "power": 0.9, "text": "The glaive sweeps an enemy row."},
+		{"name": "Bloom", "cost": 12, "kind": "healall", "icon": "leaf", "power": 5, "text": "Mends the whole party a little."},
+		{"name": "Leaf guard", "cost": 8, "kind": "guard", "icon": "shield", "text": "Take every blow meant for the others."},
+	],
+}
+
+# What Attack looks like on its card.
+const ATTACK_ICON := {"arbalister": "crossbow", "alchemist": "satchel", "dawnpriest": "sun", "archer": "arrows", "arcanist": "book",
+	"druid": "leaf", "forgepriest": "fire", "runesmith": "hammer", "tidespear": "spear", "tidecaller": "wave", "stalker": "daggers",
+	"monk": "fist", "ninja": "daggers", "slinger": "stone", "talisman": "charm", "niamh": "glaive", "saintess": "sun"}
+
+# From the pack in the middle of a fight (one each): health, stamina or magic, points off a need.
+const ITEMS := {
+	"medicine": {"name": "Medicine", "icon": "medicine", "heal": 25, "text": "Mends 25 health, stops poison, lifts the fallen."},
+	"rations":  {"name": "Ration", "icon": "bread", "heal": 10, "need": "hunger", "eases": 0.5, "text": "Mends 10 health. Hunger eases a little."},
+	"water":    {"name": "Water", "icon": "water", "pool": 14, "need": "thirst", "eases": 1.0, "text": "Gives back 14 strength. Thirst eases."},
+}
+
+# stam = attack uses Strength; these fight with Intellect or Will instead
+const SPELL := {"arcanist": "int", "tidecaller": "int", "alchemist": "int", "dawnpriest": "wil", "druid": "wil", "forgepriest": "wil", "talisman": "wil"}
+# colour of what flies through the air when someone strikes from afar
+const BOLT := {"arbalister": Color(0.75, 0.7, 0.62), "archer": Color(0.8, 0.72, 0.55), "slinger": Color(0.62, 0.6, 0.56),
+	"alchemist": Color(0.55, 0.8, 0.3), "dawnpriest": Color(1.0, 0.85, 0.5), "druid": Color(0.6, 0.72, 0.4),
+	"forgepriest": Color(0.95, 0.6, 0.3), "arcanist": Color(0.85, 0.72, 0.45), "tidecaller": Color(0.45, 0.68, 0.75), "talisman": Color(0.95, 0.75, 0.35)}
+
+# file = picture in the demons folder; row = where it likes to stand; melee demons only reach the front row
+const FOES := {
+	"yue": {"name": "Shi Yue", "file": "res://assets/sprites/characters/roster/monk_f.png", "hp": 150, "atk": 20, "def": 1, "acc": 84, "eva": 5, "spd": 7, "row": "front", "reach": true},      # the duel at the guild
+	"imp":    {"name": "Imp", "file": "imp", "looks": ["imp", "imp_b"], "hp": 18, "atk": 8, "def": 0, "acc": 84, "eva": 12, "spd": 9, "row": "back", "reach": true},
+	"hound":  {"name": "Horned hound", "file": "horned_hound", "looks": ["horned_hound", "horned_hound_b", "horned_hound_c"], "hp": 24, "atk": 9, "def": 0, "acc": 86, "eva": 9, "spd": 10, "row": "front", "reach": false, "fear": 1},
+	"thrall": {"name": "Thrall", "file": "thrall_slave", "looks": ["thrall_slave", "thrall_slave_b"], "hp": 32, "atk": 9, "def": 0, "acc": 78, "eva": 2, "spd": 4, "row": "front", "reach": false, "fear": 1},
+	"goblin": {"name": "War goblin", "file": "war_goblin", "looks": ["war_goblin", "war_goblin_b"], "hp": 30, "atk": 10, "def": 1, "acc": 84, "eva": 7, "spd": 7, "row": "front", "reach": false, "fear": 1},
+	"ogre":   {"name": "War ogre", "terror": true, "file": "war_ogre", "hp": 84, "atk": 16, "def": 2, "acc": 76, "eva": 0, "spd": 3, "row": "front", "reach": false, "fear": 4},
+	# Cannot be beaten in the prologue: he goes for the leader and hits harder every round.
+	"knight": {"name": "Black knight", "terror": true, "file": "nameless_knight", "hp": 900, "atk": 20, "def": 4, "acc": 100, "eva": 12, "spd": 9, "row": "front", "reach": true, "melee": true, "grows": 13, "fixed": true},
+	"captain": {"name": "Raid Captain", "terror": true, "file": "raid_captain", "hp": 150, "atk": 18, "def": 4, "acc": 84, "eva": 4, "spd": 6, "row": "front", "reach": false, "fear": 4},
+	# The Labyrinth, floor 1: what leaks up from the Dreamer's sleep, and a rat that has gone wrong.
+	"dreg":   {"name": "Dreg", "file": "dreg", "hp": 22, "atk": 9, "def": 0, "acc": 82, "eva": 2, "spd": 4, "row": "front", "reach": false, "fear": 3},
+	"rat":    {"name": "Gnaw-rat", "file": "gnaw_rat", "looks": ["gnaw_rat", "gnaw_rat_c", "gnaw_rat_d", "gnaw_rat_b"], "hp": 24, "atk": 12, "def": 0, "acc": 88, "eva": 10, "spd": 10, "row": "front", "reach": false},
+	"snuffer": {"name": "Snuffer", "file": "snuffer", "hp": 28, "atk": 8, "def": 0, "acc": 90, "eva": 4, "spd": 6, "row": "back", "reach": true, "snuffs": true},
+	"moth":   {"name": "Lamp-moth", "file": "lamp_moth", "hp": 16, "atk": 9, "def": 0, "acc": 86, "eva": 20, "spd": 12, "row": "back", "reach": true, "melee": true, "gnaws": 3},
+	"face":   {"name": "Borrowed face", "file": "borrowed_face", "hp": 46, "atk": 13, "def": 1, "acc": 84, "eva": 5, "spd": 6, "row": "front", "reach": true, "melee": true, "borrows": true, "fear": 2},
+	"unremembered": {"name": "The Unremembered", "terror": true, "file": "unremembered", "hp": 160, "atk": 19, "def": 1, "acc": 84, "eva": 0, "spd": 4, "row": "front", "reach": false, "murmurs": true, "fear": 3},
+	# heavy = she rears up for one turn and comes down on the next.
+	"mother": {"name": "The Gnaw-mother", "terror": true, "file": "gnaw_mother", "hp": 135, "atk": 16, "def": 1, "acc": 86, "eva": 4, "spd": 7, "row": "front", "reach": false, "heavy": 1.9, "rears": "The Gnaw-mother rears up. Defend, or stun her!"},
+	# Floor 2: the same sleep, deeper down.
+	"weeper": {"name": "Weeper", "file": "weeper", "hp": 52, "atk": 11, "def": 1, "acc": 84, "eva": 0, "spd": 3, "row": "front", "reach": false, "murmurs": true, "fear": 2},
+	"hollow": {"name": "Hollow face", "file": "hollow_face", "hp": 58, "atk": 15, "def": 1, "acc": 86, "eva": 8, "spd": 8, "row": "front", "reach": true, "melee": true, "borrows": true, "fear": 3},
+	"orc":    {"name": "War orc", "file": "war_orc", "looks": ["war_orc", "war_orc_b"], "hp": 58, "atk": 14, "def": 2, "acc": 80, "eva": 2, "spd": 5, "row": "front", "reach": false, "fear": 2},
+	# fear = calm that every blow of theirs takes from whoever it hits.
+	# drums = the others hit harder with every beat, until it falls. heavy = one turn to raise the blade, the next to bring it down.
+	"drummer": {"name": "War drummer", "file": "war_drummer", "hp": 44, "atk": 10, "def": 1, "acc": 80, "eva": 2, "spd": 6, "row": "back", "reach": true, "melee": true, "drums": true},
+	"cleaver": {"name": "Orc cleaver", "file": "war_cleaver", "hp": 62, "atk": 13, "def": 2, "acc": 84, "eva": 0, "spd": 4, "row": "front", "reach": false, "fear": 3, "heavy": 2.0},
+}
+
+
+# Which picture each foe of a fight wears: two of a kind never look the same, and places differ.
+static func looks(ids: Array, place: String) -> Array:
+	var seen := {}
+	return ids.map(func(id):
+		var list: Array = FOES[id].get("looks", [FOES[id].file])
+		seen[id] = int(seen.get(id, -1)) + 1
+		return list[(posmod(place.hash(), 7) + seen[id]) % list.size()])
+
+# Demons' health and damage by how many of the company fight (guests do not count), so the
+# prologue can be won alone and still bites with a full party.
+const SCALE := {1: 0.45, 2: 0.95, 3: 1.5, 4: 1.8, 5: 2.05}
+
+# On the war map nobody like Niamh stands beside them, so the demons there are weaker by this much.
+const MAP_EASE := 0.74              # a place of level 1; growth.gd toughness() adds the rest
+# The prologue: the first fights anybody plays, one wave after another without a real rest.
+const PROLOGUE_EASE := 0.85
+
+# People who fight beside the party for a while.
+const GUESTS := {
+	"tomas": {"name": "Tekle", "cls": "shieldbearer", "file": "res://assets/sprites/characters/roster/shieldbearer_m.png",
+		"hp": 72, "atk": 10, "def": 4, "acc": 86, "eva": 2, "spd": 4, "stamina": 46, "row": "front", "reach": false},
+	"saintess": {"name": "The Dawnlit Staff", "cls": "saintess", "file": "res://assets/sprites/characters/story/saintess.png",
+		"hp": 62, "atk": 14, "def": 4, "acc": 92, "eva": 6, "spd": 8, "stamina": 50, "row": "front", "reach": true},
+	"niamh": {"name": "Niamh", "cls": "niamh", "file": "res://assets/sprites/characters/story/niamh_prologue.png",
+		"hp": 48, "atk": 12, "def": 2, "acc": 88, "eva": 10, "spd": 9, "stamina": 44, "row": "front", "reach": true,
+		"grows": {"hp": 6.0, "atk": 1.2, "def": 0.5, "spd": 0.15, "stamina": 2.0}},      # with every level of the company: she is always about as strong as they are
+}

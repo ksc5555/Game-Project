@@ -1,0 +1,509 @@
+extends "res://scripts/world/forest_scene.gd"
+# Walking the Labyrinth square by square: each square is one painted screen, the map in the corner
+# fills in. Rules and texts: scripts/data/labyrinth.gd.
+#
+#   Left / Right   west and east, past the edge of the screen      Up     through the archway
+#   Down           back towards us (south)                          E      look, open, climb
+#   T              light a new torch        M   the large map       I      the pack
+# Every key has something to tap: the gold arrows, the map, the torch under it.
+
+signal stepped(cell: int, side: int, at: float)
+signal out                          # up the stair, with the bag
+signal lifted                       # the Archmage's short way up
+
+const L = preload("res://scripts/data/labyrinth.gd")
+const MapS = preload("res://scripts/ui/laby_map.gd")
+const Growth = preload("res://scripts/data/growth.gd")
+const DARK := preload("res://assets/shaders/torch_dark.gdshader")
+const DIM_FULL := 0.62              # how black the corners are with a fresh torch, and without one
+const DIM_NONE := 0.93
+
+var lab := true
+var rooms
+var map
+var large
+var from_x := 0.0
+var _dice := RandomNumberGenerator.new()
+var _veil: ColorRect
+var _door: Node2D                   # the arrow in the archway
+var _low: Node2D                    # the arrow back towards us
+
+
+######################################### Setup ##############################################
+
+func world():
+	return rooms
+
+
+func arch_x() -> float:
+	return 492.0 if L.letter(part) == "n" else 320.0
+
+
+func open(co, part_: int, side: int, at := -1.0) -> void:
+	company = co
+	rooms = L.Rooms.new()
+	for c in L.total():
+		var r: Array = L.room(c)
+		rooms.PARTS.append({"place": r[0], "name": r[1]})
+	part = part_
+	_furnish(side)
+	super(co, part_, side, at)
+	from_x = _x(leader)
+	for g in guards:
+		g.face(side < 0)
+	_make_veil()
+	if L.way(part, "s") != "" and L.open_way(company, part, "s"):
+		_low = _pointer(Vector2(320, 326), PI)
+	elif L.way(part, "s") == "=":
+		_low = _pointer(Vector2(320, 326), PI)
+	if rooms.PEOPLE.has("north"):
+		_door = _pointer(Vector2(arch_x(), 196), 0.0)
+	map = MapS.new()
+	map.company = company
+	map.position = Vector2(546, 34)
+	add_child(map)
+	_people_in()
+
+
+# Things to look at and whoever waits here.
+func _furnish(side: int) -> void:
+	var k := L.letter(part)
+	var p := {}
+	if L.MARKS.has(part) and not company.flags.get("lab_mulu", false):
+		p["mark"] = {"name": L.MARKS[part][0], "at": Vector2(214, 316), "tall": 96.0}
+	if k in ["a", "n"] and L.way(part, "n") != "":
+		p["north"] = {"name": "Barred" if not L.open_way(company, part, "n") else "Onward", "at": Vector2(arch_x() + 24.0, 316), "tall": 128.0}
+	if k == "s":
+		p["up"] = {"name": "The stair to the city", "at": Vector2(344, 316), "tall": 120.0}
+	if k == "u":
+		p["up"] = {"name": "The steps up", "at": Vector2(344, 316), "tall": 120.0}
+	if k == "t":
+		p["down"] = {"name": "The steps down", "at": Vector2(344, 316), "tall": 120.0}
+	if k == "d":
+		p["down"] = {"name": "The gate below", "at": Vector2(344, 316), "tall": 132.0}
+	if k == "g":
+		p["look_2g"] = {"name": "The round door", "at": Vector2(344, 316), "tall": 140.0}
+	if k == "x":
+		p["down"] = {"name": "The stairs to floor 3", "at": Vector2(344, 316), "tall": 132.0}
+	if k == "v":
+		p["chest"] = {"name": "The chest" if not part in L.run(company).opened else "Empty", "at": Vector2(344, 316), "tall": 84.0}
+	if k == "c":
+		p["rest"] = {"name": "The cold camp", "at": Vector2(424, 316), "tall": 84.0}
+	if not L.look(part).is_empty() and not k in ["c", "g"]:
+		var at: Vector2 = {"s": Vector2(178, 316), "n": Vector2(250, 316), "h": Vector2(344, 316), "k": Vector2(344, 316), "b": Vector2(290, 316), "e": Vector2(344, 316), "f": Vector2(160, 316)}[k]
+		p["look_%d%s" % [L.storey(part), k]] = {"name": {"s": "Ropes and chalk", "n": "The heap", "h": "The statues", "k": "The statues", "b": "The grating", "e": "The broken cell", "f": "The locked cell"}[k], "at": at, "tall": 96.0}
+	for id in p:
+		p[id]["part"] = part
+	rooms.PEOPLE = p
+	var foes: Array = L.waiting(company, part)
+	if not foes.is_empty():
+		var x: Array = [440.0, 506.0, 572.0] if foes.size() < 4 else [416.0, 474.0, 532.0, 590.0]
+		rooms.FIGHTS = {part: {"id": "lab", "foes": foes, "x": x if side < 0 else x.map(func(v): return VIEW.x - v), "block": 9999.0, "line": ""}}
+
+
+func _people_in() -> void:
+	if not L.waiting(company, part).is_empty():
+		return
+	if (part == L.GATE and company.flags.get("lab_gate", false)) or (part == L.DEEP_GATE and company.flags.get("lab_two", false)):
+		_stand("mage", "The Unbound Tome", L.MAGE_FILE)
+	if L.ADVENTURERS.has(part):
+		_stand("adv", L.ADVENTURERS[part].name, L.ADVENTURERS[part].file)
+
+
+func _stand(id: String, name_: String, file: String) -> void:
+	var f = _fighter(file, false, true, 480.0, _row, _shadows)
+	f.face(true)
+	people[id] = f
+	rooms.PEOPLE[id] = {"name": name_, "part": part}
+	_cue(id)
+
+
+# The torch: light around the leader, black at the corners. The lower it burns, the closer the dark.
+func _make_veil() -> void:
+	_veil = ColorRect.new()
+	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_veil.material = ShaderMaterial.new()
+	_veil.material.shader = DARK
+	stage.add_child(_veil)
+	stage.move_child(_veil, _name.get_index())      # under the names and arrows added after it
+	for a in _arrows:
+		a.node.z_index = 1
+	_name.z_index = 1
+	hint.z_index = 1
+	_shine()
+
+
+func _shine() -> void:
+	var left := clampf(float(L.run(company).torch) / 5.0, 0.0, 1.0)      # it only sinks in the last five squares
+	var full := get_viewport().get_visible_rect().size if is_inside_tree() else VIEW
+	_veil.size = full                   # exactly the screen: no edge inside it, nothing over the next room
+	_veil.position = -stage.position
+	var m: ShaderMaterial = _veil.material
+	m.set_shader_parameter("area", full)
+	m.set_shader_parameter("amount", lerpf(DIM_NONE, DIM_FULL, left))
+	m.set_shader_parameter("reach", 128.0 * lerpf(3.0, 5.6, left) * (1.0 + 0.012 * sin(_t * 9.0) + 0.008 * sin(_t * 23.0)))
+	m.set_shader_parameter("torch", Vector2(_x(leader) + ground.position.x + (ART.x - VIEW.x) / 2.0, 250.0) + stage.position)
+
+
+func _pointer(at: Vector2, turned_: float) -> Node2D:
+	var n := Node2D.new()
+	n.position = at
+	n.rotation = turned_
+	n.z_index = 1
+	for k in 2:
+		var a := Polygon2D.new()
+		var g := 2.0 if k == 0 else 0.0
+		a.polygon = PackedVector2Array([Vector2(0, -8.0 - g * 1.4), Vector2(8.0 + g * 1.4, 5.0 + g), Vector2(0, 1.5 + g), Vector2(-8.0 - g * 1.4, 5.0 + g)])
+		a.color = Color(0.07, 0.05, 0.05, 0.9) if k == 0 else UI.GOLD
+		n.add_child(a)
+	stage.add_child(n)
+	return n
+
+
+func _ways() -> Array:
+	var w: Array = []
+	if L.open_way(company, part, "w"):
+		w.append(-1)
+	if L.open_way(company, part, "e"):
+		w.append(1)
+	return w
+
+
+func _way_name(dir: int) -> String:
+	return rooms.PARTS[part + dir].name if part + dir in L.seen(company) else ""
+
+
+func met(id: String) -> bool:
+	return id in ["north", "up", "down", "chest"] or _key(id) in company.flags.met
+
+
+# What is remembered about having looked at something: marks and people have one for each square.
+func _key(id: String) -> String:
+	return "lab_%s%s" % [id, str(part) if id in ["mark", "adv", "mage"] else ""]
+
+
+func _may_camp() -> bool:
+	return false                        # no fire that big down here; the cold camp is for resting
+
+
+func _hint() -> String:
+	return "%s      Arrows  walk      E  look      M  map      T  torch      I  pack      G  gear" % rooms.PARTS[part].name
+
+
+######################################### Walking ############################################
+
+func _process(dt: float) -> void:
+	super(dt)
+	if leader == null or _veil == null:
+		return
+	_shine()
+	if _low != null:
+		_low.position.y = 326.0 + 2.0 * sin(_t * 3.0)
+		_low.visible = not talk.talking
+	if _door != null:                   # moves with the wall it is in
+		_door.position = Vector2(arch_x() + layers[mid_index].node.position.x + (ART.x - VIEW.x) / 2.0, 196.0 - 2.0 * sin(_t * 3.0))
+		_door.visible = not talk.talking
+
+
+func _walk_to(x: float) -> void:
+	if leaving:
+		return
+	if not danger.is_empty() and absf(x - from_x) > 60.0:
+		_meet()
+		return
+	super(x)
+
+
+func _meet() -> void:
+	_forget_goal()
+	leaving = true
+	var line: String = L.WALK_ON if not L.run(company).get("wander", []).is_empty() else L.MEET[danger.foes[0]]
+	talk.open(leader, company.party.leader().name, [line], [], func(_i): fight.emit(danger.foes))
+
+
+# One square on, by key, by tap or by the tests.
+func move(dir: String) -> void:
+	if leaving or talk.talking or not L.DIRS.has(dir) or L.way(part, dir) == "":
+		return
+	_forget_goal()
+	if dir in ["w", "e"]:
+		if (-1 if dir == "w" else 1) in _ways():
+			goal_x = EDGE if dir == "w" else VIEW.x - EDGE
+			goal_go = -1 if dir == "w" else 1
+	else:
+		goal_x = arch_x() if dir == "n" else 320.0
+		goal_id = "north" if dir == "n" else "south"
+		if absf(_x(leader) - goal_x) < 2.0:
+			_arrived()
+
+
+func _edge(dir: int) -> void:
+	if dir in _ways() and not leaving and not danger.is_empty():      # turning round does not help
+		_meet()
+		return
+	if dir in _ways() and not leaving and danger.is_empty():
+		leaving = true
+		walking_on = true
+		stepped.emit(part + dir, -dir, -1.0)
+
+
+# Through the archway, or back towards us.
+func _pass(dir: String) -> void:
+	if leaving or not danger.is_empty():
+		if not danger.is_empty() and not leaving:
+			_meet()
+		return
+	if L.way(part, dir) == "=" and not L.unbarred(company, part, dir):
+		if dir == "n":
+			_aloud(["The door is barred from the other side. There must be another way around."], "A barred door")
+		else:
+			talk.read(leader, "A barred door", ["A bar holds this side door shut. If we lift it, we will have a shorter way back."], _texts(["Lift the bar.", "Leave it."]), func(i):
+				if i == 0:
+					L.lift_bar(company, part, dir)
+					company.save()
+					_pass(dir))
+		return
+	leaving = true
+	var next: int = part + int(L.DIRS[dir])
+	if dir == "n":
+		Passage.into(self, leader, Vector2(arch_x(), 230.0) + stage.position, func(): stepped.emit(next, -1, 320.0))
+	else:
+		var to := 492.0 if L.letter(next) == "n" else 320.0
+		var dark := ColorRect.new()
+		dark.color = Color(0, 0, 0, 0)
+		dark.set_anchors_preset(Control.PRESET_FULL_RECT)
+		add_child(dark)
+		var tw := create_tween()
+		tw.tween_property(leader, "position:y", leader.position.y + 26.0, 0.5)
+		tw.parallel().tween_method(leader.step, 0.0, 6.0, 0.5)
+		tw.parallel().tween_property(dark, "color:a", 1.0, 0.5)
+		tw.tween_callback(func(): stepped.emit(next, 1 if to > 400.0 else -1, to))
+
+
+const Passage = preload("res://scripts/ui/passage.gd")
+
+
+######################################### Looking ############################################
+
+func _texts(list: Array) -> Array:
+	return list.map(func(t): return {"text": t})
+
+
+func _aloud(pages: Array, title := "") -> void:
+	talk.read(leader, title, pages)
+
+
+func aloud(text: String) -> void:
+	_aloud([text])
+
+
+func name_of(id: String) -> String:
+	return rooms.PEOPLE[id].name if rooms.PEOPLE.has(id) else ""
+
+
+func speak(id: String) -> void:
+	var first := not met(id)
+	if first and not id in ["south"]:
+		company.flags.met.append(_key(id))
+	var l: Dictionary = L.run(company)
+	match id:
+		"north":
+			_pass("n")
+		"south":
+			_pass("s")
+		"up" when L.steps(company, part, false) >= 0:
+			_steps(L.steps(company, part, false))
+		"down" when L.steps(company, part, true) >= 0:
+			if part == L.GATE and not (L.STOREY * 2 + 31) in L.seen(company):      # the first time
+				talk.read(leader, "The gate below", ["The runes on the lock are dark now, and the gate swings open without a sound.", "The monsters below are much stronger (level %d). We are level %d." % [L.LEVEL[2], Growth.company_level(company)]], _texts(["Go down to floor 2.", "Not yet."]), func(i):
+					if i == 0:
+						_steps(L.steps(company, part, true)))
+			else:
+				_steps(L.steps(company, part, true))
+		"mark":
+			_aloud(L.MARKS[part][1], L.MARKS[part][0])
+		"adv":
+			var a: Dictionary = L.ADVENTURERS[part]
+			var saved: bool = a.has("saved") and company.flags.get("lab_mulu", false)
+			talk.open(people["adv"], a.name, a.saved if saved else (a.first if first else a.again), [], Callable())
+		"up":
+			talk.read(leader, "The stair to the city", ["Should we go up with %s?" % ("%d gold in the bag%s" % [l.bag, "" if l.gear.is_empty() else " and %d found thing%s" % [l.gear.size(), "" if l.gear.size() == 1 else "s"]] if l.bag > 0 else "nothing to show for it")], _texts(["Climb.", "Not yet."]), func(i):
+				if i == 0:
+					leaving = true
+					Passage.into(self, leader, Vector2(320, 200) + stage.position, func(): out.emit()))
+		"down":
+			if part == L.DEEP_GATE:
+				_aloud(["The stairs go down into a violet light, and somebody is breathing down there, very slowly.", "We should not go any further today."], "The stairs to floor 3")
+			else:
+				_aloud(["The gate opens by the width of a hand, and then it stops. The lock is covered in runes, and none of us can read them."], "The gate below")
+		"mage":
+			var paid: bool = company.flags.get(L.PAID[part][0], false)
+			var words: Array = [L.MAGE, L.MAGE_AGAIN] if part == L.GATE else [L.MAGE_DEEP, L.MAGE_DEEP_AGAIN]
+			talk.open(people["mage"], "The Unbound Tome", words[1 if paid else 0], _texts(["Take us up.", "We will walk."]), func(i):
+				if i == 0:
+					leaving = true
+					lifted.emit())
+		"chest":
+			_chest(l)
+		"rest":
+			_rest(l, first)
+		_:
+			_aloud(L.look(part), name_of(id))
+
+
+# Up or down to the next storey.
+func _steps(to: int) -> void:
+	leaving = true
+	Passage.into(self, leader, Vector2(320, 230) + stage.position, func(): stepped.emit(to, -1, 320.0))
+
+
+func _chest(l: Dictionary) -> void:
+	if part in l.opened:
+		_aloud(["It's empty. We are the ones who emptied it, for once."], "The chest")
+		return
+	_dice.randomize()
+	var got := L.open_chest(company, part, _dice)
+	var c: Dictionary = L.CHESTS[part]
+	rooms.PEOPLE["chest"].name = "Empty"
+	company.save()
+	_aloud(["Inside: %s." % ", ".join(got)] + c.words, "The chest")
+
+
+# An hour in somebody else's bedroll: once a descent.
+func _rest(l: Dictionary, first: bool) -> void:
+	var ask := func(_i):
+		if part in l.get("rests", []).map(func(v): return int(v)):
+			_aloud(["We have slept here long enough. The names on the wall are starting to look familiar."])
+			return
+		var cost: int = company.party.ration_cost()
+		talk.read(leader, "A cold camp", ["We could sit down here for an hour."], [{"text": "Rest and eat (%d rations)." % cost, "ok": int(company.party.supplies.rations) >= cost}, {"text": "Not here."}], func(i):
+			if i != 0 or int(company.party.supplies.rations) < cost:
+				return
+			l["rests"] = l.get("rests", []) + [part]
+			company.party.supplies.rations = int(company.party.supplies.rations) - cost
+			company.party.ease_need("hunger", 2.0)
+			company.party.ease_need("tiredness", 1.5)
+			for c in company.party.living():
+				c.heal(int(ceil((c.max_hp() - c.hp) * 0.5)))
+				c.stamina = c.max_stamina()
+				c.magic = c.max_magic()
+			company.save()
+			needs.say(["Everyone eats and recovers half of their lost health."])
+			var dark := ColorRect.new()
+			dark.color = Color(0, 0, 0, 0)
+			dark.set_anchors_preset(Control.PRESET_FULL_RECT)
+			dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(dark)
+			var tw := create_tween()
+			tw.tween_property(dark, "color:a", 1.0, 0.5)
+			tw.tween_interval(0.4)
+			tw.tween_property(dark, "color:a", 0.0, 0.7)
+			tw.tween_callback(dark.queue_free))
+	if first:
+		talk.read(leader, "A cold camp", L.look(part), [], ask)
+	else:
+		ask.call(0)
+
+
+# The Gnaw-mother is dead, and somebody climbs out from behind the wall.
+func rescue() -> void:
+	var f = _fighter(_recruit_file("mulu"), false, true, 520.0, _row, _shadows)
+	f.face(true)
+	f.modulate.a = 0.0
+	leaving = true
+	var tw := create_tween()
+	tw.tween_interval(0.5)
+	tw.tween_property(f, "modulate:a", 1.0, 0.4)
+	tw.parallel().tween_property(f, "position:x", f.position.x - 62.0, 1.1)
+	tw.parallel().tween_method(f.step, 0.0, 9.0, 1.1)
+	tw.tween_callback(func():
+		leaving = false
+		f.home = f.position
+		var room: bool = company.party.can_add()
+		talk.open(f, "Mulu", L.MULU if room else L.MULU + [L.MULU_WAITS], _texts(L.MULU_ASK) if room else [], func(i):
+			if room and i == 0 and company.add_candidate("mulu"):
+				company.flags.met.append("mulu")
+				company.save()
+				talk.open(f, "Mulu", L.MULU_JOINS, [], func(_i):
+					f.queue_free()                  # from here on she walks with the others
+					needs.say(["Mulu the Runesmith joins the company."]))
+			elif room:
+				talk.open(f, "Mulu", [L.MULU_WAITS], [], Callable())))
+
+
+# What the boss says as it comes apart.
+func last_words() -> void:
+	var me: String = company.party.leader().name
+	var f = _fighter(Cfg.BATTLE_FOE_DIR + "unremembered.png", true, true, 440.0, _row, _shadows)
+	f.modulate = Color(0.75, 0.75, 0.8)
+	talk.open(f, "The Unremembered", [L.BOSS_WORDS[0], L.BOSS_WORDS[1] % me], [], func(_i):
+		f.fall()
+		talk.open(leader, company.party.leader().name, ["...It said my name."], [], Callable()))
+
+
+######################################### Input ##############################################
+
+func torch() -> void:
+	if leaving or talk.talking:
+		return
+	if L.light(company):
+		company.save()
+		needs.say(["We light a new torch."])
+	else:
+		_aloud(["That was our last torch."])
+
+
+func show_map() -> void:
+	if large != null:
+		large.queue_free()
+		large = null
+		return
+	large = MapS.new()
+	large.company = company
+	large.big = true
+	large.size = 48.0
+	large.z_index = 10
+	large.position = Vector2(152, 56) + stage.position
+	add_child(large)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if get_tree().paused or leader == null:
+		return
+	if large != null:
+		if (event is InputEventKey or event is InputEventMouseButton) and event.pressed and not event.is_echo():
+			show_map()
+			get_viewport().set_input_as_handled()
+		return
+	if event is InputEventKey and event.pressed and not event.echo and not talk.talking:
+		match event.physical_keycode:
+			KEY_UP, KEY_W:
+				move("n")
+			KEY_DOWN, KEY_S:
+				move("s")
+			KEY_M:
+				show_map()
+			KEY_T:
+				torch()
+			_:
+				super(event)
+				return
+		get_viewport().set_input_as_handled()
+		return
+	super(event)
+
+
+func _tap(at: Vector2) -> void:
+	if not talk.talking and not leaving:
+		var r: Rect2 = map.area()
+		var p: Vector2 = at - map.position
+		if r.has_point(p):
+			if p.y > L.H * map.size and p.x > 34.0:
+				torch()
+			else:
+				show_map()
+			return
+		if _low != null and (at - stage.position).distance_to(_low.position) < 22.0:
+			move("s")
+			return
+	super(at)

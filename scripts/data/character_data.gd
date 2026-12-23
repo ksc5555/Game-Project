@@ -1,5 +1,5 @@
 extends RefCounted
-# One named person in the company (GDD 3, 4.2, 5, 10.2 CharacterData): the leader, a founding
+# One named person in the company (GDD Parts 2 to 4): the leader, a founding
 # companion, a recruit. The same object serves the war and the Abyss, so everything that has to
 # persist between runs lives here: attributes, current Health / Stamina / magic / Mind,
 # body-part injuries, Corruption, tier, alive / dead / ash.
@@ -12,18 +12,21 @@ extends RefCounted
 # make(...) builds a new character; to_dict() / from_dict() are the save format.
 
 const Cfg = preload("res://scripts/core/cfg.gd")
+const Gear = preload("res://scripts/data/gear.gd")
+const Growth = preload("res://scripts/data/growth.gd")
+const Skills = preload("res://scripts/data/skills.gd")
 
 var id := ""                 # unique in the company (e.g. "leader", "bertram", "r3")
 var name := ""
-var race := "human"
-var cls := "warrior"
-var kit := "sword"           # gear set (Cfg.KITS); decides weapon, armour and sprite sheet
+var race := "lowlander"
+var cls := "oathsworn"       # one of the race's own classes (Cfg.CLASSES); decides the look and weapon
 var sex := "m"
-var preset := "light"        # appearance preset (skin and hair colour)
+var armour := "heavy"        # armour weight (Cfg.ARMOUR), never seen on the sprite
+var gear := Gear.NONE.duplicate()      # {weapon: level, armour, t1, t2: item ids} (gear.gd)
 var origin := ""             # what they were before the fall ("Village guard")
 var is_leader := false
 var tier := "blooded"
-var gift := ""               # humans: the attribute that got the free point
+var gift := ""               # Lowlanders: the attribute that got the free point
 var attrs := {}              # rolled/assigned attributes (race and class already added)
 var hp := 0
 var stamina := 0
@@ -33,55 +36,46 @@ var injuries := {}           # location -> "untreated" | "offset"
 var corruption := 0
 var marks: Array = []        # Abyss Corruption Marks (GDD 8.4)
 var traits: Array = []
-var xp := 0
+var level := 1               # growth.gd
+var points := 0              # attribute points not spent yet
+var xp := 0                  # since the last level
 var kills := 0
 var state := "alive"         # alive | dead | ash
+var debts := 0               # how often they were called back (each time makes the next one less sure)
 
 
 ######################################## Making One ##########################################
 
-# A new character with full Health, Stamina, magic and Mind.
-static func make(id_: String, name_: String, race_: String, cls_: String, kit_: String,
-		sex_: String, preset_: String, gift_ := "", tier_ := "blooded"):
+# A new character with full Health, Stamina, magic and Mind. The class decides the race.
+static func make(id_: String, name_: String, cls_: String, sex_: String, gift_ := "", tier_ := "blooded"):
 	var c = load("res://scripts/data/character_data.gd").new()
 	c.id = id_
 	c.name = name_
-	c.race = race_
 	c.cls = cls_
-	c.kit = kit_ if kit_ != "" else default_kit(race_, cls_)
+	c.race = Cfg.CLASSES[cls_].race
 	c.sex = sex_
-	c.preset = preset_
+	c.armour = Cfg.CLASSES[cls_].armour
 	c.tier = tier_
-	c.gift = gift_ if race_ == "human" else ""
-	c.attrs = start_attrs(race_, cls_, c.gift)
+	c.gift = gift_ if Cfg.RACES[c.race].get("free", false) else ""
+	c.attrs = start_attrs(cls_, c.gift)
 	c.restore()
 	return c
 
 
-# Attributes before any growth: base + class main + race + signature + human gift.
-static func start_attrs(race_: String, cls_: String, gift_: String) -> Dictionary:
+# Attributes before any growth: base + class main + race + the Lowlander's free point.
+static func start_attrs(cls_: String, gift_: String) -> Dictionary:
 	var a := {}
 	for k in Cfg.ATTRS:
 		a[k] = Cfg.ATTR_BASE
 	var c: Dictionary = Cfg.CLASSES[cls_]
 	for k in c.main:
 		a[k] += Cfg.CLASS_MAIN_BONUS
-	var r: Dictionary = Cfg.RACES[race_]
+	var r: Dictionary = Cfg.RACES[c.race]
 	for k in r.bonus:
 		a[k] += int(r.bonus[k])
-	if cls_ in Cfg.SIGNATURE.get(race_, []):
-		a[c.main[0]] += Cfg.SIGNATURE_BONUS
-	if race_ == "human" and gift_ in Cfg.ATTRS:
-		a[gift_] += Cfg.HUMAN_GIFT
+	if r.get("free", false) and gift_ in Cfg.ATTRS:
+		a[gift_] += Cfg.FREE_POINT
 	return a
-
-
-# The first kit the race has for that class (only humans have kits yet).
-static func default_kit(race_: String, cls_: String) -> String:
-	var kits: Dictionary = Cfg.CLASSES[cls_].kits
-	if kits.has(race_):
-		return kits[race_][0]
-	return kits.human[0]
 
 
 # Back to full Health, Stamina, magic and Mind (a rest at a hub; a fresh character).
@@ -94,33 +88,28 @@ func restore() -> void:
 
 ##################################### Who They Are ###########################################
 
-# The race's own name for the class: a human warrior is a Soldier, a dwarf priest a Forge Priest.
 func class_title() -> String:
-	return Cfg.CLASSES[cls].names.get(race, Cfg.CLASSES[cls].name)
+	return class_def().name
+
+
+func class_def() -> Dictionary:
+	return Cfg.CLASSES[cls]
 
 
 func race_name() -> String:
 	return Cfg.RACES[race].name
 
 
-func is_signature() -> bool:
-	return cls in Cfg.SIGNATURE.get(race, [])
-
-
-# "Bertram, Human Soldier" - Nameless adventurers are shown by race and class only (GDD 3.6).
+# "Bertram, Lowlander Oathsworn" - Nameless adventurers are shown by race and class only (GDD 3.6).
 func title() -> String:
 	if tier == "nameless":
 		return "%s %s" % [race_name(), class_title()]
 	return "%s, %s %s" % [name, race_name(), class_title()]
 
 
-func kit_def() -> Dictionary:
-	return Cfg.KITS[kit]
-
-
-# Sheet key for Cfg.anim_def(): the leader wears the bareheaded hero sheets.
+# Sheet key for Cfg.anim_def(): one look per class and sex.
 func sheet() -> String:
-	return Cfg.human_key(kit_def().sheet, sex, preset, is_leader)
+	return Cfg.roster_key(cls, sex)
 
 
 func default_row() -> String:
@@ -129,18 +118,9 @@ func default_row() -> String:
 
 ######################################## Magic ###############################################
 
-# What the class's skills spend, after race: "" (Stamina only), "mana", "faith" or "qi".
-# Beastfolk have only Qi; dwarves have no Mana, so a dwarf mage (Runesmith) casts with Faith.
+# What the class's skills spend: "" (Stamina only), "mana", "faith" or "qi".
 func magic_pool() -> String:
-	var want: String = Cfg.CLASSES[cls].magic
-	if want == "":
-		return ""
-	var pools: Array = Cfg.RACES[race].pools
-	if want in pools:
-		return want
-	if "qi" in pools:
-		return "qi"
-	return "faith"
+	return class_def().magic
 
 
 func magic_name() -> String:
@@ -149,53 +129,69 @@ func magic_name() -> String:
 
 ################################## Maximums (GDD 4.2) ########################################
 
+# An attribute with what the equipment adds to it.
+func attr(k: String) -> int:
+	return int(attrs[k]) + int(Gear.plus(self, k))
+
+
 func max_hp() -> int:
-	var v := Cfg.HP_BASE + int(attrs.vit) * Cfg.HP_PER_VIT + int(Cfg.CLASSES[cls].hp)
+	var v := Cfg.HP_BASE + attr("vit") * Cfg.HP_PER_VIT + int(Cfg.CLASSES[cls].hp) + int(Gear.plus(self, "hp")) + (level - 1) * Growth.HP
 	return maxi(1, int(v * mult("max_hp")))
 
 
 func max_stamina() -> int:
-	return maxi(1, Cfg.STAMINA_BASE + (int(attrs.vit) + int(attrs.agi)) * Cfg.STAMINA_PER)
+	return maxi(1, Cfg.STAMINA_BASE + (attr("vit") + attr("agi")) * Cfg.STAMINA_PER + int(Gear.plus(self, "stamina")) + (level - 1) * Growth.POOL)
 
 
 # Size of the magic pool the class uses (0 for Stamina-only classes).
 func max_magic() -> int:
 	match magic_pool():
 		"mana":
-			return int(int(attrs.int) * Cfg.MANA_PER * mult("max_mana"))
+			return int((attr("int") * Cfg.MANA_PER + Gear.plus(self, "magic") + (level - 1) * Growth.POOL) * mult("max_mana"))
 		"faith":
-			return int(attrs.wil) * Cfg.FAITH_PER
+			return attr("wil") * Cfg.FAITH_PER + int(Gear.plus(self, "magic")) + (level - 1) * Growth.POOL
 		"qi":
-			return int((int(attrs.int) + int(attrs.wil)) * Cfg.QI_PER * mult("max_qi"))
+			return int(((attr("vit") + attr("wil")) * Cfg.QI_PER + Gear.plus(self, "magic") + (level - 1) * Growth.POOL) * mult("max_qi"))
 	return 0
 
 
 func max_mind() -> int:
-	return Cfg.MIND_BASE + int(attrs.wil) * Cfg.MIND_PER
+	return Cfg.MIND_BASE + attr("wil") * Cfg.MIND_PER + int(Gear.plus(self, "mind"))
 
 
 func carry_slots() -> int:
-	return Cfg.CARRY_BASE + int(int(attrs.str) * Cfg.CARRY_PER_STR)
+	return Cfg.CARRY_BASE + int(attr("str") * Cfg.CARRY_PER_STR)
 
 
 func accuracy() -> float:
-	return (Cfg.ACCURACY_BASE + int(attrs.agi) * Cfg.ACCURACY_PER_AGI) * mult("accuracy")
+	return (Cfg.ACCURACY_BASE + attr("agi") * Cfg.ACCURACY_PER_AGI + Gear.plus(self, "acc")) * mult("accuracy")
 
 
 func evasion() -> float:
-	return (int(attrs.agi) * Cfg.EVASION_PER_AGI + int(attrs.lck) * Cfg.EVASION_PER_LCK) * mult("evasion")
+	return (attr("agi") * Cfg.EVASION_PER_AGI + attr("lck") * Cfg.EVASION_PER_LCK + Gear.plus(self, "eva")) * mult("evasion")
 
 
 func speed() -> float:
-	return int(attrs.agi) * mult("speed")
+	return maxf(1.0, attr("agi") + Gear.plus(self, "spd")) * mult("speed")
 
 
 func attack() -> float:
-	return (int(attrs.str) / 2.0 + int(kit_def().dmg)) * mult("phys_dmg")
+	return (attr("str") / 2.0 + int(class_def().dmg) + Gear.plus(self, "atk") + (level - 1) * Growth.ATK) * mult("phys_dmg")
 
 
 func defence() -> float:
-	return int(kit_def().armour) + int(attrs.vit) / 4.0
+	return Gear.soak(self) + attr("vit") / 4.0
+
+
+# What a blow or a spell of this class strikes with.
+func power() -> float:
+	if Skills.SPELL.has(cls):
+		return attr(Skills.SPELL[cls]) * 0.9 + int(class_def().dmg) + Gear.plus(self, "atk") + (level - 1) * Growth.ATK
+	return attack()
+
+
+func crit() -> float:
+	return attr("lck") * Cfg.CRIT_PER_LCK + Gear.plus(self, "crit")
 
 
 ######################################## Injuries ############################################
@@ -268,9 +264,9 @@ func heal(amount: int) -> void:
 		hp = mini(max_hp(), hp + amount)
 
 
-# Mind loss after the race's modifier (elves lose it more slowly).
+# Mind loss after the race's modifier (Sylvans lose it more slowly).
 func lose_mind(amount: int) -> void:
-	var m: float = float(Cfg.RACES[race].mods.get("mind_loss", 1.0))
+	var m: float = float(Cfg.RACES[race].mods.get("mind_loss", 1.0)) * (1.0 - minf(0.6, Gear.plus(self, "calm")))
 	mind = maxi(0, mind - int(round(amount * m)))
 
 
@@ -283,11 +279,22 @@ func die() -> void:
 	hp = 0
 
 
+# Called back at the cathedral: whole, but weak.
+func call_back() -> void:
+	state = "alive"
+	debts += 1
+	mend()
+	hp = maxi(1, max_hp() / 2)
+	stamina = max_stamina() / 2
+	magic = max_magic() / 2
+	mind = maxi(1, max_mind() / 2)
+
+
 ######################################### Save ###############################################
 
-const _SAVED := ["id", "name", "race", "cls", "kit", "sex", "preset", "origin", "is_leader", "tier",
+const _SAVED := ["id", "name", "race", "cls", "sex", "armour", "origin", "is_leader", "tier",
 	"gift", "attrs", "hp", "stamina", "magic", "mind", "injuries", "corruption", "marks", "traits",
-	"xp", "kills", "state"]
+	"level", "points", "xp", "kills", "state", "debts", "gear"]
 
 
 func to_dict() -> Dictionary:
@@ -306,6 +313,7 @@ static func from_dict(d: Dictionary):
 	# JSON turns every number into a float: make the counted values whole again.
 	for k in c.attrs:
 		c.attrs[k] = int(c.attrs[k])
-	for k in ["hp", "stamina", "magic", "mind", "corruption", "xp", "kills"]:
+	c.gear.weapon = int(c.gear.get("weapon", 0))
+	for k in ["hp", "stamina", "magic", "mind", "corruption", "level", "points", "xp", "kills", "debts"]:
 		c.set(k, int(c.get(k)))
 	return c

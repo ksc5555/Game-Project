@@ -1,11 +1,13 @@
 extends SceneTree
 # godot --headless --path . --script tests/test_company.gd
-# Checks the shared character and party rules against the GDD (Rev 25): races and classes,
+# Checks the shared character and party rules against the GDD (Rev 146): races and classes,
 # magic pools, injuries, needs and rations, the roster limits, and a save / load round trip.
 # Prints every failed check and "ALL PASSED" or "FAILED n" at the end.
 
 const Cfg = preload("res://scripts/core/cfg.gd")
 const CharS = preload("res://scripts/data/character_data.gd")
+const Camp = preload("res://scripts/data/camp.gd")
+const Gear = preload("res://scripts/data/gear.gd")
 const CompanyS = preload("res://scripts/data/company.gd")
 
 var fails := 0
@@ -23,45 +25,51 @@ func ok(cond: bool, what: String) -> void:
 
 func _init() -> void:
 	_races_and_classes()
+	_names()
+	_heights()
 	_injuries()
 	_needs()
 	_roster()
+	_rite()
 	_save_round_trip()
 	print("ALL PASSED (%d checks)" % checks if fails == 0 else "FAILED %d of %d" % [fails, checks])
 	quit(1 if fails > 0 else 0)
 
 
 func _races_and_classes() -> void:
-	# Every race x class can be made, and has its own class name (GDD 3.4).
+	# Seventeen classes, each belonging to exactly one race (GDD 2.3), each with a full card.
+	var seen := {}
 	for r in Cfg.RACE_ORDER:
-		for c in Cfg.CLASS_ORDER:
-			var ch = CharS.make("t", "T", r, c, "", "m", "light")
-			ok(ch.max_hp() > 0 and ch.max_mind() > 0, "%s %s has health and Mind" % [r, c])
-			ok(ch.class_title() == Cfg.CLASSES[c].names[r], "%s %s title" % [r, c])
-	var soldier = CharS.make("t", "T", "human", "warrior", "", "m", "light", "str")
-	ok(soldier.class_title() == "Soldier", "human warrior is a Soldier")
-	ok(soldier.attrs.str == Cfg.ATTR_BASE + Cfg.CLASS_MAIN_BONUS + Cfg.HUMAN_GIFT, "human gift adds to Strength")
-	ok(soldier.magic_pool() == "" and soldier.max_magic() == 0, "warriors use Stamina only")
-	# Magic pools (GDD 4.2): dwarves have no Mana, beastfolk use Qi for everything.
-	ok(CharS.make("t", "T", "human", "mage", "", "m", "light").magic_pool() == "mana", "human mage uses Mana")
-	ok(CharS.make("t", "T", "dwarf", "mage", "", "m", "light").magic_pool() == "faith", "dwarf Runesmith uses Faith")
-	ok(CharS.make("t", "T", "beastfolk", "priest", "", "m", "light").magic_pool() == "qi", "beastfolk Monk uses Qi")
-	ok(CharS.make("t", "T", "beastfolk", "mage", "", "m", "light").magic_pool() == "qi", "beastfolk Talisman uses Qi")
-	ok(CharS.make("t", "T", "human", "priest", "", "m", "light").magic_pool() == "faith", "human Cleric uses Faith")
-	# Race bonuses and signature classes.
-	var elf = CharS.make("t", "T", "elf", "ranger", "", "f", "light")
-	ok(elf.is_signature() and elf.attrs.agi == Cfg.ATTR_BASE + Cfg.CLASS_MAIN_BONUS + Cfg.SIGNATURE_BONUS, "elf Archer signature bonus")
-	ok(elf.attrs.vit == Cfg.ATTR_BASE - 2, "elf Vitality -2")
-	# Nameless adventurers show only race and class (GDD 3.6).
-	var nameless = CharS.make("t", "Nobody", "human", "ranger", "", "m", "light", "", "nameless")
-	ok(nameless.title() == "Human Scout", "nameless title is race and class")
-	# Sprite sheets: human kits point at sheets that exist.
-	for k in Cfg.KITS:
-		ok(Cfg.KITS[k].sheet in Cfg.SHEET_CLASSES, "kit %s has a sheet" % k)
+		for c in Cfg.RACES[r].classes:
+			ok(not seen.has(c), "%s belongs to one race" % c)
+			seen[c] = true
+			ok(Cfg.CLASSES[c].race == r, "%s knows its race" % c)
+			for f in ["text", "power", "weapon", "good", "weak"]:
+				ok(str(Cfg.CLASSES[c][f]) != "", "%s card has %s" % [c, f])
+			for sx in Cfg.SEXES:
+				var ch = CharS.make("t", "T", c, sx)
+				ok(ch.race == r and ch.max_hp() > 0 and ch.max_mind() > 0 and ch.attack() > 0 and ch.defence() > 0, "%s works" % c)
+				ok(ResourceLoader.exists(Cfg.anim_def(ch.sheet()).file), "%s %s has a sprite" % [c, sx])
+				ok((ch.magic_pool() == "") == (ch.max_magic() == 0), "%s magic pool" % c)
+	ok(seen.size() == 17 and Cfg.CLASSES.size() == 17, "seventeen classes")
+	# Lowlanders get one free point; nobody else does.
+	var o = CharS.make("t", "T", "oathsworn", "m", "str")
+	ok(o.attrs.str == Cfg.ATTR_BASE + Cfg.CLASS_MAIN_BONUS + Cfg.FREE_POINT, "the free point adds to Strength")
+	var a = CharS.make("t", "T", "archer", "f", "agi")
+	ok(a.gift == "" and a.attrs.agi == Cfg.ATTR_BASE + Cfg.CLASS_MAIN_BONUS, "Sylvans get no free point")
+	ok(a.attrs.vit == Cfg.ATTR_BASE - 2, "Sylvan Vitality -2")
+	# Magic (GDD 3.2): no Mana for Mountain Dwellers, only Qi for Beastfolk.
+	for c in {"arcanist": "mana", "tidecaller": "mana", "dawnpriest": "faith", "druid": "faith", "forgepriest": "faith",
+			"runesmith": "faith", "talisman": "qi", "oathsworn": "", "monk": ""}.keys():
+		var want: String = {"arcanist": "mana", "tidecaller": "mana", "dawnpriest": "faith", "druid": "faith", "forgepriest": "faith",
+			"runesmith": "faith", "talisman": "qi", "oathsworn": "", "monk": ""}[c]
+		ok(CharS.make("t", "T", c, "m").magic_pool() == want, "%s uses the right pool" % c)
+	# Nameless adventurers show only race and class (GDD 2.6).
+	ok(CharS.make("t", "Nobody", "archer", "m", "", "nameless").title() == "Sylvan Archer", "nameless title is race and class")
 
 
 func _injuries() -> void:
-	var c = CharS.make("t", "T", "human", "warrior", "sword", "m", "light")
+	var c = CharS.make("t", "T", "oathsworn", "m")
 	var full: int = c.max_hp()
 	c.injure("body")
 	ok(c.max_hp() < full and c.hp <= c.max_hp(), "body wound lowers max health and clamps health")
@@ -70,27 +78,27 @@ func _injuries() -> void:
 	c.mend()
 	ok(c.max_hp() == full, "cathedral mends")
 	c.injure("arm")
-	ok(c.has_flag("no_shield") and c.attack() < CharS.make("u", "U", "human", "warrior", "sword", "m", "light").attack(), "arm wound: no shield, weaker")
-	ok(not c.injure("meridian"), "humans have no meridians")
-	var b = CharS.make("t", "T", "beastfolk", "priest", "", "m", "light")
+	ok(c.has_flag("no_shield") and c.attack() < CharS.make("u", "U", "oathsworn", "m").attack(), "arm wound: no shield, weaker")
+	ok(not c.injure("meridian"), "Lowlanders have no meridians")
+	var b = CharS.make("t", "T", "talisman", "m")
 	var qi: int = b.max_magic()
 	ok(b.injure("meridian") and b.max_magic() < qi, "meridian wound drains Qi")
-	var m = CharS.make("t", "T", "human", "mage", "", "m", "light")
+	var m = CharS.make("t", "T", "arcanist", "m")
 	var mana: int = m.max_magic()
 	m.injure("head")
 	ok(m.max_magic() < mana, "head wound cuts Mana")
-	# Mind: elves lose it more slowly.
-	var h = CharS.make("t", "T", "human", "mage", "", "m", "light")
-	var e = CharS.make("t", "T", "elf", "mage", "", "m", "light")
+	# Mind: Sylvans lose it more slowly.
+	var h = CharS.make("t", "T", "alchemist", "m")
+	var e = CharS.make("t", "T", "arcanist", "m")
 	var h0: int = h.mind
 	var e0: int = e.mind
 	h.lose_mind(20)
 	e.lose_mind(20)
-	ok(h0 - h.mind == 20 and e0 - e.mind < 20, "elves lose Mind more slowly")
+	ok(h0 - h.mind == 20 and e0 - e.mind < 20, "Sylvans lose Mind more slowly")
 
 
 func _needs() -> void:
-	var co = CompanyS.found({"name": "L", "cls": "warrior", "kit": "sword", "sex": "m", "preset": "light"})
+	var co = CompanyS.found({"name": "L", "cls": "oathsworn", "sex": "m"})
 	co.add_candidate("jun")
 	co.add_candidate("anselm")
 	var p = co.party
@@ -111,10 +119,9 @@ func _needs() -> void:
 	ok(p.leader().hp < hp0 and p.leader().hp >= 1, "starving drains health but never kills")
 	ok(p.need_mult("phys_dmg") < 1.0, "hunger weakens attacks")
 	p.supplies.rations = 10
-	ok(p.camp() and p.stage("tiredness") == 0 and p.stage("hunger") == 0, "camp meets basic needs")
-	ok(not p.camp(), "no camp without a camp kit")
+	_night()
 	# Beastfolk eat more.
-	var co2 = CompanyS.found({"name": "B", "race": "beastfolk", "cls": "warrior", "sex": "m", "preset": "light"})
+	var co2 = CompanyS.found({"name": "B", "cls": "monk", "sex": "m"})
 	ok(co2.party.ration_cost() == 2, "a beastfolk eats 1.5 rations, rounded up")
 	# Medicine treats one wounded person each.
 	p.leader().injure("leg")
@@ -122,25 +129,96 @@ func _needs() -> void:
 	ok(p.treat_wounded() == 1 and p.leader().injuries.leg == "offset", "medicine offsets a wound")
 
 
+# A night by the fire: food, healing, the tasks, the risk and the talks.
+func _night() -> void:
+	var co = CompanyS.found({"name": "N", "cls": "oathsworn", "sex": "m"})
+	for id in ["anselm", "jun", "isolde"]:
+		co.add_candidate(id)
+	var p = co.party
+	p.supplies.rations = 10
+	p.supplies.camp_kits = 1
+	p.needs = {"hunger": 2.0, "thirst": 2.0, "tiredness": 2.0}
+	for c in p.living():
+		c.hp = 1
+		c.lose_mind(1000)
+	p.find("jun").injure("leg")
+	var jobs := {p.leader().id: "sharpen", "anselm": "tend", "jun": "watch", "isolde": "cook"}
+	var lines: Array = Camp.night(co, jobs, "big", true)
+	ok(p.stage("tiredness") == 0 and p.stage("hunger") == 0 and p.stage("thirst") == 0, "a camp meets basic needs")
+	ok(int(p.supplies.camp_kits) == 0 and int(p.supplies.rations) == 10 - p.ration_cost(), "a camp costs a kit and a meal")
+	ok(lines.size() == 3 and p.find("jun").injuries.leg == "offset", "tasks are told, wounds are bandaged")
+	ok(p.living().all(func(c): return c.hp > 1 and c.mind > 0), "everyone heals and calms down")
+	ok(is_equal_approx(co.flags.edge, 0.14), "an oathsworn sharpens well")
+	ok(Camp.risk(jobs, p, "big", 2, false) == 0.0 and Camp.risk({}, p, "low", 0, true) == 0.0, "a hunter on watch, or walls of our own: no attack")
+	ok(Camp.risk({}, p, "big", 2, false) > Camp.risk({}, p, "low", 2, false) and Camp.risk({"anselm": "watch"}, p, "big", 2, false) < Camp.risk({}, p, "big", 2, false), "fire is seen, a watch helps")
+	for cls in Cfg.CLASSES:
+		ok(Camp.TASKS.values().any(func(t): return cls in t.good), cls + " is good at something")
+	var told := 0
+	while told < 50 and not Camp.talk(co).is_empty():
+		Camp.heard(co, Camp.talk(co).id)
+		told += 1
+	ok(told == 6, "three companions, two talks each")
+	for d in Cfg.CANDIDATES:
+		ok(Camp.TALKS.has(d.id), d.name + " has something to say")
+
+
+# The people of the city stand as tall as their race should (Cfg.DRAWN_AT), hats and packs aside.
+func _heights() -> void:
+	var tall := {"frog_a": [44, 50], "frog_b": [44, 50], "gecko": [49, 54], "adv_scout_a": [49, 55], "brunna": [47, 53], "adv_tunneller_a": [47, 53],
+		"rabbit_a": [57, 62], "man_a": [57, 62], "queen": [57, 62], "guildmaster": [57, 62], "adv_duellist_a": [59, 64]}
+	for n in tall:
+		var h: float = load("res://assets/sprites/characters/city/%s.png" % n).get_image().get_used_rect().size.y * float(Cfg.DRAWN_AT.get(n, 1.0))
+		ok(h >= tall[n][0] and h <= tall[n][1], "%s is as tall as their race (%.0f)" % [n, h])
+
+
+# Everyone has a default name of their own people.
+func _names() -> void:
+	for r in Cfg.RACE_ORDER:
+		ok(Cfg.DEFAULT_NAMES.has(r) and Cfg.DEFAULT_NAMES[r].m.length() <= Cfg.NAME_MAX and Cfg.DEFAULT_NAMES[r].f.length() <= Cfg.NAME_MAX, r + " has default names")
+
+
+# The cathedral's rite: sure once, dearer and riskier each time, and then ash.
+func _rite() -> void:
+	var co = CompanyS.found({"name": "L", "cls": "arcanist", "sex": "f"})
+	co.add_candidate("bertram")
+	co.gold = 200
+	var b = co.party.find("bertram")
+	b.injure("arm") if Cfg.INJURY_NAMES.has("arm") else null
+	b.die()
+	ok(co.party.living().size() == 1 and co.rite_odds(b) == 100, "the first time is sure")
+	ok(co.rite(b, 99.9) and b.alive() and b.hp > 0 and b.hp < b.max_hp() and b.injuries.is_empty(), "called back, whole but weak")
+	ok(co.gold == 200 - Cfg.RITE_GOLD and co.rite_cost(b) == Cfg.RITE_GOLD + Cfg.RITE_MORE and co.rite_odds(b) == Cfg.RITE_ODDS[1], "dearer and riskier now")
+	b.die()
+	var again = CompanyS.from_dict(JSON.parse_string(JSON.stringify(co.to_dict())))
+	ok(again.party.the_dead().size() == 1 and again.party.find("bertram").debts == 1, "the dead and their debts are saved")
+	b.gear.t1 = Gear.ITEMS.keys()[-1]
+	ok(not co.rite(b, 99.9) and co.party.find("bertram") == null and co.is_ash("bertram") and co.stash.size() == 1, "ash: gone, only their things are left")
+
+
 func _roster() -> void:
-	var co = CompanyS.found({"name": "L", "cls": "mage", "sex": "f", "preset": "dark"})
+	var co = CompanyS.found({"name": "L", "cls": "arcanist", "sex": "f"})
 	for d in Cfg.CANDIDATES:
 		co.add_candidate(d.id)
-	ok(co.party.members.size() == Cfg.PARTY_MAX, "party stops at six")
-	ok(co.party.leader().is_leader and co.party.leader().sheet().begins_with("hero_"), "leader wears the hero sheet")
+	ok(co.party.members.size() == Cfg.PARTY_MAX, "party stops at five")
+	ok(co.party.leader().is_leader and co.party.leader().sheet() == "roster_arcanist_f", "leader wears the class sprite")
 	ok(co.party.row_of(co.party.find("bertram")) == "front" and co.party.row_of(co.party.find("jun")) == "back", "default rows")
 	var a = co.party.find("bertram")
-	var b = co.party.find("maren")
+	var b = co.party.find("isolde")
 	var c = co.party.find("jun")
 	ok(co.party.to_reserve(a) and co.party.to_reserve(b), "two to the reserve")
-	ok(not co.party.to_reserve(c), "reserve holds only two")
+	ok(not co.party.to_reserve(co.party.leader()), "the leader never waits at the guild")
+	a.gear.weapon = 2
+	co.party.leader().level = 6
+	var saved = CompanyS.from_dict(JSON.parse_string(JSON.stringify(co.to_dict())))
+	ok(saved.party.reserve.size() == 2 and saved.party.find("bertram").gear.weapon == 2, "who waits is saved with their things")
+	ok(co.add_candidate("yue", true) and co.party.reserve.size() == 3 and co.party.find("yue").level == 5, "hired with a full party: waits at the guild")
 	ok(not co.party.remove(co.party.leader()), "the leader can never be dismissed")
-	ok(co.party.from_reserve(a), "back from the reserve")
+	ok(co.call_in(a) and a.level == 5 and a.gear.weapon == 2, "back from the guild, trained, with their things")
 
 
 func _save_round_trip() -> void:
 	var path := "user://test_save.json"
-	var co = CompanyS.found({"name": "Wren", "cls": "ranger", "sex": "f", "preset": "asian", "gift": "agi"})
+	var co = CompanyS.found({"name": "Wren", "cls": "archer", "sex": "f", "gift": "agi"})
 	co.add_candidate("maren")
 	co.party.find("maren").injure("arm")
 	co.party.road()

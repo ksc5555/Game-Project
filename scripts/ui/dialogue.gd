@@ -1,25 +1,28 @@
 extends CanvasLayer
-# Speech bubbles over the people you talk to. Lives on its own layer that follows the
-# world camera, above the colour grade, so the parchment reads the same day and night.
+# The dialogue box along the bottom: the speaker's face, their name, the words typed out, and
+# the answers in a list at the right. The scene behind slides up by lift() so nobody is covered,
+# and a small gold mark hangs over whoever speaks.
 #
 # open(who, name, pages, options, cb):
-#   pages   = Array of Strings, typed out one after another (E skips / advances)
-#   options = Array of {"text": String, "ok": bool (optional)} shown on the last page;
-#             number keys choose. Empty = E on the last page closes.
-#   cb      = called once with the chosen index, or -1 if closed / walked away.
-# cue(who) shows a small "..." bubble over someone you could talk to (null hides it).
+#   who     = the node that speaks (needs sprite_h, its height in pixels; `file` gives the face)
+#   pages   = Array of Strings, typed out one after another
+#   options = Array of {"text": String, "ok": bool (optional)} shown on the last page.
+#             Empty = the last page closes.
+#   cb      = called once with the chosen index, or -1 if closed.
+# read(who, title, pages, options, cb): the same box for signs, things and choices. Nobody speaks,
+# so there is no face and no mark; title = what is being looked at ("" = none).
+# The scene that owns it passes on the input: advance(), choose(i) or tap(point). Up / Down move
+# through the answers here.
 
-const BUBBLE := preload("res://assets/sprites/ui/bubble.png")
-const TAIL := preload("res://assets/sprites/ui/bubble_tail.png")
-const CUE := preload("res://assets/sprites/ui/bubble_cue.png")
-const TEXT_W := 150.0           # wrap width of the text in pixels
-const PAD := Vector2(7, 5)
-const CPS := 55.0               # characters typed per second
-const FONT_SIZE := 8
-const INK := Color(0.11, 0.08, 0.06)
-const NAME_INK := Color(0.45, 0.24, 0.12)
-const OFF_INK := Color(0.45, 0.4, 0.34)
-const WALK_AWAY := 46.0         # the conversation ends if you walk this far away
+const UI = preload("res://scripts/ui/ui_theme.gd")
+const CPS := 60.0               # characters typed per second
+const SIZE := 10
+const LINE := 13.0
+const LOW := 78.0               # the box is at least this high
+const FACE := 64.0              # portraits are 32 px, shown twice as large
+const OPT_W := 224.0
+const WIDE := 632.0
+const CALM := 0.25              # an answer cannot be given by accident in the first moment
 
 var talking := false
 var who = null
@@ -28,68 +31,36 @@ var pages: Array = []
 var page := 0
 var typed := 0.0
 var options: Array = []
+var pick := 0
 var cb: Callable
-var _cue_who = null
+var height := LOW
 var _opened_frame := 0
+var _face: Texture2D
+var plain := false              # read, not spoken
+var _lines: Array = []          # the page, broken into lines
+var _rows: Array = []           # [{rect, lines}] one per answer
+var _ready_t := 0.0             # since the answers appeared
+var _t := 0.0
 
-var root: Node2D
-var box: NinePatchRect
-var tail: Sprite2D
-var name_l: Label
-var text_l: Label
-var opts_l: Label
-var hint_l: Label
-var cue_s: Sprite2D
-var font: Font
+var root: Control
 
 
 ############################################ Setup #############################################
 
 func _ready() -> void:
-	layer = 2
-	follow_viewport_enabled = true
-	font = ThemeDB.fallback_font
-	root = Node2D.new()
+	layer = 3
+	root = Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.draw.connect(_paint)
 	add_child(root)
-	box = NinePatchRect.new()
-	box.texture = BUBBLE
-	box.patch_margin_left = 6
-	box.patch_margin_right = 6
-	box.patch_margin_top = 6
-	box.patch_margin_bottom = 6
-	box.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	root.add_child(box)
-	tail = Sprite2D.new()
-	tail.texture = TAIL
-	tail.centered = false
-	root.add_child(tail)
-	name_l = _label(NAME_INK)
-	text_l = _label(INK)
-	text_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	opts_l = _label(INK)
-	hint_l = _label(OFF_INK)
-	hint_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	cue_s = Sprite2D.new()
-	cue_s.texture = CUE
-	cue_s.centered = false
-	add_child(cue_s)
 	root.visible = false
-	cue_s.visible = false
-
-
-func _label(col: Color) -> Label:
-	var l := Label.new()
-	l.add_theme_font_size_override("font_size", FONT_SIZE)
-	l.add_theme_color_override("font_color", col)
-	l.add_theme_constant_override("line_spacing", -2)
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_child(l)
-	return l
 
 
 ##################################### Opening and Closing ######################################
 
 func open(who_, name_: String, pages_: Array, options_: Array, cb_: Callable) -> void:
+	plain = false
 	who = who_
 	speaker = name_
 	pages = pages_
@@ -97,15 +68,20 @@ func open(who_, name_: String, pages_: Array, options_: Array, cb_: Callable) ->
 	cb = cb_
 	page = 0
 	typed = 0.0
+	pick = 0
 	talking = true
+	var f = who.get("file")
+	_face = UI.portrait(f) if f is String and not who.has_meta("veiled") else null
 	_opened_frame = Engine.get_process_frames()
 	root.visible = true
-	cue_s.visible = false
 	_layout()
 
 
-func cue(who_) -> void:
-	_cue_who = who_
+func read(who_, title: String, pages_: Array, options_ := [], cb_ := Callable()) -> void:
+	open(who_, title, pages_, options_, cb_)
+	plain = true
+	_face = null
+	_layout()
 
 
 func close(result: int = -1) -> void:
@@ -119,6 +95,11 @@ func close(result: int = -1) -> void:
 		c.call(result)
 
 
+# How far the scene behind has to move up.
+func lift() -> float:
+	return height - 22.0
+
+
 ############################################ Layout ############################################
 
 func _last_page() -> bool:
@@ -129,116 +110,145 @@ func _page_text() -> String:
 	return str(pages[page]) if page < pages.size() else ""
 
 
-func _text_h(t: String) -> float:
-	if t == "":
-		return 0.0
-	return font.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, TEXT_W, FONT_SIZE).y
+func _left() -> float:
+	return 14.0 + (FACE + 10.0 if _face != null else 4.0)
 
 
-# Size the bubble for the whole page (so it doesn't grow while typing).
+# Break the words and the answers into lines, and find how high the box must be.
 func _layout() -> void:
-	var y := PAD.y
-	name_l.text = speaker
-	name_l.position = Vector2(PAD.x, y - 2)
-	y += 9.0
-	var full := _page_text()
-	text_l.custom_minimum_size = Vector2(TEXT_W, 0)
-	text_l.size = Vector2(TEXT_W, 0)
-	text_l.position = Vector2(PAD.x, y - 2)
-	y += _text_h(full)
-	var show_opts := _last_page() and not options.is_empty()
-	opts_l.visible = show_opts
-	if show_opts:
-		var lines: Array = []
-		for i in options.size():
-			var o: Dictionary = options[i]
-			lines.append("%d  %s" % [i + 1, o.text])
-		opts_l.text = "\n".join(lines)
-		opts_l.position = Vector2(PAD.x, y + 1)
-		y += 3.0 + _text_h(opts_l.text)
-	hint_l.text = "" if show_opts else ("E  >" if not _last_page() else "E")
-	hint_l.size = Vector2(TEXT_W, 0)
-	hint_l.position = Vector2(PAD.x, y - 3)
-	y += 6.0
-	box.size = Vector2(TEXT_W + PAD.x * 2.0, y + PAD.y - 2.0)
+	_ready_t = 0.0
+	var asks := _last_page() and not options.is_empty()
+	_lines = UI.wrap(_page_text(), SIZE, WIDE - _left() - 12.0 - (OPT_W + 8.0 if asks else 0.0))
+	_rows = []
+	var y := 7.0
+	if asks:
+		for o in options:
+			var l := UI.wrap(o.text, 9, OPT_W - 28.0)
+			var h := l.size() * 11.0 + 5.0
+			_rows.append({"rect": Rect2(WIDE - OPT_W - 6.0, y, OPT_W, h), "lines": l})
+			y += h + 2.0
+	height = maxf(LOW, maxf(30.0 + _lines.size() * LINE, y + 7.0))
+	root.queue_redraw()
+
+
+func _origin() -> Vector2:
+	var v := root.get_viewport_rect().size
+	return Vector2(roundf((v.x - WIDE) / 2.0), v.y - height - 3.0)
 
 
 ########################################## Per Frame ###########################################
 
 func _process(dt: float) -> void:
-	# the little "..." over whoever you could talk to
-	if not talking and _cue_who != null and is_instance_valid(_cue_who):
-		cue_s.visible = true
-		cue_s.position = (_cue_who.position + Vector2(-2, -_cue_who.sprite_h - 16)).round()
-	else:
-		cue_s.visible = false
 	if not talking:
 		return
 	if who == null or not is_instance_valid(who):
 		close(-1)
 		return
-	var full := _page_text()
-	typed = minf(float(full.length()), typed + CPS * dt)
-	text_l.text = full.substr(0, int(typed))
-	text_l.visible_characters = -1
-	var done := int(typed) >= full.length()
-	opts_l.modulate.a = 1.0 if done else 0.0
-	# place the bubble above the speaker, tail pointing at them
-	var anchor: Vector2 = who.position + Vector2(0, -who.sprite_h - 4)
-	box.position = Vector2(-18, -box.size.y - tail.texture.get_height() + 2)
-	tail.position = Vector2(-3, -tail.texture.get_height() - 1)
-	root.position = anchor.round()
-	_input_poll(done)
+	_t += dt
+	typed = minf(float(_page_text().length()), typed + CPS * dt)
+	if can_choose():
+		_ready_t += dt
+	root.queue_redraw()
+
+
+func _paint() -> void:
+	if not talking or who == null or not is_instance_valid(who):
+		return
+	var v := root.get_viewport_rect().size
+	var o := _origin()
+	UI.draw_tray(root, o.y, 0.0, v.x)
+	if not plain:                          # the mark over the speaker
+		_mark()
+	if _face != null:
+		var r := Rect2(o + Vector2(7, 7), Vector2(FACE, FACE))
+		UI.draw_panel(root, r.grow(1), UI.EDGE, Color(0.17, 0.145, 0.135))
+		root.draw_texture_rect(_face, r, false)
+	var x := o.x + _left()
+	var top := 32.0 if speaker != "" else 20.0
+	if speaker != "":
+		UI.draw_text(root, speaker, Vector2(x, o.y + 16.0), 11, UI.GOLD)
+	var left := int(typed)
+	for i in _lines.size():
+		if left <= 0:
+			break
+		UI.draw_text(root, _lines[i].substr(0, left), Vector2(x, o.y + top + i * LINE), SIZE, UI.PARCHMENT)
+		left -= _lines[i].length() + 1
+	if int(typed) < _page_text().length():
+		return
+	if _rows.is_empty():                   # a small arrow: there is more, or it is over
+		var a := o + Vector2(WIDE - 14.0, height - 12.0 + 1.5 * sin(_t * 5.0))
+		root.draw_colored_polygon(PackedVector2Array([a + Vector2(-4, -3), a + Vector2(4, -3), a + Vector2(0, 3)]), UI.GOLD if not _last_page() else UI.BRONZE)
+		return
+	for i in _rows.size():
+		var r: Rect2 = _rows[i].rect
+		r.position += o
+		var on := i == pick
+		var ok: bool = options[i].get("ok", true)
+		root.draw_rect(r, UI.GOLD if on else UI.EDGE)
+		root.draw_rect(r.grow(-1), Color(0.19, 0.135, 0.095) if on else Color(0.1, 0.082, 0.077))
+		var col := UI.DIM if not ok else (UI.GOLD if on else UI.PARCHMENT)
+		UI.draw_text(root, str(i + 1), r.position + Vector2(6, 11), 9, UI.GOLD if on else UI.BRONZE)
+		for k in _rows[i].lines.size():
+			UI.draw_text(root, _rows[i].lines[k], r.position + Vector2(19, 11 + k * 11), 9, col)
+
+
+func _mark() -> void:
+	var head: Vector2 = who.global_position + Vector2(0, -who.sprite_h - 9.0 + 1.5 * sin(_t * 4.0))
+	root.draw_colored_polygon(PackedVector2Array([head + Vector2(-6, -6), head + Vector2(6, -6), head + Vector2(0, 2)]), Color(0.03, 0.02, 0.02, 0.9))
+	root.draw_colored_polygon(PackedVector2Array([head + Vector2(-4, -5), head + Vector2(4, -5), head + Vector2(0, 0)]), UI.GOLD)
 
 
 ############################################ Input #############################################
 
-func _input_poll(done: bool) -> void:
-	if Engine.get_process_frames() == _opened_frame:
-		return            # the E that opened the bubble doesn't also answer it
-	var m = get_parent()
-	if m != null and m.get("player") != null and absf(m.player.position.x - who.position.x) > WALK_AWAY:
+# E / Enter / a tap: finish the line, turn the page, give the marked answer, or close.
+func advance() -> void:
+	if not talking or Engine.get_process_frames() == _opened_frame:
+		return
+	if int(typed) < _page_text().length():
+		typed = float(_page_text().length())
+	elif not _last_page():
+		page += 1
+		typed = 0.0
+		_layout()
+	elif options.is_empty():
 		close(-1)
+	elif _ready_t > CALM:
+		choose(pick)
+
+
+func can_choose() -> bool:
+	return talking and _last_page() and not options.is_empty() and int(typed) >= _page_text().length()
+
+
+func choose(i: int) -> void:
+	if can_choose() and i >= 0 and i < options.size() and options[i].get("ok", true):
+		close(i)
+
+
+# A tap at a point on screen: on an answer it picks it, anywhere else it moves the talk on.
+func tap(at: Vector2) -> void:
+	if can_choose():
+		for i in _rows.size():
+			if _rows[i].rect.grow(1).has_point(at - _origin()):
+				choose(i)
+				return
+	else:
+		advance()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not can_choose() or not (event is InputEventKey) or not event.pressed:
 		return
-	if Input.is_action_just_pressed("interact"):
-		if not done:
-			typed = float(_page_text().length())
-		elif not _last_page():
-			page += 1
-			typed = 0.0
-			_layout()
-		elif options.is_empty():
-			close(-1)
-		return
-	if not done or not _last_page() or options.is_empty():
-		return
-	for i in mini(options.size(), 9):
-		if Input.is_physical_key_pressed(KEY_1 + i) and _key_edge(i):
-			if options[i].get("ok", true):
-				close(i)
-			return
-
-
-# number keys aren't actions; remember which were down so a held key fires once
-var _down: Array = []
-
-func _key_edge(i: int) -> bool:
-	if i in _down:
-		return false
-	_down.append(i)
-	return true
-
-
-func _physics_process(_dt: float) -> void:
-	for i in _down.duplicate():
-		if not Input.is_physical_key_pressed(KEY_1 + i):
-			_down.erase(i)
+	var k: int = event.physical_keycode
+	if k in [KEY_UP, KEY_W, KEY_DOWN, KEY_S]:
+		pick = posmod(pick + (-1 if k in [KEY_UP, KEY_W] else 1), options.size())
+		get_viewport().set_input_as_handled()
 
 
 ############################################ Tests #############################################
 
 # Used by the headless test.
 func auto_answer(i: int) -> void:
-	typed = float(_page_text().length())
 	page = pages.size() - 1
+	typed = float(_page_text().length())
 	close(i if not options.is_empty() else -1)

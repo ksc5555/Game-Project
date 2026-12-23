@@ -57,4 +57,4 @@ func _draw() -> void:
 			draw_arc(Vector2.ZERO, radius * (0.3 + 0.7 * k), 0.0, TAU, 20, Color(color.r, color.g, color.b, a), 1.5)
 			draw_circle(Vector2.ZERO, radius * 0.5 * (1.0 - k), Color(color.r, color.g, color.b, a * 0.5))
 		"text":
-			draw_string(ThemeDB.fallback_font, Vector2(-40, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 80, 6, Color(color.r, color.g, color.b, a))
+			draw_string(ThemeDB.fallback_font, Vector2(-40, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 80, 8, Color(color.r, color.g, color.b, a))
