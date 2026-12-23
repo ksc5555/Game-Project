@@ -32,6 +32,7 @@ func _init() -> void:
 	_knight()
 	_effects()
 	_war_clan()
+	_moves()
 	_sixth()
 	_bleeding()
 	# DW_WHO=bertram,anselm picks one party, so parties can be tested side by side.
@@ -216,6 +217,83 @@ func _effects() -> void:
 
 
 # The drummer drives the others on until it falls; the cleaver needs a turn to raise its blade.
+# The skills of the monsters (Skills.FOE_MOVES).
+func _moves() -> void:
+	for id in Skills.FOES:
+		var many: int = Skills.FOES[id].get("moves", {}).size() + ["heavy", "murmurs", "drums", "borrows", "snuffs", "gnaws"].filter(func(k): return Skills.FOES[id].has(k)).size()
+		ok(id == "yue" or many == (2 if id in ["captain", "mother", "unremembered", "knight"] else 1), "one skill each, two for a boss: %s has %d" % [id, many])
+	var r = Rules.new()
+	r.begin(_company("oathsworn", ["bertram", "anselm"]).party, ["hound", "hound", "hound"], [])
+	var hounds: Array = r.living(true)
+	r.round_no = 1
+	for h in hounds:
+		h.turns = 1
+		r.start_turn(h)
+	ok(hounds.filter(func(h): return h.plan == "howl").size() == 1, "only one hound howls in a round")
+	var hero: Dictionary = r.living(false)[0]
+	var mind: int = hero.mind
+	r.act(hounds[0], "attack", hero)
+	ok(hero.mind < mind and hounds[0].plan == "", "the howl takes calm")
+	# a cut bleeds for two turns, and medicine closes it
+	var got := false
+	for i in 60:
+		hero.hp = hero.max_hp
+		hounds[0].plan = "dirty_cut"
+		hounds[0].acc = 200.0
+		r.act(hounds[0], "attack", hero)
+		got = got or hero.cut_t == 2
+	ok(got, "a dirty cut bleeds")
+	hero.hp = 20
+	hero.cut_t = 2
+	hero.cut = 3
+	r.start_turn(hero)
+	ok(hero.hp == 17 and hero.cut_t == 1, "it bleeds on")
+	hero.item = "medicine"
+	r.party.supplies["medicine"] = 1
+	r.act(hero, "item", hero)
+	ok(hero.cut_t == 0, "medicine closes a cut")
+	# forgetting lasts one turn of their own
+	hero.pool = hero.max_pool
+	hero.mute_t = 1
+	ok(not r.can_skill(hero), "no skill while forgetting")
+	r.end_turn(hero)
+	ok(r.can_skill(hero), "it comes back")
+	# the captain points at the weakest, and a guard can take the blow
+	r = Rules.new()
+	r.begin(_company("oathsworn", ["bertram", "anselm"]).party, ["captain"], [])
+	var cap: Dictionary = r.living(true)[0]
+	var us: Array = r.living(false)
+	us[2].hp = 5
+	cap.turns = 3
+	r.round_no = 4
+	r.start_turn(cap)
+	ok(cap.plan == "execute" and is_same(cap.mark, us[2]), "he marks the weakest")
+	r.act(cap, "attack", us[0])
+	ok(cap.raised and us[2].hp == 5, "first the warning")
+	r.start_turn(cap)
+	ok(cap.plan == "" and is_same(r.choose_foe(cap), us[2]), "then at the one he marked")
+	us[0].guard = true
+	cap.acc = 200.0
+	for i in 20:
+		us[0].hp = 999
+		cap.raised = true
+		r.act(cap, "attack", r.choose_foe(cap))
+	ok(us[2].hp == 5 and us[0].hp < 999, "a guard takes it for them")
+	# her young come once, when half her health is gone
+	r = Rules.new()
+	r.begin(_company("oathsworn", ["bertram", "anselm"]).party, ["mother", "rat", "rat"], [])
+	var her: Dictionary = r.living(true)[0]
+	r.start_turn(her)
+	ok(her.plan == "", "not while she is well")
+	her.hp = her.max_hp / 3
+	r.start_turn(her)
+	ok(her.plan == "brood", "she calls them")
+	r.act(her, "attack", r.living(false)[0])
+	ok(r.living(true).size() == Rules.PACK, "there is room for four")
+	r.start_turn(her)
+	ok(her.plan == "", "only once")
+
+
 func _war_clan() -> void:
 	var r = Rules.new()
 	r.begin(_company("oathsworn", ["bertram"]).party, ["cleaver", "goblin", "drummer"], [])

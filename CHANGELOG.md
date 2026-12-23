@@ -1,5 +1,24 @@
 # Changelog
 
+## 23 December 2026: skill effects and monster skills
+
+### Battle
+- **Effects** for all 51 class skills and for the attacks of every class and enemy: hand-drawn pieces in
+  layers behind and in front of the fighters, light on the ground, and a dimmed backdrop. Each people
+  has its own colours of magic.
+- **Monster skills:** every ordinary monster has one and every boss has two. Hounds howl, goblins open
+  wounds, ogres slam the ground, dregs leave bad dreams; the Raid Captain raises his banner and marks
+  the weakest for execution, the Gnaw-mother calls her brood, the Unremembered makes heroes forget.
+- New troubles in battle: bleeding, bad dreams, and a turn without skills. Medicine closes wounds.
+
+### Look
+- The War clan shares one muted red: dark arms with thin veins, and matching horns and skin.
+- The Gnaw-mother's den has plain dark cracks, without purple or cyan.
+
+### Tests
+- `test_effects.gd` plays every effect in a real battle, `test_battle.gd` covers the monster skills, and
+  `preview.gd` shows every scene and fight for a few seconds.
+
 ## 23 December 2026: prologue, Act 1 and two Labyrinth floors
 
 ### New to play

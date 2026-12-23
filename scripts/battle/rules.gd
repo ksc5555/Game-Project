@@ -28,12 +28,17 @@ var rng := RandomNumberGenerator.new()
 var lit := false                    # a torch burns that can be put out (the Labyrinth)
 var snuffed := false                # ... and somebody did
 var eaten := 0                      # squares of light the moths have had from the torch
+var joined: Array = []              # who came running just now (the battle takes them off this list)
+var _made := {}                     # move -> the round somebody last did it in
+var _size := 1.0                    # how tough this fight was made
 var last_used := {}                 # the last blow a hero struck, for those who borrow it
 
 const IN_THE_DARK := 0.88           # x accuracy of the party once its torch is out
 const BORROWED := 0.7               # a borrowed blow is a weaker one
 const BEAT := 0.12                  # each drumbeat: this much more harm by the others ...
 const BEATS := 3                    # ... this many times at most
+const DREAM := 3                    # calm a bad dream takes every turn
+const PACK := 4                     # there is room for so many monsters
 const MURMUR := 3                   # every so many rounds the Unremembered speaks to everyone
 
 
@@ -52,8 +57,10 @@ func begin(party_, foe_ids: Array, guests: Array, ease := 1.0, solo_ := false) -
 				units.append(_hero(c, row))
 	units = units.slice(0, Cfg.PARTY_MAX + Cfg.STORY_SPOT)
 	var k: float = Skills.SCALE[clampi(units.size() - guests.size(), 1, 5)] * ease
+	_size = k
 	for id in foe_ids:
 		var f := _foe(id)
+		f.turns = 0 if Skills.FOES[id].get("terror", false) else rng.randi() % 2      # not all in step
 		if Skills.FOES[id].get("fixed", false):
 			doomed = true
 			units.append(f)
@@ -111,7 +118,8 @@ func _foe(id: String) -> Dictionary:
 
 func _clean() -> Dictionary:
 	return {"defend": false, "guard": false, "counter": false, "stun": false, "poison": 0, "poison_t": 0, "ward": 0, "ward_t": 0,
-		"weak_t": 0, "edge_t": 0, "bare": 0, "bare_t": 0, "wounds": [], "bleed": BLEED, "dead": false, "out": false, "use": 0, "item": "medicine", "beat": 0, "raised": false}
+		"weak_t": 0, "edge_t": 0, "bare": 0, "bare_t": 0, "wounds": [], "bleed": BLEED, "dead": false, "out": false, "use": 0, "item": "medicine", "beat": 0, "raised": false,
+		"turns": 0, "plan": "", "mark": {}, "blow": 0.0, "called": false, "cut": 0, "cut_t": 0, "dream_t": 0, "mute_t": 0}
 
 
 ######################################### Turns ##############################################
@@ -209,6 +217,16 @@ func start_turn(u: Dictionary) -> Dictionary:
 		u.poison_t -= 1
 		out.poison = mini(u.hp, u.poison)
 		u.hp -= out.poison
+	if u.cut_t > 0 and u.hp > 0:
+		u.cut_t -= 1
+		out["cut"] = mini(u.hp, u.cut)
+		u.hp -= out.cut
+		if u.cut_t == 0:
+			u.cut = 0
+	if u.dream_t > 0 and u.hp > 0:
+		u.dream_t -= 1
+		_dread(u, DREAM)
+		out["dream"] = true
 	if u.ward_t > 0:
 		u.ward_t -= 1
 		if u.ward_t == 0:
@@ -222,6 +240,8 @@ func start_turn(u: Dictionary) -> Dictionary:
 	u.pool = mini(u.max_pool, u.pool + int(round(REST * u.rest * _breath(u))))
 	if u.hp > 0 and not u.foe and not out.lose:
 		_nerve(u, out)
+	if u.foe:
+		u.plan = "" if out.lose or u.hp <= 0 else _plan(u)
 	return out
 
 
@@ -234,6 +254,7 @@ func _breath(u: Dictionary) -> float:
 func end_turn(u: Dictionary) -> void:
 	u.weak_t = maxi(0, u.weak_t - 1)
 	u.edge_t = maxi(0, u.edge_t - 1)
+	u.mute_t = maxi(0, u.mute_t - 1)
 
 
 # Exhausted people may nod off; people at the end of their nerves panic, rage or find resolve.
@@ -284,7 +305,7 @@ func cost(u: Dictionary, s: Dictionary) -> int:
 
 
 func can_skill(u: Dictionary) -> bool:
-	return not skill(u).is_empty() and u.pool >= cost(u, skill(u))
+	return not skill(u).is_empty() and u.mute_t == 0 and u.pool >= cost(u, skill(u))
 
 
 # Who a command can be aimed at. Short weapons reach the back row only when the front is gone.
@@ -322,6 +343,7 @@ func act(u: Dictionary, command: String, target = null) -> Array:
 				party.ease_need(it.need, it.eases)
 			if u.item == "medicine":
 				target.poison_t = 0
+				target.cut_t = 0
 			if it.has("pool"):
 				var v := mini(int(it.pool), target.max_pool - target.pool)
 				target.pool += v
@@ -378,6 +400,8 @@ func act(u: Dictionary, command: String, target = null) -> Array:
 			return out
 	if not u.foe:
 		last_used = {}
+	elif u.plan != "":
+		return _do_move(u, target)
 	elif drums(u):
 		var others: Array = living(true).filter(func(x): return not is_same(x, u))
 		for x in others:
@@ -390,10 +414,114 @@ func act(u: Dictionary, command: String, target = null) -> Array:
 		return [{"on": u, "word": "rears up" if Skills.FOES[u.id].has("rears") else "blade raised"}]
 	elif u.raised:
 		u.raised = false
-		return _strike(u, target, {"power": float(Skills.FOES[u.id].heavy)})
+		return _strike(u, target, {"power": u.blow if u.blow > 0.0 else float(Skills.FOES[u.id].heavy)})
 	elif murmurs(u):
 		return living(false).map(func(x): return _blow(u, x, {"power": 0.45}))
 	return _strike(u, target)
+
+
+# Does it do something special this turn? "" = no, it strikes (or drums, rears up, murmurs).
+func _plan(u: Dictionary) -> String:
+	u.turns += 1
+	if u.raised or murmurs(u):
+		return ""
+	var all: Dictionary = Skills.FOES[u.id].get("moves", {})
+	for m in all:
+		var d: Dictionary = Skills.FOE_MOVES[m]
+		if u.turns < all[m][0] or (u.turns - int(all[m][0])) % int(all[m][1]) != 0 or _made.get(m, -1) == round_no:
+			continue
+		if d.kind == "call" and (u.called or u.hp > u.max_hp / 2 or living(true).size() >= PACK):
+			continue
+		if d.kind == "front" and doomed and round_no < 2:
+			continue
+		if d.kind == "forget" and living(false).all(func(x): return x.mute_t > 0):
+			continue
+		u.mark = _marked(d)
+		_made[m] = round_no
+		return m
+	return ""
+
+
+# Who it has its eye on: the weakest, or anyone.
+func _marked(d: Dictionary) -> Dictionary:
+	var list := living(false)
+	if d.kind == "wind":
+		list.sort_custom(func(a, b): return a.hp < b.hp)
+		return list[0]
+	if d.kind == "forget":
+		list = list.filter(func(x): return x.mute_t == 0)
+	return list[rng.randi() % list.size()]
+
+
+# Everyone in front, or the others when nobody stands there any more.
+func front_row() -> Array:
+	var list := living(false).filter(func(x): return x.row == "front")
+	return living(false) if list.is_empty() else list
+
+
+# Who a move is meant for (battle.gd shows it on them).
+func move_at(u: Dictionary, target: Dictionary) -> Array:
+	match Skills.FOE_MOVES[u.plan].kind:
+		"hit":
+			return [target]
+		"front":
+			return front_row()
+		"scare":
+			return living(false)
+		"taunt", "forget":
+			return [u.mark]
+		"edge":
+			return [u]
+		"edgeall":
+			return living(true)
+	return []
+
+
+func _do_move(u: Dictionary, target) -> Array:
+	var d: Dictionary = Skills.FOE_MOVES[u.plan]
+	var at := move_at(u, target)
+	u.plan = ""
+	match d.kind:
+		"hit":
+			return _strike(u, target, d)
+		"front":
+			return at.map(func(x): return _blow(u, x, d))
+		"scare":
+			var n: int = int(d.calm) + int(d.get("pack", 0)) * mini(3, living(true).filter(func(x): return x.id == u.id).size() - 1)
+			for x in at:
+				_dread(x, n)
+			return at.map(func(x): return {"on": x, "word": "shaken", "bad": true})
+		"taunt":
+			_dread(u.mark, int(d.calm))
+			return [{"on": u.mark, "word": "shaken", "bad": true}]
+		"forget":
+			var hit := _blow(u, u.mark, d)
+			if u.mark.hp > 0 and not hit.get("miss", false):
+				_dread(u.mark, int(d.calm))
+				u.mark.mute_t = 1
+				hit["word"] = "no skill"
+			return [hit]
+		"edge", "edgeall":
+			for x in at:
+				x.edge_t = 4 if is_same(x, u) else 3
+			for x in front_row() if d.kind == "edge" else living(false):
+				_dread(x, int(d.calm))
+			return at.map(func(x): return {"on": x, "word": "fiercer"})
+		"wind":
+			u.raised = true
+			u.blow = float(d.power)
+			return [{"on": u, "word": "blade raised"}]
+		"call":
+			u.called = true
+			for i in mini(int(d.many), PACK - living(true).size()):
+				var f := _foe(d.who)
+				f.max_hp = int(round(f.max_hp * _size))
+				f.hp = f.max_hp
+				f.atk *= _size
+				units.append(f)
+				joined.append(f)
+			return joined.map(func(x): return {"on": x, "word": "joins"})
+	return []
 
 
 # A drummer beats its drum as long as there is somebody left to drive on.
@@ -455,6 +583,13 @@ func _blow(u: Dictionary, x: Dictionary, s: Dictionary) -> Dictionary:
 		if rng.randf() < float(s.get("weak", 0.0)):
 			x.weak_t = 2
 			out["word"] = "weakened"
+		if s.has("cut"):
+			x.cut = int(s.cut)
+			x.cut_t = 2
+			out["word"] = "bleeding"
+		if s.has("dream") and not x.foe:
+			x.dream_t = int(s.dream)
+			out["word"] = "bad dream"
 		if s.has("bare"):
 			x.bare = int(s.bare)
 			x.bare_t = 3
@@ -529,6 +664,8 @@ func _mend(x: Dictionary, amount: int) -> Dictionary:
 
 # What a demon does: strike someone it can reach, a little more often whoever is weakest.
 func choose_foe(u: Dictionary) -> Dictionary:
+	if u.raised and not u.mark.is_empty() and u.mark.hp > 0:      # the one it pointed at
+		return u.mark
 	var list := targets(u, "attack")
 	if doomed:
 		u.atk += float(Skills.FOES[u.id].grows) * (4.0 if round_no > 7 else 1.0)     # a long duel ends quickly

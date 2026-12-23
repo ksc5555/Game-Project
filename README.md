@@ -75,6 +75,7 @@ export HOME=/tmp/demonwar-test && mkdir -p $HOME
 
 godot --headless --path . --script tests/test_company.gd     # people, needs, injuries, saving
 godot --headless --path . --script tests/test_battle.gd      # battle rules and skills
+godot --headless --path . --script tests/test_effects.gd     # every skill, attack and monster skill on screen
 godot --headless --path . --script tests/test_growth.gd      # levels and experience
 godot --headless --path . --script tests/test_gear.gd        # equipment and the smithy
 godot --headless --path . --script tests/test_missions.gd    # Act 1, place by place

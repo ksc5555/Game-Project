@@ -134,30 +134,55 @@ const BOLT := {"arbalister": Color(0.75, 0.7, 0.62), "archer": Color(0.8, 0.72, 
 	"alchemist": Color(0.55, 0.8, 0.3), "dawnpriest": Color(1.0, 0.85, 0.5), "druid": Color(0.6, 0.72, 0.4),
 	"forgepriest": Color(0.95, 0.6, 0.3), "arcanist": Color(0.85, 0.72, 0.45), "tidecaller": Color(0.45, 0.68, 0.75), "talisman": Color(0.95, 0.75, 0.35)}
 
+# What monsters can do besides striking: one skill each, two for a boss (a heavy blow, murmuring, a drum
+# or borrowing counts as one). In FOES: "moves": {name: [on their turn number, then every so many turns]}.
+# In one round only one monster does the same thing, so a pack of hounds does not howl six times.
+#   kind  hit = a blow, front = a blow at the whole front row, scare = calm lost by everyone,
+#         taunt = calm lost by one, edge = they strike harder themselves, edgeall = all of them do,
+#         wind = a turn of warning, then a terrible blow at whoever is weakest, call = others join,
+#         forget = a blow, and that hero cannot use a skill on their next turn
+const FOE_MOVES := {
+	"cackle": {"name": "Cackle", "kind": "taunt", "calm": 7, "say": "The imp laughs at %s, and it does not stop."},
+	"howl": {"name": "Howl", "kind": "scare", "calm": 2, "pack": 1, "say": "The hound howls. The more of them there are, the worse it sounds."},
+	"cling": {"name": "Cling", "kind": "hit", "power": 0.7, "weak": 1.0, "say": "The thrall grabs at %s and tries to hold on."},
+	"dirty_cut": {"name": "Dirty cut", "kind": "hit", "power": 0.8, "cut": 3, "say": "The goblin goes low, with a dirty cut at %s."},
+	"war_cry": {"name": "War cry", "kind": "edge", "calm": 3, "say": "The orc roars. Its next blows will be harder."},
+	"slam": {"name": "Ground slam", "kind": "front", "power": 0.55, "stun": 0.2, "say": "The ogre slams the ground under the whole front row."},
+	"bad_dream": {"name": "Bad dream", "kind": "hit", "power": 0.6, "dream": 3, "say": "The dreg reaches for %s, whispering."},
+	"filthy_bite": {"name": "Filthy bite", "kind": "hit", "power": 0.7, "poison": 2, "say": "The rat snaps at %s with filthy teeth."},
+	# --- bosses
+	"banner": {"name": "Raise the banner", "kind": "edgeall", "calm": 4, "say": "He raises the banner, and every demon strikes harder."},
+	"execute": {"name": "Execute", "kind": "wind", "power": 2.3, "say": "He points his blade at %s. Defend, guard them, or stun him!"},
+	"brood": {"name": "Call the brood", "kind": "call", "who": "rat", "many": 2, "say": "The Gnaw-mother screams, and her young come running."},
+	"forget": {"name": "Forget", "kind": "forget", "power": 1.05, "calm": 3, "say": "It reaches into the memory of %s."},
+	"dread": {"name": "Dread", "kind": "scare", "calm": 6, "say": "He only looks at you, and your courage runs out like water."},
+	"sweep": {"name": "Sweeping cut", "kind": "front", "power": 0.5, "say": "The great sword sweeps through the whole front row."},
+}
+
 # file = picture in the demons folder; row = where it likes to stand; melee demons only reach the front row
 const FOES := {
 	"yue": {"name": "Shi Yue", "file": "res://assets/sprites/characters/roster/monk_f.png", "hp": 150, "atk": 20, "def": 1, "acc": 84, "eva": 5, "spd": 7, "row": "front", "reach": true},      # the duel at the guild
-	"imp":    {"name": "Imp", "file": "imp", "looks": ["imp", "imp_b"], "hp": 18, "atk": 8, "def": 0, "acc": 84, "eva": 12, "spd": 9, "row": "back", "reach": true},
-	"hound":  {"name": "Horned hound", "file": "horned_hound", "looks": ["horned_hound", "horned_hound_b", "horned_hound_c"], "hp": 24, "atk": 9, "def": 0, "acc": 86, "eva": 9, "spd": 10, "row": "front", "reach": false, "fear": 1},
-	"thrall": {"name": "Thrall", "file": "thrall_slave", "looks": ["thrall_slave", "thrall_slave_b"], "hp": 32, "atk": 9, "def": 0, "acc": 78, "eva": 2, "spd": 4, "row": "front", "reach": false, "fear": 1},
-	"goblin": {"name": "War goblin", "file": "war_goblin", "looks": ["war_goblin", "war_goblin_b"], "hp": 30, "atk": 10, "def": 1, "acc": 84, "eva": 7, "spd": 7, "row": "front", "reach": false, "fear": 1},
-	"ogre":   {"name": "War ogre", "terror": true, "file": "war_ogre", "hp": 84, "atk": 16, "def": 2, "acc": 76, "eva": 0, "spd": 3, "row": "front", "reach": false, "fear": 4},
+	"imp":    {"name": "Imp", "file": "imp", "looks": ["imp", "imp_b"], "hp": 18, "atk": 8, "def": 0, "acc": 84, "eva": 12, "spd": 9, "row": "back", "reach": true, "moves": {"cackle": [2, 3]}},
+	"hound":  {"name": "Horned hound", "file": "horned_hound", "looks": ["horned_hound", "horned_hound_b", "horned_hound_c"], "hp": 24, "atk": 9, "def": 0, "acc": 86, "eva": 9, "spd": 10, "row": "front", "reach": false, "fear": 1, "moves": {"howl": [2, 3]}},
+	"thrall": {"name": "Thrall", "file": "thrall_slave", "looks": ["thrall_slave", "thrall_slave_b"], "hp": 32, "atk": 9, "def": 0, "acc": 78, "eva": 2, "spd": 4, "row": "front", "reach": false, "fear": 1, "moves": {"cling": [2, 3]}},
+	"goblin": {"name": "War goblin", "file": "war_goblin", "looks": ["war_goblin", "war_goblin_b"], "hp": 30, "atk": 10, "def": 1, "acc": 84, "eva": 7, "spd": 7, "row": "front", "reach": false, "fear": 1, "moves": {"dirty_cut": [2, 3]}},
+	"ogre":   {"name": "War ogre", "terror": true, "file": "war_ogre", "hp": 84, "atk": 16, "def": 2, "acc": 76, "eva": 0, "spd": 3, "row": "front", "reach": false, "fear": 4, "moves": {"slam": [2, 3]}},
 	# Cannot be beaten in the prologue: he goes for the leader and hits harder every round.
-	"knight": {"name": "Black knight", "terror": true, "file": "nameless_knight", "hp": 900, "atk": 20, "def": 4, "acc": 100, "eva": 12, "spd": 9, "row": "front", "reach": true, "melee": true, "grows": 13, "fixed": true},
-	"captain": {"name": "Raid Captain", "terror": true, "file": "raid_captain", "hp": 150, "atk": 18, "def": 4, "acc": 84, "eva": 4, "spd": 6, "row": "front", "reach": false, "fear": 4},
+	"knight": {"name": "Black knight", "terror": true, "file": "nameless_knight", "hp": 900, "atk": 20, "def": 4, "acc": 100, "eva": 12, "spd": 9, "row": "front", "reach": true, "melee": true, "grows": 13, "fixed": true, "moves": {"dread": [2, 4], "sweep": [4, 4]}},
+	"captain": {"name": "Raid Captain", "terror": true, "file": "raid_captain", "hp": 150, "atk": 18, "def": 4, "acc": 84, "eva": 4, "spd": 6, "row": "front", "reach": false, "fear": 4, "moves": {"banner": [2, 5], "execute": [4, 5]}},
 	# The Labyrinth, floor 1: what leaks up from the Dreamer's sleep, and a rat that has gone wrong.
-	"dreg":   {"name": "Dreg", "file": "dreg", "hp": 22, "atk": 9, "def": 0, "acc": 82, "eva": 2, "spd": 4, "row": "front", "reach": false, "fear": 3},
-	"rat":    {"name": "Gnaw-rat", "file": "gnaw_rat", "looks": ["gnaw_rat", "gnaw_rat_c", "gnaw_rat_d", "gnaw_rat_b"], "hp": 24, "atk": 12, "def": 0, "acc": 88, "eva": 10, "spd": 10, "row": "front", "reach": false},
+	"dreg":   {"name": "Dreg", "file": "dreg", "hp": 22, "atk": 9, "def": 0, "acc": 82, "eva": 2, "spd": 4, "row": "front", "reach": false, "fear": 3, "moves": {"bad_dream": [2, 3]}},
+	"rat":    {"name": "Gnaw-rat", "file": "gnaw_rat", "looks": ["gnaw_rat", "gnaw_rat_c", "gnaw_rat_d", "gnaw_rat_b"], "hp": 24, "atk": 12, "def": 0, "acc": 88, "eva": 10, "spd": 10, "row": "front", "reach": false, "moves": {"filthy_bite": [2, 3]}},
 	"snuffer": {"name": "Snuffer", "file": "snuffer", "hp": 28, "atk": 8, "def": 0, "acc": 90, "eva": 4, "spd": 6, "row": "back", "reach": true, "snuffs": true},
 	"moth":   {"name": "Lamp-moth", "file": "lamp_moth", "hp": 16, "atk": 9, "def": 0, "acc": 86, "eva": 20, "spd": 12, "row": "back", "reach": true, "melee": true, "gnaws": 3},
 	"face":   {"name": "Borrowed face", "file": "borrowed_face", "hp": 46, "atk": 13, "def": 1, "acc": 84, "eva": 5, "spd": 6, "row": "front", "reach": true, "melee": true, "borrows": true, "fear": 2},
-	"unremembered": {"name": "The Unremembered", "terror": true, "file": "unremembered", "hp": 160, "atk": 19, "def": 1, "acc": 84, "eva": 0, "spd": 4, "row": "front", "reach": false, "murmurs": true, "fear": 3},
+	"unremembered": {"name": "The Unremembered", "terror": true, "file": "unremembered", "hp": 160, "atk": 19, "def": 1, "acc": 84, "eva": 0, "spd": 4, "row": "front", "reach": false, "murmurs": true, "fear": 3, "moves": {"forget": [2, 3]}},
 	# heavy = she rears up for one turn and comes down on the next.
-	"mother": {"name": "The Gnaw-mother", "terror": true, "file": "gnaw_mother", "hp": 135, "atk": 16, "def": 1, "acc": 86, "eva": 4, "spd": 7, "row": "front", "reach": false, "heavy": 1.9, "rears": "The Gnaw-mother rears up. Defend, or stun her!"},
+	"mother": {"name": "The Gnaw-mother", "terror": true, "file": "gnaw_mother", "hp": 135, "atk": 16, "def": 1, "acc": 86, "eva": 4, "spd": 7, "row": "front", "reach": false, "heavy": 1.9, "rears": "The Gnaw-mother rears up. Defend, or stun her!", "moves": {"brood": [1, 1]}},
 	# Floor 2: the same sleep, deeper down.
 	"weeper": {"name": "Weeper", "file": "weeper", "hp": 52, "atk": 11, "def": 1, "acc": 84, "eva": 0, "spd": 3, "row": "front", "reach": false, "murmurs": true, "fear": 2},
 	"hollow": {"name": "Hollow face", "file": "hollow_face", "hp": 58, "atk": 15, "def": 1, "acc": 86, "eva": 8, "spd": 8, "row": "front", "reach": true, "melee": true, "borrows": true, "fear": 3},
-	"orc":    {"name": "War orc", "file": "war_orc", "looks": ["war_orc", "war_orc_b"], "hp": 58, "atk": 14, "def": 2, "acc": 80, "eva": 2, "spd": 5, "row": "front", "reach": false, "fear": 2},
+	"orc":    {"name": "War orc", "file": "war_orc", "looks": ["war_orc", "war_orc_b"], "hp": 58, "atk": 14, "def": 2, "acc": 80, "eva": 2, "spd": 5, "row": "front", "reach": false, "fear": 2, "moves": {"war_cry": [2, 4]}},
 	# fear = calm that every blow of theirs takes from whoever it hits.
 	# drums = the others hit harder with every beat, until it falls. heavy = one turn to raise the blade, the next to bring it down.
 	"drummer": {"name": "War drummer", "file": "war_drummer", "hp": 44, "atk": 10, "def": 1, "acc": 80, "eva": 2, "spd": 6, "row": "back", "reach": true, "melee": true, "drums": true},

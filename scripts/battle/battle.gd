@@ -10,6 +10,7 @@ extends "res://scripts/battle/battle_scene.gd"
 
 signal ended(result: String)
 
+const Effects = preload("res://scripts/battle/effects.gd")
 const Rules = preload("res://scripts/battle/rules.gd")
 const Skills = preload("res://scripts/data/skills.gd")
 const CardsS = preload("res://scripts/ui/cards.gd")
@@ -19,6 +20,7 @@ const LIFT := 58.0                  # the scene moves up this far, so the feet s
 const DARK := Color(0.42, 0.42, 0.5)    # the scene without a torch
 const STRIP := 10                    # faces in the turn order
 const HIT_COL := Color(0.95, 0.72, 0.5)
+const DREAM_COL := Color(0.72, 0.6, 0.9)     # calm that is lost
 const HURT_COL := Color(0.9, 0.36, 0.28)
 const HEAL_COL := Color(0.62, 0.8, 0.42)
 const WARD_COL := Color(0.86, 0.78, 0.64)
@@ -30,6 +32,8 @@ var came_from := "menu"             # where Esc leads from the choice of a targe
 var actor := {}
 var command := ""
 var choices: Array = []             # who can be aimed at, in the order of the cards
+var red := 1.0                      # how strongly the struck flash
+var effects                         # what the skills look like
 var auto := false                   # the tests let it play by itself
 var cards
 var needs
@@ -61,6 +65,9 @@ func fight(company, place: String, foe_ids: Array, guests := [], ease := 1.0, so
 	_over = Node2D.new()
 	_over.draw.connect(_draw_over)
 	stage.add_child(_over)
+	effects = Effects.new()
+	effects.battle = self
+	heroes[0].get_parent().add_child(effects)
 	_make_hud()
 	_loop()
 
@@ -83,7 +90,7 @@ func _make_hud() -> void:
 func node_of(u: Dictionary):
 	for i in rules.units.size():
 		if is_same(rules.units[i], u):
-			return nodes[i]
+			return nodes.get(i)                 # null = still on their way
 	return null
 
 
@@ -102,13 +109,28 @@ func _loop() -> void:
 		var s: Dictionary = rules.start_turn(u)
 		if s.poison > 0:
 			_number(u, str(s.poison), HEAL_COL if u.foe else HURT_COL)
-			node_of(u).struck()
+			effects.poison(node_of(u))
+			node_of(u).struck(0.4)
 			await _pause(0.45)
 			if u.hp <= 0:
 				_down(u)
 				continue
+		if s.get("cut", 0) > 0:
+			_number(u, str(s.cut), HEAL_COL if u.foe else HURT_COL)
+			effects.bleed(node_of(u))
+			node_of(u).struck(0.4)
+			await _pause(0.45)
+			if u.hp <= 0:
+				_down(u)
+				continue
+		if s.get("dream", false):
+			_number(u, "bad dream", DREAM_COL, -14.0)
+			effects.haunt(node_of(u))
+			await _pause(0.4)
 		if s.lose:
 			_number(u, s.word, UI.DIM)
+			if s.word == "stunned":
+				effects.daze(node_of(u))
 			headline = "%s %s" % [u.name, {"stunned": "is stunned", "too tired": "is too tired to stand"}.get(s.word, s.word)]
 			await _pause(0.8)
 			continue
@@ -157,6 +179,11 @@ func _show_act(u: Dictionary, what: String, target) -> void:
 	elif what == "item":
 		_number(u, Skills.ITEMS[u.item].name, UI.PARCHMENT, -14.0)
 		headline = "%s opens the pack" % u.name
+	elif u.plan != "":
+		var m: Dictionary = Skills.FOE_MOVES[u.plan]
+		kind = ""
+		_number(u, m.name, HURT_COL, -14.0)
+		headline = m.say % (_guarded(u, target) if m.kind == "hit" else u.mark).name if "%s" in m.say else m.say
 	elif rules.drums(u):
 		kind = ""
 		_number(u, "BOOM", UI.PARCHMENT, -14.0)
@@ -178,28 +205,30 @@ func _show_act(u: Dictionary, what: String, target) -> void:
 		aim = rules.living(not u.foe)[0]
 	var land := func():
 		var worst := 0
-		for r in rules.act(u, what, target):
+		var got: Array = []
+		var done: Array = rules.act(u, what, target)
+		while not rules.joined.is_empty():
+			_join(rules.joined.pop_front())
+		for r in done:
 			_result(u, r)
 			worst = maxi(worst, int(r.get("dmg", 0)))
+			got.append(r)
 		if rules.snuffed and stage.modulate == Color.WHITE:
 			create_tween().tween_property(stage, "modulate", DARK, 0.5)
 		if worst > 0:
 			shake = clampf(worst / 5.0, 1.5, 5.0)
-	if kind in ["hit", "row", "all"] and aim != null:
-		# A guard may be about to take the blow: walk up to them instead.
-		if what == "attack":
-			for g in rules.living(not u.foe):
-				if g.guard:
-					aim = g
-		lean_to = -1.0 if u.foe else 1.0
-		var cam := create_tween()
-		cam.tween_property(self, "lean", 0.8, 0.4).set_trans(Tween.TRANS_SINE)
-		cam.tween_interval(0.4)
-		cam.tween_property(self, "lean", 0.0, 0.6).set_trans(Tween.TRANS_SINE)
-		if u.reach and (Skills.BOLT.has(u.cls) or (u.foe and not Skills.FOES[u.id].get("melee", false))):
-			await a.shoot(node_of(aim), Skills.BOLT.get(u.cls, Color(0.9, 0.35, 0.2)), land).finished
-		else:
-			await a.strike(node_of(aim), land).finished
+		return got
+	var shown := _look_of(u, what, s, aim)
+	if not shown.is_empty():
+		if not shown[2].is_empty() and shown[2][0].foe != u.foe:      # the camera leans in on a blow
+			lean_to = -1.0 if u.foe else 1.0
+			var near := create_tween()
+			near.tween_property(self, "lean", 0.7, 0.4).set_trans(Tween.TRANS_SINE)
+			near.tween_interval(0.5)
+			near.tween_property(self, "lean", 0.0, 0.6).set_trans(Tween.TRANS_SINE)
+		red = 0.4 if shown[0] == "play" else 0.65
+		await effects.call(shown[0], shown[1], a, shown[2].map(node_of), land)
+		red = 1.0
 	else:
 		await _pause(0.35)
 		land.call()
@@ -210,19 +239,80 @@ func _show_act(u: Dictionary, what: String, target) -> void:
 	await _pause(0.15)
 
 
+# Somebody comes running in the middle of the fight, to the first place that is free.
+func _join(u: Dictionary) -> void:
+	var xs: Array = Cfg.BATTLE_FOE_X_HUGE if rules.units.any(func(x): return x.foe and Skills.FOES[x.id].file in Cfg.HUGE) else Cfg.BATTLE_FOE_X
+	var taken: Array = rules.living(true).filter(func(x): return node_of(x) != null).map(func(x): return node_of(x).home.x)
+	for i in xs.size():
+		var x: float = xs[i] + (ART.x - VIEW.x) / 2.0
+		if not taken.any(func(t): return absf(t - x) < 5.0):
+			var f = _fighter(Cfg.BATTLE_FOE_DIR + Skills.looks([u.id], "")[0] + ".png", true, i >= 2, xs[i], foes[0].get_parent(), foes[0].shadow.get_parent())
+			foes.append(f)
+			for k in rules.units.size():
+				if is_same(rules.units[k], u):
+					nodes[k] = f
+			f.position.x += 90.0
+			f.create_tween().tween_property(f, "position", f.home, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			return
+
+
+# Which effect shows this act, and on whom: [function of effects.gd, name, the units]. [] = nothing to see.
+func _look_of(u: Dictionary, what: String, s: Dictionary, aim) -> Array:
+	var them: Array = rules.living(not u.foe)
+	var us: Array = rules.living(u.foe)
+	if what == "defend":
+		return []
+	if what == "item":
+		return ["move", "item", [aim]]
+	if what == "skill":
+		var at: Array = [aim] if aim != null else []
+		match s.kind:
+			"all":
+				at = them
+			"row":
+				at = them.filter(func(x): return x.row == aim.row)
+			"healall", "edgeall", "wardall", "calm":
+				at = us
+			"guard":
+				at = []
+		return ["play", s.name, at]
+	if u.plan != "":
+		return ["move", u.plan, rules.move_at(u, _guarded(u, aim))]
+	if rules.drums(u):
+		return ["move", "drums", us.filter(func(x): return not is_same(x, u))]
+	if rules.winds_up(u):
+		return ["move", "rears_violet" if u.id == "mother" else "rears", []]
+	if u.raised:
+		return ["move", "mother_heavy" if u.id == "mother" else "cleaver_heavy", [_guarded(u, aim)]]
+	if rules.murmurs(u):
+		return ["move", "murmurs", them]
+	if not rules.borrowed(u).is_empty():
+		return ["move", "borrowed", [_guarded(u, aim)]]
+	return ["attack", u.id if u.foe else u.cls, [_guarded(u, aim)]]
+
+
+# A guard may be about to take the blow: walk up to them instead.
+func _guarded(u: Dictionary, aim) -> Dictionary:
+	for g in rules.living(not u.foe):
+		if g.guard:
+			aim = g
+	return aim
+
+
 func _result(by: Dictionary, r: Dictionary) -> void:
 	var f = node_of(r.on)
 	if r.get("miss", false):
 		_number(r.on, "miss", UI.DIM)
 	elif r.has("dmg"):
-		f.struck()
+		f.struck(red)
 		if r.get("counter", false):
 			_number(by, "Counter", UI.GOLD, -14.0) if not is_same(by, r.on) else null
 		_number(r.on, ("%d!" if r.crit else "%d") % r.dmg, HIT_COL if r.on.foe else HURT_COL)
 		if r.has("word"):
-			_number(r.on, r.word, HURT_COL if r.word.ends_with("wound") else UI.GOLD, -14.0)
+			_number(r.on, r.word, HURT_COL if r.word.ends_with("wound") or r.word in ["bleeding", "bad dream"] else UI.GOLD, -14.0)
 		elif r.get("stun", false):
 			_number(r.on, "stunned", UI.DIM, -14.0)
+			effects.daze(f)
 		elif r.get("poison", false):
 			_number(r.on, "poisoned", HEAL_COL, -14.0)
 	elif r.has("heal"):
@@ -234,7 +324,7 @@ func _result(by: Dictionary, r: Dictionary) -> void:
 	elif r.has("ward"):
 		_number(r.on, "hardened", WARD_COL)
 	elif r.has("word"):
-		_number(r.on, r.word, UI.GOLD)
+		_number(r.on, r.word, DREAM_COL if r.get("bad", false) else UI.GOLD)
 
 
 func _down(u: Dictionary) -> void:
@@ -434,7 +524,7 @@ func _process(dt: float) -> void:
 	_over.queue_redraw()
 	hud.position = stage.position + Vector2(0, lift)
 	var now := [side_now(), headline, cards.visible, rules.round_no, rules.order.size(), "" if actor.is_empty() else actor.name,
-		rules.units.map(func(u): return [u.hp, u.pool, u.mind, u.poison_t, u.weak_t, u.edge_t, u.ward_t, u.bare_t, u.wounds.size()])].hash()
+		rules.units.map(func(u): return [u.hp, u.pool, u.mind, u.poison_t, u.weak_t, u.edge_t, u.ward_t, u.bare_t, u.cut_t, u.dream_t, u.mute_t, u.wounds.size()])].hash()
 	if now != _drawn:                   # the panel is drawn again only when something on it changed
 		_drawn = now
 		hud.queue_redraw()
@@ -514,7 +604,7 @@ func _marks_of(u: Dictionary) -> String:
 	var w: Array = []
 	for loc in u.wounds:
 		w.append("%s wound" % Cfg.INJURY_NAMES[loc].to_lower())
-	for e in [["poison_t", "poisoned"], ["weak_t", "weak"], ["edge_t", "strong"], ["ward_t", "hard"], ["bare_t", "bare"]]:
+	for e in [["mute_t", "no skill"], ["poison_t", "poisoned"], ["cut_t", "bleeding"], ["dream_t", "bad dream"], ["weak_t", "weak"], ["edge_t", "strong"], ["ward_t", "hard"], ["bare_t", "bare"]]:
 		if u[e[0]] > 0:
 			w.append(e[1])
 	return ", ".join(w.slice(0, 2))
@@ -543,8 +633,8 @@ func _top(f) -> Vector2:
 func _draw_over() -> void:
 	for i in rules.units.size():
 		var u: Dictionary = rules.units[i]
-		var f = nodes[i]
-		if u.hp <= 0:
+		var f = nodes.get(i)
+		if u.hp <= 0 or f == null:
 			continue
 		var p := (_top(f) + Vector2(-13, -6)).round()
 		_over.draw_rect(Rect2(p - Vector2(1, 1), Vector2(28, 4)), Color(0.05, 0.04, 0.04, 0.8))

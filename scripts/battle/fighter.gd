@@ -200,12 +200,13 @@ func rise() -> Tween:
 	return tw
 
 
-func struck() -> void:
+# red: how strongly they flash (softer when a skill lights them up already).
+func struck(red := 1.0) -> void:
 	var away := 16.0 * (1.0 if foe else -1.0)
-	mat.set_shader_parameter("flash", 1.0)
+	mat.set_shader_parameter("flash", red)
 	var tw := create_tween()
 	tw.tween_property(self, "position", home + Vector2(away, 0), 0.07)
-	tw.parallel().tween_method(func(v): mat.set_shader_parameter("flash", v), 1.0, 0.0, 0.22)
+	tw.parallel().tween_method(func(v): mat.set_shader_parameter("flash", v), red, 0.0, 0.22)
 	tw.tween_property(self, "position", home, 0.35).set_trans(Tween.TRANS_SINE)
 
 

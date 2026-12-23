@@ -16,6 +16,7 @@ uniform vec4 haze = vec4(0.0);        // rgb, amount: thin air in front of the b
 uniform vec2 body = vec2(0.4, 0.93);  // top and bottom of the body, in cell fractions
 uniform float mute = 0.0;             // 0..1 colour taken out, and a little light with it (heroes beside city people)
 uniform float breath = 0.0;           // 1 = the upper body sits one pixel lower
+uniform vec4 lit = vec4(0.0);         // rgb, amount: light from a spell or a fire beside them
 uniform float flash = 0.0;            // 0..1 red, when hit
 uniform float flare = 0.0;            // 0..1 demon fire burning brighter, before a blow
 
@@ -67,6 +68,9 @@ void fragment() {
 	o = mix(o, haze.rgb, haze.a);
 	if (glow) {
 		o = min(c.rgb * (0.95 + 0.07 * sin(TIME * 3.1) + 0.45 * flare), vec3(1.0));
+	}
+	if (!line) {
+		o += (o * 1.1 + 0.07) * lit.rgb * lit.a;
 	}
 	o = mix(o, vec3(0.66, 0.17, 0.12), flash * 0.65);
 	COLOR = vec4(o, 1.0);
