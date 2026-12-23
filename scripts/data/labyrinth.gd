@@ -59,7 +59,7 @@ const PLANS := [
 const NAMES := ["Floor 1: The Worn Stair", "Floor 1: The Rat Runs", "Floor 2: The Empty Cells"]
 const LEVEL := [3, 5, 8]            # how strong the monsters are (growth.gd toughness)
 const FIERCE := [1.1, 0.95, 1.11]   # and this much more than on the war map: down here nobody goes easy on us
-const LAST := 1.07                  # and the thing in the last cell on top of that
+const LAST := 1.12                  # and the thing in the last cell on top of that
 const RICH := [1.0, 1.6, 2.6]       # gold, compared with the first storey
 const ROOMS := {"s": ["laby_stair", "The foot of the stair"], "t": ["laby_arch_b", "The steps down"], "u": ["laby_arch_b", "The steps up"], "d": ["laby_gate", "The barred gate"], "x": ["laby_down", "The gate to floor 3"],
 	"h": ["laby_hall", "Hall of bowed gods"], "k": ["laby_hall_b", "Hall of bowed gods"], "b": ["laby_broken", "Broken hall"], "a": ["laby_arch", "Crossing"],
