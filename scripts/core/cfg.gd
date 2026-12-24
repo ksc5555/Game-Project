@@ -150,7 +150,7 @@ const ARMOUR := {
 	"heavy": {"name": "Heavy", "soak": 3, "eva": 2.0},
 }
 
-############################### Derived Numbers (GDD 4.2) ####################################
+############################### Derived Numbers (GDD 3.2) ####################################
 
 # Maximums from attributes (tune). a = attribute value.
 #   health   HP_BASE + Endurance x HP_PER_END + class hp
@@ -176,7 +176,7 @@ const CRIT_PER_LCK := 1.0
 
 ################################### Survival (GDD Part 5) ####################################
 
-# --- Needs (5.1): tracked for the whole party. Each need counts points; crossing a threshold
+# --- Needs (GDD 4.1): tracked for the whole party. Each need counts points; crossing a threshold
 #     moves it a stage (0 normal, 1, 2). Health only drains at stage 2; needs never kill.
 const NEEDS := {
 	"hunger":    {"stages": ["Nourished", "Hungry", "Starving"], "at": [2, 4]},
@@ -184,7 +184,7 @@ const NEEDS := {
 	"tiredness": {"stages": ["Rested", "Tired", "Exhausted"], "at": [4, 7]},
 }
 const NEED_ORDER := ["hunger", "thirst", "tiredness"]
-# What raises them (tune). A ration feeds and waters one person for one road (7.4).
+# What raises them (tune). A ration feeds and waters one person for one road (GDD 5.1).
 const ROAD_NEEDS := {"hunger": 1.0, "thirst": 1.0, "tiredness": 1.0}
 const BATTLE_NEEDS := {"thirst": 0.5, "tiredness": 1.0}
 const WALK_NEEDS := {"forest": {"hunger": 0.4, "thirst": 0.4, "tiredness": 0.2}, "trek": {"hunger": 1.0, "thirst": 1.0, "tiredness": 0.7}, "labyrinth": {"hunger": 0.09, "thirst": 0.09, "tiredness": 0.06}}   # per screen walked for the first time
@@ -199,7 +199,7 @@ const NEED_EFFECTS := {
 	"tiredness": [{}, {"speed": 0.85, "accuracy": 0.92}, {"speed": 0.75, "accuracy": 0.85, "lose_turn": 0.15, "stress": 1.5}],
 }
 
-# --- Injuries (5.2): one per body location. "untreated" until field treatment "offsets" it;
+# --- Injuries (GDD 4.2): one per body location. "untreated" until field treatment "offsets" it;
 #     only the cathedral mends it. Multipliers, read by the battle.
 const INJURY_LOCS := ["head", "body", "arm", "leg", "meridian"]
 const INJURY_NAMES := {"head": "Head", "body": "Body", "arm": "Arm", "leg": "Leg", "meridian": "Meridian"}
@@ -218,21 +218,21 @@ const INJURY_EFFECTS := {
 const INJURY_CHANCE := 0.25         # a heavy hit (HEAVY_HIT of max health or more) may injure
 const HEAVY_HIT := 0.2
 
-# --- Mind (5.3). Losses on events, before race modifiers (tune).
+# --- Mind (GDD 4.3). Losses on events, before race modifiers (tune).
 const MIND_LOSS := {"ally_down": 8, "terror": 6, "drum": 2, "road": 2}      # drum: every beat, for everyone; road: each road in demon land
 const STRESS_STAGES := ["Steady", "Shaken", "Breaking"]     # by how much Mind is gone: under half, under 70%, more
 const STRESS_AT := [0.5, 0.7]
 const NERVE_CHANCE := 0.3           # at Breaking, each turn: panic, rage or (rarely) resolve
 const MIND_GAIN := {"victory": 8, "war_victory": 0}
 
-# --- Death (4.5).
+# --- Death (GDD 3.6).
 const RITE_GOLD := 30               # calling someone back at the cathedral
 const RITE_MORE := 15               # and this much more for every time before
 const RITE_ODDS := [100, 80, 60, 40, 20]      # percent: the first time, the second...
 
-################################ Company and Treasury (GDD 3, 6) #############################
+################################ Company and Treasury (GDD 2.1, 5.1) #############################
 
-const PARTY_MAX := 5                # leader + up to 4 (3.1)
+const PARTY_MAX := 5                # leader + up to 4 (GDD 2.1)
 const STORY_SPOT := 1               # one more place in a fight, only ever for a story character; no menu shows it
 const RESERVE_MAX := 20             # who can wait at the guild
 const START_GOLD := 20
@@ -316,7 +316,7 @@ const SHAKE_DECAY := 14.0           # how fast camera shake dies away (per secon
 const VILLAGE_WALK := 120.0          # px per second the leader walks between people
 const VILLAGE_PAN := 13.5            # how far the camera follows the leader each way (ground px = 1.6 x this)
 const VILLAGE_REACH := 58.0          # px from someone at which you can talk
-# People who were painted taller than their race (GDD A.5) are drawn this much smaller. Heights a
+# People who were painted taller than their race (GDD 8.2) are drawn this much smaller. Heights a
 # race should have, in picture pixels: Lowlander 60 standing, Sylvan 62, Mountain Dweller 50,
 # frog 47, gecko 52, turtle 62, rabbit and deer 60, goat 65, ox 72. By file name.
 const HOVERS := {"lamp_moth": 26.0, "lamp_moth_b": 22.0, "lamp_moth_c": 30.0, "lamp_moth_d": 26.0}   # px above the ground, for those that fly

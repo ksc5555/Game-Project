@@ -1,5 +1,5 @@
 extends RefCounted
-# The rules of the turn-based battle (GDD 3.1 to 3.3), without any picture: who is next, who can
+# The rules of the turn-based battle (GDD 3.1 to 3.6), without any picture: who is next, who can
 # be reached, what a blow does. battle.gd shows what happens here; tests run it on its own.
 #
 #   units      one Dictionary per fighter (see _hero, _foe). hp 0 = down.

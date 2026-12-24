@@ -1,5 +1,5 @@
 extends CanvasLayer
-# The war map of Act 1 (GDD 6.2, 6.3): the painted Borderlands, a mark on every place, the roads,
+# The war map of Act 1 (GDD 6.2, 6.4): the painted Borderlands, a mark on every place, the roads,
 # and the company's banner that slides along them.
 #
 #   arrows / tap    choose a place          Enter / E / tap again   go there (or in, or rest)

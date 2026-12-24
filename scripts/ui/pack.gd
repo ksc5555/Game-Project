@@ -65,7 +65,7 @@ func _fill() -> void:
 		{"icon": UI.icon("bandage"), "title": "Treat wounds", "sub": "%d of %d medicine" % [hurt, s.medicine], "text": "Wounds hurt less until a cathedral heals them.",
 			"ok": hurt > 0 and int(s.medicine) > 0},
 		{"icon": UI.icon("tent"), "title": "Make camp", "sub": "%d kit, %d rations" % [mini(1, s.camp_kits), party.ration_cost()] if can_camp else "the tavern has beds",
-			"text": "Sleep and eat. It eases stress and restores health.", "ok": can_camp and int(s.camp_kits) > 0},
+			"text": "Sleep and eat. Everyone grows calmer and heals.", "ok": can_camp and int(s.camp_kits) > 0},
 	], cards.pick)
 	sheet.queue_redraw()
 

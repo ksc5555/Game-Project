@@ -1,5 +1,5 @@
 extends RefCounted
-# Act 1 on the war map (GDD 6.2, 6.6, 6.10): the places, the roads between them and what has to
+# Act 1 on the war map (GDD 6.2, 6.4, 6.9): the places, the roads between them and what has to
 # be done at each. Shown by scripts/world/map_scene.gd, run by main.gd (_mission).
 #
 # NODES  level (how strong its demons are, growth.gd), at (picture px), place (the painted backdrop), kind, goal (words in the panel), foes (faces

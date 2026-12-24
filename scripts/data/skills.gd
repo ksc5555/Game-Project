@@ -67,7 +67,7 @@ const SKILLS := {
 	"dawnpriest": [
 		{"name": "Dawnlight", "cost": 9, "kind": "heal", "icon": "heart", "power": 27, "text": "Mends one ally."},
 		{"name": "Morning ward", "cost": 9, "kind": "wardall", "icon": "shield", "power": 6, "text": "Morning light softens the blows on everyone."},
-		{"name": "Steady hearts", "cost": 9, "kind": "calm", "icon": "sun", "power": 16, "text": "A prayer. Everyone's stress eases."},
+		{"name": "Steady hearts", "cost": 9, "kind": "calm", "icon": "sun", "power": 16, "text": "A prayer. Everyone grows calmer."},
 	],
 	"archer": [
 		{"name": "Twin Thorns", "cost": 10, "kind": "hit", "icon": "arrows", "power": 0.9, "hits": 2, "text": "Two shots at one enemy."},
@@ -132,7 +132,7 @@ const SKILLS := {
 	"talisman": [
 		{"name": "Sealing charm", "cost": 9, "kind": "hit", "icon": "charm", "power": 1.0, "stun": 0.5, "burn": 0.5, "text": "A paper charm that burns and binds."},
 		{"name": "Burning charms", "cost": 13, "kind": "all", "icon": "fire", "power": 0.65, "burn": 0.3, "text": "One for every enemy. They may catch fire."},
-		{"name": "Quiet charm", "cost": 8, "kind": "calm", "icon": "moon", "power": 15, "text": "Everyone's stress eases."},
+		{"name": "Quiet charm", "cost": 8, "kind": "calm", "icon": "moon", "power": 15, "text": "Everyone grows calmer."},
 	],
 	"saintess": [
 		{"name": "Dawnstrike", "deals": "magic", "cost": 10, "kind": "row", "icon": "sun", "power": 1.0, "text": "A blade of sunlight cuts through an enemy row."},

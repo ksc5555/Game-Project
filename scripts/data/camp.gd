@@ -1,5 +1,5 @@
 extends RefCounted
-# A night in the wild (GDD 5.4): the tasks by the fire, who is good at them, what the night does,
+# A night in the wild (GDD 4.4): the tasks by the fire, who is good at them, what the night does,
 # and what the companions talk about. Shown by scripts/world/camp_scene.gd.
 #
 # Everyone gets one task; each task once, only "sleep" is open to all.

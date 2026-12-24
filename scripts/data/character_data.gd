@@ -7,7 +7,7 @@ extends RefCounted
 # Maximums are never stored: max_hp(), max_mind() ... are worked out from the attributes,
 # the class, the race and current injuries every time, so a cathedral mending an arm or a
 # head wound changes them at once. Party-wide needs (hunger, thirst, tiredness) live in
-# party_state.gd, because the GDD tracks them for the whole party (5.1).
+# party_state.gd, because the GDD tracks them for the whole party (4.1).
 #
 # make(...) builds a new character; to_dict() / from_dict() are the save format.
 
@@ -94,7 +94,7 @@ func race_name() -> String:
 	return Cfg.RACES[race].name
 
 
-# "Bertram, Lowlander Oathsworn" - Nameless adventurers are shown by race and class only (GDD 3.6).
+# "Bertram, Lowlander Oathsworn" - Nameless adventurers are shown by race and class only.
 # Their picture: one look per class and sex.
 func look() -> String:
 	return Cfg.look(cls, sex)
@@ -115,7 +115,7 @@ func magic_name() -> String:
 	return {"": "", "mana": "Mana", "faith": "Faith", "qi": "Qi"}[magic_pool()]
 
 
-################################## Maximums (GDD 4.2) ########################################
+################################## Maximums (GDD 3.2) ########################################
 
 # An attribute with what the equipment adds to it.
 func attr(k: String) -> int:

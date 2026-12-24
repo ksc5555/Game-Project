@@ -50,6 +50,8 @@ animations, the phone layout.
 | C, then R | The company screen; R moves someone to the front or back row |
 | H | Hunt demons at a place that is already won (war map) |
 | M, T | The large map; light a torch (Abyss) |
+| O | Sound |
+| F11, or Cmd + F (Ctrl + F) | Full screen on or off |
 
 ## Code
 | Folder | What is in it |
@@ -62,9 +64,8 @@ animations, the phone layout.
 | `assets/shaders/` | Scene light, cast shadows, demonblood glow, mist, portal, torchlight |
 | `tests/` | See below |
 
-Section numbers in code comments, such as "GDD 6.10", refer to the Game Design Document. The current
-one is Revision 150 (24 Dec 2026); it and the Lore Book are kept outside this repository. Some older
-comments still use the numbering of earlier revisions.
+Section numbers in code comments, such as "GDD 6.9", refer to the Game Design Document. The current
+one is Revision 151 (24 Dec 2026); it and the Lore Book are kept outside this repository.
 
 The first, real-time version of the prologue is kept as the git tag `realtime-prologue-v0.5`.
 

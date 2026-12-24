@@ -1,5 +1,5 @@
 extends RefCounted
-# The people on a run and what they carry (GDD 3.1, 5.1, 7.4, 10.2 PartyState).
+# The people on a run and what they carry (GDD 2.1, 4.1, 5.1).
 #   members  up to Cfg.PARTY_MAX (leader + 4), each standing in the front or back row
 #   reserve  up to Cfg.RESERVE_MAX waiting at the guild, with their level and their things
 #   supplies rations, medicine, camp kits, torches
@@ -269,7 +269,7 @@ func _report_stages(before: Dictionary, notes: Array) -> void:
 			notes.append("The party is now %s." % stage_name(n).to_lower())
 
 
-# Stage 2 hunger or thirst: health slowly drains, but never kills (5.1).
+# Stage 2 hunger or thirst: health slowly drains, but never kills (GDD 4.1).
 func _stage2_drain(notes: Array) -> void:
 	if stage("hunger") < 2 and stage("thirst") < 2:
 		return

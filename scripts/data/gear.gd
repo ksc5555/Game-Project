@@ -172,7 +172,7 @@ static func effects(id: String) -> Array:
 		if it.has(k):
 			out.append("%s%d %s" % ["+" if it[k] > 0 else "", it[k], WORDS[k]])
 	if it.has("calm"):
-		out.append("%d%% less stress" % int(it.calm * 100))
+		out.append("%d%% less fear" % int(it.calm * 100))
 	if it.has("light"):
 		out.append("Torches burn %d squares longer" % it.light)
 	return out

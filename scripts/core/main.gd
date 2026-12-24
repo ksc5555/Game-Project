@@ -64,7 +64,11 @@ func _ready() -> void:
 	_lighter()
 	menu = MenuS.new()
 	add_child(menu)
-	add_child(OptionsS.new())
+	var options = OptionsS.new()
+	add_child(options)
+	if not OS.has_environment("DW_AUTOTEST") and not "--script" in OS.get_cmdline_args():
+		# a real player starts in full screen; tests keep their window. The Mac ignores it before the window is up.
+		get_tree().create_timer(0.3).timeout.connect(options.full_screen)
 	add_child(note)
 	if OS.has_environment("DW_AUTOTEST"):
 		var t = load("res://tests/autotest.gd").new()
@@ -139,9 +143,13 @@ func _title() -> void:
 		else:
 			list.append({"text": "Empty  -  begin a new company"})
 	list.append({"text": "Begin again in a used slot"})
+	list.append({"text": "Delete a save"})
 	menu.open("Unclaimed", "Choose a company.", list, func(r):
 		if r[0] == Cfg.SAVE_SLOTS:
 			_begin_again(used)
+			return
+		if r[0] == Cfg.SAVE_SLOTS + 1:
+			_delete(used)
 			return
 		CompanyS.slot = r[0] + 1
 		if CompanyS.slot in used:
@@ -151,23 +159,34 @@ func _title() -> void:
 			_create())
 
 
-# Giving up an old company for a new one is always asked twice.
-func _begin_again(used: Array) -> void:
+# Replacing or deleting an old company is always asked twice.
+func _give_up(used: Array, title: String, question: String, yes: String, then: Callable) -> void:
 	var slots: Array = used.duplicate()
 	slots.sort()
 	var list: Array = slots.map(func(n):
 		var co = CompanyS.load_saved(CompanyS.slot_path(n))
 		return {"text": co.summary() if co != null else "A save this version cannot read"})
-	menu.open("Begin again", "Which company should be replaced?", list + [{"text": "None. Go back."}], func(r):
+	menu.open(title, question, list + [{"text": "None. Go back."}], func(r):
 		if r[0] == slots.size():
 			_title()
 			return
-		menu.open("Are you sure?", "The old company will be gone for good:\n" + str(list[r[0]].text), [{"text": "No, keep it."}, {"text": "Yes, replace it."}], func(r2):
+		menu.open("Are you sure?", "This company will be gone for good:\n" + str(list[r[0]].text), [{"text": "No, keep it."}, {"text": yes}], func(r2):
 			if r2[0] == 0:
 				_title()
-				return
-			CompanyS.slot = slots[r[0]]
-			_create()))
+			else:
+				then.call(slots[r[0]])))
+
+
+func _begin_again(used: Array) -> void:
+	_give_up(used, "Begin again", "Which company should be replaced?", "Yes, replace it.", func(n):
+		CompanyS.slot = n
+		_create())
+
+
+func _delete(used: Array) -> void:
+	_give_up(used, "Delete a save", "Which company should be deleted?", "Yes, delete it.", func(n):
+		CompanyS.delete_slot(n)
+		_title())
 
 
 func _create() -> void:

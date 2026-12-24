@@ -1,6 +1,7 @@
 extends CanvasLayer
 # Sound settings and the credits, over any screen: O opens it, O or Esc closes it. The game waits meanwhile.
 #   Up / Down  choose      Left / Right  softer, louder      or click
+# F11, or Cmd + F (Ctrl + F), switches full screen on and off at any time.
 
 const UI = preload("res://scripts/ui/ui_theme.gd")
 const Sound = preload("res://scripts/core/sound.gd")
@@ -65,11 +66,23 @@ func _paint() -> void:
 		UI.draw_text(sheet, "%d" % roundi(Sound.volume(ROWS[i]) * 10.0), b.position + Vector2(158, 8), 10, UI.PARCHMENT)
 	for i in CREDITS.size():
 		UI.draw_text(sheet, CREDITS[i], o + Vector2(0, 122 + i * 12), 8, UI.DIM, SIZE.x, 1)
-	UI.draw_text(sheet, "Arrows  choose and change      O  close", o + Vector2(0, SIZE.y - 11), 8, UI.PARCHMENT, SIZE.x, 1)
+	UI.draw_text(sheet, "Arrows  choose and change      F11  full screen      O  close", o + Vector2(0, SIZE.y - 11), 8, UI.PARCHMENT, SIZE.x, 1)
+
+
+func full_screen() -> void:
+	if Engine.is_embedded_in_editor():       # inside Godot's own Game tab there is no window to enlarge
+		return
+	var on := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if on else DisplayServer.WINDOW_MODE_FULLSCREEN)
 
 
 # Open: it takes every key and click before anybody else.
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo \
+			and (event.physical_keycode == KEY_F11 or (event.physical_keycode == KEY_F and event.is_command_or_control_pressed())):
+		full_screen()
+		get_viewport().set_input_as_handled()
+		return
 	if not is_open:
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:

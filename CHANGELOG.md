@@ -1,5 +1,15 @@
 # Changelog
 
+## 24 December 2026: The changed day stays a secret
+
+- Only the hero knows that the day was lived twice. Niamh, Elder Osric, Tilly and the Unbound Tome no longer say anything
+  that shows they know, and the hero no longer says it aloud. They warn the village by saying what they saw in the forest.
+
+## 24 December 2026: Deleting saves, full screen
+
+- The title screen can delete a company. It asks twice, and the backup goes too.
+- The game starts in full screen. F11 or Cmd + F (Ctrl + F) switches it on and off.
+
 ## 24 December 2026: Old code removed
 
 - Everything left of the real-time version is gone: ten scenery scripts, three shaders, the animated character sheets, the

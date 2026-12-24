@@ -1,8 +1,8 @@
 extends RefCounted
 # The whole company: everything that persists between runs and between both campaigns
-# (GDD 1.5, 6.1, 10.1). One object, one save file.
+# (GDD 2.1, 9.2). One object, one save file.
 #   party     PartyState: members, rows, reserve, supplies, needs
-#   gold      the one shared treasury (GDD 6.2: no envelopes)
+#   gold      the one shared treasury (GDD 5.1)
 #   flags     story flags: the choices made, the war and the Abyss
 #   fallen    the dead whose bodies were not brought home, for the record
 #
@@ -185,6 +185,13 @@ static func used_slots() -> Array:
 	var list: Array = range(1, Cfg.SAVE_SLOTS + 1).filter(func(n): return has_save(slot_path(n)))
 	list.sort_custom(func(a, b): return FileAccess.get_modified_time(slot_path(a)) > FileAccess.get_modified_time(slot_path(b)))
 	return list
+
+
+# Gone for good, with its backup.
+static func delete_slot(n: int) -> void:
+	for x in ["", ".bak", ".new"]:
+		if FileAccess.file_exists(slot_path(n) + x):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(slot_path(n) + x))
 
 
 # One line for the title screen: who leads this company, and where they are.

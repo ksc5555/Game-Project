@@ -258,8 +258,12 @@ func _save_round_trip() -> void:
 		CompanyS.slot = n
 		ok(CompanyS.load_saved().gold == 100 + n and "Wren, Archer" in CompanyS.load_saved().summary(), "slot %d keeps its own company" % n)
 	ok(CompanyS.used_slots().size() == Cfg.SAVE_SLOTS, "all slots are found")
+	CompanyS.slot = 2
+	ok(co.save(), "a second save, so that there is a backup")
+	CompanyS.delete_slot(2)
+	ok(not 2 in CompanyS.used_slots() and CompanyS.load_saved() == null and not FileAccess.file_exists(CompanyS.slot_path(2) + ".bak"), "a deleted slot is empty, backup too")
+	ok(CompanyS.used_slots().size() == Cfg.SAVE_SLOTS - 1, "the other slots are untouched")
 	for n in range(1, Cfg.SAVE_SLOTS + 1):
-		for x in [CompanyS.slot_path(n), CompanyS.slot_path(n) + ".bak"]:
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(x))
+		CompanyS.delete_slot(n)
 	CompanyS.slot = was
 	CompanyS.base = Cfg.SAVE_PATH
