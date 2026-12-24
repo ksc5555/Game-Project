@@ -1,5 +1,5 @@
 extends "res://scripts/world/forest_scene.gd"
-# Walking the Labyrinth square by square: each square is one painted screen, the map in the corner
+# Walking the Abyss square by square: each square is one painted screen, the map in the corner
 # fills in. Rules and texts: scripts/data/labyrinth.gd.
 #
 #   Left / Right   west and east, past the edge of the screen      Up     through the archway
@@ -150,16 +150,10 @@ func _shine() -> void:
 
 
 func _pointer(at: Vector2, turned_: float) -> Node2D:
-	var n := Node2D.new()
+	var n := UI.arrow()
 	n.position = at
 	n.rotation = turned_
 	n.z_index = 1
-	for k in 2:
-		var a := Polygon2D.new()
-		var g := 2.0 if k == 0 else 0.0
-		a.polygon = PackedVector2Array([Vector2(0, -8.0 - g * 1.4), Vector2(8.0 + g * 1.4, 5.0 + g), Vector2(0, 1.5 + g), Vector2(-8.0 - g * 1.4, 5.0 + g)])
-		a.color = Color(0.07, 0.05, 0.05, 0.9) if k == 0 else UI.GOLD
-		n.add_child(a)
 	stage.add_child(n)
 	return n
 
@@ -567,7 +561,7 @@ func last_words(after := Callable()) -> void:
 	f.modulate = Color(0.75, 0.75, 0.8)
 	talk.open(f, "The Unremembered", [L.BOSS_WORDS[0], L.BOSS_WORDS[1] % me], [], func(_i):
 		f.fall()
-		talk.open(leader, company.party.leader().name, ["...It said my name."], [], func(_j):
+		talk.open(leader, company.party.leader().name, ["(It said my name...)"], [], func(_j):
 			f.create_tween().tween_property(f, "modulate:a", 0.0, 0.9)
 			if after.is_valid():
 				after.call()))

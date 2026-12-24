@@ -27,7 +27,7 @@ var hold := 0                       # it is enough to last this many rounds (0 =
 var solo := false                   # a duel: only the leader fights
 var doomed := false                 # nobody wins this one: it ends when the leader falls
 var rng := RandomNumberGenerator.new()
-var lit := false                    # a torch burns that can be put out (the Labyrinth)
+var lit := false                    # a torch burns that can be put out (the Abyss)
 var snuffed := false                # ... and somebody did
 var eaten := 0                      # squares of light the moths have had from the torch
 var joined: Array = []              # who came running just now (the battle takes them off this list)
@@ -147,7 +147,7 @@ func slain() -> Array:
 	return units.filter(func(u): return u.foe and u.hp <= 0).map(func(u): return u.id)
 
 
-# On the war map and in the Labyrinth a companion on the ground bleeds: medicine gets
+# On the war map and in the Abyss a companion on the ground bleeds: medicine gets
 # them up again (weak: a third of what it mends), and nothing else does. But after BLEED new rounds it is too late. The leader and the people
 # of the story never die this way, and nobody does in the prologue.
 const BLEED := 3

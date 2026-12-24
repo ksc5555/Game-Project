@@ -1,5 +1,22 @@
 # Changelog
 
+## 24 December 2026: Old code removed
+
+- Everything left of the real-time version is gone: ten scenery scripts, three shaders, the animated character sheets, the
+  building preparations and the camp around the old portal.
+- Unfinished ideas that did nothing are gone too: building materials, rewinds, adventurer tiers, corruption marks, traits and
+  carrying slots. The company screen no longer shows Materials and Rewinds. Old saves still load.
+- The choice panel only asks questions now, and code that was written twice is shared.
+
+## 24 December 2026: What is going on in the world
+
+- The queen now tells the city how the war stands: the Tideborn kingdoms are under water, the Sylvan realm has fallen, a
+  Mountain Dweller hold is in chains and the Beastfolk are being pushed back. The hero only listens.
+- Strangers in the city and on the road no longer know who the hero is or what happened in the village.
+- When the hero talks to themself, the line is in brackets.
+- Nobody says "War clan" yet. People only know them as demons.
+- The sergeant at the city gate is a city guard now, next to the arbalister, and no longer looks like the hero.
+
 ## 24 December 2026: Anurak the Lamplighter
 
 - A new companion with a quest of his own, "The Other Arm": a slime on the first floor of the Abyss has swallowed Anurak's

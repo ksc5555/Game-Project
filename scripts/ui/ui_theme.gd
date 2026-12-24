@@ -40,7 +40,6 @@ const STAM_COL := Color(0.3, 0.5, 0.22)
 const FAITH_COL := Color(0.78, 0.58, 0.2)       # candle gold
 const QI_COL := Color(0.17, 0.47, 0.42)         # deep jade, as quiet as the others
 const POOLS := {"Stamina": STAM_COL, "Mana": MANA_COL, "Faith": FAITH_COL, "Qi": QI_COL}      # what a class draws on -> its bar
-const BAR_BACK := Color(0.07, 0.06, 0.06, 0.95)
 
 
 ######################################### Style Boxes ##########################################
@@ -59,28 +58,10 @@ static func panel_box(pad: float = 12.0) -> StyleBoxTexture:
 	return box("frame.png", 8, pad)
 
 
-static func thin_box(pad: float = 4.0) -> StyleBoxTexture:
-	return box("frame_thin.png", 4, pad)
-
-
 static func button_box(hi: bool) -> StyleBoxTexture:
 	var sb := box("button_hi.png" if hi else "button.png", 5, 4.0)
 	sb.content_margin_left = 8.0
 	sb.content_margin_right = 8.0
-	return sb
-
-
-static func banner_box() -> StyleBoxTexture:
-	var sb := StyleBoxTexture.new()
-	sb.texture = load(UI_DIR + "banner.png")
-	sb.texture_margin_left = 16
-	sb.texture_margin_right = 16
-	sb.texture_margin_top = 3
-	sb.texture_margin_bottom = 3
-	sb.content_margin_left = 28.0
-	sb.content_margin_right = 28.0
-	sb.content_margin_top = 3.0
-	sb.content_margin_bottom = 3.0
 	return sb
 
 
@@ -185,6 +166,18 @@ static func draw_bar(on: CanvasItem, at: Vector2, size: Vector2, part: float, co
 # The colour of a class's power, by its name (Stamina, Mana, Faith, Qi).
 static func pool_col(pool_name: String) -> Color:
 	return POOLS.get(pool_name, MANA_COL)
+
+
+# A gold arrow with a dark edge, pointing up: the way on.
+static func arrow() -> Node2D:
+	var n := Node2D.new()
+	for k in 2:
+		var a := Polygon2D.new()
+		var g := 2.0 if k == 0 else 0.0
+		a.polygon = PackedVector2Array([Vector2(0, -8.0 - g * 1.4), Vector2(8.0 + g * 1.4, 5.0 + g), Vector2(0, 1.5 + g), Vector2(-8.0 - g * 1.4, 5.0 + g)])
+		a.color = Color(0.07, 0.05, 0.05, 0.9) if k == 0 else GOLD
+		n.add_child(a)
+	return n
 
 
 # y = the baseline. align: 0 left, 1 centre, 2 right (needs w).

@@ -1,5 +1,5 @@
 extends RefCounted
-# Levels. Won fights on the war map and in the Labyrinth teach everybody who is still standing.
+# Levels. Won fights on the war map and in the Abyss teach everybody who is still standing.
 # Every level gives Health and Attack by role (ROLES), a little Stamina (or magic), stronger healing,
 # shields and poison (SKILL), and points for attributes that the player chooses on the equipment
 # screen (G). The look never changes. The rules are made to reach level 50; MAX is how far the game goes now.

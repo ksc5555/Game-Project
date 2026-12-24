@@ -1,11 +1,10 @@
 extends CanvasLayer
-# Choice panel used by the prologue (party selection, the portal discovery, preparations,
-# recovery between detachments, the aftermath). Pauses the game while it is open.
+# A panel with a question: the title screen's companies, "are you sure?", a lost fight.
+# Pauses the game while it is open.
 #
-# Single choice:  open(title, body, options, -1, cb)       -> press a number, cb([index])
-# Budget choice:  open(title, body, options, budget, cb)   -> numbers toggle, Enter confirms
-#   options are Dictionaries: {"text": String, "cost": int (budget only), "ok": bool (optional)}
-# Message only:   open(title, body, [], -1, cb)            -> Enter closes, cb([])
+# open(title, body, options, cb): press a number, or Enter if there are no options.
+#   options = Dictionaries: {"text": String, "ok": bool (optional)}
+#   cb      = called with [index], or [] when there was nothing to choose
 
 const Sound = preload("res://scripts/core/sound.gd")
 const UI = preload("res://scripts/ui/ui_theme.gd")
@@ -16,8 +15,6 @@ var body_l: Label
 var opts_l: Label
 var foot_l: Label
 var options: Array = []
-var budget := -1
-var picked: Array = []
 var cb: Callable
 var is_open := false
 var opened_at := 0
@@ -64,10 +61,8 @@ func _label(box: Control, size: int, col: Color) -> Label:
 
 ##################################### Opening and Choosing #####################################
 
-func open(title: String, body: String, opts: Array, budget_: int, callback: Callable) -> void:
+func open(title: String, body: String, opts: Array, callback: Callable) -> void:
 	options = opts
-	budget = budget_
-	picked = []
 	cb = callback
 	title_l.text = title
 	body_l.text = body
@@ -81,31 +76,16 @@ func open(title: String, body: String, opts: Array, budget_: int, callback: Call
 	panel.position = (panel.get_viewport_rect().size - panel.size) / 2.0
 
 
-func _spent() -> int:
-	var n := 0
-	for i in picked:
-		n += int(options[i].get("cost", 1))
-	return n
-
-
 func _refresh() -> void:
 	var lines: Array = []
 	for i in options.size():
 		var o: Dictionary = options[i]
-		var mark := ""
-		if budget >= 0:
-			mark = "[x] " if i in picked else "[  ] "
-		var cost := ""
-		if budget >= 0 and o.has("cost"):
-			cost = "  (%d)" % int(o.cost)
 		var off := "" if o.get("ok", true) else "   - not possible"
-		lines.append("%d   %s%s%s%s" % [i + 1, mark, o.text, cost, off])
+		lines.append("%d   %s%s" % [i + 1, o.text, off])
 	opts_l.text = "\n".join(lines)
 	opts_l.visible = not options.is_empty()
 	if options.is_empty():
 		foot_l.text = "Enter to continue"
-	elif budget >= 0:
-		foot_l.text = "Number keys choose   Enter confirms        %d of %d left" % [budget - _spent(), budget]
 	else:
 		foot_l.text = "Press a number to choose"
 
@@ -119,8 +99,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return            # don't let the key that opened the panel also answer it
 	var k: int = event.physical_keycode
 	if k == KEY_ENTER or k == KEY_KP_ENTER or k == KEY_SPACE:
-		if options.is_empty() or budget >= 0:
-			_close(picked.duplicate())
+		if options.is_empty():
+			_close([])
 		get_viewport().set_input_as_handled()
 		return
 	var idx := -1
@@ -135,20 +115,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func choose(idx: int) -> void:
-	if not options[idx].get("ok", true):
-		return
-	if budget < 0:
+	if options[idx].get("ok", true):
 		_close([idx])
-		return
-	if idx in picked:
-		picked.erase(idx)
-	elif _spent() + int(options[idx].get("cost", 1)) <= budget:
-		picked.append(idx)
-	_refresh()
-
-
-func confirm() -> void:
-	_close(picked.duplicate())
 
 
 ########################################### Closing ############################################
@@ -160,21 +128,3 @@ func _close(result: Array) -> void:
 	get_tree().paused = false
 	var c := cb
 	c.call(result)
-
-
-# Used by the headless test: take the first options that fit.
-######################################## Headless Test #########################################
-
-func auto_pick() -> void:
-	if options.is_empty():
-		_close([])
-		return
-	if budget < 0:
-		for i in options.size():
-			if options[i].get("ok", true):
-				_close([i])
-				return
-		return
-	for i in options.size():
-		choose(i)
-	confirm()

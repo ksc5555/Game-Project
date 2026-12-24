@@ -62,7 +62,7 @@ func _init() -> void:
 	Gear.strip(co, c)
 	ok(co.stash.size() == 2 and c.gear.weapon == 2, "what they wore stays with the company")
 	ok(Gear.sell(co, "mail") and co.gold == 126, "sold for half")
-	# --- the Labyrinth: found things count only once they are carried out
+	# --- the Abyss: found things count only once they are carried out
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
 	var made := {}

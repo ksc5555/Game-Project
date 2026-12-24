@@ -108,7 +108,7 @@ const ATTACKS := {
 	"twinblade": {"col": "demon", "move": "strike", "swing": [["slash_demon", "chest", 0.0]], "hit": [HIT, ["ring_demon", "ground", 0.0], ["cloud_dust", "feet", 0.05]], "shake": 6.0},
 	"knight": {"col": "demon", "move": "strike", "own": [["rise_demon", "feet", 0.0]], "swing": [["slash_demon", "chest", 0.0]], "hit": [HIT, ["ring_demon", "ground", 0.0]], "dim": 0.55, "shake": 7.0, "lag": 0.16},
 	"yue": {"col": "dust", "move": "strike", "body": "stab", "hit": [["crack_dust", "chest", 0.0], ["ring_dust", "ground", 0.0]], "shake": 4.0},
-	# the Labyrinth
+	# the Abyss
 	"dreg": {"col": "violet", "move": "strike", "hit": [["burst_violet", "chest", 0.0]]},
 	"swallower": {"col": "violet", "move": "strike", "body": "smash", "hit": [["split_violet", "chest", 0.0], ["cloud_dust", "feet", 0.05]], "shake": 4.0},
 	"rat": {"col": "violet", "move": "strike", "swing": [["claws_violet", "chest", 0.0]], "hit": [HIT]},

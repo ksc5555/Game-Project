@@ -49,7 +49,7 @@ func _races_and_classes() -> void:
 			for sx in Cfg.SEXES:
 				var ch = CharS.make("t", "T", c, sx)
 				ok(ch.race == r and ch.max_hp() > 0 and ch.max_mind() > 0 and ch.power() > 0 and ch.defence() > 0, "%s works" % c)
-				ok(ResourceLoader.exists(Cfg.anim_def(ch.sheet()).file), "%s %s has a sprite" % [c, sx])
+				ok(ResourceLoader.exists(ch.look()), "%s %s has a sprite" % [c, sx])
 				ok((ch.magic_pool() == "") == (ch.max_magic() == 0), "%s magic pool" % c)
 	ok(seen.size() == 17 and Cfg.CLASSES.size() == 18 and not "lamplighter" in seen, "seventeen classes to pick, and the lamplighter")
 	# Lowlanders get one free point; nobody else does.
@@ -68,8 +68,6 @@ func _races_and_classes() -> void:
 		var want: String = {"arcanist": "mana", "tidecaller": "mana", "dawnpriest": "faith", "druid": "faith", "forgepriest": "faith",
 			"runesmith": "faith", "talisman": "qi", "oathsworn": "", "monk": ""}[c]
 		ok(CharS.make("t", "T", c, "m").magic_pool() == want, "%s uses the right pool" % c)
-	# Nameless adventurers show only race and class (GDD 2.6).
-	ok(CharS.make("t", "Nobody", "archer", "m", "", "nameless").title() == "Sylvan Archer", "nameless title is race and class")
 
 
 func _injuries() -> void:
@@ -204,7 +202,7 @@ func _roster() -> void:
 	for d in Cfg.CANDIDATES:
 		co.add_candidate(d.id)
 	ok(co.party.members.size() == Cfg.PARTY_MAX, "party stops at five")
-	ok(co.party.leader().is_leader and co.party.leader().sheet() == "roster_arcanist_f", "leader wears the class sprite")
+	ok(co.party.leader().is_leader and co.party.leader().look().ends_with("arcanist_f.png"), "leader wears the class sprite")
 	ok(co.party.row_of(co.party.find("bertram")) == "front" and co.party.row_of(co.party.find("jun")) == "back", "default rows")
 	var a = co.party.find("bertram")
 	var b = co.party.find("isolde")

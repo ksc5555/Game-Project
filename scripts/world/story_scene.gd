@@ -37,13 +37,13 @@ func play(co, id: String) -> void:
 		var file: String = c.get("file", "")
 		var key: String = who
 		if who == "leader":
-			file = Cfg.anim_def(company.party.leader().sheet()).file
+			file = company.party.leader().look()
 			names[who] = company.party.leader().name
 		elif file == "":                # c0, c1, c2: whoever came along
 			var i := int(who.substr(1))
 			if i >= friends.size():
 				continue
-			file = Cfg.anim_def(friends[i].sheet()).file
+			file = friends[i].look()
 			key = friends[i].id
 			names[key] = friends[i].name
 		elif file == "stay":            # someone from the village who was not asked along
@@ -103,7 +103,7 @@ func _process(dt: float) -> void:
 func _run(steps: Array) -> void:
 	for step in steps:
 		var s: Array = step.duplicate()
-		if s[0] in ["strike", "fall", "walk", "face", "show", "say"]:
+		if s[0] in ["strike", "fall", "walk", "face", "show", "say", "think"]:
 			for i in range(1, mini(s.size(), 3)):
 				if s[i] is String and alias.has(s[i]):
 					s[i] = alias[s[i]]
@@ -114,6 +114,8 @@ func _run(steps: Array) -> void:
 		match s[0]:
 			"say":
 				await _say(s[1], s[2])
+			"think":                        # to themself: in brackets, and nobody answers
+				await _say(s[1], s[2].map(func(p): return "(%s)" % p))
 			"hurt":                         # whoever was knocked down in the last fight
 				var f: Array = company.flags.get("fallen", []).filter(func(k): return cast.has(k) and not k in felled)
 				if not f.is_empty():

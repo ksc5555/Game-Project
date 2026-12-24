@@ -2,7 +2,7 @@ extends RefCounted
 # One named person in the company (GDD Parts 2 to 4): the leader, a founding
 # companion, a recruit. The same object serves the war and the Abyss, so everything that has to
 # persist between runs lives here: attributes, current Health / Stamina / magic / Mind,
-# body-part injuries, Corruption, tier, alive / dead / ash.
+# body-part injuries, alive / dead / ash.
 #
 # Maximums are never stored: max_hp(), max_mind() ... are worked out from the attributes,
 # the class, the race and current injuries every time, so a cathedral mending an arm or a
@@ -25,7 +25,6 @@ var armour := "heavy"        # armour weight (Cfg.ARMOUR), never seen on the spr
 var gear := Gear.NONE.duplicate()      # {weapon: level, armour, t1, t2: item ids} (gear.gd)
 var origin := ""             # what they were before the fall ("Village guard")
 var is_leader := false
-var tier := "blooded"
 var gift := ""               # Lowlanders: the attribute that got the free point
 var attrs := {}              # rolled/assigned attributes (race and class already added)
 var hp := 0
@@ -33,13 +32,9 @@ var stamina := 0
 var magic := 0               # current Mana, Faith or Qi, whichever magic_pool() says
 var mind := 0
 var injuries := {}           # location -> "untreated" | "offset"
-var corruption := 0
-var marks: Array = []        # Abyss Corruption Marks (GDD 8.4)
-var traits: Array = []
 var level := 1               # growth.gd
 var points := 0              # attribute points not spent yet
 var xp := 0                  # since the last level
-var kills := 0
 var state := "alive"         # alive | dead | ash
 var debts := 0               # how often they were called back (each time makes the next one less sure)
 
@@ -47,7 +42,7 @@ var debts := 0               # how often they were called back (each time makes 
 ######################################## Making One ##########################################
 
 # A new character with full Health, Stamina, magic and Mind. The class decides the race.
-static func make(id_: String, name_: String, cls_: String, sex_: String, gift_ := "", tier_ := "blooded"):
+static func make(id_: String, name_: String, cls_: String, sex_: String, gift_ := ""):
 	var c = load("res://scripts/data/character_data.gd").new()
 	c.id = id_
 	c.name = name_
@@ -55,7 +50,6 @@ static func make(id_: String, name_: String, cls_: String, sex_: String, gift_ :
 	c.race = Cfg.CLASSES[cls_].race
 	c.sex = sex_
 	c.armour = Cfg.CLASSES[cls_].armour
-	c.tier = tier_
 	c.gift = gift_ if Cfg.RACES[c.race].get("free", false) else ""
 	c.attrs = start_attrs(cls_, c.gift)
 	c.restore()
@@ -101,15 +95,9 @@ func race_name() -> String:
 
 
 # "Bertram, Lowlander Oathsworn" - Nameless adventurers are shown by race and class only (GDD 3.6).
-func title() -> String:
-	if tier == "nameless":
-		return "%s %s" % [race_name(), class_title()]
-	return "%s, %s %s" % [name, race_name(), class_title()]
-
-
-# Sheet key for Cfg.anim_def(): one look per class and sex.
-func sheet() -> String:
-	return Cfg.roster_key(cls, sex)
+# Their picture: one look per class and sex.
+func look() -> String:
+	return Cfg.look(cls, sex)
 
 
 func default_row() -> String:
@@ -157,10 +145,6 @@ func max_magic() -> int:
 
 func max_mind() -> int:
 	return Cfg.MIND_BASE + attr("wil") * Cfg.MIND_PER + int(Gear.plus(self, "mind"))
-
-
-func carry_slots() -> int:
-	return Cfg.CARRY_BASE + int(attr("str") * Cfg.CARRY_PER_STR)
 
 
 func accuracy() -> float:
@@ -234,7 +218,7 @@ func treat() -> int:
 	return n
 
 
-# A cathedral (or ancestor shrine) mends everything.
+# The cathedral mends everything.
 func mend() -> void:
 	injuries.clear()
 
@@ -292,9 +276,9 @@ func call_back() -> void:
 
 ######################################### Save ###############################################
 
-const _SAVED := ["id", "name", "race", "cls", "sex", "armour", "origin", "is_leader", "tier",
-	"gift", "attrs", "hp", "stamina", "magic", "mind", "injuries", "corruption", "marks", "traits",
-	"level", "points", "xp", "kills", "state", "debts", "gear"]
+const _SAVED := ["id", "name", "race", "cls", "sex", "armour", "origin", "is_leader",
+	"gift", "attrs", "hp", "stamina", "magic", "mind", "injuries",
+	"level", "points", "xp", "state", "debts", "gear"]
 
 
 func to_dict() -> Dictionary:
@@ -319,7 +303,7 @@ static func from_dict(d: Dictionary):
 		c.attrs = start_attrs(c.cls, c.gift)
 		c.points = (int(c.level) - 1) * Growth.POINTS
 	c.gear.weapon = int(c.gear.get("weapon", 0))
-	for k in ["hp", "stamina", "magic", "mind", "corruption", "level", "points", "xp", "kills", "debts"]:
+	for k in ["hp", "stamina", "magic", "mind", "level", "points", "xp", "debts"]:
 		c.set(k, int(c.get(k)))
 	if old:
 		c.hp = mini(c.hp, c.max_hp())

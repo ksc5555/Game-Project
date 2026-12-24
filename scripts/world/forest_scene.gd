@@ -43,7 +43,7 @@ func open(co, part_: int, side: int, at := -1.0) -> void:
 			continue
 		i += 1
 		var x := _x(leader) - GAP * i * (1.0 if side < 0 else -1.0)
-		var f = _fighter(Cfg.anim_def(m.sheet()).file, false, true, x, _row, _shadows)
+		var f = _fighter(m.look(), false, true, x, _row, _shadows)
 		f.face(side > 0)
 		walkers.append({"f": f, "id": m.id, "name": m.name, "phase": 0.0})
 	if company.flags.get("niamh_here", false):

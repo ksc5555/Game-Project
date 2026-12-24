@@ -29,7 +29,7 @@ const QUESTS := {
 		"won": ["There it is. Silver, and not a scratch on it."]},
 	"tomas": {"xp": 100, "after": "", "at": "bridge", "card": "Stand with Tekle", "note": "Tekle waits at the stone bridge",
 		"go": ["Then I'll go ahead. Meet me at the old stone bridge, past the border camp, and bring medicine if you have any."],
-		"ask": ["I'm Tekle, son of Haile. My people are walking here over the old stone bridge. There are forty of them, and most are wounded or old.", "The War clan will see them. I'm going to stand on that bridge until the last cart is across, but I can't do it alone. Will you stand with me?"],
+		"ask": ["I'm Tekle, son of Haile. My people are walking here over the old stone bridge. There are forty of them, and most are wounded or old.", "The demons will see them. I'm going to stand on that bridge until the last cart is across, but I can't do it alone. Will you stand with me?"],
 		"yes": "We'll hold it with you.",
 		"fail": ["We had to fall back, but the carts turned around in time.", "Tekle stays at the bridge. We can try again."],
 		"home": "Tekle's people are safe. He is waiting for us at the guild.",

@@ -4,6 +4,7 @@ extends RefCounted
 # back, the morning again, the escape and the arrival in the capital. Played by scripts/world/story_scene.gd.
 #
 # A scene: place, cast (who stands where) and steps, one after another:
+#   ["think", who, [pages]] to themself, shown in brackets
 #   ["say", who, [pages]]            ["ask", who, [pages], [answers], flag]   answer number -> company.flags[flag]
 #   ["walk", who, x, seconds]        ["run", {who: x}, seconds] together      ["flee", (only these)] off to the left
 #   ["face", who, "left"/"right"]            ["wait", seconds]
@@ -31,7 +32,7 @@ const SCENES := {
 		"steps": [
 			["wait", 0.6],
 			["say", "leader", ["Get down, and don't make a sound."]],
-			["say", "captain", ["My clan has come through. We are three hundred strong, and more are following. Where do we strike first?"]],
+			["say", "captain", ["My warriors have come through. We are three hundred strong, and more are following. Where do we strike first?"]],
 			["say", "knight", ["There is a village at the edge of this forest. Take it tonight, when the lamps are out."]],
 			["say", "captain", ["Tonight? They have a wall and a gate."]],
 			["say", "knight", ["Then use the east gate. Its lower hinge has been rotten for years. It will not hold back your ogres."]],
@@ -170,7 +171,7 @@ const SCENES := {
 			["walk", "knight", 470.0, 2.6],
 			["walk", "captain", 560.0, 1.0],
 			["say", "captain", ["The west road is closed. Not one of them got out."]],
-			["say", "leader", ["Not one of them... Oh, Tilly..."]],
+			["think", "leader", ["Not one of them... Oh, Tilly..."]],
 			["say", "captain", ["And that one was spying on us at the portal. Let me have the kill."]],
 			["say", "knight", ["No. This one stood and fought. I will do it myself."]],
 			["say", "niamh", ["{name}, get back! That is no common demon!"]],
@@ -214,7 +215,7 @@ const SCENES := {
 		},
 		"steps": [
 			["wait", 1.2],
-			["say", "leader", ["...Where is everyone?"]],
+			["think", "leader", ["Where is everyone?"]],
 			["show", "ledger", 1.6],
 			["say", "ledger", ["{name}, of a village that burneth still. Thou wert the last to die this night.", "Stand thou still. I need but write it down."]],
 			["wait", 0.8],
@@ -273,7 +274,7 @@ const SCENES := {
 		"steps": [
 			["shake", 6.0],
 			["wait", 0.6],
-			["say", "leader", ["No, it's too early! They weren't supposed to be here for hours!"]],
+			["think", "leader", ["No, it's too early! They weren't supposed to be here for hours!"]],
 			["say", "niamh", ["They heard the bell. You changed the day, so they changed it too."]],
 			["walk", "smith", 420.0, 1.2],
 			["say", "smith", ["The gate held, just like you wanted! But they came over the wa-"]],
@@ -281,7 +282,7 @@ const SCENES := {
 			["strike", "captain", "smith"],
 			["fall", "smith"],
 			["wait", 0.5],
-			["say", "leader", ["Not again. Garrick... not again."]],
+			["think", "leader", ["Not again. Garrick... not again."]],
 			["say", "captain", ["Half of these houses are empty! Somebody warned them. Find out who did it, and bring me their tongue!"]],
 			["say", "leader", ["The children are on the west side. Hold the demons here and give them time!"]],
 		],
@@ -352,14 +353,14 @@ const SCENES := {
 		"cast": {
 			"leader": {"x": 236.0}, "c0": {"x": 180.0, "back": true}, "c1": {"x": 126.0}, "c2": {"x": 74.0, "back": true},
 			"niamh": {"file": NIAMH, "name": "Niamh", "x": 290.0, "back": true},
-			"guard": {"file": ROSTER + "oathsworn_f.png", "name": "Gate sergeant", "x": 420.0, "left": true},
+			"guard": {"file": CITY + "guard_c.png", "name": "Gate sergeant", "x": 420.0, "left": true},
 			"guard2": {"file": ROSTER + "arbalister_f.png", "name": "Gate watch", "x": 486.0, "left": true, "back": true},
 		},
 		"steps": [
 			["wait", 0.6],
 			["say", "guard", ["That's close enough. The city is full. The tents are over there, and soup is served at noon."]],
-			["say", "leader", ["We're not here for soup. The War clan came through a portal in the eastern forest. Our village is gone."]],
-			["say", "guard", ["Demons, is it? Every beggar on this road has seen demons since the harvest."]],
+			["say", "leader", ["We're not here for soup. Demons came through a portal in the eastern forest. Our village is gone."]],
+			["say", "guard", ["Demons, in the borderlands? The war is in the south. Everybody on this road is afraid, and frightened people see demons behind every tree."]],
 			["say", "leader", ["There were three hundred of them, led by a captain in black iron. The knight beside him knows our gates better than we do."]],
 			["say", "guard2", ["Sergeant, that's the same number the eastern scouts gave us. The scouts who never came back."]],
 			["wait", 0.5],
@@ -377,8 +378,8 @@ const SCENES := {
 		},
 		"steps": [
 			["wait", 0.8],
-			["say", "leader", ["I've never seen so many people in one place. And none of them look afraid."]],
-			["say", "niamh", ["They will be. Give it a month."]],
+			["think", "leader", ["I've never seen so many people in one place. Where did they all come from?"]],
+			["say", "niamh", ["You are staring. They come from everywhere. The Tideborn lost their marshes to the flood, and the Mountain Dwellers lost their hold.", "My own people are here, too. The Sylvan realm has fallen. This is the last kingdom that still stands, so everybody runs here."]],
 			["walk", "girl", 440.0, 1.6],
 			["walk", "boy", 484.0, 0.6],
 			["say", "boy", ["You're alive! Tilly said you would be. She said it the whole way here."]],
@@ -407,11 +408,12 @@ const SCENES := {
 			["run", {"leader": 196.0, "c0": 146.0, "c1": 96.0, "c2": 48.0}, 2.6],
 			["say", "woman", ["Hush, she's coming out. It's the queen herself!"]],
 			["wait", 0.5],
-			["say", "queen", ["People of Morrowgard, you have heard rumours from the east. I will not give you more rumours. I will give you the truth.", "The demons are here. A door was opened in the borderlands, and in one night they burned a village to the ground."]],
-			["say", "man", ["Demons? There are no demons! Those are just stories!"]],
-			["say", "leader", ["It was my village."]],
+			["say", "queen", ["People of Morrowgard, you have heard many rumours about the war. Today I will tell you the truth.", "In the south, the marsh kingdoms of the Tideborn are under water. The Sylvan realm has fallen, and its royal family is dead."]],
+			["say", "woman", ["The Sylvan realm? All of it?"]],
+			["say", "queen", ["The demons took a great hold from the Mountain Dwellers, and they work its people in chains. The Beastfolk are still fighting for the Sect Lands, but they are being pushed back."]],
+			["say", "man", ["But that is all so far away! The war can't reach us here!"]],
 			["wait", 0.6],
-			["say", "queen", ["Fourteen people walked out of that fire, and they are standing among you. Look at them, and then tell me it is a story."]],
+			["say", "queen", ["It already has. The demons opened a portal in our own borderlands, and in one night they burned a village to the ground.", "We are the last kingdom that still stands. If Morrowgard falls, there is nowhere left to run."]],
 			["face", "man", "left"],
 			["wait", 0.8],
 			["say", "queen", ["Hear me now. The goddess herself, the Dawn of Purity, Maiden of the Morning, has chosen a Saintess. The world calls her the Dawnlit Staff. She rode out this morning at the head of my army, and she will drive them back from the frontier."]],
@@ -424,7 +426,7 @@ const SCENES := {
 			["say", "archmage", ["The Abyss lies under this city. The things that sleep inside it could arm us. The things that guard it are my concern.", "I shall go down and watch over it myself. The crown asked for its best mage, so naturally I said yes."]],
 			["say", "queen", ["We were here before the dark came, and we will be here after it is gone. Go home and bar your doors. Then open them to anyone who has no home."]],
 			["wait", 0.8],
-			["say", "woman", ["Only fourteen of you? Oh, you poor things."]],
+			["say", "woman", ["The last kingdom... I thought we were safe here. I have to tell my sister."]],
 			["with", "bertram", "bertram", ["Let's try the guild, then. If somebody is paying people to go east, it should be us."]],
 			["say", "leader", ["The guild has work for us. We'll take it, and we'll get stronger. Then we'll go home."]],
 			["dark", 1.2],

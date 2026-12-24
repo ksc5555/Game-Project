@@ -133,7 +133,7 @@ func _place() -> void:
 
 
 func _figure(c, x: float, back: bool) -> void:
-	var f = dark._fighter(Cfg.anim_def(c.sheet()).file, false, false, x, dark.ground.get_child(3), dark.ground.get_child(2))
+	var f = dark._fighter(c.look(), false, false, x, dark.ground.get_child(3), dark.ground.get_child(2))
 	f.place(f.position - Vector2(0, 22.0 if back else 16.0))
 	var l := UI.label((c.name.split(" ")[-1] if c.name.length() > 9 else c.name) + "\n" + ("back" if back else "front"), 8, UI.PARCHMENT)
 	l.size = Vector2(70, 22)
@@ -164,8 +164,8 @@ func _refresh() -> void:
 	var sup: Array = []
 	for k in Cfg.START_SUPPLIES:
 		sup.append("%s %d" % [Cfg.SUPPLY_NAMES[k], int(p.supplies[k])])
-	status_l.text = "Gold %d    Materials %d    Rewinds %d\n%s\n%s" % [
-		company.gold, company.materials, company.rewinds, ",  ".join(sup.slice(0, 2)) + "\n" + ",  ".join(sup.slice(2)),
+	status_l.text = "Gold %d\n%s\n%s" % [
+		company.gold, ",  ".join(sup.slice(0, 2)) + "\n" + ",  ".join(sup.slice(2)),
 		"  ".join(needs)]
 	_details(f.c)
 

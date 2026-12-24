@@ -56,7 +56,7 @@ func fight(company, place: String, foe_ids: Array, guests := [], ease := 1.0, so
 	var list: Array = []
 	for u in rules.units:
 		if not u.foe:
-			var file: String = Skills.GUESTS[u.id].file if u.who == null else Cfg.anim_def(u.who.sheet()).file
+			var file: String = Skills.GUESTS[u.id].file if u.who == null else u.who.look()
 			list.append({"file": file, "back": u.row == "back"})
 	setup(place, list, Skills.looks(foe_ids, place))
 	Sound.music(Sound.battle_music(foe_ids, place))
@@ -168,7 +168,7 @@ func _loop() -> void:
 		elif auto:
 			what = rules.choose_hero(u)
 		else:
-			what = await _ask(u)
+			what = await _ask()
 		cards.visible = false
 		await _show_act(u, what[0], what[1])
 		rules.end_turn(u)
@@ -440,7 +440,7 @@ func _number(u: Dictionary, text: String, col: Color, lift := 0.0) -> void:
 
 signal _answered(what: Array)
 
-func _ask(u: Dictionary) -> Array:
+func _ask() -> Array:
 	command = ""
 	headline = ""
 	_menu(0)

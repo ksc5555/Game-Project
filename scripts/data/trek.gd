@@ -1,5 +1,5 @@
 extends RefCounted
-# The flight from the burned hometown to the Grand City: three screens. Same layout as
+# The flight from the burned hometown to Morrowgard: three screens. Same layout as
 # scripts/data/forest.gd.
 
 const PARTS := [
@@ -16,13 +16,13 @@ const FIGHTS := {
 
 const PEOPLE := {
 	"night_sign": {"name": "Signpost", "part": 0, "at": Vector2(88, 325), "tall": 116.0,
-		"look": ["This is the old signpost. This morning, somebody had turned it to point the wrong way.", "But which morning was that? I'm not sure how to count the days any more."],
+		"look": ["This is the old signpost. This morning, somebody had turned it to point the wrong way.", "(But which morning was that? I'm not sure how to count the days any more.)"],
 		"by": {"niamh": "Do not look back. I looked back once, and it did not help.", "bertram": "I can still see the glow. That's the chapel roof burning."}},
 	"night_cart": {"name": "Woodcutter's cart", "part": 0, "at": Vector2(556, 322), "tall": 56.0,
 		"look": ["There are dozens of little footprints in the mud. The children came this way."],
 		"by": {"jun": "These tracks are fresh, no more than an hour old. They're staying together.", "isolde": "Edda is with them. She'll have them singing by now.", "niamh": "Then something was saved. Hold on to that."}},
 	"post": {"name": "Trail post", "part": 1, "at": Vector2(176, 300), "tall": 130.0,
-		"look": ["This is the border mark. I have never been past it in my life."],
+		"look": ["This is the border mark.", "(I have never been past it in my life.)"],
 		"by": {"anselm": "Neither have I. They say the sun rises on the other side, too.", "niamh": "I have crossed nine borders like this one. The snow is always the same.", "jun": "My father used to say that the world ended here."}},
 	"wreck": {"name": "Broken cart", "part": 1, "at": Vector2(566, 304), "tall": 80.0,
 		"look": ["Somebody else came this way before us. They weren't from our village.", "So we were not the first to run."],
@@ -31,7 +31,7 @@ const PEOPLE := {
 		"look": ["That tall one is the castle. And beside it, behind the wall, two stone hands are holding a broken wheel. Who could build something like that?"],
 		"by": {"anselm": "That is the Abyss. It was here before the city, and before the priests.", "niamh": "Nobody built it. My people do not even like to point at it.", "isolde": "People go down there on purpose. For money!"}},
 	"milestone": {"name": "Milestone", "part": 2, "at": Vector2(434, 262), "tall": 60.0,
-		"look": ["There it is, Morrowgard. I always thought the stories made it sound too big. They made it sound too small."],
+		"look": ["(There it is, Morrowgard. I always thought the stories made it sound too big. They made it sound too small.)"],
 		"by": {"isolde": "Look at all that smoke. It's the good kind. It comes from kitchens.", "anselm": "That is the great cathedral. I have dreamed of those spires.", "jun": "How do they feed that many people?", "bertram": "Now those are real walls. All we had was a fence."}},
 	"lantern": {"name": "Wayside lantern", "part": 2, "at": Vector2(40, 280), "tall": 96.0,
 		"look": ["This lantern is for travellers who have died on the road. Somebody still lights it.", "Then tonight it burns for Osric."],

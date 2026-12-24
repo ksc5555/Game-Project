@@ -1,5 +1,5 @@
 extends RefCounted
-# The Grand City: eight streets joined by arrows, entered at the refugee quarter, and two rooms
+# Morrowgard: eight streets joined by arrows, entered at the refugee quarter, and two rooms
 # behind doors (the guild, the tavern). Same layout as scripts/data/forest.gd (things to look
 # at) and scripts/data/village.gd (people, recruits).
 #
@@ -72,7 +72,7 @@ const PEOPLE := {
 	"west_gate": {"name": "The city gate", "part": 0, "at": Vector2(54, 318), "tall": 74.0, "does": "gate",
 		"look": ["The gate is still open, and people are still coming in."], "by": {}},
 	"board": {"name": "Wall of names", "part": 0, "at": Vector2(156, 318), "tall": 72.0,
-		"look": ["There are hundreds of little papers with names on them. Under every name, it says: \"Has anyone seen them?\"", "I should add the names of our people."],
+		"look": ["There are hundreds of little papers with names on them. Under every name, it says: \"Has anyone seen them?\"", "(I should add the names of our people.)"],
 		"by": {"anselm": "Let me write them. I know how each of them spelled their name.", "bertram": "Garrick, Hesper and Osric. ...Give me the pen."}},
 	"mirel": {"name": "Ligaya", "part": 0, "x": 232.0, "left": false, "file": FOLK + "frog_a.png",
 		"first": ["Shh, she has only just fallen asleep. We spent forty nights on the river, and now she sleeps in a queue for soup.", "She has never seen our marsh. I tell her stories about it, but I leave out the ending."],
@@ -121,7 +121,7 @@ const PEOPLE := {
 		"look": ["The doors are shut again. The council is meeting, and two guards with halberds say we are not invited."],
 		"by": {"anselm": "She read the sergeant's report about our village, and she said it out loud to everyone. That took courage.", "jun": "She speaks well. Now we'll see if she pays well."}},
 	"liese": {"name": "Liese", "part": 4, "x": 480.0, "left": true, "file": FOLK + "woman_a.png",
-		"first": ["You're one of the fourteen, aren't you? I have a spare room. It isn't much, but it has a door.", "Last night I barred my door, like the queen said. Then I took the bar off again, like she said."],
+		"first": ["Are you new in the city? You look like you came a long way. I had a spare room, but I gave it away this morning.", "Last night I barred my door, like the queen said. Then I took the bar off again, like she said."],
 		"again": ["A rabbit family has the room now. There are six of them, and they are so noisy! I'd forgotten what a full house sounds like."]},
 	# --- Delvers' row: everything one needs to go down, and somebody to buy what comes up
 	"hob": {"name": "Hob", "does": "shop", "part": 5, "x": 372.0, "left": true, "file": FOLK + "man_c.png",
@@ -155,26 +155,26 @@ const PEOPLE := {
 	"wenna": {"name": "Wenna", "part": 6, "x": 452.0, "left": true, "file": FOLK + "woman_b.png",
 		"first": ["We light a candle for each person who goes down, and they blow it out when they come back. That one is for my husband.", "This is his third trip this week. He says one more, and we can pay for the new roof. He said that about the oven, too."],
 		"again": ["His candle is still burning. He'll be filling his pockets, the greedy thing. Supper is getting cold."]},
-	# --- The Labyrinth gate
+	# --- The Abyss gate
 	"archmage": {"name": "The Unbound Tome", "part": 7, "x": 236.0, "left": false, "file": FOLK + "archmage.png", "needs": "queen",
 		"first": ["Mind the chains. The people who forged them knew exactly what they were locking in. Nobody has known since then, but soon I will.", "Wait, stand still. How curious. You smell of a day that has already happened."],
 		"options": ["You are mistaken.", "What do you mean?"],
 		"replies": ["I am many things, but I am never mistaken. Keep your secret, then. I do enjoy having something to look forward to.", "I don't know yet. Do you understand how rare that is for me? Tell no one else, and tell me when you are ready."],
 		"mine": ["A tunnel, going west? And two stone hands drawn beside it? Say that again, slowly. I am writing it down.", "Then this war is not about land, and it is not about the crown. They want to open the Abyss from below, where nobody is watching.",
-			"The War clan does not think of such things by itself. Somebody has told them what is asleep down there. Take this, and go on being useful."],
+			"Demons do not think of such things by themselves. Somebody has told them what is asleep down there. Take this, and go on being useful."],
 		"again": ["You cannot go down today. The Abyss kills those who are not ready. Do some work for the guild and grow stronger, and then I will hold the door for you.", "I am going down at first light. I shall write everything down, and I do mean everything."]},
 	"labyrinth": {"name": "The Abyss", "part": 7, "does": "laby", "at": Vector2(350, 318), "tall": 110.0,
 		"look": ["Two stone hands are holding a door shut. They have been holding it for a very long time, but the door has cracked anyway.", "The stairs go down, and the light at the bottom is the wrong colour."],
 		"by": {"anselm": "Do not listen to it for too long. It listens back.", "isolde": "People go down there for money. They do it on purpose!", "bertram": "Those hands aren't there to keep us out. Look at the fingers. They're keeping something in."}},
 	# --- Inside the guild
 	"master": {"name": "Guildmaster Hale", "part": GUILD, "x": 176.0, "left": false, "file": FOLK + "guildmaster.png", "does": "master",
-		"first": ["I'm Edric Hale, and I run this guild. You're the ones from the village, so I don't need to warn you about danger.", "The work is on the board. Take one job, and up to three bounties. A bounty tells you what to kill and what it's worth, and I'm the one who pays."],
+		"first": ["I'm Edric Hale, and I run this guild. I don't know your faces, so you must be new. Everybody is new once.", "The work is on the board. Take one job, and up to three bounties. A bounty tells you what to kill and what it's worth, and I'm the one who pays."],
 		"again": ["First go to the board, then to the city gate, then come back to me. It's not complicated.", "If you need more people, walk through the city. Some of the good ones drink at the Last Lantern, and one of them trains out in the street."]},
 	"quests": {"name": "The quest board", "part": GUILD, "at": Vector2(345, 306), "tall": 84.0, "does": "board"},
 	# Aisling, Amihan and Shizu only talk for now: they cannot be asked along yet
 	"maren": {"name": "Aisling", "part": GUILD, "x": 432.0, "left": true, "file": DIR + "roster/archer_f.png",
-		"first": ["I am Aisling. The woods where I was born have been poisoned, so now I read the papers on this board instead of the trees.", "I can hear every word that is said in this hall. You would be surprised how often people talk about you."],
-		"again": ["I have twenty-two arrows and nowhere to go yet. Ask me again when the leaves turn.", "Somebody by the door is telling your story wrong. In his version, you are much taller."]},
+		"first": ["I am Aisling. The woods where I was born have been poisoned, so now I read the papers on this board instead of the trees.", "I can hear every word that is said in this hall. Most of it is about money, and the rest is about supper."],
+		"again": ["I have twenty-two arrows and nowhere to go yet. Ask me again when the leaves turn.", "Somebody by the door is telling a story about a dragon. Last week, it was a large dog."]},
 	"tomas": {"part": GUILD, "x": 512.0, "left": true},
 	"yue": {"part": 3, "x": 236.0, "left": false},             # by the training dummies
 	# --- Inside the cathedral
@@ -187,12 +187,12 @@ const PEOPLE := {
 		"mourn": ["Oh, no. Lay them down here, gently. You did the right thing by carrying them home."]},
 	# --- Inside the tavern
 	"innkeeper": {"name": "Old Yang", "part": TAVERN, "x": 150.0, "left": false, "file": FOLK + "innkeeper.png", "does": "rest",
-		"first": ["Welcome to the Last Lantern! My name is Yang. Mind your head, because the beams are low. I keep hitting them with my horns.", "You're the ones who escaped the fire. Your first night here is free, and I won't hear a word about it."],
+		"first": ["Welcome to the Last Lantern! My name is Yang. Mind your head, because the beams are low. I keep hitting them with my horns.", "You look like you've slept on the road for a week. Your first night here is free, and I won't hear a word about it."],
 		"again": ["You're back in one piece! Well, mostly. Come and sit down."]},
 	"oona": {"name": "Amihan", "part": TAVERN, "x": 290.0, "left": true, "file": DIR + "roster/tidecaller_f.png",
 		"first": ["I am Amihan. The river brought me here, but now the river has gone quiet.", "I am waiting for it to speak again. Until then, I listen to the soup. It has less to say, but it is warmer."],
 		"again": ["Nothing yet. A river that says nothing is thinking about something.", "Old Yang lets me sit here all day. I keep his water clean, and he pretends not to know why it tastes so good."]},
-	"mulu": {"part": TAVERN, "x": 372.0, "left": true, "needs": "lab_mulu"},      # once she is out of the Labyrinth
+	"mulu": {"part": TAVERN, "x": 372.0, "left": true, "needs": "lab_mulu"},      # once she is out of the Abyss
 	"sela": {"name": "Shizu", "part": TAVERN, "x": 452.0, "left": true, "file": DIR + "roster/ninja_f.png",
 		"first": ["I'm Shizu. Don't ask what I left behind, and I won't ask what you're running towards.", "This is the best chair in the house. I can see both doors and every hand in the room."],
 		"again": ["You walk too loudly. I heard you two streets away.", "I'm still deciding about this city. And about you."]},

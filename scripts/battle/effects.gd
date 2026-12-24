@@ -28,7 +28,7 @@ const SKILLS := {
 	"Burning charms": ["_charms", Color(1.0, 0.6, 0.28)],
 }
 
-# the monsters of the Labyrinth do not bleed red
+# the monsters of the Abyss do not bleed red
 const VIOLET := ["dreg", "swallower", "gnaw_", "snuffer", "lamp_moth", "borrowed_face", "hollow_face", "weeper", "unremembered"]
 const THIN := 3                     # anything narrower than about twice this is a weapon, not a body
 const BARE := ["gnaw_", "horned_hound", "lamp_moth", "thrall", "imp", "war_goblin"]      # nothing big held out: all of it is body
@@ -42,17 +42,13 @@ const SOFT := 0.5                   # how strongly effects light people up
 # seconds, size in pixels, glowing, all at once (or a steady stream)
 const BITS := {
 	"embers": {"cols": [Color(1.0, 0.78, 0.42), Color(0.86, 0.4, 0.16), Color(0.4, 0.12, 0.08, 0.0)], "speed": [30, 95], "dir": -90, "spread": 42, "pull": -18, "secs": 0.95, "size": [0.6, 1.5], "glow": true, "burst": 0.75},
-	"smoke": {"cols": [Color(0.24, 0.21, 0.22, 0.0), Color(0.3, 0.27, 0.28, 0.42), Color(0.36, 0.33, 0.34, 0.0)], "speed": [14, 38], "dir": -80, "spread": 24, "pull": -12, "secs": 1.3, "size": [2.0, 5.0], "burst": 0.4},
-	"flames": {"cols": [Color(1.0, 0.76, 0.38, 0.9), Color(0.82, 0.36, 0.13, 0.8), Color(0.34, 0.1, 0.07, 0.0)], "speed": [22, 62], "dir": -90, "spread": 16, "pull": -30, "secs": 0.55, "size": [1.2, 3.2], "burst": 0.15},
 	"motes": {"cols": [Color(1.0, 0.88, 0.55), Color(0.85, 0.62, 0.26), Color(0.5, 0.32, 0.12, 0.0)], "speed": [6, 26], "dir": -90, "spread": 70, "pull": -14, "secs": 1.0, "size": [0.6, 1.3], "glow": true, "burst": 0.1},
 	"grit": {"cols": [Color(0.5, 0.45, 0.4), Color(0.34, 0.3, 0.27), Color(0.22, 0.19, 0.18, 0.0)], "speed": [60, 190], "dir": -90, "spread": 58, "pull": 420, "secs": 0.75, "size": [0.8, 2.4], "burst": 0.95},
-	"dust": {"cols": [Color(0.5, 0.44, 0.38, 0.0), Color(0.5, 0.44, 0.38, 0.4), Color(0.48, 0.43, 0.38, 0.0)], "speed": [14, 60], "dir": -90, "spread": 82, "pull": -6, "secs": 1.0, "size": [2.0, 5.0], "burst": 0.85},
 	"drops": {"cols": [Color(0.72, 0.84, 0.84), Color(0.42, 0.58, 0.63), Color(0.26, 0.4, 0.47, 0.0)], "speed": [50, 165], "dir": -80, "spread": 48, "pull": 380, "secs": 0.75, "size": [0.6, 1.8], "burst": 0.8},
 	"spray": {"cols": [Color(0.62, 0.74, 0.75, 0.0), Color(0.62, 0.74, 0.75, 0.3), Color(0.55, 0.66, 0.68, 0.0)], "speed": [8, 34], "dir": -90, "spread": 60, "pull": 10, "secs": 0.8, "size": [2.0, 4.5], "burst": 0.3},
 	"cinders": {"cols": [Color(0.72, 0.36, 0.18, 0.0), Color(0.66, 0.3, 0.15, 0.85), Color(0.28, 0.14, 0.12, 0.0)], "speed": [6, 17], "dir": -90, "spread": 24, "pull": -16, "secs": 1.1, "size": [0.95, 1.05], "burst": 0.7},
 	"blood": {"cols": [Color(0.6, 0.13, 0.11), Color(0.45, 0.09, 0.08), Color(0.3, 0.06, 0.06, 0.0)], "speed": [2, 8], "dir": 90, "spread": 20, "pull": 130, "secs": 0.7, "size": [0.8, 1.2], "burst": 1.0},
 	"dark": {"cols": [Color(0.55, 0.2, 0.13), Color(0.38, 0.12, 0.09), Color(0.24, 0.07, 0.06, 0.0)], "speed": [2, 8], "dir": 90, "spread": 20, "pull": 130, "secs": 0.7, "size": [0.8, 1.2], "burst": 1.0},
-	"ash": {"cols": [Color(0.72, 0.62, 0.45), Color(0.3, 0.25, 0.22), Color(0.16, 0.14, 0.14, 0.0)], "speed": [10, 46], "dir": -90, "spread": 70, "pull": 26, "secs": 1.2, "size": [0.8, 1.7], "burst": 0.5},
 }
 
 var battle                          # the battle scene, for its shake

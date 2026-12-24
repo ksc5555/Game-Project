@@ -108,7 +108,7 @@ func _paint() -> void:
 	for c in party.members:
 		var p := Vector2(18, y)
 		sheet.draw_rect(Rect2(p + Vector2(0, 3), Vector2(34, 34)), Color(0.03, 0.025, 0.025))
-		var face := UI.portrait(Cfg.anim_def(c.sheet()).file)
+		var face := UI.portrait(c.look())
 		if face != null:
 			sheet.draw_texture(face, p + Vector2(1, 4))
 		UI.draw_text(sheet, c.name, p + Vector2(42, 15), 10, UI.GOLD)

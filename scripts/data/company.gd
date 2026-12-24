@@ -3,9 +3,7 @@ extends RefCounted
 # (GDD 1.5, 6.1, 10.1). One object, one save file.
 #   party     PartyState: members, rows, reserve, supplies, needs
 #   gold      the one shared treasury (GDD 6.2: no envelopes)
-#   materials Reclamation Materials
-#   rewinds   the leader's Time Rewinds left (GDD 4.5)
-#   flags     story flags: prologue choices now (PrologueFlags), war and Abyss milestones later
+#   flags     story flags: the choices made, the war and the Abyss
 #   fallen    the dead whose bodies were not brought home, for the record
 #
 # save() / load_saved() write and read JSON. There are Cfg.SAVE_SLOTS slots; CompanyS.slot is the one in play.
@@ -20,10 +18,8 @@ signal saved(good: bool)            # after every save of the game itself
 
 var party
 var gold := Cfg.START_GOLD
-var materials := Cfg.START_MATERIALS
 var iron := 0                       # demon iron, for the smithy
 var stash: Array = []               # equipment nobody wears (item ids, scripts/data/gear.gd)
-var rewinds := Cfg.REWINDS
 var flags := {}
 var fallen: Array = []
 
@@ -109,10 +105,8 @@ func to_dict() -> Dictionary:
 		"version": Cfg.SAVE_VERSION,
 		"party": party.to_dict(),
 		"gold": gold,
-		"materials": materials,
 		"iron": iron,
 		"stash": stash.duplicate(),
-		"rewinds": rewinds,
 		"flags": flags.duplicate(true),
 		"fallen": fallen.duplicate(true),
 	}
@@ -122,10 +116,8 @@ static func from_dict(d: Dictionary):
 	var co = load("res://scripts/data/company.gd").new()
 	co.party = PartyS.from_dict(d.get("party", {}))
 	co.gold = int(d.get("gold", Cfg.START_GOLD))
-	co.materials = int(d.get("materials", 0))
 	co.iron = int(d.get("iron", 0))
 	co.stash = d.get("stash", [])
-	co.rewinds = int(d.get("rewinds", Cfg.REWINDS))
 	co.flags = d.get("flags", {})
 	co.fallen = d.get("fallen", [])
 	return co

@@ -30,7 +30,6 @@ var people: Array = []              # [{who, node}]
 var cards
 var needs
 var talk
-var over_: Node2D
 var veil: ColorRect
 var _panel: Node2D
 
@@ -51,7 +50,7 @@ func open(co, place: String, kit_: bool, safe_: bool) -> void:
 	var members: Array = company.party.living()
 	for i in mini(members.size(), SPOTS.size()):
 		var s: Array = SPOTS[i]
-		var f = _fighter(Cfg.anim_def(members[i].sheet()).file, false, s[1], s[0], row, shadows)
+		var f = _fighter(members[i].look(), false, s[1], s[0], row, shadows)
 		f.face(s[2])
 		f.mat.set_shader_parameter("light_side", 1.0)          # the picture is turned, so the fire is always ahead
 		people.append({"who": members[i], "node": f})

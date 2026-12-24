@@ -5,7 +5,6 @@ extends Node2D
 # A card: {icon: Texture2D, title, sub, sub_col, text, ok, part (0..1, a health bar), key}
 # Everything but title may be missing. key = what is written in the corner ("Esc" on the last one).
 
-const Sound = preload("res://scripts/core/sound.gd")
 const UI = preload("res://scripts/ui/ui_theme.gd")
 const H := 62.0
 const GAP := 4.0

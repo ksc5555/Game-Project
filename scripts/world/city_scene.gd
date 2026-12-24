@@ -1,5 +1,5 @@
 extends "res://scripts/world/forest_scene.gd"
-# Walking through the Grand City: the forest's walking and looking, the village's talking and
+# Walking through Morrowgard: the forest's walking and looking, the village's talking and
 # recruiting, and a crowd that stands about. Places and words: scripts/data/city.gd.
 #   C   the company screen (Enter there comes back to the street)
 
@@ -14,7 +14,7 @@ const Stroller = preload("res://scripts/world/stroller.gd")
 const FAR := 9.0                    # px further back, but still on the stones: those who stroll behind the others
 
 signal errand(id: String)           # off to do what somebody at the guild asked for
-signal below                        # down into the Labyrinth
+signal below                        # down into the Abyss
 
 const Laby = preload("res://scripts/data/labyrinth.gd")
 const Growth = preload("res://scripts/data/growth.gd")
@@ -58,7 +58,7 @@ func _room_def() -> Dictionary:
 	return City.PARTS[part] if part >= City.STREETS else {}
 
 
-# A room has one way: out. The streets end at the Labyrinth.
+# A room has one way: out. The streets end at the Abyss.
 func _ways() -> Array:
 	if not _room_def().is_empty():
 		return [1]
@@ -113,14 +113,8 @@ func _add(id: String):
 
 # A door that can be walked through always shows it: a gold arrow and the name over it.
 func _signpost(id: String, d: Dictionary) -> void:
-	var n := Node2D.new()
+	var n := UI.arrow()
 	n.position = d.at - Vector2(0, d.tall + 24.0)
-	for k in 2:
-		var a := Polygon2D.new()
-		var g := 2.0 if k == 0 else 0.0
-		a.polygon = PackedVector2Array([Vector2(0, -8.0 - g * 1.4), Vector2(8.0 + g * 1.4, 5.0 + g), Vector2(0, 1.5 + g), Vector2(-8.0 - g * 1.4, 5.0 + g)])
-		a.color = Color(0.07, 0.05, 0.05, 0.9) if k == 0 else UI.GOLD
-		n.add_child(a)
 	var l := UI.label(d.name, 8, UI.PARCHMENT)
 	l.position = Vector2(-80, 8)
 	l.size = Vector2(160, 12)
@@ -332,7 +326,7 @@ func _bishop(f, lines: Array) -> void:
 	if not hurt.is_empty():
 		var free_: bool = not company.flags.get("mended", false)
 		var cost := 0 if free_ else mini(company.gold, City.MEND * hurt.size())      # an empty purse is no reason to bleed
-		list.append({"text": "Heal our wounds. (%s)" % ("free, for the ones from the fire" if free_ else ("%d gold" % cost if cost > 0 else "pay when you can"))})
+		list.append({"text": "Heal our wounds. (%s)" % ("the first time is free" if free_ else ("%d gold" % cost if cost > 0 else "pay when you can"))})
 		acts.append(func(): _mend(f, hurt, cost))
 	if list.is_empty():
 		talk.open(f, name_of("bishop"), lines, [], Callable())
@@ -366,7 +360,7 @@ const BODY_X := [330.0, 236.0, 356.0, 262.0]
 func _lay_out() -> void:
 	var k := 0
 	for c in company.party.the_dead():
-		var b = _fighter(Cfg.anim_def(c.sheet()).file, false, k >= 2, BODY_X[k % BODY_X.size()], _row, _shadows)
+		var b = _fighter(c.look(), false, k >= 2, BODY_X[k % BODY_X.size()], _row, _shadows)
 		b.fallen = true
 		b.rotation = -PI * 0.47
 		b.modulate = Color(0.6, 0.6, 0.66)

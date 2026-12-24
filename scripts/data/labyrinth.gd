@@ -1,5 +1,5 @@
 extends RefCounted
-# The Labyrinth (GDD Part 7), a fixed map of squares; every square is one painted screen. Left and
+# The Abyss (GDD Part 7), a fixed map of squares; every square is one painted screen. Left and
 # right on the screen are west and east, the archway in the back wall is north, and back towards us
 # is south. Shown by scripts/world/labyrinth_scene.gd.
 #
@@ -130,11 +130,11 @@ const PICK_LUCK := 0.25
 const PICK_CRAFT := {"ninja": 0.25, "stalker": 0.15}
 const PICK_DEEP := 0.1               # the wardens' locks on floor 2 are better
 const CHEST_GEAR := 0.75             # chance of something to wear; otherwise more supplies
-const CHEST_DEEP := 0.4              # on floor 2: chance that it is something only the Labyrinth has
+const CHEST_DEEP := 0.4              # on floor 2: chance that it is something only the Abyss has
 const CHESTS := {0: {"gold": [16, 32], "words": ["These are a king's coins, but I've never heard of this king.", "And look, nobody forced the lock. Somebody left this here for us to find."]},
 	27: {"gold": [8, 20], "words": ["There are candles all around it, and every one of them is lit.", "Who lights them?"]},
 	37: {"gold": [12, 24], "words": ["The rats have not touched this one. They have not even touched the candles."]},
-	39: {"gold": [8, 18], "words": ["There is a stone face above it, with its eyes closed.", "I would rather it stayed that way."]},
+	39: {"gold": [8, 18], "words": ["There is a stone face above it, with its eyes closed.", "(I would rather it stayed that way.)"]},
 	49: {"gold": [8, 18], "words": ["That lock is older than the city, and it still works. Worked."]},
 	68: {"gold": [6, 14], "words": ["Somebody has scratched a line for every visitor. We are number three hundred and six."]},
 	70: {"gold": [12, 22], "words": ["This belonged to the wardens. They left all of it behind, and they left in a hurry."]},
@@ -165,7 +165,7 @@ const LOOKS := {
 	"n": ["There are boots, straps and half a breastplate. All of it has been licked clean."],
 	"g": ["The door is as thick as my arm is long, and it stands open. The hinges are bent outwards.", "It is dark in the gap, but cold air is coming through."],
 	"e": ["This is a cell, but the bars are bent outwards. Whoever was in here did not wait for the key.", "There are marks on the wall, one for each day. They go up to the ceiling."],
-	"f": ["This one is still locked, with a chain and a padlock. There is nothing inside.", "I don't like that the empty one is the one they were most afraid of."],
+	"f": ["This one is still locked, with a chain and a padlock. There is nothing inside.", "(I don't like that the empty one is the one they were most afraid of.)"],
 }
 # Chalk marks and sounds on the way to Mulu, through both floors, until she is found.
 const MARKS := {
@@ -177,7 +177,7 @@ const MARKS := {
 	104: ["Chalk marks", ["An M and a little hammer. So they did get past the heap, all of them. Five names stand beside it, in five different hands."]],
 	97: ["Chalk marks", ["The five names again. One of them has been rubbed out from the inside of the stone. That is not possible."]],
 	82: ["Chalk marks", ["Only two names are left. One is Mulu, daughter of Tesfaye. She has written it eleven times."]],
-	72: ["Listen", ["Clang. Clang. Clang. That is a hammer on stone, and it comes from behind the room with the round door.", "After every blow a voice says the same word. I think it is her own name."]],
+	72: ["Listen", ["Clang. Clang. Clang. That is a hammer on stone, and it comes from behind the room with the round door.", "After every blow a voice says the same word.", "(I think it is her own name.)"]],
 }
 # Other adventurers. They stand on squares where nothing else waits.
 const FOLK := "res://assets/sprites/characters/city/"

@@ -62,7 +62,7 @@ func open(co, part_: int, side: int) -> void:
 	for id in world().PEOPLE:
 		if world().PEOPLE[id].part == part and (id != Village.NIAMH or met(id)) and _is_here(id):
 			_add(id)
-	leader = _fighter(Cfg.anim_def(company.party.leader().sheet()).file, false, false, 60.0 if side < 0 else VIEW.x - 60.0, _row, _shadows)
+	leader = _fighter(company.party.leader().look(), false, false, 60.0 if side < 0 else VIEW.x - 60.0, _row, _shadows)
 	leader.face(side > 0)
 	_pan = _pan_goal()
 	for dir in _ways():
@@ -123,7 +123,7 @@ func _candidate(id: String) -> Dictionary:
 
 func _recruit_file(id: String) -> String:
 	var c := _candidate(id)
-	return Cfg.anim_def("roster_%s_%s" % [c.cls, c.sex]).file
+	return Cfg.look(c.cls, c.sex)
 
 
 func met(id: String) -> bool:

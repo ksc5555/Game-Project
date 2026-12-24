@@ -85,10 +85,6 @@ func row_of(c) -> String:
 	return rows.get(c.id, c.default_row())
 
 
-func set_row(c, row: String) -> void:
-	rows[c.id] = row
-
-
 func toggle_row(c) -> void:
 	rows[c.id] = "back" if row_of(c) == "front" else "front"
 
@@ -108,10 +104,6 @@ func living() -> Array:
 
 func the_dead() -> Array:
 	return members.filter(func(c): return c.state == "dead")
-
-
-func wiped() -> bool:
-	return living().is_empty()
 
 
 ######################################### Needs ##############################################

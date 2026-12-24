@@ -52,4 +52,4 @@ const JOIN := ["Come with me.", "Not now."]
 const STAY := ["Stay close to me.", "Stay here after all."]
 const FULL := "You already have enough people with you. I'll keep an eye on things here."
 const JOINED := "I'm right behind you."
-const GATE_WAIT := "The elder wanted to see me. I should talk to him before I go anywhere."
+const GATE_WAIT := "(The elder wanted to see me. I should talk to him before I go anywhere.)"

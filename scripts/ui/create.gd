@@ -9,7 +9,6 @@ extends CanvasLayer
 
 signal done(hero: Dictionary)
 
-const Skills = preload("res://scripts/data/skills.gd")
 const Cfg = preload("res://scripts/core/cfg.gd")
 const CharS = preload("res://scripts/data/character_data.gd")
 const Sound = preload("res://scripts/core/sound.gd")
@@ -222,11 +221,10 @@ func _button(r: Rect2, t: String, picked: bool, focus: bool, act: Callable) -> v
 
 func _figures() -> void:
 	for sx in figures:
-		var a: Dictionary = Cfg.anim_def(Cfg.roster_key(_cls(), sx))
 		var s: Sprite2D = figures[sx]
-		s.texture = load(a.file)
+		s.texture = load(Cfg.look(_cls(), sx))
 		var used: Rect2i = s.texture.get_image().get_used_rect()
-		s.position = Vector2(FIGURE_X[sx] - roundf(used.position.x + used.size.x / 2.0) * SCALE, FLOOR_Y - (int(a.feet) + 1) * SCALE)
+		s.position = Vector2(FIGURE_X[sx] - roundf(used.position.x + used.size.x / 2.0) * SCALE, FLOOR_Y - (Cfg.ROSTER_FEET + 1) * SCALE)
 		s.modulate = Color.WHITE if sx == _sex() else UNPICKED
 		s.z_index = 1 if sx == _sex() else 0
 		var i: int = Cfg.SEXES.keys().find(sx)

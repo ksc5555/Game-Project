@@ -1,5 +1,5 @@
 extends SceneTree
-# The Labyrinth's map and rules without a picture, and its fights with every class.
+# The Abyss's map and rules without a picture, and its fights with every class.
 #   godot --headless --path . --script tests/test_labyrinth.gd
 const L = preload("res://scripts/data/labyrinth.gd")
 const Cfg = preload("res://scripts/core/cfg.gd")

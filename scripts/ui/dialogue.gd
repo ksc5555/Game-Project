@@ -216,7 +216,7 @@ func _murmur(text: String, i: int) -> void:
 		_step = clampi(_step + [-1, 1, 0, 1, -1, 1][Sound.VOWELS.find(text[i].to_lower())], -1, 2)
 	if _folk in Sound.FLAT:
 		_step = clampi(_step, -1, 0)
-	Sound.say(_tone, text[i].to_lower(), _step, (-3.0 if text.begins_with("...") else 0.0) - minf(9.0, _said * 0.5))
+	Sound.say(_tone, text[i].to_lower(), _step, (-3.0 if text.begins_with("...") or text.begins_with("(") else 0.0) - minf(9.0, _said * 0.5))
 	_said += 1
 	if not _tone[0] in Sound.SLOW:             # the rhythm of their people
 		var r: Array = Sound.RHYTHM.get(_folk, Sound.EVEN)

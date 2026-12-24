@@ -165,35 +165,6 @@ func strike(target: Node2D, landed: Callable) -> Tween:
 	return tw
 
 
-# Strike from afar: lean in, let something fly, step back.
-func shoot(target: Node2D, col: Color, landed: Callable) -> Tween:
-	var way := -1.0 if foe else 1.0
-	var from := home + Vector2(20.0 * way, -height * 0.6)
-	var to: Vector2 = target.position + Vector2(-8.0 * way, -target.height * 0.55)
-	var bolt := Polygon2D.new()
-	bolt.polygon = PackedVector2Array([Vector2(-7, -1.5), Vector2(5, -1.5), Vector2(8, 0), Vector2(5, 1.5), Vector2(-7, 1.5)])
-	bolt.color = col
-	bolt.rotation = (to - from).angle()
-	bolt.position = from
-	bolt.visible = false
-	bolt.z_index = 2
-	get_parent().add_child(bolt)
-	var tw := create_tween()
-	if foe:
-		tw.tween_method(_flare, 0.0, 1.0, 0.2)
-	tw.tween_property(self, "position", home + Vector2(8.0 * way, 0), 0.2).set_trans(Tween.TRANS_SINE)
-	tw.tween_callback(func(): bolt.visible = true)
-	tw.tween_property(bolt, "position", to, clampf(from.distance_to(to) / 900.0, 0.12, 0.4))
-	tw.tween_callback(func():
-		bolt.queue_free()
-		landed.call())
-	tw.tween_interval(0.3)
-	tw.tween_property(self, "position", home, 0.3).set_trans(Tween.TRANS_SINE)
-	if foe:
-		tw.parallel().tween_method(_flare, 1.0, 0.0, 0.3)
-	return tw
-
-
 # Down: they topple backwards. Demons crumble away, people stay where they fell.
 func fall() -> Tween:
 	contact.visible = false

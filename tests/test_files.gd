@@ -65,11 +65,11 @@ func _init() -> void:
 	# Everybody in the roster has a sprite with the right height.
 	for cls in Cfg.CLASSES:
 		for sx in Cfg.SEXES:
-			var a: Dictionary = Cfg.anim_def(Cfg.roster_key(cls, sx))
-			if not ResourceLoader.exists(a.file):
+			var file: String = Cfg.look(cls, sx)
+			if not ResourceLoader.exists(file):
 				_fail("no sprite for %s %s" % [cls, sx])
 				continue
-			var h: int = load(a.file).get_image().get_used_rect().size.y
+			var h: int = load(file).get_image().get_used_rect().size.y
 			if h < 30 or h > 110:
 				_fail("strange size: %s %s is %d high" % [cls, sx, h])
 	if OS.has_environment("DW_UNUSED"):

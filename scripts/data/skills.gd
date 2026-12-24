@@ -26,7 +26,6 @@ extends RefCounted
 const DEALS := {"oathsworn": "cut", "ninja": "cut", "niamh": "cut", "arbalister": "pierce", "archer": "pierce", "tidespear": "pierce", "stalker": "pierce",
 	"runesmith": "blunt", "shieldbearer": "blunt", "monk": "blunt", "saintess": "blunt", "slinger": "stone", "lamplighter": "blunt",
 	"forgepriest": "fire", "talisman": "fire"}      # everyone else: magic
-const DEALS_WORD := {"cut": "cuts", "pierce": "pierces", "blunt": "crushes", "stone": "crushes, but not armour", "fire": "burns", "magic": "magic"}
 # What goes on hurting after the blow, every turn, as a part of the striker's strength. Any critical hit
 # with something sharp leaves a cut. Armour and slime do not bleed; fire goes through armour.
 #   bleeding ends with medicine or Forge-fire; fire ends with water, medicine or by defending.
@@ -164,11 +163,6 @@ const STRIKES_WITH := {"oathsworn": "str", "shieldbearer": "str", "runesmith": "
 	"arbalister": "dex", "archer": "dex", "stalker": "dex", "ninja": "dex", "slinger": "dex", "lamplighter": "dex"}      # all others: Intellect
 # Chance of a foe to shake off a stun, poison, fire, a cut or weakness: strong bodies, and those who lead.
 const STURDY := {"swallower": 0.2, "orc": 0.1, "cleaver": 0.1, "ironclad": 0.1, "twinblade": 0.1, "ogre": 0.1, "ironogre": 0.1, "captain": 0.4, "mother": 0.4, "unremembered": 0.4, "knight": 0.4}
-# colour of what flies through the air when someone strikes from afar
-const BOLT := {"arbalister": Color(0.75, 0.7, 0.62), "archer": Color(0.8, 0.72, 0.55), "slinger": Color(0.62, 0.6, 0.56),
-	"alchemist": Color(0.55, 0.8, 0.3), "dawnpriest": Color(1.0, 0.85, 0.5), "druid": Color(0.6, 0.72, 0.4),
-	"forgepriest": Color(0.95, 0.6, 0.3), "arcanist": Color(0.85, 0.72, 0.45), "tidecaller": Color(0.45, 0.68, 0.75), "talisman": Color(0.95, 0.75, 0.35)}
-
 # What monsters can do besides striking: one skill each, two for a boss (a heavy blow, murmuring, a drum
 # or borrowing counts as one). In FOES: "moves": {name: [on their turn number, then every so many turns]}.
 # In one round only one monster does the same thing, so a pack of hounds does not howl six times.
@@ -215,29 +209,29 @@ const FOES := {
 	"ogre":   {"name": "War ogre", "body": "hide", "terror": true, "file": "war_ogre", "hp": 84, "atk": 16, "def": 3, "acc": 76, "eva": 0, "spd": 3, "row": "front", "reach": false, "fear": 4, "moves": {"slam": [2, 3]}},
 	"ironogre": {"name": "Armoured ogre", "body": "armour", "terror": true, "file": "war_ogre_iron", "hp": 88, "atk": 16, "def": 7, "acc": 76, "eva": 0, "spd": 2, "row": "front", "reach": false, "fear": 4, "moves": {"slam": [2, 3]}},
 	# Cannot be beaten in the prologue: he goes for the leader and hits harder every round.
-	"knight": {"name": "Black Knight", "body": "armour", "terror": true, "file": "nameless_knight", "hp": 900, "atk": 20, "def": 10, "acc": 100, "eva": 12, "spd": 9, "row": "front", "reach": true, "melee": true, "grows": 13, "fixed": true, "moves": {"dread": [2, 4], "sweep": [4, 4]}},
+	"knight": {"name": "Black Knight", "body": "armour", "terror": true, "file": "nameless_knight", "hp": 900, "atk": 20, "def": 10, "acc": 100, "eva": 12, "spd": 9, "row": "front", "reach": true, "grows": 13, "fixed": true, "moves": {"dread": [2, 4], "sweep": [4, 4]}},
 	"captain": {"name": "Raid Captain", "body": "armour", "terror": true, "file": "raid_captain", "hp": 150, "atk": 18, "def": 7, "acc": 84, "eva": 4, "spd": 7, "row": "front", "reach": false, "fear": 4, "moves": {"banner": [2, 5], "execute": [4, 5]}},
 	# An orc in iron with two cleavers.
 	"twinblade": {"name": "Twin-blade orc", "body": "armour", "file": "raid_captain_b", "hp": 56, "atk": 14, "def": 6, "acc": 82, "eva": 2, "spd": 5, "row": "front", "reach": false, "fear": 2, "moves": {"war_cry": [2, 4]}},
-	# The Labyrinth, floor 1: what leaks up from the Dreamer's sleep, and a rat that has gone wrong.
+	# The Abyss, floor 1: what leaks up from the Dreamer's sleep, and a rat that has gone wrong.
 	"dreg":   {"name": "Dreg", "body": "slime", "file": "dreg", "looks": ["dreg", "dreg_b", "dreg_c", "dreg_d"], "hp": 22, "atk": 9, "def": 0, "acc": 82, "eva": 2, "spd": 4, "row": "front", "reach": false, "fear": 3, "moves": {"bad_dream": [2, 3]}},
 	"swallower": {"name": "Swallower", "body": "slime", "file": "swallower", "hp": 190, "atk": 28, "def": 2, "acc": 84, "eva": 0, "spd": 4, "row": "front", "reach": false, "fear": 2, "moves": {"wave": [1, 4], "swallow": [2, 3]}},
 	"rat":    {"name": "Gnaw-rat", "file": "gnaw_rat", "looks": ["gnaw_rat", "gnaw_rat_c", "gnaw_rat_d", "gnaw_rat_b"], "hp": 24, "atk": 12, "def": 0, "acc": 88, "eva": 10, "spd": 10, "row": "front", "reach": false, "moves": {"filthy_bite": [2, 3]}},
 	"snuffer": {"name": "Snuffer", "body": "slime", "file": "snuffer", "looks": ["snuffer", "snuffer_b", "snuffer_c"], "hp": 28, "atk": 8, "def": 0, "acc": 90, "eva": 4, "spd": 6, "row": "back", "reach": true, "snuffs": true},
-	"moth":   {"name": "Lamp-moth", "file": "lamp_moth", "looks": ["lamp_moth", "lamp_moth_b", "lamp_moth_c", "lamp_moth_d"], "hp": 16, "atk": 9, "def": 0, "acc": 86, "eva": 20, "spd": 12, "row": "back", "reach": true, "melee": true, "gnaws": 3},
-	"face":   {"name": "Borrowed face", "body": "slime", "file": "borrowed_face", "looks": ["borrowed_face", "borrowed_face_b", "borrowed_face_c"], "hp": 46, "atk": 13, "def": 1, "acc": 84, "eva": 5, "spd": 6, "row": "front", "reach": true, "melee": true, "borrows": true, "fear": 2},
+	"moth":   {"name": "Lamp-moth", "file": "lamp_moth", "looks": ["lamp_moth", "lamp_moth_b", "lamp_moth_c", "lamp_moth_d"], "hp": 16, "atk": 9, "def": 0, "acc": 86, "eva": 20, "spd": 12, "row": "back", "reach": true, "gnaws": 3},
+	"face":   {"name": "Borrowed face", "body": "slime", "file": "borrowed_face", "looks": ["borrowed_face", "borrowed_face_b", "borrowed_face_c"], "hp": 46, "atk": 13, "def": 1, "acc": 84, "eva": 5, "spd": 6, "row": "front", "reach": true, "borrows": true, "fear": 2},
 	"unremembered": {"name": "The Unremembered", "body": "slime", "terror": true, "file": "unremembered", "hp": 160, "atk": 19, "def": 1, "acc": 84, "eva": 0, "spd": 4, "row": "front", "reach": false, "murmurs": true, "fear": 3, "moves": {"forget": [2, 3]}},
 	# heavy = she rears up for one turn and comes down on the next.
 	"mother": {"name": "The Gnaw-mother", "body": "hide", "terror": true, "file": "gnaw_mother", "hp": 135, "atk": 16, "def": 1, "acc": 86, "eva": 4, "spd": 7, "row": "front", "reach": false, "heavy": 1.9, "rears": "The Gnaw-mother rears up. Defend, or stun her!", "moves": {"brood": [1, 1]}},
 	# Floor 2: the same sleep, deeper down.
 	"weeper": {"name": "Weeper", "body": "slime", "file": "weeper", "hp": 52, "atk": 11, "def": 1, "acc": 84, "eva": 0, "spd": 3, "row": "front", "reach": false, "murmurs": true, "fear": 2},
-	"hollow": {"name": "Hollow face", "body": "slime", "file": "hollow_face", "looks": ["hollow_face", "hollow_face_b"], "hp": 58, "atk": 15, "def": 1, "acc": 86, "eva": 8, "spd": 8, "row": "front", "reach": true, "melee": true, "borrows": true, "fear": 3},
+	"hollow": {"name": "Hollow face", "body": "slime", "file": "hollow_face", "looks": ["hollow_face", "hollow_face_b"], "hp": 58, "atk": 15, "def": 1, "acc": 86, "eva": 8, "spd": 8, "row": "front", "reach": true, "borrows": true, "fear": 3},
 	"orc":    {"name": "War orc", "body": "hide", "file": "war_orc", "looks": ["war_orc", "war_orc_b"], "hp": 58, "atk": 14, "def": 2, "acc": 80, "eva": 2, "spd": 5, "row": "front", "reach": false, "fear": 2, "moves": {"war_cry": [2, 4]}},
 	# The War clan gives its best fighters iron. The first one stands at the fort.
 	"ironclad": {"name": "Ironclad orc", "body": "armour", "file": "war_ironclad", "hp": 54, "atk": 14, "def": 6, "acc": 80, "eva": 0, "spd": 4, "row": "front", "reach": false, "fear": 2, "moves": {"war_cry": [2, 4]}},
 	# fear = calm that every blow of theirs takes from whoever it hits.
 	# drums = the others hit harder with every beat, until it falls. heavy = one turn to raise the blade, the next to bring it down.
-	"drummer": {"name": "War drummer", "body": "hide", "file": "war_drummer", "hp": 44, "atk": 10, "def": 1, "acc": 80, "eva": 2, "spd": 6, "row": "back", "reach": true, "melee": true, "drums": true},
+	"drummer": {"name": "War drummer", "body": "hide", "file": "war_drummer", "hp": 44, "atk": 10, "def": 1, "acc": 80, "eva": 2, "spd": 6, "row": "back", "reach": true, "drums": true},
 	"cleaver": {"name": "Orc cleaver", "body": "hide", "file": "war_cleaver", "hp": 62, "atk": 13, "def": 3, "acc": 84, "eva": 0, "spd": 4, "row": "front", "reach": false, "fear": 3, "heavy": 2.0},
 }
 

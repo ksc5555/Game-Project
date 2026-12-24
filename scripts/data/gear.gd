@@ -49,7 +49,7 @@ const ITEMS := {
 	"string": {"name": "Red string", "slot": "trinket", "hp": 10, "rank": 1, "price": 34, "text": "It was tied by somebody who wants you to come back."},
 	"lantern": {"name": "Delver's lantern", "slot": "trinket", "light": 6, "acc": 2, "rank": 2, "price": 0, "text": "A torch burns longer behind this glass."},
 	"halo": {"name": "Bent halo", "slot": "trinket", "calm": 0.3, "wil": 1, "rank": 2, "price": 0, "text": "It must have come off a statue. Surely it came off a statue."},
-	# --- only the Labyrinth has these: the Gnaw-mother's, and the chests of floor 2
+	# --- only the Abyss has these: the Gnaw-mother's, and the chests of floor 2
 	"tooth": {"name": "Gnaw-mother's tooth", "slot": "trinket", "atk": 2, "crit": 4, "rank": 3, "price": 0, "text": "It is as long as a finger. Rats go quiet when they see it."},
 	"shackle": {"name": "Open shackle", "slot": "trinket", "end": 1, "wil": 1, "hp": 6, "rank": 2, "price": 0, "text": "Somebody got out of it. There is no mark of a file or a key."},
 	"tally": {"name": "Prisoner's tally", "slot": "trinket", "int": 1, "wil": 1, "atk": 1, "magic": 8, "rank": 2, "price": 0, "text": "There is one bead for every day. It is a very long string."},
@@ -81,7 +81,7 @@ const WEIGHT := [60.0, 32.0, 8.0, 0.0]          # plain, fine, rare, relic: near
 const WEIGHT_MID := [38.0, 44.0, 17.0, 1.0]     # ... from level 3 ...
 const WEIGHT_EAST := [15.0, 42.0, 39.0, 4.0]    # ... and from level 5 on
 const BOSS_PRIZE := "horn"          # only the Raid Captain has it
-const DEEP := ["tooth", "shackle", "tally", "warden"]      # only from the Labyrinth
+const DEEP := ["tooth", "shackle", "tally", "warden"]      # only from the Abyss
 const WEIGHT_CHEST := [40.0, 38.0, 17.0, 5.0]
 const IRON := {"goblin": 0.3, "orc": 1.0, "cleaver": 1.0, "drummer": 1.0, "ogre": 2.0, "ironogre": 3.0, "ironclad": 2.0, "captain": 3.0, "twinblade": 2.0}      # demon iron on them; a part is a chance
 const WORDS := {"str": "Strength", "end": "Endurance", "dex": "Dexterity", "int": "Intellect", "wil": "Will", "lck": "Luck", "hp": "Health", "stamina": "Stamina", "magic": "Mana, Faith or Qi",

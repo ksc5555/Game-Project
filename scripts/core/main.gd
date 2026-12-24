@@ -7,7 +7,7 @@ extends Node2D
 #                       ->  the forest (two fights, the portal)
 #                       ->  the warning  ->  the raid (three waves, the black knight)
 #                       ->  the black scene  ->  the same morning again, the escape
-#                       ->  the road to the capital  ->  the streets of the Grand City
+#                       ->  the road to the capital  ->  the streets of Morrowgard
 #   Continue        ->  where the prologue was left, or the company screen
 #
 # Game rules live in scripts/data (characters, party, company save); tuning in cfg.gd.
@@ -41,9 +41,6 @@ const BattleS = preload("res://scripts/battle/battle_scene.gd")
 
 const CAM_POS := Vector2(0, -112)   # ground (y 0) sits 68 px above the bottom of the screen
 
-# Read by the backdrop's sky (late afternoon until the prologue sets its own times).
-var is_day := true
-var phase_t := 34.0
 var _halving := false
 
 var company:
@@ -142,7 +139,7 @@ func _title() -> void:
 		else:
 			list.append({"text": "Empty  -  begin a new company"})
 	list.append({"text": "Begin again in a used slot"})
-	menu.open("Unclaimed", "Choose a company.", list, -1, func(r):
+	menu.open("Unclaimed", "Choose a company.", list, func(r):
 		if r[0] == Cfg.SAVE_SLOTS:
 			_begin_again(used)
 			return
@@ -161,11 +158,11 @@ func _begin_again(used: Array) -> void:
 	var list: Array = slots.map(func(n):
 		var co = CompanyS.load_saved(CompanyS.slot_path(n))
 		return {"text": co.summary() if co != null else "A save this version cannot read"})
-	menu.open("Begin again", "Which company should be replaced?", list + [{"text": "None. Go back."}], -1, func(r):
+	menu.open("Begin again", "Which company should be replaced?", list + [{"text": "None. Go back."}], func(r):
 		if r[0] == slots.size():
 			_title()
 			return
-		menu.open("Are you sure?", "The old company will be gone for good:\n" + str(list[r[0]].text), [{"text": "No, keep it."}, {"text": "Yes, replace it."}], -1, func(r2):
+		menu.open("Are you sure?", "The old company will be gone for good:\n" + str(list[r[0]].text), [{"text": "No, keep it."}, {"text": "Yes, replace it."}], func(r2):
 			if r2[0] == 0:
 				_title()
 				return
@@ -317,7 +314,6 @@ func _after_the_fall() -> void:
 		c.mend()
 		c.restore()
 	company.party.leader().lose_mind(int(company.party.leader().max_mind() * 0.35))
-	company.flags["rewinds_used"] = 1
 	_stage_is("black")
 	_black()
 
@@ -360,7 +356,7 @@ func _city() -> void:
 			_streets(0, -1)))
 
 
-# The Grand City, street by street. The company screen opens from anywhere in it.
+# Morrowgard, street by street. The company screen opens from anywhere in it.
 # The first time in the castle court, the queen speaks from its steps.
 func _streets(part: int, side: int, at := -1.0, words := "") -> void:
 	if part == CityS.City.CASTLE and not company.flags.get("queen", false):
@@ -463,7 +459,7 @@ func _spoils(foes: Array) -> Array:
 	return words
 
 
-######################################### Labyrinth ##########################################
+######################################### The Abyss ##########################################
 
 var _dice := RandomNumberGenerator.new()
 
@@ -473,7 +469,7 @@ func _descend() -> void:
 	_below(Laby.START, -1, 320.0, ["Mind the last step."])
 
 
-# One square of the Labyrinth. words: what has just happened.
+# One square of the Abyss. words: what has just happened.
 func _below(cell: int, side: int, at := -1.0, words := []) -> void:
 	var notes: Array = [] if cell == Laby.run(company).cell and cell in Laby.seen(company) else Laby.step(company, cell, _dice)
 	company.save()
@@ -702,7 +698,7 @@ func _fight(place: String, foes: Array, guests: Array, then: Callable, hurt := 0
 			return
 		company.party.supplies = had
 		company.party.needs = felt
-		menu.open("The company falls", "It must not end here.", [{"text": "Fight again"}] + ([{"text": "Fall back"}] if back.is_valid() else []), -1, func(r2):
+		menu.open("The company falls", "It must not end here.", [{"text": "Fight again"}] + ([{"text": "Fall back"}] if back.is_valid() else []), func(r2):
 			if r2[0] == 1:
 				back.call()
 			else:
@@ -785,7 +781,7 @@ func _battle_look(place: int) -> void:
 	var list: Array = []
 	for row in ["front", "back"]:
 		for c in p.in_row(row, false):
-			list.append({"file": Cfg.anim_def(c.sheet()).file, "back": row == "back"})
+			list.append({"file": c.look(), "back": row == "back"})
 	var b = BattleS.new()
 	_show(b)
 	b.setup(Cfg.BATTLE_ACT1[place], list, Cfg.BATTLE_TEST_FOES)

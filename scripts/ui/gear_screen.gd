@@ -229,7 +229,7 @@ func _paint_who() -> void:
 		var r := Rect2(p + Vector2(8 + i * 37, 8), Vector2(34, 34))
 		sheet.draw_rect(r, UI.GOLD if i == who else UI.BRONZE.darkened(0.45))
 		sheet.draw_rect(r.grow(-1), Color(0.17, 0.145, 0.135))
-		var f := UI.portrait(Cfg.anim_def(m.sheet()).file)
+		var f := UI.portrait(m.look())
 		if f != null:
 			sheet.draw_texture(f, r.position + Vector2.ONE, Color.WHITE if i == who else Color(0.55, 0.53, 0.53))
 		_hot.append({"rect": r, "call": set_who.bind(i)})

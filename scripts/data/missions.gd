@@ -32,11 +32,11 @@ const NODES := {
 	"camp": {"name": "Border camp", "level": 1, "at": Vector2(297, 205), "place": "border_camp", "kind": "First fight", "gold": 10, "rest": true, "after": ["meadow"],
 		"goal": "The soldiers who guard the river sleep here. Demons swim across at night and attack them.", "foes": ["goblin", "hound", "imp"]},
 	"bridge": {"name": "Old stone bridge", "level": 3, "at": Vector2(342, 192), "place": "stone_bridge", "kind": "Our soldiers", "gold": 5, "after": ["camp"],
-		"goal": "The queen's soldiers hold this bridge. On the far side, the land belongs to the War clan."},
+		"goal": "The queen's soldiers hold this bridge. On the far side, the land belongs to the demons."},
 	"field": {"name": "The Long Field", "level": 4, "at": Vector2(186, 96), "place": "long_field", "kind": "Battle with the army", "gold": 15, "after": ["camp", "mine"],
 		"goal": "The main army is marching to join the Dawnlit Staff at the frontier. The demons want to stop it here, in the open.", "foes": ["cleaver", "hound", "goblin"]},
 	"fort": {"name": "Frontier fort", "level": 5, "at": Vector2(336, 74), "place": "frontier_fort", "kind": "Under attack", "gold": 25, "after": ["field"],
-		"goal": "The Dawnlit Staff took this fort with a few guards, and the War clan wants it back. Help her hold it, and its demons can't help the Raid Captain.", "foes": ["ogre", "cleaver", "ironclad", "drummer"], "rest": true},
+		"goal": "The Dawnlit Staff took this fort with a few guards, and the demons want it back. Help her hold it, and they can't send help to the Raid Captain.", "foes": ["ogre", "cleaver", "ironclad", "drummer"], "rest": true},
 	"mine": {"name": "Old mine", "level": 4, "at": Vector2(347, 322), "place": "old_mine", "kind": "Clear it out", "gold": 30, "iron": 3, "after": ["bridge"], "dark": true,
 		"goal": "Demons are coming up out of the mine, behind the army's back. The army can't march until somebody clears it. Bring a torch.", "foes": ["goblin", "imp", "hound", "ogre"]},
 	"depot": {"name": "Raider depot", "level": 5, "at": Vector2(440, 206), "place": "raider_depot", "kind": "Raid", "gold": 20, "after": ["bridge"],
@@ -46,7 +46,7 @@ const NODES := {
 	"village": {"name": "Our village", "level": 6, "at": Vector2(587, 218), "place": "village_ruins", "kind": "Liberate", "gold": 0, "rest": true, "after": ["bridge"],
 		"goal": "This is home, or what is left of it.", "foes": ["cleaver", "twinblade", "drummer"]},
 	"deadwood": {"name": "The Dead Wood", "level": 7, "at": Vector2(604, 152), "place": "forest_dead", "kind": "Free the prisoners", "gold": 30, "rest": true, "after": ["village"],
-		"goal": "Nothing has grown here since the portal opened. The War clan keeps its prisoners between the stones.", "foes": ["ogre", "cleaver", "ironclad", "drummer"]},
+		"goal": "Nothing has grown here since the portal opened. The demons keep their prisoners between the stones.", "foes": ["ogre", "cleaver", "ironclad", "drummer"]},
 	"captain": {"name": "The Raid Captain", "level": 8, "at": Vector2(599, 94), "place": "captains_camp", "kind": "Last battle of the act", "gold": 60, "after": ["deadwood"],
 		"goal": "He burned our home. The portal stands behind him.", "foes": ["goblin", "orc", "drummer", "captain"]},
 }
@@ -81,7 +81,7 @@ const BLIND := 6                    # stress for everybody who goes into the dar
 const TALES := {
 	"meadow": {
 		"cast": {"cap": {"file": DIR + "city/knight_captain.png", "name": "Captain Harrow", "x": 366.0, "left": true}, "farmer": {"file": DIR + "city/man_d.png", "name": "Farmer Alden", "x": 436.0, "left": true, "back": true}},
-		"before": [["say", "cap", ["So you're the ones from the village. The queen told us to expect you. You'll find no demons here yet, only the people we are fighting for."]],
+		"before": [["say", "cap", ["So you're from the guild? Good, we need everyone we can get. You'll find no demons here yet, only the people we are fighting for."]],
 			["say", "farmer", ["We're bringing in the hay while we still can. My sons are over there, learning to hold a spear. Last year, they were learning to hold a plough."]],
 			["say", "cap", ["The war is at the river, half a day east. The camp there needs help tonight. North of here, I'm gathering the main army in the Long Field. The Dawnlit Staff has already gone ahead to the frontier, and she doesn't like to wait."]]],
 		"ask": "The recruits are watching us. What do we do before we go?", "ways": [
@@ -90,7 +90,7 @@ const TALES := {
 		"after": [["say", "farmer", ["You're good people. If you come back this way, my door is open."]], ["say", "cap", ["Go to the camp first. Ask for Sergeant Wyll, and tell him that I haven't forgotten him."]]]},
 	"camp": {
 		"cast": {"sergeant": {"file": DIR + "city/guard_a.png", "name": "Sergeant Wyll", "x": 372.0, "left": true}, "picket": {"file": DIR + "city/guard_b.png", "name": "Picket", "x": 440.0, "left": true, "back": true}},
-		"before": [["say", "sergeant", ["So you're what the queen sent us? No offence, but I asked for two hundred soldiers.", "The demons swim across the river at dusk. Every night there are more of them and fewer of us."]],
+		"before": [["say", "sergeant", ["So you're what the guild sent us? No offence, but I asked for two hundred soldiers.", "The demons swim across the river at dusk. Every night there are more of them and fewer of us."]],
 			["say", "picket", ["Sergeant, over there! They're early!"]]],
 		"ask": "How should we meet them?", "ways": [
 			{"text": "Hold the fires with the guards.", "foes": ["goblin", "hound", "imp"], "hurt": 0.15, "say": "Keep your backs to the fire, and let them come into the light."},
@@ -114,11 +114,11 @@ const TALES := {
 		"cast": {"ser": {"file": DIR + "city/guard_e.png", "name": "Bridge warden Tolly", "x": 372.0, "left": true}, "young": {"file": DIR + "city/guard_c.png", "name": "Spearman", "x": 438.0, "left": true, "back": true}},
 		"before": [["say", "ser", ["Halt! Ah, you're ours. Good. I'm tired of shouting that at things that don't stop."]],
 			["say", "young", ["They tried to cross on the second night, and again on the fifth. We're still here. So is the bridge."]],
-			["say", "ser", ["The queen's land ends at that last stone. Everything beyond it belongs to the War clan. I can open the way for you, but I can't send anybody with you."]]],
+			["say", "ser", ["The queen's land ends at that last stone. Everything beyond it belongs to the demons. I can open the way for you, but I can't send anybody with you."]]],
 		"ask": "The wardens have been awake for two days. Do we help before we cross?", "ways": [
 			{"text": "Carry their stores up from the cart.", "foes": [], "tired": 0.5, "gain": {"rations": 3, "torches": 1}, "say": "Sit down for an hour, all of you. We'll carry it."},
 			{"text": "Ask what they have seen on the other side.", "foes": [], "say": "You watch that road all day. Tell us everything that moves on it."}],
-		"after": [["say", "ser", ["Their depot lies straight ahead, and the forest is to the north. Your village is behind all of that.", "But go south first, to the old mine. Demons crawl out of it every night, and the army won't march with that behind its back."]],
+		"after": [["say", "ser", ["Their depot lies straight ahead, and the forest is to the north. The burned village is behind all of that.", "But go south first, to the old mine. Demons crawl out of it every night, and the army won't march with that behind its back."]],
 			["say", "young", ["We'll keep a lamp burning on the bridge. If you have to run, run towards the lamp."]]]},
 	"field": {
 		"cast": {"cap": {"file": DIR + "city/knight_captain.png", "name": "Captain Harrow", "x": 344.0, "back": true}, "orc": {"file": DIR + "demons/war_cleaver.png", "name": "Orc cleaver", "x": 700.0, "foe": true}, "dog": {"file": DIR + "demons/horned_hound_b.png", "name": "Horned hound", "x": 760.0, "foe": true, "back": true}},
@@ -177,7 +177,7 @@ const TALES := {
 			{"text": "Follow the prints quietly.", "foes": ["orc", "orc", "hound"], "hurt": 0.15, "say": "Stay quiet. If I stop, you stop."},
 			{"text": "Call out their names. (Loud)", "foes": ["orc", "orc", "hound", "imp"], "loud": true, "say": "If they can hear us, so can everything else. Let's do it anyway."}],
 		"after_cast": {"scout": {"file": DIR + "city/guard_b.png", "name": "Lost scout", "x": 420.0, "left": true}, "scout2": {"file": DIR + "city/guard_a.png", "name": "Corporal Bede", "x": 484.0, "left": true, "back": true}},
-		"after": [["say", "scout", ["You came for us! We had stopped believing that anybody would."]], ["say", "scout2", ["There were eight of us, and now there are three. If you take back your village, we'll hold it for you. We owe you that."]]]},
+		"after": [["say", "scout", ["You came for us! We had stopped believing that anybody would."]], ["say", "scout2", ["There were eight of us, and now there are three. If you take back that village, we'll hold it for you. We owe you that."]]]},
 	"village": {
 		"cast": {"orc": {"file": DIR + "demons/war_cleaver.png", "name": "Orc cleaver", "x": 500.0, "foe": true}},
 		"before": [["wait", 0.8], ["say", "leader", ["There is the oak. It's still standing.", "And there is the chapel door, hanging from one hinge."]], ["with", "bertram", "bertram", ["I kept that hinge oiled for eleven years."]], ["say", "orc", ["There are more of them? I thought we had burned this village already."]]],

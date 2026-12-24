@@ -5,8 +5,8 @@ extends Node
 # oathsworn,m), walks through the village talking to everyone (the first three asked join), swaps a row on the company
 # screen, opens the battle scene for two strikes, checks the save, and prints "RESULT: OK" or "RESULT: FAIL <why>".
 # DW_FROM=warning|raid|black|again|trek starts part-way, so the parts can be tested side by side.
-# DW_FROM=laby plays only the Labyrinth, from its gate and back.
-# DW_LAB=1 trains in the Labyrinth between the places of the war map, like a real player (longer).
+# DW_FROM=laby plays only the Abyss, from its gate and back.
+# DW_LAB=1 trains in the Abyss between the places of the war map, like a real player (longer).
 # DW_ALONE=1 brings no companions. DW_TO=<scene> stops there. Scenes are in TALES.
 # DW_SHOTS=/some/dir saves screenshots of creation, the companion choice and the company screen (run with a window).
 
@@ -153,7 +153,7 @@ func _process(dt: float) -> void:
 							main.company.add_candidate(id)
 						main.company.flags.merge({"stage": OS.get_environment("DW_FROM"), "met": [], "beaten": ["forest_deep", "forest_dead"] + (["trek_pass"] if OS.get_environment("DW_FROM") in ["city", "act1"] else []), "niamh_here": OS.get_environment("DW_FROM") != "act1", "prep": int(OS.get_environment("DW_CHOICE"))}, true)      # a new game already says "village"
 						gate_used = true
-						if OS.get_environment("DW_FROM") == "laby":      # only the Labyrinth: from its gate, down, and back up
+						if OS.get_environment("DW_FROM") == "laby":      # only the Abyss: from its gate, down, and back up
 							main.company.flags.merge({"stage": "act1", "queen": true, "contracts_done": ["chapel"], "niamh_here": false}, true)
 							main.company.party.supplies.merge({"torches": 14, "rations": 60, "water": 20, "medicine": 12}, true)
 							for c in main.company.party.members:      # trained and dressed for floor 2; Tekle is the fifth
@@ -557,7 +557,7 @@ func _papers() -> void:
 			Bounties.take(co, id)
 
 
-# Down into the Labyrinth to train: floor 1 while the company is weak, floor 2 for Mulu and
+# Down into the Abyss to train: floor 1 while the company is weak, floor 2 for Mulu and
 # the best gear before the captain. Supplies are bought at the shop's prices.
 var trips: Array = []               # the floor of each trip
 var trip := false
@@ -659,7 +659,7 @@ func _night(c) -> void:
 		c.leave()
 
 
-# The Labyrinth: these squares in this order, looking at everything once, then up again. Rescue Mulu,
+# The Abyss: these squares in this order, looking at everything once, then up again. Rescue Mulu,
 # lift all three bars, beat both bosses.
 # DW_LEG=1: floor 1 only, by a party of level 6; DW_LEG=2: floor 2 only, by one of level 10.
 var TOUR: Array = WHOLE.duplicate()
