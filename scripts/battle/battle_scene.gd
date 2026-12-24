@@ -87,6 +87,9 @@ func setup(place: String, hero_list: Array, foe_list: Array) -> void:
 	_haze()
 	_mist("mist_a", 235.0, 0.021, 0.42)
 	ground = _layer(dir + "ground.png", 1.0)
+	_floor()
+	# mist lying on the floor: over the seam and the paving, under shadows and feet, moving with the floor
+	_mist("mist_b", 286.0, 0.012, FLOOR_MIST, ground.get_child(0))
 	var shadows := CanvasGroup.new()
 	var sc: Color = scene.shade_color
 	shadows.self_modulate = Color(sc.r, sc.g, sc.b, scene.shadow_amount)
@@ -124,6 +127,37 @@ func setup(place: String, hero_list: Array, foe_list: Array) -> void:
 	stage.add_child(foot)
 	hint = foot
 	_camera()
+
+
+# The floor moves with the wall where they meet and with the people at their feet (floor.gdshader).
+static var _seams := {}             # file -> the first painted row of the floor, 0..1; -1 = the scene is one painting
+func _floor() -> void:
+	var s: Sprite2D = ground.get_child(0)
+	var t: Texture2D = s.texture
+	if not _seams.has(t.resource_path):
+		var im := t.get_image()
+		if im.is_compressed():
+			im.decompress()
+		var top := -1.0
+		for y in range(im.get_height() / 2, im.get_height()):
+			var n := 0
+			for i in 40:
+				n += int(im.get_pixel(int((i + 0.5) / 40.0 * im.get_width()), y).a > 0.5)
+			if n >= 20:
+				top = float(y) / im.get_height()
+				break
+		_seams[t.resource_path] = top
+	var seam: float = _seams[t.resource_path]
+	if seam < 0.0:                      # painted in one piece: people stand on the wall's picture, so it moves with them
+		layers[mid_index].depth = 1.0
+		return
+	var h: float = layers.back().size.y
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://assets/shaders/floor.gdshader")
+	m.set_shader_parameter("seam", seam)
+	m.set_shader_parameter("feet", maxf(seam + 8.0 / h, (Cfg.BATTLE_BACK_Y + scene.get("feet", Vector2.ZERO).x) / h))
+	m.set_shader_parameter("wide", layers.back().size.x)
+	s.material = m
 
 
 func _hint() -> String:
@@ -238,7 +272,8 @@ func _haze() -> void:
 	stage.add_child(r)
 
 
-func _mist(tex: String, y: float, speed: float, amount: float) -> void:
+const FLOOR_MIST := 0.55
+func _mist(tex: String, y: float, speed: float, amount: float, on: Node = null) -> void:
 	var s := Sprite2D.new()
 	s.texture = load(Cfg.BATTLE_LAYER_DIR + "shared/%s.png" % tex)
 	s.centered = false
@@ -249,7 +284,12 @@ func _mist(tex: String, y: float, speed: float, amount: float) -> void:
 	m.shader = MIST
 	m.set_shader_parameter("speed", speed)
 	s.material = m
-	stage.add_child(s)
+	if on == null:
+		stage.add_child(s)
+		return
+	s.scale = Vector2(1.0, 0.9) / on.scale          # the castle doors' floor is painted at double size
+	s.position = Vector2(-56, y) / on.scale
+	on.add_child(s)
 
 
 # Specks of dust (or sparks) floating in the light.
@@ -310,6 +350,12 @@ func _camera() -> void:
 		var pivot := Vector2(l.size.x / 2.0, 330.0 + (l.size.y - ART.y) / 2.0)
 		l.node.scale = Vector2(k, k)
 		l.node.position = Vector2(VIEW.x / 2.0 - (slide * 1.6 + jolt.x) * d, PIVOT_Y - jolt.y * d) - pivot * k
+	var floor_: ShaderMaterial = ground.get_child(0).material if ground != null else null
+	if floor_ != null:
+		var d: float = layers[mid_index].depth
+		var k: float = 1.0 + Cfg.BATTLE_ZOOM * lean
+		floor_.set_shader_parameter("back", (slide * 1.6 + jolt.x) * (1.0 - d) / k)
+		floor_.set_shader_parameter("zoom", (1.0 + Cfg.BATTLE_ZOOM * lean * d) / k)
 
 
 ######################################### Strike #############################################

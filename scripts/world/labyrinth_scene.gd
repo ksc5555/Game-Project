@@ -242,9 +242,25 @@ func _edge(dir: int) -> void:
 		_meet()
 		return
 	if dir in _ways() and not leaving and danger.is_empty():
+		if _last_warning(dir):
+			return
 		leaving = true
 		walking_on = true
 		stepped.emit(part + dir, -dir, -1.0)
+
+
+# Before the last cell, once a descent: a bag with medicine, and good advice.
+func _last_warning(dir: int) -> bool:
+	var l := L.run(company)
+	if part + dir != L.PRISON or L.boss(company, L.PRISON) == "" or l.get("warned", false):
+		return false
+	l["warned"] = true
+	_forget_goal()
+	company.party.supplies.medicine = int(company.party.supplies.medicine) + 1
+	company.save()
+	_aloud(["A warden's bag hangs on the wall. Inside: 1 medicine.",
+		"Something very big is breathing behind that round door.", "If we are tired, we should rest at the cold camp first, or go back up. We may not get another chance to choose."], "The last cell")
+	return true
 
 
 # Through the archway, or back towards us.

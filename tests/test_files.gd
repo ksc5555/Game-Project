@@ -4,6 +4,7 @@ extends SceneTree
 #   godot --headless --path . --script tests/test_files.gd      DW_UNUSED=1 also lists pictures no script names
 
 const Cfg = preload("res://scripts/core/cfg.gd")
+const Skills = preload("res://scripts/data/skills.gd")
 var bad := 0
 var count := {}
 
@@ -23,6 +24,9 @@ func _walk(dir: String, out: Array) -> void:
 
 
 func _init() -> void:
+	for id in Skills.FOES:                 # the name plate needs a word for every enemy blow
+		if not Skills.STRIKES.has(id):
+			_fail("enemy blow without a name: " + id)
 	var files: Array = []
 	for d in ["res://scripts", "res://assets", "res://tests"]:
 		_walk(d, files)

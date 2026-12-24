@@ -119,7 +119,7 @@ func _foe(id: String) -> Dictionary:
 func _clean() -> Dictionary:
 	return {"defend": false, "guard": false, "counter": false, "stun": false, "poison": 0, "poison_t": 0, "ward": 0, "ward_t": 0,
 		"weak_t": 0, "edge_t": 0, "bare": 0, "bare_t": 0, "wounds": [], "bleed": BLEED, "dead": false, "out": false, "use": 0, "item": "medicine", "beat": 0, "raised": false,
-		"turns": 0, "plan": "", "mark": {}, "blow": 0.0, "called": false, "cut": 0, "cut_t": 0, "dream_t": 0, "mute_t": 0}
+		"turns": 0, "plan": "", "mark": {}, "blow": 0.0, "called": false, "cut": 0, "cut_t": 0, "burn": 0, "burn_t": 0, "dream_t": 0, "mute_t": 0}
 
 
 ######################################### Turns ##############################################
@@ -215,14 +215,22 @@ func start_turn(u: Dictionary) -> Dictionary:
 	u.counter = false
 	if u.poison_t > 0:
 		u.poison_t -= 1
-		out.poison = mini(u.hp, u.poison)
+		out.poison = _gnaw(u, u.poison)
 		u.hp -= out.poison
+		if u.poison_t == 0:                     # the next poison starts afresh
+			u.poison = 0
 	if u.cut_t > 0 and u.hp > 0:
 		u.cut_t -= 1
-		out["cut"] = mini(u.hp, u.cut)
+		out["cut"] = _gnaw(u, u.cut)
 		u.hp -= out.cut
 		if u.cut_t == 0:
 			u.cut = 0
+	if u.burn_t > 0 and u.hp > 0:
+		u.burn_t -= 1
+		out["burn"] = _gnaw(u, u.burn)
+		u.hp -= out.burn
+		if u.burn_t == 0:
+			u.burn = 0
 	if u.dream_t > 0 and u.hp > 0:
 		u.dream_t -= 1
 		_dread(u, DREAM)
@@ -243,6 +251,11 @@ func start_turn(u: Dictionary) -> Dictionary:
 	if u.foe:
 		u.plan = "" if out.lose or u.hp <= 0 else _plan(u)
 	return out
+
+
+# Poison, a cut or fire: how much it takes. In the fight that cannot be won only the knight's sword ends it.
+func _gnaw(u: Dictionary, n: int) -> int:
+	return mini(u.hp - 1 if doomed else u.hp, n)
 
 
 # How well strength comes back when hungry or thirsty.
@@ -334,6 +347,7 @@ func act(u: Dictionary, command: String, target = null) -> Array:
 	match command:
 		"defend":
 			u.defend = true
+			u.burn_t = 0                         # rolls on the ground until the fire is out
 			u.pool = mini(u.max_pool, u.pool + int(round(REST_DEFEND * u.rest)))
 			return []
 		"item":
@@ -342,8 +356,11 @@ func act(u: Dictionary, command: String, target = null) -> Array:
 			if it.has("need"):
 				party.ease_need(it.need, it.eases)
 			if u.item == "medicine":
+				target.poison = 0
 				target.poison_t = 0
 				target.cut_t = 0
+			if u.item in ["medicine", "water"]:
+				target.burn_t = 0
 			if it.has("pool"):
 				var v := mini(int(it.pool), target.max_pool - target.pool)
 				target.pool += v
@@ -360,6 +377,8 @@ func act(u: Dictionary, command: String, target = null) -> Array:
 					u.counter = s.get("counter", false)
 					return []
 				"heal":
+					if s.get("seals", false):
+						target.cut_t = 0
 					return [_mend(target, int(s.power) + u.will)]
 				"healall":
 					return living(u.foe).map(func(x): return _mend(x, int(s.power) + u.will / 2))
@@ -499,7 +518,7 @@ func _do_move(u: Dictionary, target) -> Array:
 			if u.mark.hp > 0 and not hit.get("miss", false):
 				_dread(u.mark, int(d.calm))
 				u.mark.mute_t = 1
-				hit["word"] = "no skill"
+				hit["word"] = "silenced"
 			return [hit]
 		"edge", "edgeall":
 			for x in at:
@@ -585,8 +604,9 @@ func _blow(u: Dictionary, x: Dictionary, s: Dictionary) -> Dictionary:
 			out["word"] = "weakened"
 		if s.has("cut"):
 			x.cut = int(s.cut)
-			x.cut_t = 2
+			x.cut_t = 1
 			out["word"] = "bleeding"
+		_after(u, x, s, crit, out)
 		if s.has("dream") and not x.foe:
 			x.dream_t = int(s.dream)
 			out["word"] = "bad dream"
@@ -594,9 +614,11 @@ func _blow(u: Dictionary, x: Dictionary, s: Dictionary) -> Dictionary:
 			x.bare = int(s.bare)
 			x.bare_t = 3
 			out["word"] = "armour broken"
-		if s.has("poison"):
+		if s.has("poison") and rng.randf() < _shrugs_off(x):
+			out["word"] = "resists"
+		elif s.has("poison"):
 			x.poison = mini(x.poison + int(s.poison), int(s.poison) * 3)     # builds up, three times at most
-			x.poison_t = 3
+			x.poison_t = 2
 			out["poison"] = true
 		if not x.foe and x.who != null and not doomed and dmg >= x.max_hp * Cfg.HEAVY_HIT and rng.randf() < Cfg.INJURY_CHANCE:
 			_wound(x, out)
@@ -612,7 +634,7 @@ func chance(u: Dictionary, x: Dictionary) -> float:
 
 
 func _damage(u: Dictionary, x: Dictionary, s: Dictionary, luck: float) -> int:
-	var v: float = u.atk * float(s.get("power", 1.0)) * luck
+	var v: float = u.atk * float(s.get("power", 1.0)) * luck * match_up(u, x, s)
 	if u.weak_t > 0:
 		v *= WEAK
 	if u.edge_t > 0:
@@ -629,9 +651,55 @@ func _damage(u: Dictionary, x: Dictionary, s: Dictionary, luck: float) -> int:
 	return maxi(1, int(round(v)))
 
 
-# {hit: percent, dmg: about how much} for the target cards.
+# What the blow leaves behind: an open cut, or fire (Skills.AFTER).
+func _after(u: Dictionary, x: Dictionary, s: Dictionary, crit: bool, out: Dictionary) -> void:
+	var sharp: bool = u.id in Skills.SHARP if u.foe else deals(u, s) in ["cut", "pierce"]
+	var fire: float = s.get("burn", Skills.FIERY.get(u.id if u.foe else u.cls, 0.0) if s.is_empty() else 0.0)
+	for e in [["cut", 1.0 if crit and sharp else float(s.get("bleed", 0.0)), "bleeding"], ["burn", 1.0 if crit and fire > 0.0 else fire, "burning"]]:
+		if rng.randf() >= e[1] or (e[0] == "cut" and body(x) in ["armour", "slime"]):
+			continue
+		x[e[0]] = maxi(x[e[0]], maxi(2, int(round(u.atk * Skills.AFTER[e[0]].part))))
+		x[e[0] + "_t"] = Skills.AFTER[e[0]].turns
+		if not out.has("word"):
+			out["word"] = e[2]
+	if not crit or u.foe or not x.foe:
+		return
+	var how := deals(u, s)
+	if how == "blunt" and body(x) == "armour":
+		x.bare = Skills.CRACK.bare
+		x.bare_t = Skills.CRACK.turns
+		out["word"] = "armour cracked"
+	elif how == "magic":
+		x.weak_t = maxi(x.weak_t, Skills.SAP)
+		if not out.has("word"):
+			out["word"] = "weakened"
+
+
+# Tideborn may shrug poison off.
+func _shrugs_off(x: Dictionary) -> float:
+	return 0.0 if x.who == null else float(Cfg.RACES[x.who.race].mods.get("poison_resist", 0.0))
+
+
+func deals(u: Dictionary, s: Dictionary) -> String:
+	return s.get("deals", Skills.DEALS.get(u.cls, "magic"))
+
+
+# What an enemy is made of; armour that is cracked or eaten through is only flesh.
+func body(x: Dictionary) -> String:
+	var b: String = Skills.FOES[x.id].get("body", "flesh") if x.foe else ""
+	return "flesh" if b == "armour" and x.bare > 0 else b
+
+
+# x harm: does this kind of blow suit that body? Only the party's blows are measured like this.
+func match_up(u: Dictionary, x: Dictionary, s: Dictionary) -> float:
+	if u.foe or not x.foe:
+		return 1.0
+	return float(Skills.BODY[body(x)].get(deals(u, s), 1.0))
+
+
+# {hit: percent, dmg: about how much, suits: x harm} for the target cards.
 func preview(u: Dictionary, x: Dictionary, s: Dictionary) -> Dictionary:
-	return {"hit": 100 if s.get("sure", false) else int(chance(u, x)), "dmg": _damage(u, x, s, 1.0) * int(s.get("hits", 1))}
+	return {"hit": 100 if s.get("sure", false) else int(chance(u, x)), "dmg": _damage(u, x, s, 1.0) * int(s.get("hits", 1)), "suits": match_up(u, x, s)}
 
 
 # A heavy blow can leave a wound (GDD 4.2). It counts at once and is written back in finish().

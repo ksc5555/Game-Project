@@ -13,7 +13,7 @@ const HP := 3                       # each level, besides the point
 const ATK := 0.5
 const POOL := 1
 const TOUGH := 0.14                 # demons: this much stronger with every level of the place
-const XP := {"imp": 4, "hound": 5, "thrall": 5, "goblin": 6, "orc": 12, "cleaver": 14, "drummer": 12, "ogre": 22, "captain": 80,
+const XP := {"imp": 4, "hound": 5, "thrall": 5, "goblin": 6, "orc": 12, "cleaver": 14, "ironclad": 16, "drummer": 12, "ogre": 22, "ironogre": 28, "captain": 80, "twinblade": 16,
 	"dreg": 4, "rat": 4, "snuffer": 6, "moth": 4, "face": 12, "weeper": 14, "hollow": 16, "mother": 60, "unremembered": 90}
 
 

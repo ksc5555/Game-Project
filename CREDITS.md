@@ -9,9 +9,25 @@ Changes: made a little quieter and saved as smaller files.
 | File in `assets/audio/music` | Original |
 |---|---|
 | `home.ogg` | story |
-| `road.ogg` | explore1 |
 | `deep.ogg` | explore2 |
 | `battle.ogg` | combat |
+
+Themes of single places (changes to all: evened in loudness, ends joined into a loop, saved as smaller files):
+
+| File | Piece | By | Licence |
+|---|---|---|---|
+| `knight.ogg` | [Call of the Void](https://opengameart.org/content/call-of-the-void) | **Mega Pixel Music Lab** | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `church.ogg` | [Wendale Abbey](https://opengameart.org/content/wendale-abbey) | **Yubatake** | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `front.ogg` | [Ancient Apparitions](https://opengameart.org/content/ancient-apparitions) | **marcelofg55** | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| `wood.ogg` | [Dark Chamber](https://opengameart.org/content/dark-chamber) | **marcelofg55** | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| `open.ogg` | [Echoes of the Past](https://opengameart.org/content/echoes-of-the-past) | isaiah658 | CC0 |
+| `birds.ogg` | [Birds and Wind](https://opengameart.org/content/birds-and-wind-ambient-birds-wind-and-synth) | Spring Spring | CC0 |
+| `boss.ogg` | [Epic Boss Battle](https://opengameart.org/content/boss-battle-music) | Juhani Junkala (SubspaceAudio) | CC0 |
+| `labyrinth.ogg` | [Post Apocalyptic](https://opengameart.org/content/horror-atmosphere) | Juhani Junkala (SubspaceAudio) | CC0 |
+| `city.ogg` | [King's Feast](https://opengameart.org/content/medieval-kings-feast) | RandomMind | CC0 |
+| `mine.ogg` | [Dungeon Ambience](https://opengameart.org/content/dungeon-ambience) | yd | CC0 |
+| `tavern.ogg` | [The Old Tower Inn](https://opengameart.org/content/medieval-the-old-tower-inn) | RandomMind | CC0 |
+| `sad.ogg` | [Lament for a Warrior's Soul](https://opengameart.org/content/fantasy-lament-for-a-warriors-soul) | RandomMind | CC0 |
 
 ## Sounds
 Most sounds in `assets/audio/sfx` and `assets/audio/skills` are layered from these packs, all released under
@@ -21,16 +37,20 @@ Most sounds in `assets/audio/sfx` and `assets/audio/skills` are layered from the
 - **rubberduck**, 80 CC0 creature SFX: https://opengameart.org/content/80-cc0-creature-sfx
 - **rubberduck**, 100 CC0 metal and wood SFX: https://opengameart.org/content/100-cc0-metal-and-wood-sfx
 
-- **qubodup**, 15 vocal male strain/hurt/pain/jump sounds: https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds
-- **thebardofblasphemy**, Grunts: male death and pain: https://opengameart.org/content/grunts-male-death-and-pain
-- **Nocturnal_Vanguard (AuraVoice)**, Female hurt grunts and groans: https://opengameart.org/content/female-hurt-grunts-groans
-
 - **rubberduck**, 40 CC0 water, splash and slime SFX and 75 CC0 breaking, falling and hit SFX: https://opengameart.org/users/rubberduck
 - **themightyglider**, Moving boulder and Breaking rock: https://opengameart.org/content/moving-boulder
 - **bonebrah**, Stone door: https://opengameart.org/content/stone-door
 - **StarNinjas**, Cave in: https://opengameart.org/content/cave-in
 - **EZduzziteh**, Ribbit: https://opengameart.org/content/ribbit-frog-sounds
+- **StarNinjas**, 20 Sword Sound Effects: https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+- **artisticdude**, Swishes Sound Pack: https://opengameart.org/content/swishes-sound-pack
+- **ezduzziteh**, Squish Sounds Effects: https://opengameart.org/content/squish-sounds-effects
+- **qubodup**, 37 Hits/Punches: https://opengameart.org/content/37-hitspunches
+- **qubodup**, 12 Wet Towel Hitting Sounds: https://opengameart.org/content/12-wet-towel-hittingfallingpunching-floor-sounds
+- **fvcalderan**, Crunchy Bite: https://opengameart.org/content/crunchy-bite
+- **artisticdude**, RPG Sound Pack: https://opengameart.org/content/rpg-sound-pack
 - **qubodup**, Swish, bamboo stick: https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes
+- **zeroisnotnull**, Crow caw: https://opengameart.org/content/crow-caw
 - **Luckius**, Various paper sound effects: https://opengameart.org/content/various-paper-sound-effects
 - **Scott Harding's Taiko**, uploaded by Teohui: https://commons.wikimedia.org/wiki/File:02_Taiko2_(short).oga
 

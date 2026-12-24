@@ -7,7 +7,7 @@ const PARTS := [
 	{"place": "mountain_pass", "name": "The mountain pass"},
 	{"place": "city_hill", "name": "The last hill"},
 ]
-const LAST := "The Grand City"
+const LAST := "Morrowgard"
 
 const FIGHTS := {
 	1: {"id": "trek_pass", "foes": ["hound", "hound", "imp"], "x": [430.0, 500.0, 566.0], "block": 340.0,
@@ -29,9 +29,9 @@ const PEOPLE := {
 		"by": {"niamh": "No. You were not the first.", "bertram": "Either nobody sent a warning, or nobody listened to it."}},
 	"hands": {"name": "The stone hands", "part": 2, "at": Vector2(215, 206), "tall": 40.0,
 		"look": ["That tall one is the castle. And beside it, behind the wall, two stone hands are holding a broken wheel. Who could build something like that?"],
-		"by": {"anselm": "That is the Labyrinth. It was here before the city, and before the priests.", "niamh": "Nobody built it. My people do not even like to point at it.", "isolde": "People go down there on purpose. For money!"}},
+		"by": {"anselm": "That is the Abyss. It was here before the city, and before the priests.", "niamh": "Nobody built it. My people do not even like to point at it.", "isolde": "People go down there on purpose. For money!"}},
 	"milestone": {"name": "Milestone", "part": 2, "at": Vector2(434, 262), "tall": 60.0,
-		"look": ["There it is, the Grand City. I always thought the stories made it sound too big. They made it sound too small."],
+		"look": ["There it is, Morrowgard. I always thought the stories made it sound too big. They made it sound too small."],
 		"by": {"isolde": "Look at all that smoke. It's the good kind. It comes from kitchens.", "anselm": "That is the great cathedral. I have dreamed of those spires.", "jun": "How do they feed that many people?", "bertram": "Now those are real walls. All we had was a fence."}},
 	"lantern": {"name": "Wayside lantern", "part": 2, "at": Vector2(40, 280), "tall": 96.0,
 		"look": ["This lantern is for travellers who have died on the road. Somebody still lights it.", "Then tonight it burns for Osric."],

@@ -36,13 +36,13 @@ const RACES := {
 		"trait": "Forms bonds faster", "drawback": "No standout edge",
 		"classes": ["oathsworn", "arbalister", "alchemist", "dawnpriest"]},
 	"sylvan": {"name": "Sylvan", "bonus": {"int": 2, "wil": 1, "vit": -2}, "mods": {"mind_loss": 0.75},
-		"trait": "Loses Mind more slowly", "drawback": "Low health",
+		"trait": "Takes less stress", "drawback": "Low health",
 		"classes": ["archer", "arcanist", "druid"]},
 	"mountain_dweller": {"name": "Mountain Dweller", "bonus": {"vit": 2, "wil": 1, "agi": -1, "int": -1},
 		"mods": {"dark_sight": true}, "trait": "Sees better in low light", "drawback": "Slow; no Mana",
 		"classes": ["shieldbearer", "forgepriest", "runesmith"]},
 	"tideborn": {"name": "Tideborn", "bonus": {"str": 2, "vit": 1, "wil": -2}, "mods": {"poison_resist": 0.5, "dark_slow": 2},
-		"trait": "Resists poison and infection; tough hide", "drawback": "Slowed by cold and dark; low Mind",
+		"trait": "Resists poison and infection; tough hide", "drawback": "Slowed by cold and dark; loses calm quickly",
 		"classes": ["tidespear", "tidecaller", "stalker"]},
 	"beastfolk": {"name": "Beastfolk", "bonus": {"agi": 2, "str": 1, "int": -2}, "mods": {"stamina_regen": 1.25, "eat": 1.5},
 		"trait": "Recovers Stamina faster", "drawback": "Hungry and thirsty faster",
@@ -78,12 +78,12 @@ const CLASSES := {
 		"magic": "", "row": "back", "either_row": false, "hp": 5, "dmg": 6, "armour": "light", "reach": true, "height": {"m": 61, "f": 57},
 		"text": "Fights with chemistry, not magic: acid, fire and smoke, plus a weak healing draught. Also blasts open walls and doors.",
 		"power": "Stamina; Aura as a Legend. Flasks are limited each run", "weapon": "Thrown flasks, carried in a backpack",
-		"good": "Groups of enemies; easing injuries in the field", "weak": "Weak once the flasks run out"},
+		"good": "Groups of enemies; easing wounds in the field", "weak": "Weak once the flasks run out"},
 	"dawnpriest": {"role": "Healer", "name": "Dawnpriest", "race": "lowlander", "lineage": "", "main": ["wil", "int"],
 		"magic": "faith", "row": "back", "either_row": false, "hp": 9, "dmg": 4, "armour": "light", "reach": true, "height": {"m": 59, "f": 56},
 		"text": "A priest of the Dawn of Purity. Her light heals, wards and burns corruption. The strongest healer of all.",
 		"power": "Faith (the Dawn of Purity)", "weapon": "Staff topped with the rising sun",
-		"good": "Healing, wards, steadying Mind; the monsters of the deep", "weak": "Fragile; needs protecting"},
+		"good": "Healing, wards, easing stress; the monsters of the deep", "weak": "Fragile; needs protecting"},
 	# --- Sylvans
 	"archer": {"role": "Damage", "name": "Archer", "race": "sylvan", "lineage": "", "main": ["agi", "str"],
 		"magic": "", "row": "back", "either_row": false, "hp": 4, "dmg": 9, "armour": "medium", "two_hand": true, "reach": true, "height": {"m": 59, "f": 58},
@@ -126,7 +126,7 @@ const CLASSES := {
 		"magic": "mana", "row": "back", "either_row": false, "hp": 4, "dmg": 5, "armour": "light", "two_hand": true, "reach": true, "height": {"m": 62, "f": 62},
 		"text": "Calls storm, rain and drowning water by the dances of the Dusk Tide. Strongest at night and near water.",
 		"power": "Mana (Tidedance)", "weapon": "Paddle staff, with two storm scrolls at the belt",
-		"good": "Hitting whole rows; washing out fires", "weak": "Low Mind; fragile"},
+		"good": "Hitting whole rows; washing out fires", "weak": "Loses calm quickly; fragile"},
 	"stalker": {"role": "Damage / Control", "name": "Stalker", "race": "tideborn", "lineage": "Gecko", "main": ["agi", "lck"],
 		"magic": "", "row": "front", "either_row": true, "hp": 11, "dmg": 10, "armour": "light", "height": {"m": 51, "f": 51},
 		"text": "A hooded gecko who climbs where nobody looks. Dips a blade in frog poison and lets time do the killing.",
@@ -137,7 +137,7 @@ const CLASSES := {
 		"magic": "", "row": "front", "either_row": false, "hp": 16, "dmg": 3, "armour": "medium", "height": {"m": 72, "f": 71},
 		"text": "The biggest recruit there is, and needs no weapon. Iron-body training lets an ox take a blow and answer it.",
 		"power": "Stamina; Qi as a Legend", "weapon": "Bare fists",
-		"good": "Counters; cannot be knocked back; resists Mind damage", "weak": "A large target for archers; always hungry"},
+		"good": "Counters; cannot be knocked back; resists stress", "weak": "A large target for archers; always hungry"},
 	"ninja": {"role": "Damage / Control", "name": "Ninja", "race": "beastfolk", "lineage": "Rabbit", "main": ["agi", "lck"],
 		"magic": "", "row": "front", "either_row": true, "hp": 11, "dmg": 9, "armour": "light", "height": {"m": 60, "f": 60},
 		"text": "A masked rabbit with two knives. Slips past the front row, strikes once, very hard, and is gone.",
@@ -199,8 +199,8 @@ const TIER_NAMES := {"nameless": "Nameless", "blooded": "Blooded", "renowned": "
 # --- Needs (5.1): tracked for the whole party. Each need counts points; crossing a threshold
 #     moves it a stage (0 normal, 1, 2). Health only drains at stage 2; needs never kill.
 const NEEDS := {
-	"hunger":    {"stages": ["Fed", "Hungry", "Starving"], "at": [2, 4]},
-	"thirst":    {"stages": ["Watered", "Thirsty", "Dehydrated"], "at": [2, 4]},
+	"hunger":    {"stages": ["Nourished", "Hungry", "Starving"], "at": [2, 4]},
+	"thirst":    {"stages": ["Quenched", "Thirsty", "Dehydrated"], "at": [2, 4]},
 	"tiredness": {"stages": ["Rested", "Tired", "Exhausted"], "at": [4, 7]},
 }
 const NEED_ORDER := ["hunger", "thirst", "tiredness"]
@@ -240,7 +240,7 @@ const HEAVY_HIT := 0.2
 
 # --- Mind (5.3). Losses on events, before race modifiers (tune).
 const MIND_LOSS := {"ally_down": 8, "ally_dies": 15, "hub_breached": 10, "terror": 6, "darkness": 3, "drum": 2, "road": 2}      # drum: every beat, for everyone; road: each road in demon land
-const STRESS_STAGES := ["Calm", "Uneasy", "Breaking"]     # by how much Mind is gone: under half, under 70%, more
+const STRESS_STAGES := ["Steady", "Shaken", "Breaking"]     # by how much Mind is gone: under half, under 70%, more
 const STRESS_AT := [0.5, 0.7]
 const NERVE_CHANCE := 0.3           # at Breaking, each turn: panic, rage or (rarely) resolve
 const MIND_GAIN := {"victory": 8, "war_victory": 0, "camp": 15, "hub_rest": 100}
@@ -558,9 +558,9 @@ const VILLAGE_REACH := 58.0          # px from someone at which you can talk
 # People who were painted taller than their race (GDD A.5) are drawn this much smaller. Heights a
 # race should have, in picture pixels: Lowlander 60 standing, Sylvan 62, Mountain Dweller 50,
 # frog 47, gecko 52, turtle 62, rabbit and deer 60, goat 65, ox 72. By file name.
-const HOVERS := {"lamp_moth": 26.0}   # px above the ground, for those that fly
+const HOVERS := {"lamp_moth": 26.0, "lamp_moth_b": 22.0, "lamp_moth_c": 30.0, "lamp_moth_d": 26.0}   # px above the ground, for those that fly
 const DRAWN_AT := {
-	"war_cleaver": 0.94, "war_orc_b": 0.95,
+	"war_cleaver": 0.94, "war_orc_b": 0.95, "war_ironclad": 0.95, "raid_captain_b": 0.92,
 	"gnaw_rat": 0.85, "gnaw_rat_b": 0.85, "gnaw_rat_c": 0.85, "gnaw_rat_d": 0.85,
 	"frog_a": 0.76, "frog_b": 0.78, "gecko": 0.85, "adv_scout_a": 0.82, "adv_scout_b": 0.82, "brunna": 0.81,
 	"dwarf_a": 0.86, "dwarf_b": 0.86, "adv_tunneller_a": 0.96, "adv_tunneller_b": 0.96, "rabbit_a": 0.92, "rabbit_b": 0.91,
@@ -823,7 +823,7 @@ const BATTLE_SCENES := {
 		"mist": Color8(122, 112, 104), "haze": 0.24, "dust": Color8(230, 206, 170), "front": "",
 	},	"city_labyrinth": {
 		"feet": Vector2(22, 9),
-		"name": "The Labyrinth gate",
+		"name": "The Abyss gate",
 		"tint": Color8(160, 146, 130), "tint_amount": 0.32, "brightness": 0.92, "ink": Color8(28, 24, 25),
 		"rim_color": Color8(244, 210, 164), "rim_amount": 0.46, "light_side": -1,
 		"shade_color": Color8(24, 20, 25), "shade_amount": 0.34,
@@ -934,7 +934,7 @@ const BATTLE_SCENES := {
 		"mist": Color8(150, 154, 150), "haze": 0.26, "dust": Color8(200, 200, 190), "front": "",
 	},
 	"laby_stair": {
-		"name": "The Labyrinth: foot of the stair",
+		"name": "The Abyss: foot of the stair",
 		"tint": Color8(140, 140, 136), "tint_amount": 0.32, "brightness": 0.84, "ink": Color8(20, 18, 18),
 		"rim_color": Color8(190, 206, 208), "rim_amount": 0.45, "light_side": 1, "feet": Vector2(4, 4),
 		"shade_color": Color8(14, 13, 16), "shade_amount": 0.36,
@@ -942,7 +942,7 @@ const BATTLE_SCENES := {
 		"mist": Color8(92, 92, 92), "haze": 0.16, "dust": Color8(200, 210, 212), "front": "",
 	},
 	"laby_hall": {
-		"name": "The Labyrinth: hall of bowed gods",
+		"name": "The Abyss: hall of bowed gods",
 		"tint": Color8(150, 132, 112), "tint_amount": 0.3, "brightness": 0.86, "ink": Color8(20, 18, 18),
 		"rim_color": Color8(255, 186, 112), "rim_amount": 0.5, "light_side": 1, "feet": Vector2(4, 4),
 		"shade_color": Color8(14, 13, 16), "shade_amount": 0.36,
@@ -950,7 +950,7 @@ const BATTLE_SCENES := {
 		"mist": Color8(74, 64, 58), "haze": 0.16, "dust": Color8(200, 180, 150), "front": "",
 	},
 	"laby_hall_b": {
-		"name": "The Labyrinth: hall of bowed gods",
+		"name": "The Abyss: hall of bowed gods",
 		"tint": Color8(150, 132, 112), "tint_amount": 0.3, "brightness": 0.86, "ink": Color8(20, 18, 18),
 		"rim_color": Color8(255, 186, 112), "rim_amount": 0.5, "light_side": -1, "feet": Vector2(4, 4),
 		"shade_color": Color8(14, 13, 16), "shade_amount": 0.36,
@@ -958,7 +958,7 @@ const BATTLE_SCENES := {
 		"mist": Color8(74, 64, 58), "haze": 0.16, "dust": Color8(200, 180, 150), "front": "",
 	},
 	"laby_arch": {
-		"name": "The Labyrinth: crossing",
+		"name": "The Abyss: crossing",
 		"tint": Color8(150, 132, 112), "tint_amount": 0.3, "brightness": 0.86, "ink": Color8(20, 18, 18),
 		"rim_color": Color8(255, 186, 112), "rim_amount": 0.5, "light_side": 1, "feet": Vector2(4, 4),
 		"shade_color": Color8(14, 13, 16), "shade_amount": 0.36,
@@ -966,7 +966,7 @@ const BATTLE_SCENES := {
 		"mist": Color8(74, 64, 58), "haze": 0.16, "dust": Color8(200, 180, 150), "front": "",
 	},
 	"laby_arch_b": {
-		"name": "The Labyrinth: crossing",
+		"name": "The Abyss: crossing",
 		"tint": Color8(150, 132, 112), "tint_amount": 0.3, "brightness": 0.86, "ink": Color8(20, 18, 18),
 		"rim_color": Color8(255, 186, 112), "rim_amount": 0.5, "light_side": -1, "feet": Vector2(4, 4),
 		"shade_color": Color8(14, 13, 16), "shade_amount": 0.36,
@@ -974,7 +974,7 @@ const BATTLE_SCENES := {
 		"mist": Color8(74, 64, 58), "haze": 0.16, "dust": Color8(200, 180, 150), "front": "",
 	},
 	"laby_broken": {
-		"name": "The Labyrinth: broken hall",
+		"name": "The Abyss: broken hall",
 		"tint": Color8(140, 140, 136), "tint_amount": 0.32, "brightness": 0.84, "ink": Color8(20, 18, 18),
 		"rim_color": Color8(190, 206, 208), "rim_amount": 0.45, "light_side": -1, "feet": Vector2(4, 4),
 		"shade_color": Color8(14, 13, 16), "shade_amount": 0.36,
@@ -982,7 +982,7 @@ const BATTLE_SCENES := {
 		"mist": Color8(74, 70, 66), "haze": 0.18, "dust": Color8(200, 180, 150), "front": "",
 	},
 	"laby_broken_b": {
-		"name": "The Labyrinth: broken hall",
+		"name": "The Abyss: broken hall",
 		"tint": Color8(140, 140, 136), "tint_amount": 0.32, "brightness": 0.84, "ink": Color8(20, 18, 18),
 		"rim_color": Color8(190, 206, 208), "rim_amount": 0.45, "light_side": 1, "feet": Vector2(4, 4),
 		"shade_color": Color8(14, 13, 16), "shade_amount": 0.36,
@@ -990,7 +990,7 @@ const BATTLE_SCENES := {
 		"mist": Color8(74, 70, 66), "haze": 0.18, "dust": Color8(200, 180, 150), "front": "",
 	},
 	"laby_camp": {
-		"name": "The Labyrinth: a cold camp",
+		"name": "The Abyss: a cold camp",
 		"tint": Color8(140, 140, 136), "tint_amount": 0.32, "brightness": 0.84, "ink": Color8(20, 18, 18),
 		"rim_color": Color8(190, 206, 208), "rim_amount": 0.45, "light_side": 1, "feet": Vector2(4, 4),
 		"shade_color": Color8(14, 13, 16), "shade_amount": 0.36,
@@ -998,7 +998,7 @@ const BATTLE_SCENES := {
 		"mist": Color8(66, 60, 58), "haze": 0.16, "dust": Color8(200, 180, 150), "front": "",
 	},
 	"laby_vault": {
-		"name": "The Labyrinth: candlelit niche",
+		"name": "The Abyss: candlelit niche",
 		"tint": Color8(150, 132, 112), "tint_amount": 0.3, "brightness": 0.86, "ink": Color8(20, 18, 18),
 		"rim_color": Color8(255, 186, 112), "rim_amount": 0.5, "light_side": 1, "feet": Vector2(4, 4),
 		"shade_color": Color8(14, 13, 16), "shade_amount": 0.36,
@@ -1006,7 +1006,7 @@ const BATTLE_SCENES := {
 		"mist": Color8(80, 66, 54), "haze": 0.14, "dust": Color8(200, 180, 150), "front": "",
 	},
 	"laby_nest": {
-		"name": "The Labyrinth: the heap",
+		"name": "The Abyss: the heap",
 		"tint": Color8(140, 140, 136), "tint_amount": 0.32, "brightness": 0.84, "ink": Color8(20, 18, 18),
 		"rim_color": Color8(190, 206, 208), "rim_amount": 0.45, "light_side": 1, "feet": Vector2(4, 4),
 		"shade_color": Color8(14, 13, 16), "shade_amount": 0.36,
@@ -1014,7 +1014,7 @@ const BATTLE_SCENES := {
 		"mist": Color8(76, 74, 66), "haze": 0.18, "dust": Color8(200, 180, 150), "front": "",
 	},
 	"laby_down": {
-		"name": "The Labyrinth: the glowing gate",
+		"name": "The Abyss: the glowing gate",
 		"tint": Color8(132, 122, 150), "tint_amount": 0.34, "brightness": 0.84, "ink": Color8(20, 18, 18),
 		"rim_color": Color8(168, 128, 226), "rim_amount": 0.55, "light_side": 1, "feet": Vector2(4, 4),
 		"shade_color": Color8(14, 13, 16), "shade_amount": 0.36,
@@ -1022,7 +1022,7 @@ const BATTLE_SCENES := {
 		"mist": Color8(74, 64, 90), "haze": 0.2, "dust": Color8(180, 156, 214), "front": "",
 	},
 	"laby_gate": {
-		"name": "The Labyrinth: the barred gate",
+		"name": "The Abyss: the barred gate",
 		"tint": Color8(134, 126, 120), "tint_amount": 0.34, "brightness": 0.84, "ink": Color8(20, 18, 18),
 		"rim_color": Color8(220, 196, 164), "rim_amount": 0.55, "light_side": 1, "feet": Vector2(4, 4),
 		"shade_color": Color8(14, 13, 16), "shade_amount": 0.36,
@@ -1030,7 +1030,7 @@ const BATTLE_SCENES := {
 		"mist": Color8(64, 60, 62), "haze": 0.2, "dust": Color8(196, 180, 158), "front": "",
 	},
 	"laby_cells": {
-		"name": "The Labyrinth: the empty cells",
+		"name": "The Abyss: the empty cells",
 		"tint": Color8(150, 132, 112), "tint_amount": 0.3, "brightness": 0.82, "ink": Color8(20, 18, 18),
 		"rim_color": Color8(255, 186, 112), "rim_amount": 0.5, "light_side": 1, "feet": Vector2(4, 4),
 		"shade_color": Color8(14, 13, 16), "shade_amount": 0.36,
@@ -1038,7 +1038,7 @@ const BATTLE_SCENES := {
 		"mist": Color8(74, 64, 58), "haze": 0.16, "dust": Color8(200, 180, 150), "front": "",
 	},
 	"laby_cells_b": {
-		"name": "The Labyrinth: the empty cells",
+		"name": "The Abyss: the empty cells",
 		"tint": Color8(150, 132, 112), "tint_amount": 0.3, "brightness": 0.82, "ink": Color8(20, 18, 18),
 		"rim_color": Color8(255, 186, 112), "rim_amount": 0.5, "light_side": -1, "feet": Vector2(4, 4),
 		"shade_color": Color8(14, 13, 16), "shade_amount": 0.36,
@@ -1046,7 +1046,7 @@ const BATTLE_SCENES := {
 		"mist": Color8(74, 64, 58), "haze": 0.16, "dust": Color8(200, 180, 150), "front": "",
 	},
 	"laby_prison": {
-		"name": "The Labyrinth: the last cell",
+		"name": "The Abyss: the last cell",
 		"tint": Color8(146, 132, 116), "tint_amount": 0.34, "brightness": 0.84, "ink": Color8(20, 18, 18),
 		"rim_color": Color8(255, 186, 112), "rim_amount": 0.55, "light_side": 1, "feet": Vector2(4, 4),
 		"shade_color": Color8(14, 13, 16), "shade_amount": 0.36,
@@ -1054,7 +1054,7 @@ const BATTLE_SCENES := {
 		"mist": Color8(72, 66, 64), "haze": 0.2, "dust": Color8(196, 180, 158), "front": "",
 	},
 	"laby_arch_2": {
-		"name": "The Labyrinth: crossing",
+		"name": "The Abyss: crossing",
 		"tint": Color8(134, 126, 120), "tint_amount": 0.3, "brightness": 0.8, "ink": Color8(20, 18, 18),
 		"rim_color": Color8(255, 186, 112), "rim_amount": 0.5, "light_side": 1, "feet": Vector2(4, 4),
 		"shade_color": Color8(14, 13, 16), "shade_amount": 0.36,
@@ -1062,7 +1062,7 @@ const BATTLE_SCENES := {
 		"mist": Color8(64, 60, 62), "haze": 0.16, "dust": Color8(200, 180, 150), "front": "",
 	},
 	"laby_arch_b_2": {
-		"name": "The Labyrinth: crossing",
+		"name": "The Abyss: crossing",
 		"tint": Color8(134, 126, 120), "tint_amount": 0.3, "brightness": 0.8, "ink": Color8(20, 18, 18),
 		"rim_color": Color8(255, 186, 112), "rim_amount": 0.5, "light_side": -1, "feet": Vector2(4, 4),
 		"shade_color": Color8(14, 13, 16), "shade_amount": 0.36,
@@ -1070,7 +1070,7 @@ const BATTLE_SCENES := {
 		"mist": Color8(64, 60, 62), "haze": 0.16, "dust": Color8(200, 180, 150), "front": "",
 	},
 	"laby_broken_2": {
-		"name": "The Labyrinth: broken hall",
+		"name": "The Abyss: broken hall",
 		"tint": Color8(134, 126, 120), "tint_amount": 0.32, "brightness": 0.8, "ink": Color8(20, 18, 18),
 		"rim_color": Color8(190, 206, 208), "rim_amount": 0.45, "light_side": -1, "feet": Vector2(4, 4),
 		"shade_color": Color8(14, 13, 16), "shade_amount": 0.36,
@@ -1078,7 +1078,7 @@ const BATTLE_SCENES := {
 		"mist": Color8(64, 60, 62), "haze": 0.18, "dust": Color8(200, 180, 150), "front": "",
 	},
 	"laby_vault_2": {
-		"name": "The Labyrinth: candlelit niche",
+		"name": "The Abyss: candlelit niche",
 		"tint": Color8(134, 126, 120), "tint_amount": 0.3, "brightness": 0.8, "ink": Color8(20, 18, 18),
 		"rim_color": Color8(255, 186, 112), "rim_amount": 0.5, "light_side": 1, "feet": Vector2(4, 4),
 		"shade_color": Color8(14, 13, 16), "shade_amount": 0.36,
@@ -1086,7 +1086,7 @@ const BATTLE_SCENES := {
 		"mist": Color8(64, 60, 62), "haze": 0.14, "dust": Color8(200, 180, 150), "front": "",
 	},
 	"laby_camp_2": {
-		"name": "The Labyrinth: a cold camp",
+		"name": "The Abyss: a cold camp",
 		"tint": Color8(134, 126, 120), "tint_amount": 0.32, "brightness": 0.8, "ink": Color8(20, 18, 18),
 		"rim_color": Color8(190, 206, 208), "rim_amount": 0.45, "light_side": 1, "feet": Vector2(4, 4),
 		"shade_color": Color8(14, 13, 16), "shade_amount": 0.36,
@@ -1094,7 +1094,7 @@ const BATTLE_SCENES := {
 		"mist": Color8(64, 60, 62), "haze": 0.16, "dust": Color8(200, 180, 150), "front": "",
 	},
 	"laby_hall_b_2": {
-		"name": "The Labyrinth: hall of bowed gods",
+		"name": "The Abyss: hall of bowed gods",
 		"tint": Color8(134, 126, 120), "tint_amount": 0.3, "brightness": 0.8, "ink": Color8(20, 18, 18),
 		"rim_color": Color8(255, 186, 112), "rim_amount": 0.5, "light_side": -1, "feet": Vector2(4, 4),
 		"shade_color": Color8(14, 13, 16), "shade_amount": 0.36,

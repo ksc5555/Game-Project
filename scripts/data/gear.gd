@@ -82,9 +82,9 @@ const WEIGHT_EAST := [15.0, 42.0, 39.0, 4.0]    # ... and from level 5 on
 const BOSS_PRIZE := "horn"          # only the Raid Captain has it
 const DEEP := ["tooth", "shackle", "tally", "warden"]      # only from the Labyrinth
 const WEIGHT_CHEST := [40.0, 38.0, 17.0, 5.0]
-const IRON := {"goblin": 0.3, "orc": 1.0, "cleaver": 1.0, "drummer": 1.0, "ogre": 2.0, "captain": 3.0}      # demon iron on them; a part is a chance
+const IRON := {"goblin": 0.3, "orc": 1.0, "cleaver": 1.0, "drummer": 1.0, "ogre": 2.0, "ironogre": 3.0, "ironclad": 2.0, "captain": 3.0, "twinblade": 2.0}      # demon iron on them; a part is a chance
 const WORDS := {"str": "Strength", "vit": "Vitality", "agi": "Agility", "int": "Intellect", "wil": "Will", "lck": "Luck", "hp": "Health", "stamina": "Stamina", "magic": "Mana, Faith or Qi",
-	"mind": "Mind", "atk": "Attack", "acc": "Accuracy", "eva": "Dodge", "spd": "Speed", "crit": "Critical"}
+	"mind": "Calm", "atk": "Attack", "acc": "Accuracy", "eva": "Dodge", "spd": "Speed", "crit": "Critical"}
 
 
 ####################################### On Somebody ##########################################
@@ -151,7 +151,7 @@ static func sheet(c, slot := "", id = "") -> Dictionary:
 	var d := {"Health": c.max_hp(), "Stamina": c.max_stamina()}
 	if c.magic_pool() != "":
 		d[c.magic_name()] = c.max_magic()
-	d.merge({"Mind": c.max_mind(), "Attack": c.power(), "Defence": c.defence(), "Accuracy": c.accuracy(), "Dodge": c.evasion(), "Speed": c.speed(), "Critical": c.crit()})
+	d.merge({"Calm": c.max_mind(), "Attack": c.power(), "Defence": c.defence(), "Accuracy": c.accuracy(), "Dodge": c.evasion(), "Speed": c.speed(), "Critical": c.crit()})
 	if slot != "":
 		c.gear[slot] = was
 	return d

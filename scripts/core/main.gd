@@ -123,7 +123,7 @@ func _along(n: Node, side: int) -> void:
 func _title() -> void:
 	Sound.place("title")
 	if CompanyS.has_save() and CompanyS.load_saved() != null:
-		menu.open("The Demon War", "Your company is waiting in the Grand City.",
+		menu.open("Unclaimed", "Your company is waiting in Morrowgard.",
 			[{"text": "Continue"}, {"text": "New company (the saved one is lost)"}], -1, func(r):
 				if r[0] == 0:
 					company = CompanyS.load_saved()

@@ -102,7 +102,7 @@ func _init() -> void:
 					if L.storey(c) != lv:
 						continue
 					var b: bool = L.boss(CompanyS.found({"name": "T", "cls": "monk", "sex": "m"}), c) != ""
-					for k in (games_each if b else 4):
+					for k in ((games_each * 3 if lv == 2 else games_each) if b else 4):     # the last boss: enough fights that luck does not decide
 						var won: bool = _fight(L.FOES[c], size, level, more * L.strength(c), (c * 5 + k) % Cfg.CLASSES.size())
 						var t: Array = chief if b else common
 						t[0] += int(won)

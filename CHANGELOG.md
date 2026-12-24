@@ -1,20 +1,48 @@
 # Changelog
 
-## 23 December 2026: sound, music and one tone for everyone
+## 24 December 2026: sound, music, armour and one tone for everyone
 
 ### Sound
 - **Music** for home, the road, dark places and battle, kept in the background.
 - **A sound for every skill, attack and monster skill.** Mountain Dwellers, Tideborn and Beastfolk are built
   from real recordings: anvil and stone, river and frogs, temple bell, drum, bison, bamboo and paper.
-- **Talking** is soft notes, different for each people; gods, demons and the black knight murmur.
+- **Talking** is soft notes: strings for humans, wind for elves, stone for dwarves, water for lizardfolk, wood for beastfolk; gods, demons and the black knight murmur.
 - **Monster voices:** a real wolf's howl, chains for thralls, a bison for orcs, drawn-in air for the faceless.
-- Backgrounds for every kind of place. The Labyrinth is dry stone.
+- Blows look like what they are: spears and daggers draw back and dart in, hammers, maces and fists come down and throw
+  dirt, and every spell splits apart where it hits: fire, light, water, leaves, acid or violet.
+- Bleeding and burning: critical hits with anything sharp leave a cut that bleeds for two turns, and fire can set people
+  alight for one. Poison lasts two turns, and Tideborn shrug off half of it. Armour and slime do not bleed, but fire goes through armour. Demons do it to you as well: medicine stops
+  both, Forge-fire closes cuts, and water or defending puts the fire out. You can see it on them: small
+  flames over the body, or specks of blood. Weapons do not burn.
+- Weapons and bodies: swords bite into bare flesh and slide off armour, hammers crush armour, points and fire go through thick hide, sling stones hurt flesh,
+  magic, hammers and stones burst slime. The target cards say what an enemy is made of and whether your blow is strong or weak.
+- The ironclad orc, the first demon in armour, from the frontier fort on. The Raid Captain wears iron too, and the black
+  knight's plate is the hardest in the game.
+- The game is called Unclaimed. The capital is Morrowgard, and the Labyrinth is now always called the Abyss.
+- The floor moves with the wall behind it instead of sliding past it, and mist lies on the floor in every place.
+- The War clan no longer has fiery eyes: eyes, arms and veins share one dark blood red, on every goblin, orc, ogre and captain. Whoever falls is "Downed".
+- One word for one thing: Calm (was Mind), Wounds (was Injuries), Black Knight.
+- New words for how the party feels (Nourished, Quenched, Steady, Shaken); every status starts with a capital.
+- A name plate shows who strikes and what the blow is called, for every enemy and every skill.
+- The Twin-blade orc: two cleavers and iron, in our village, on the late roads and in the Raid Captain's guard.
+- The Armoured ogre, at the raider depot and beside the Raid Captain in the last battle of the act. Slow and very hard to
+  cut: hammers and maces work best.
+- Eleven more looks for the creatures of the Abyss: dregs, Snuffers, Lamp-moths, Borrowed and Hollow faces.
+- A bag with medicine and a warning before the last cell of Abyss floor 2.
+- Far less blood: a few small drops from blades, points, claws and arrows, none from shields and fists, and from
+  hammers only on a critical hit.
+- Every weapon has its own sound: swords and knives cut, spears stab, claws tear, teeth bite, hammers, shields and
+  fists strike, arrows and bolts stick. It is heard when the blow lands, and a miss is only air.
+- Never too much at once: one sound as an action begins and one as it lands; no background during a fight.
+- Backgrounds for every kind of place. The Abyss is dry stone.
+- Own themes for bosses, the black knight, Morrowgard, the tavern, the cathedral, the Abyss and for loss.
+- Outdoors there is only quiet atmosphere until a fight starts; it darkens towards the front line.
 - An options screen with separate volumes for music, sounds and voices.
 - All sources and licences are in `CREDITS.md`.
 
 ### Look
 - Demons are a darker ash grey, so they sit in the scene; their eyes, horns and veins stay red.
-- Labyrinth creatures, the villagers, Niamh and the Dawnlit Staff are toned down like the heroes.
+- Abyss creatures, the villagers, Niamh and the Dawnlit Staff are toned down like the heroes.
 
 ### Tests
 - `test_sound.gd` checks that every sound exists, and who and what makes it.

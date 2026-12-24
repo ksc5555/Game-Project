@@ -15,19 +15,19 @@ const LIST := {
 	"imps": {"name": "Kill 3 imps", "kill": {"imp": 3}, "gold": 18, "xp": 15},
 	"hounds": {"name": "Kill 3 hounds", "kill": {"hound": 3}, "gold": 24, "xp": 18},
 	"goblins": {"name": "Kill 3 goblins", "kill": {"goblin": 3}, "gold": 30, "xp": 22},
-	"slimes": {"name": "Labyrinth: kill 4 dregs", "kill": {"dreg": 4}, "gold": 24, "xp": 20, "needs": "queen"},
-	"rats": {"name": "Labyrinth: kill 4 rats", "kill": {"rat": 4}, "gold": 20, "xp": 18, "needs": "queen"},
-	"snuffers": {"name": "Labyrinth: kill 2 Snuffers", "kill": {"snuffer": 2}, "gold": 26, "xp": 25, "needs": "queen"},
+	"slimes": {"name": "Abyss: kill 4 dregs", "kill": {"dreg": 4}, "gold": 24, "xp": 20, "needs": "queen"},
+	"rats": {"name": "Abyss: kill 4 rats", "kill": {"rat": 4}, "gold": 20, "xp": 18, "needs": "queen"},
+	"snuffers": {"name": "Abyss: kill 2 Snuffers", "kill": {"snuffer": 2}, "gold": 26, "xp": 25, "needs": "queen"},
 	"raiders": {"name": "Kill 2 goblins and an orc", "kill": {"goblin": 2, "orc": 1}, "gold": 36, "xp": 35, "after": "camp"},
 	"orcs": {"name": "Kill 3 orcs", "kill": {"orc": 3}, "gold": 40, "xp": 50, "after": "bridge"},
 	"cleavers": {"name": "Kill 2 orc cleavers", "kill": {"cleaver": 2}, "gold": 34, "xp": 50, "after": "bridge"},
 	"ogre": {"name": "Kill an ogre", "kill": {"ogre": 1}, "gold": 28, "xp": 55, "after": "mine"},
 	"drummer": {"name": "Kill a war drummer", "kill": {"drummer": 1}, "gold": 20, "xp": 45, "after": "field"},
 	"warband": {"name": "Kill an ogre and 2 orcs", "kill": {"ogre": 1, "orc": 2}, "gold": 55, "xp": 85, "after": "fort"},
-	"mother": {"name": "Labyrinth: kill the Gnaw-mother", "kill": {"mother": 1}, "gold": 40, "xp": 80, "needs": "queen", "once": true, "gone": "lab_mother"},
-	"weepers": {"name": "Labyrinth: kill 2 Weepers", "kill": {"weeper": 2}, "gold": 34, "xp": 75, "needs": "lab_gate"},
-	"hollows": {"name": "Labyrinth: kill 2 hollow faces", "kill": {"hollow": 2}, "gold": 40, "xp": 85, "needs": "lab_gate"},
-	"unremembered": {"name": "Labyrinth: kill the Unremembered", "kill": {"unremembered": 1}, "gold": 80, "xp": 150, "needs": "lab_gate", "once": true, "gone": "lab_two"},
+	"mother": {"name": "Abyss: kill the Gnaw-mother", "kill": {"mother": 1}, "gold": 40, "xp": 80, "needs": "queen", "once": true, "gone": "lab_mother"},
+	"weepers": {"name": "Abyss: kill 2 Weepers", "kill": {"weeper": 2}, "gold": 34, "xp": 75, "needs": "lab_gate"},
+	"hollows": {"name": "Abyss: kill 2 hollow faces", "kill": {"hollow": 2}, "gold": 40, "xp": 85, "needs": "lab_gate"},
+	"unremembered": {"name": "Abyss: kill the Unremembered", "kill": {"unremembered": 1}, "gold": 80, "xp": 150, "needs": "lab_gate", "once": true, "gone": "lab_two"},
 }
 
 
@@ -83,7 +83,8 @@ static func count(company, dead: Array) -> Array:
 		if done(b):
 			continue
 		var more := false
-		for f in dead:
+		for d in dead:
+			var f: String = {"ironclad": "orc", "twinblade": "orc", "ironogre": "ogre"}.get(d, d)      # an orc in iron is still an orc
 			if int(b.got.get(f, 0)) < int(LIST[b.id].kill.get(f, 0)):
 				b.got[f] = int(b.got.get(f, 0)) + 1
 				more = true

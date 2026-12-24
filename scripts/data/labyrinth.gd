@@ -59,7 +59,7 @@ const PLANS := [
 const NAMES := ["Floor 1: The Worn Stair", "Floor 1: The Rat Runs", "Floor 2: The Empty Cells"]
 const LEVEL := [3, 5, 8]            # how strong the monsters are (growth.gd toughness)
 const FIERCE := [1.1, 0.95, 1.11]   # and this much more than on the war map: down here nobody goes easy on us
-const LAST := 1.12                  # and the thing in the last cell on top of that
+const LAST := 1.14                  # and the thing in the last cell on top of that
 const RICH := [1.0, 1.6, 2.6]       # gold, compared with the first storey
 const ROOMS := {"s": ["laby_stair", "The foot of the stair"], "t": ["laby_arch_b", "The steps down"], "u": ["laby_arch_b", "The steps up"], "d": ["laby_gate", "The barred gate"], "x": ["laby_down", "The gate to floor 3"],
 	"h": ["laby_hall", "Hall of bowed gods"], "k": ["laby_hall_b", "Hall of bowed gods"], "b": ["laby_broken", "Broken hall"], "a": ["laby_arch", "Crossing"],
@@ -111,7 +111,7 @@ const CHESTS := {0: {"gold": [16, 32], "words": ["These are a king's coins, but 
 	87: {"gold": [8, 16], "words": ["The dust is thick here, and ours are the only footprints. So who lit the candles?"]},
 	98: {"gold": [8, 16], "words": ["These things were taken from prisoners. Each one has a number, and none of them has a name."]}}
 const MEET := {
-	"dreg": "It has a key inside it. And I think those are eyes.", "rat": "That is no ordinary rat. Rats don't stand up, and they don't glow.",
+	"dreg": "It has a key inside it. What do you think it used to open?", "rat": "That is no ordinary rat. Rats don't stand up, and they don't glow.",
 	"moth": "Hold the torch low. They want the light, not us.",
 	"snuffer": "Keep the torch away from that one!", "face": "Hello? ...No, wait. That isn't a person.", "unremembered": "Those are helmets in there. That thing used to be people.",
 	"mother": "That's not a heap. That's a nest. And she's awake!", "weeper": "It's crying. Don't listen to it. Cover your ears!", "hollow": "It's waving at us. I think it's trying to remember how.",

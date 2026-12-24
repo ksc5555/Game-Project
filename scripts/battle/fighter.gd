@@ -217,11 +217,6 @@ func rise() -> Tween:
 
 # red: how strongly they flash (softer when a skill lights them up already).
 func struck(red := 1.0) -> void:
-	if foe:                             # it cries out, now and then
-		if randf() < 0.2:
-			Sound.voice(file, position.x, -7.0)
-	elif randf() < 0.12:                # seldom: a fight is not a choir of grunts
-		Sound.cry("hurt", file, position.x, -5.0)
 	var away := 16.0 * (1.0 if foe else -1.0)
 	mat.set_shader_parameter("flash", red)
 	var tw := create_tween()

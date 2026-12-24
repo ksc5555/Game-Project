@@ -3,7 +3,8 @@ extends Node
 # It makes itself on first use and stays for the whole game.
 #   play()   one sound: never the same version twice in a row, a little higher or lower each time
 #   place()  the music, the background and the echo that belong to a scene
-#   act()    a skill begins: from here to done() its own sound replaces those of its picture
+#   act()    somebody acts: until done() there is one sound as it begins and one as it lands, no more
+#   fight()  the background is silent during a battle
 #   say()    one note of somebody who talks (gods, demons and the black knight murmur)
 #   mood()   the calm of the party: fear dulls the music and brings a heartbeat
 # Volumes are kept in user://settings.cfg. The sounds are built by Game Project/Sound/build_sounds.py.
@@ -15,7 +16,7 @@ const VOICES := 20                  # sounds at once
 const FADE := 1.6                   # seconds from one music or background to the next
 const MUSIC_DB := -9.0          # behind everything else
 const MUSIC_TOP := 6000.0       # its brightest tones are taken off
-const PLACE_DB := -7.0
+const PLACE_DB := -11.0
 
 # how a kind of place echoes: [room size, how much of it is heard]
 const ECHO := {"open": [0.2, 0.03], "street": [0.4, 0.08], "room": [0.3, 0.06], "stone": [0.85, 0.2], "void": [0.95, 0.3]}
@@ -23,19 +24,23 @@ const ECHO := {"open": [0.2, 0.03], "street": [0.4, 0.08], "room": [0.3, 0.06], 
 # scene (or the start of its name; the longest match wins) -> [music, background, echo]. "" = none
 const PLACES := {
 	"village": ["home", "wind", "open"], "village_dusk": ["deep", "night", "open"], "village_burning": ["battle", "burning", "open"],
-	"village_left_burning": ["battle", "burning", "open"], "village_ruins": ["deep", "wind", "open"],
-	"forest": ["road", "woods", "open"], "forest_deep": ["deep", "deep", "open"], "forest_dead": ["deep", "deep", "open"], "forest_portal": ["deep", "portal", "open"],
-	"night": ["home", "night", "open"], "mountain_pass": ["road", "wind", "open"], "city_hill": ["home", "wind", "open"],
+	"village_left_burning": ["battle", "burning", "open"], "village_ruins": ["sad", "crows", "open"],
+	"forest": ["open", "woods", "open"], "forest_edge": ["birds", "edge", "open"], "forest_deep": ["wood", "deep", "open"], "forest_dead": ["wood", "deep", "open"], "forest_portal": ["wood", "portal", "open"],
+	"night": ["", "night", "open"], "mountain_pass": ["", "snow", "open"], "city_hill": ["city", "wind", "open"],
 	"void": ["", "void", "void"],
-	"city": ["home", "city", "street"], "city_refugees": ["home", "city", "street"], "city_guildhall": ["home", "tavern", "room"], "tavern": ["home", "tavern", "room"],
-	"tavern_room": ["home", "hearth", "room"], "cathedral": ["", "church", "stone"], "war_council": ["home", "hearth", "stone"],
-	"laby": ["", "labyrinth", "stone"], "laby_cells": ["", "cells", "stone"], "laby_prison": ["", "cells", "stone"], "old_mine": ["", "labyrinth", "stone"],
-	"captains_camp": ["deep", "portal", "open"], "burned_fields": ["road", "wind", "open"], "map": ["road", "wind", "open"], "title": ["home", "wind", "open"],
-	"": ["road", "wind", "open"],
+	"city": ["city", "city", "street"], "city_refugees": ["city", "city", "street"], "city_guildhall": ["city", "tavern", "room"], "tavern": ["tavern", "tavern", "room"],
+	"tavern_room": ["tavern", "hearth", "room"], "cathedral": ["church", "church", "stone"], "war_council": ["city", "hearth", "stone"],
+	"laby": ["labyrinth", "labyrinth", "stone"], "laby_cells": ["labyrinth", "cells", "stone"], "laby_prison": ["labyrinth", "cells", "stone"], "old_mine": ["mine", "mine", "stone"],
+	"captains_camp": ["wood", "portal", "open"], "burned_fields": ["", "burnt", "open"], "long_field": ["front", "crows", "open"], "frontier_fort": ["front", "wind", "open"],
+	"queens_fields": ["birds", "farm", "open"], "roadside_chapel": ["birds", "chapel", "open"], "stone_bridge": ["", "river", "open"],
+	"raider_depot": ["front", "hearth", "open"], "border_camp": ["front", "hearth", "open"], "map": ["open", "wind", "open"], "title": ["home", "wind", "open"],
+	"": ["open", "wind", "open"],
 }
 
 # what a painted effect sounds like: its family, or family_colour (the longest match wins)
 const PIECES := {
+	"drops": "", "smash": "swing_heavy", "crack": "stone", "stab": "stab",
+	"split_gold": "gold_hit", "split_forge": "fire", "split_demon": "hit_demon", "split_water": "water", "split_leaf": "leaf_hit", "split_acid": "acid_hit", "split_violet": "hit_violet",
 	"slash": "swing", "slash_demon": "swing_heavy", "thrust": "thrust", "claws": "claws",
 	"burst_blood": "hit_flesh", "burst_demon": "hit_demon", "burst_violet": "hit_violet", "burst_gold": "gold_hit", "burst_forge": "fire", "burst_water": "water",
 	"burst_leaf": "leaf_hit", "burst_acid": "acid_hit", "burst_steel": "steel", "burst_dust": "dust",
@@ -53,43 +58,59 @@ const PIECES := {
 # start of a monster's picture -> [voice, pitch]. Bigger ones speak lower.
 const THROATS := {
 	"imp": ["imp", 1.0], "horned_hound": ["hound", 1.0], "thrall": ["thrall", 1.0], "war_goblin": ["goblin", 1.0], "war_orc": ["orc", 1.0], "orc": ["orc", 0.94],
-	"war_drummer": ["orc", 1.06], "war_cleaver": ["orc", 0.9], "monk": ["", 1.0], "war_ogre": ["ogre", 1.0], "raid_captain": ["ogre", 0.9], "nameless_knight": ["", 1.0], "dreg": ["slime", 1.0],
+	"war_drummer": ["orc", 1.06], "war_cleaver": ["orc", 0.9], "war_ironclad": ["orc", 0.95], "monk": ["", 1.0], "war_ogre": ["ogre", 1.0], "war_ogre_iron": ["ogre", 1.0], "raid_captain": ["ogre", 0.9], "nameless_knight": ["", 1.0], "dreg": ["slime", 1.0],
 	"gnaw_rat": ["rat", 1.0], "gnaw_mother": ["mother", 1.0], "lamp_moth": ["moth", 1.0], "snuffer": ["ghost", 0.9], "borrowed_face": ["ghost", 1.1],
 	"hollow_face": ["ghost", 1.0], "weeper": ["ghost", 1.2], "unremembered": ["ghost", 0.75],
 }
 
 # what a skill sounds like as it begins, besides what its picture brings
-const MOVES := {"Cackle": "laugh", "Howl": "howl", "War cry": "roar", "Ground slam": "rocks", "Bad dream": "murmur", "Raise the banner": "roar",
-	"Call the brood": "roar", "Forget": "murmur", "Dread": "dread", "Sweeping cut": "swing_heavy", "Execute": "dread"}
+const MOVES := {"Cackle": "laugh", "Howl": "howl", "War cry": "roar", "Bad dream": "murmur", "Raise the banner": "roar",
+	"Call the brood": "roar", "Forget": "murmur", "Dread": "dread"}
 
 # skill, item or "attack:<class>" -> [sound as it begins, sound as it lands]
 const ACTS := {
-	"Sworn Shield": ["shield_up", ""], "Shield bash": ["shield_bash", ""], "Rally": ["rally", ""],
-	"Piercing bolt": ["pierce", "crossbow"], "Sure aim": ["aim", "crossbow"], "Pinning shot": ["crossbow", "knock"],
+	"Sworn Shield": ["shield_up", ""], "Shield bash": ["", "shield_bash"], "Rally": ["rally", ""],
+	"Piercing bolt": ["pierce", "bolt_through"], "Sure aim": ["aim", "bolt_in"], "Pinning shot": ["crossbow", "bolt_in"],
 	"Fire flask": ["sling", "glass_fire"], "Acid flask": ["sling", "glass_acid"], "Healing draught": ["sling", "draught"],
 	"Dawnlight": ["holy_heal", ""], "Morning ward": ["holy_ward", ""], "Steady hearts": ["holy_calm", ""],
-	"Twin Thorns": ["leaf_arrow", "leaf_hit"], "Falling Leaves": ["leaf_arrow", "arrow_rain"], "Hand shot": ["", "steel"],
-	"Binding Song": ["song", ""], "Cutting Verse": ["verse", ""], "Snaring Chorus": ["chorus", ""],
+	"Twin Thorns": ["bows", "arrows_in"], "Falling Leaves": ["bow", "arrow_rain"], "Hand shot": ["bow", "arrow_steel"],
+	"Binding Song": ["song", ""], "Cutting Verse": ["verse", "thread_cut"], "Snaring Chorus": ["chorus", ""],
 	"Spring": ["spring", ""], "Summer": ["summer", ""], "Winter": ["winter", ""],
-	"Mountain Wall": ["wall_stone", ""], "Rockslide": ["swing_heavy", "rockslide"], "Dig in": ["dig_in", ""],
+	"Mountain Wall": ["wall_stone", ""], "Rockslide": ["", "rockslide"], "Dig in": ["dig_in", ""],
 	"Stoneskin": ["stoneskin", ""], "Forge-fire": ["forge_heal", ""], "Hot iron": ["hot_iron", ""],
-	"Hammerfall": ["swing_heavy", "hammerfall"], "Breaking rune": ["swing_heavy", "rune"], "Raised stone": ["stone_rise", ""],
-	"Tide Thrust": ["", "tide_thrust"], "Into the shell": ["shell_shut", ""], "Hook": ["hook", ""],
+	"Hammerfall": ["swing_heavy", "hammerfall"], "Breaking rune": ["", "rune"], "Raised stone": ["stone_rise", ""],
+	"Tide Thrust": ["", "tide_thrust"], "Into the shell": ["shell_shut", ""], "Hook": ["", "hook"],
 	"Dance of the Wave": ["tide_wave", ""], "Dance of the Undertow": ["undertow", ""], "Dance of Dusk Rain": ["rainfall", ""],
-	"Frog poison": ["frog", "acid_hit"], "From the wall": ["drop_in", ""], "Dust in the eyes": ["grit", ""],
-	"Iron body": ["iron_body", ""], "Ox charge": ["ox_charge", "boom"], "Ox Breath": ["ox_breath", ""],
-	"Silent cut": ["silent", ""], "Twin knives": ["", "knives"], "Smoke Veil": ["smoke", ""],
+	"Frog poison": ["frog", "knife_poison"], "From the wall": ["drop_in", "stab"], "Dust in the eyes": ["grit", ""],
+	"Iron body": ["iron_body", ""], "Ox charge": ["ox_charge", "ram"], "Ox Breath": ["ox_breath", ""],
+	"Silent cut": ["silent", "knife_deep"], "Twin knives": ["", "knives"], "Smoke Veil": ["smoke", ""],
 	"Ram's Knock": ["spin", "knock"], "Mountain Stone": ["spin", "mountain_stone"], "Skipping stone": ["spin", "skip"],
 	"Sealing charm": ["charm_seal", ""], "Burning charms": ["charm_burn", "fire"], "Quiet charm": ["charm_quiet", ""],
-	"Dawnstrike": ["holy_blade", ""], "Hail the Dawn": ["holy_dawn", ""], "Hold the line": ["holy_wall", ""],
+	"Dawnstrike": ["", "holy_blade"], "Hail the Dawn": ["holy_dawn", ""], "Hold the line": ["holy_wall", ""],
 	"Thorn sweep": ["", "thorns"], "Bloom": ["bloom", ""], "Leaf guard": ["leaf_guard", ""],
 	"rations": ["eat", ""], "water": ["drink", ""], "medicine": ["bandage", ""],
-	"attack:arbalister": ["crossbow", ""], "attack:alchemist": ["sling", "glass_acid"], "attack:dawnpriest": ["holy_spark", ""],
+	"attack:arbalister": ["crossbow", "bolt_in"], "attack:alchemist": ["sling", "glass_acid"], "attack:dawnpriest": ["holy_spark", ""],
 	"attack:arcanist": ["string", ""], "attack:druid": ["leaf_arrow", "leaf_hit"], "attack:tidecaller": ["", "water"],
-	"attack:forgepriest": ["", "fire"], "attack:talisman": ["paper", "fire"], "attack:slinger": ["sling", "stone"], "attack:runesmith": ["", "rune"],
+	"attack:forgepriest": ["", "fire"], "attack:talisman": ["paper", "fire"], "attack:slinger": ["sling", "stone"], "attack:runesmith": ["", "hammer"],
+	"attack:oathsworn": ["", "slash"], "attack:archer": ["bow", "arrow_in"], "attack:shieldbearer": ["", "shield_blow"], "attack:tidespear": ["", "stab"], "attack:stalker": ["", "stab"],
+	"attack:ninja": ["", "knife"], "attack:monk": ["", "fist"], "attack:saintess": ["", "staff_dawn"], "attack:niamh": ["", "glaive"],
+	# what a monster strikes with, and the great blow it has raised its weapon for
+	"attack:hound": ["", "claws"], "attack:thrall": ["", "claws"], "attack:goblin": ["", "knife"], "attack:orc": ["", "hammer"], "attack:ironclad": ["", "hammer"], "attack:cleaver": ["", "cleave"], "attack:drummer": ["", "fist"],
+	"attack:ogre": ["", "fist_big"], "attack:ironogre": ["", "fist_big"], "attack:captain": ["", "cleave"], "attack:twinblade": ["", "cleave"], "attack:knight": ["", "greatsword"], "attack:yue": ["", "fist"], "attack:dreg": ["", "hit_violet"], "attack:rat": ["", "claws"],
+	"attack:moth": ["", "claws"], "attack:mother": ["", "claws_big"], "attack:face": ["", "cold_hand"], "attack:hollow": ["", "cold_hand"], "attack:weeper": ["", "hit_violet"], "attack:unremembered": ["", "slime_big"],
+	"rears:cleaver": ["blade_raise", ""], "rears:mother": ["voice_mother", ""],
+	"heavy:cleaver": ["", "cleave_down"], "heavy:captain": ["", "cleave_down"], "heavy:mother": ["", "claws_big"],
+	"Cling": ["", "grab"], "Dirty cut": ["", "knife_dirty"], "Filthy bite": ["", "bite"], "Ground slam": ["", "rocks"], "Sweeping cut": ["", "greatsword"], "Execute": ["blade_raise", ""],
 }
-# effects that are heard even then: steel, blood and stone on a body
-const BODILY := ["slash", "thrust", "claws", "burst_blood", "burst_demon", "burst_violet", "burst_steel", "burst_dust", "arrow"]
+# the blow itself: heard with a skill that has no landing sound of its own
+const BODILY := ["burst_blood", "burst_demon", "burst_violet"]
+const SHOTS := {"crossbow": 0.25, "bow": 0.25, "bows": 0.25, "sling": 0.12}      # seconds until the arm lets go
+const AIR := {"fist_big": "swing_heavy", "hammer": "swing_heavy", "cleave": "swing_heavy", "cleave_down": "swing_heavy", "greatsword": "swing_heavy", "claws_big": "swing_heavy",
+	"shield_blow": "swing_heavy", "shield_bash": "swing_heavy", "slash": "swing", "glaive": "swing", "knife": "swing", "knife_deep": "swing", "knife_dirty": "swing", "knife_poison": "swing", "knives": "swing",
+	"stab": "swing", "hook": "swing", "claws": "swing", "bite": "swing", "fist": "swing", "staff_dawn": "swing", "grab": "swing", "cold_hand": "swing", "slime_big": "swing_heavy", "hit_violet": "swing",
+	"arrow_in": "swing", "bolt_in": "swing", "arrows_in": "swing", "arrow_steel": "swing", "bolt_through": "swing", "thread_cut": "swing", "ram": "swing_heavy"}      # what is left of a blow that misses
+const PER_ACT := 2                  # sounds of one action
+const STEP_GAP := 300               # ms between footsteps, however many people walk
 
 # a picture (its start) -> [voice, pitch]: who sounds like which people
 const TALKERS := {
@@ -108,7 +129,12 @@ const BUILDS := {"tidespear": 0.88, "monk": 0.86, "ninja": 1.16, "stalker": 1.1,
 const SLOW := {"god": [0.3, 26.0], "helm": [0.16, 40.0], "demon": [0.13, 46.0]}      # seconds from syllable to syllable, letters a second
 const VOWELS := "aeiouy"
 # Everybody else speaks in soft notes, an instrument for each people. All in A minor, like the music.
-const NOTES := {"plain": "note_wood", "air": "note_flute", "rough": "note_deep", "water": "note_drop", "growl": "note_reed"}
+# Strings for humans, wind for elves, stone for dwarves, water for lizardfolk, wood for beastfolk.
+const NOTES := {"plain": "note_lute", "air": "note_flute", "rough": "note_stone", "water": "note_drop", "growl": "note_block"}
+# How they talk: the seconds from one note to the next, round and round. Everybody else is even.
+const RHYTHM := {"rough": [0.36], "growl": [0.13, 0.13, 0.42]}
+const EVEN := [0.22]
+const FLAT := ["rough"]          # their voice hardly goes up and down
 const EFFECTS_DB := -3.0        # blows sit in the music, not on top of it
 
 static var _me: Node = null
@@ -128,8 +154,6 @@ var _low: AudioEffectLowPassFilter
 var _echo: AudioEffectReverb
 var _fear := 0.0
 var _beat := 0.0
-var _drums := false
-var _drum_t := 0.0
 
 
 ########################################### Making #############################################
@@ -226,14 +250,14 @@ static func ui(sound: String) -> void:
 
 
 func _play(sound: String, at_x: float, db: float, pitch: float, wait: float, which := -1) -> void:
-	if log_on:
-		heard.append(sound)
 	if not _made.has(sound):
 		push_error("no such sound: " + sound)
 		return
 	if wait > 0.0 and is_inside_tree():
 		get_tree().create_timer(wait, false).timeout.connect(_play.bind(sound, at_x, db, pitch, 0.0))
 		return
+	if log_on:
+		heard.append(sound)
 	var now := Time.get_ticks_msec()
 	if which < 0 and now - _when.get(sound, -1000) < 45:      # the same blow on five people is one sound
 		return
@@ -278,24 +302,31 @@ static func piece_sound(kind: String) -> String:
 
 
 static func piece(kind: String, at_x: float) -> void:
-	if _act.is_empty() or BODILY.any(func(b): return kind.begins_with(b)):
-		play(piece_sound(kind), at_x)
+	var sound := piece_sound(kind)
+	if sound == "" or _left == 0:
+		return
+	if _act.is_empty() or (_act[1] == "" and BODILY.any(func(b): return kind.begins_with(b))):
+		_left -= 1
+		play(sound, at_x)
 
 
 # what: a skill, an item or "attack:<class>". Without an entry the pictures speak for themselves.
 static func act(what: String, at_x: float) -> void:
-	_act = ACTS.get(what, [])
+	_left = PER_ACT
+	_act = ACTS.get(what, [MOVES[what], ""] if MOVES.has(what) else [])
 	if not _act.is_empty():
-		play(_act[0], at_x)
+		_left = 1
+		play(_act[0], at_x, 0.0, 1.0, SHOTS.get(_act[0], 0.0))
 
 
-static func landed(at_x: float) -> void:
+static func landed(at_x: float, hit := true) -> void:
 	if not _act.is_empty():
-		play(_act[1], at_x)
+		play(_act[1] if hit else AIR.get(_act[1], _act[1]), at_x)
 
 
 static func done() -> void:
 	_act = []
+	_left = -1
 
 
 # How somebody sounds: [voice, pitch]. name: a little different for everyone.
@@ -321,25 +352,29 @@ static func usual(t: Array) -> int:
 	return (4 if t[0].ends_with("_m") else 7) + roundi(6.0 * log(t[1]) / log(2.0))
 
 
-# A person in a fight. what: hurt or die.
-static func cry(what: String, file: String, at_x: float, db := 0.0) -> void:
-	var t := talker(file)
-	if t[0] in SLOW:                            # the black knight makes no sound
-		return
-	play(what + "_" + t[0].right(1), at_x, db, lerpf(1.0, t[1], 0.7))
+# Somebody dies: only a body falling, no cry. big: a heavy one falls lower.
+static func fall(at_x: float, big := false) -> void:
+	play("fall", at_x, 1.0 if big else -1.0, 0.78 if big else 1.0)
+
+
+static func throat(file: String) -> Array:
+	return THROATS.get(_longest(THROATS, file.get_file()), ["", 1.0])
 
 
 # A monster's voice. file: its picture.
 static func voice(file: String, at_x: float, db := 0.0, pitch := 1.0) -> void:
-	var t: Array = THROATS.get(_longest(THROATS, file.get_file()), ["", 1.0])
+	var t := throat(file)
 	if t[0] != "":
 		play("voice_" + t[0], at_x, db, t[1] * pitch)
 
 
 # One foot down: earth outside, stone in the city and below.
 static func step(at_x: float) -> void:
+	if Time.get_ticks_msec() - _stepped < STEP_GAP:
+		return
+	_stepped = Time.get_ticks_msec()
 	var stone: bool = PLACES[_longest(PLACES, here)][2] in ["street", "room", "stone"] and here != "old_mine"
-	play("step_stone" if stone else "step_earth", at_x)
+	play("step_stone" if stone else "step_earth", at_x, -4.0)
 
 
 # Through a door (below ground there are none).
@@ -358,6 +393,17 @@ static func place(scene: String) -> void:
 	m._change("places", p[1])
 	m._echo.room_size = ECHO[p[2]][0]
 	m._echo.wet = ECHO[p[2]][1]
+
+
+# The music of a battle: the black knight and the three bosses have their own.
+const BOSSES := ["captain", "mother", "unremembered"]
+
+static func battle_music(foes: Array, scene: String) -> String:
+	if foes.has("knight"):
+		return "knight"
+	if foes.any(func(f): return BOSSES.has(f)):
+		return "boss"
+	return "deep" if scene.begins_with("laby") else "battle"
 
 
 # Another music for the same place: a battle. "" = silence.
@@ -408,6 +454,11 @@ static func hush(db: float, secs: float) -> void:
 var _ducked := 0.0
 var _soft := 0.0
 static var _act := []                # the sounds of the skill that is being done
+static var _left := -1               # how many more sounds this action may make (-1 = no limit)
+static var _stepped := 0             # when the last footstep was (ms)
+var _fights := {}
+var _hush: Tween
+var _still := 0.0                    # the background, quieter (dB)
 static var talking := false          # somebody speaks: the music steps back
 
 func _lower(db: float) -> void:
@@ -415,17 +466,30 @@ func _lower(db: float) -> void:
 	_set_volumes()
 
 
+# A battle: no wind, rain or crowd behind it.
+# who: the battle, since the next one can begin before the last one is gone.
+static func fight(who: Node, on: bool) -> void:
+	var m := me()
+	if on:
+		m._fights[who.get_instance_id()] = true
+	else:
+		m._fights.erase(who.get_instance_id())
+	if m._hush:
+		m._hush.kill()
+	if m.is_inside_tree():
+		m._hush = m.create_tween()
+		m._hush.tween_method(func(v): m._still = v; m._set_volumes(), m._still, 0.0 if m._fights.is_empty() else -50.0, FADE)
+
+
 # fear: 0 = calm, 1 = the worst.
 static func mood(fear: float) -> void:
 	me()._fear = clampf(fear, 0.0, 1.0)
 
 
-# The War clan's drummer, over any music, for as long as he stands.
-static func drummer(on: bool) -> void:
-	var m := me()
-	if on and not m._drums:
-		m._drum_t = 0.0
-	m._drums = on
+# The War clan's drummer: two beats on his turn.
+static func drummer() -> void:
+	play("drum", 480.0, -4.0)
+	play("drum", 480.0, -7.0, 1.0, 0.43)
 
 
 func _process(dt: float) -> void:
@@ -437,17 +501,11 @@ func _process(dt: float) -> void:
 	_low.cutoff_hz = lerpf(_low.cutoff_hz, lerpf(MUSIC_TOP, 900.0, sqrt(dull)), minf(1.0, dt * 1.5))
 	if get_tree().paused:
 		return
-	if dull > 0.15:
+	if dull > 0.6:                              # only when it is really bad
 		_beat -= dt
 		if _beat <= 0.0:
-			_beat = lerpf(1.25, 0.8, dull)
+			_beat = lerpf(1.9, 1.1, dull)
 			_play("heart", -1.0, lerpf(-12.0, -4.0, dull), 1.0, 0.0)
-	if _drums:
-		_drum_t -= dt
-		if _drum_t <= 0.0:                      # boom, boom-boom: in time with the battle music (140 a minute)
-			_drum_t = 60.0 / 140.0 * 8.0
-			for k in [0.0, 4.0, 5.0]:
-				_play("drum", 480.0, -7.0 if k > 0.0 else -4.0, 1.0, 60.0 / 140.0 * k)
 
 
 ########################################### Volume #############################################
@@ -470,4 +528,4 @@ func _set_volumes() -> void:
 		var v: float = volumes[{"Music": "Music", "Voices": "Voices", "Talk": "Voices"}.get(b, "Sounds")]
 		var i := AudioServer.get_bus_index(b)
 		AudioServer.set_bus_mute(i, v < 0.05)
-		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v * v, 0.0001)) + 3.0 + (_ducked + _soft if b == "Music" else (EFFECTS_DB if b == "Effects" else 0.0)))
+		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v * v, 0.0001)) + 3.0 + (_ducked + _soft if b == "Music" else (EFFECTS_DB if b == "Effects" else (_still if b == "Places" else 0.0))))

@@ -47,6 +47,7 @@ var _t := 0.0
 var _tone := ["plain_m", 1.0]   # how the one who speaks sounds
 var _beat := [0.15, CPS]       # seconds between syllables, letters a second
 var _since := 0.0
+var _folk := ""                  # which people the voice belongs to
 var _step := 0                  # the last note, up or down from their usual one
 var _said := 0                  # syllables on this page
 var _owed := -1                 # a vowel that came too soon after the last: said as soon as there is room
@@ -81,10 +82,10 @@ func open(who_, name_: String, pages_: Array, options_: Array, cb_: Callable) ->
 	pick = 0
 	talking = true
 	Sound.talking = true
-	Sound.ui("ui_page")
 	var pic = who.get("file")
 	_tone = Sound.talker(pic if pic is String else "", name_)
-	_beat = Sound.SLOW.get(_tone[0], [0.15, TALK])
+	_folk = _tone[0].get_slice("_", 0)
+	_beat = Sound.SLOW.get(_tone[0], [Sound.RHYTHM.get(_folk, Sound.EVEN)[0], TALK]).duplicate()
 	_owed = -1
 	_said = 0
 	_step = 0
@@ -213,8 +214,13 @@ func _murmur(text: String, i: int) -> void:
 		_step = 2 if mark == "?" else (1 if mark == "!" else -2)
 	else:                                      # before that a small walk, always the same for the same words
 		_step = clampi(_step + [-1, 1, 0, 1, -1, 1][Sound.VOWELS.find(text[i].to_lower())], -1, 2)
-	Sound.say(_tone, text[i].to_lower(), _step, (-3.0 if text.begins_with("...") else 0.0) - minf(5.0, _said * 0.25))
+	if _folk in Sound.FLAT:
+		_step = clampi(_step, -1, 0)
+	Sound.say(_tone, text[i].to_lower(), _step, (-3.0 if text.begins_with("...") else 0.0) - minf(9.0, _said * 0.5))
 	_said += 1
+	if not _tone[0] in Sound.SLOW:             # the rhythm of their people
+		var r: Array = Sound.RHYTHM.get(_folk, Sound.EVEN)
+		_beat[0] = r[_said % r.size()]
 
 
 func _paint() -> void:
@@ -278,7 +284,6 @@ func advance() -> void:
 		_said = 0
 		_hold = 0.0
 		_owed = -1
-		Sound.ui("ui_page")
 		typed = 0.0
 		_layout()
 	elif options.is_empty():
@@ -313,7 +318,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var k: int = event.physical_keycode
 	if k in [KEY_UP, KEY_W, KEY_DOWN, KEY_S]:
-		Sound.ui("ui_move")
 		pick = posmod(pick + (-1 if k in [KEY_UP, KEY_W] else 1), options.size())
 		get_viewport().set_input_as_handled()
 

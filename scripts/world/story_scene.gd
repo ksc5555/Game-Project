@@ -163,11 +163,8 @@ func _run(steps: Array) -> void:
 					shake = 4.0).finished
 				create_tween().tween_property(self, "lean", 0.0, 0.5)
 			"fall":
-				Sound.play("fall", cast[s[1]].position.x)
-				if cast[s[1]].foe:
-					Sound.voice(cast[s[1]].file, cast[s[1]].position.x, 2.0, 0.8)
-				else:
-					Sound.cry("die", cast[s[1]].file, cast[s[1]].position.x)
+				Sound.fall(cast[s[1]].position.x)
+				if not cast[s[1]].foe:
 					Sound.hush(-24.0, 1.6)
 				await cast[s[1]].fall().finished
 			"dark":

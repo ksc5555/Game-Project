@@ -191,7 +191,7 @@ func _details(c) -> void:
 	if c.magic_pool() != "":
 		_bar(c.magic_name(), c.magic, c.max_magic(), UI.pool_col(c.magic_name()), y)
 		y += 12
-	_bar("Mind", c.mind, c.max_mind(), Color(0.5, 0.38, 0.6), y)
+	_bar("Calm", c.mind, c.max_mind(), Color(0.5, 0.38, 0.6), y)
 	y += 16
 	for i in Cfg.ATTRS.size():
 		var k: String = Cfg.ATTRS[i]
@@ -200,7 +200,7 @@ func _details(c) -> void:
 	var inj: Array = []
 	for loc in c.injuries:
 		inj.append("%s (%s)" % [Cfg.INJURY_NAMES[loc], c.injuries[loc]])
-	_text("Injuries:  " + (", ".join(inj) if not inj.is_empty() else "none"), Vector2(0, y), UI.PARCHMENT)
+	_text("Wounds:  " + (", ".join(inj) if not inj.is_empty() else "none"), Vector2(0, y), UI.PARCHMENT)
 	y += 13
 	var on: Array = Gear.SLOTS.filter(func(s): return s in ["weapon", "armour"] or c.gear[s] != "").map(func(s): return Gear.worn_name(c, s))
 	var g := _text("Wears (G):  " + ", ".join(on), Vector2(0, y), UI.DIM)

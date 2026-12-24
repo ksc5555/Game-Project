@@ -195,6 +195,11 @@ static func draw_text(on: CanvasItem, text: String, at: Vector2, size: int, col:
 	on.draw_string(f, at, text, align as HorizontalAlignment, w, size, col)
 
 
+# The first letter large, the rest as it is.
+static func cap(t: String) -> String:
+	return t.left(1).to_upper() + t.substr(1)
+
+
 static func text_w(text: String, size: int) -> float:
 	return body().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size + GROW).x
 

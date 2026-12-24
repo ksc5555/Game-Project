@@ -50,6 +50,25 @@ func _go() -> void:
 	for cls in Skills.SKILLS:
 		for s in Skills.SKILLS[cls]:
 			ok(Sound.ACTS.has(s.name) and Sound.ACTS[s.name] != ["", ""], "a skill without its own sound: " + s.name)
+	# every weapon sounds like what it is, and a miss like a miss
+	for id in Effects.L.ATTACKS:
+		ok(Sound.ACTS.has("attack:" + id) or id in ["imp", "snuffer"], "a fighter without a weapon's sound: " + id)
+	for id in Skills.FOES:
+		ok(not Skills.FOES[id].has("heavy") or (Sound.ACTS.has("heavy:" + id) and Sound.ACTS.has("rears:" + id)), "no sound for the great blow of " + id)
+	for x in Skills.FOE_MOVES.values():
+		ok(Sound.ACTS.has(x.name) or Sound.MOVES.has(x.name), "a monster's skill without a sound: " + x.name)
+	for v in Sound.AIR:
+		ok(m._made.has(v) and m._made.has(Sound.AIR[v]), "a miss: " + v)
+	Sound.log_on = true
+	for q in [["attack:oathsworn", true, "slash"], ["attack:oathsworn", false, "swing"], ["attack:tidespear", true, "stab"], ["attack:rat", true, "claws"], ["Filthy bite", true, "bite"], ["heavy:captain", false, "swing_heavy"], ["Fire flask", false, "glass_fire"]]:
+		Sound.heard.clear()
+		m._when.clear()
+		Sound.act(q[0], 100.0)
+		Sound.landed(100.0, q[1])
+		ok(Sound.heard[-1] == q[2], "%s: %s" % [q, Sound.heard])
+		Sound.done()
+	Sound.heard.clear()
+	Sound.log_on = false
 	for k in Skills.ITEMS:
 		ok(Sound.ACTS.has(k), "an item without a sound: " + k)
 	for cls in Cfg.CLASSES:
@@ -61,16 +80,36 @@ func _go() -> void:
 			ok(m._made.has("say_" + t[0]) and m._made["say_" + t[0]].size() == 6, "voice " + t[0])
 		else:
 			ok(m._made[Sound.NOTES[t[0].get_slice("_", 0)]].size() == 15 and Sound.usual(t) >= 1 and Sound.usual(t) <= 12, "notes of %s: %d" % [t[0], Sound.usual(t)])
-	ok(m._made.note_wood[10].ends_with("_10.ogg"), "the notes are in order")
-	for w in ["hurt", "die"]:
-		ok(m._made.has(w + "_m") and m._made.has(w + "_f"), w)
+	ok(m._made.note_lute[10].ends_with("_10.ogg"), "the notes are in order")
+	ok(not ["hurt_m", "hurt_f", "die_m", "die_f"].any(func(w): return m._made.has(w)), "nobody grunts or cries")
 	Sound.log_on = true
 	Sound.act("Dawnlight", 100.0)
 	Sound.piece("rise_gold_front", 100.0)
 	ok(Sound.heard == ["holy_heal"], "a prayer is only the prayer: %s" % [Sound.heard])
 	Sound.piece("burst_blood", 100.0)
 	ok(Sound.heard[-1] == "hit_flesh", "but blood is still blood")
+	Sound.piece("burst_blood", 100.0)
+	ok(Sound.heard.size() == 2, "one sound as it begins and one as it lands")
 	Sound.done()
+	Sound.heard.clear()
+	Sound.act("a plain blow", 100.0)
+	for k in ["slash", "burst_steel", "burst_blood", "ring"]:
+		Sound.piece(k, 100.0)
+	ok(Sound.heard.size() == Sound.PER_ACT, "never more than two for one action: %s" % [Sound.heard])
+	Sound.done()
+	# the background is silent in a fight, also when the next begins before the last is gone
+	var one := Node.new()
+	var two := Node.new()
+	Sound.fight(one, true)
+	Sound.fight(two, true)
+	Sound.fight(one, false)
+	await create_timer(1.8).timeout
+	ok(m._still < -45.0, "no background in a fight")
+	Sound.fight(two, false)
+	await create_timer(1.8).timeout
+	ok(m._still > -1.0, "and it comes back")
+	one.free()
+	two.free()
 	# somebody talks, a sign does not
 	var d = load("res://scripts/ui/dialogue.gd").new()
 	root.add_child(d)
@@ -102,6 +141,10 @@ func _go() -> void:
 	Sound.place("void")
 	ok(m._tracks.music[0] == "" and m._tracks.places[0] == "void", "the void has no music")
 	Sound.place("city_guildhall")
+	for q in [[["knight"], "village_burning", "knight"], [["orc", "captain"], "captains_camp", "boss"], [["mother"], "laby_nest", "boss"], [["unremembered"], "laby_cells", "boss"], [["ogre"], "long_field", "battle"], [["rat"], "laby_hall", "deep"]]:
+		ok(Sound.battle_music(q[0], q[1]) == q[2], "the music of %s" % [q[0]])
+	for t in ["birds", "open", "front", "wood", "home", "deep", "battle", "boss", "knight", "tavern", "church", "sad", "city", "labyrinth", "mine"]:
+		ok(load(Sound.DIR + "music/" + t + ".ogg").get_length() > 40.0, "a whole piece: " + t)
 	Sound.music("battle")
 	ok(m._tracks.music[0] == "battle" and m._tracks.music[1].stream.loop, "a battle track, round and round")
 	await create_timer(2.2).timeout

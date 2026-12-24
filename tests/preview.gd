@@ -218,7 +218,7 @@ func _fill() -> void:
 		_walk(P, main.TrekS, i, ["The night road", "The mountain pass", "The last hill"][i], 200.0)
 	_battle(P, "Battle: the mountain pass", "mountain_pass", ["hound", "hound", "imp"])
 
-	P = "The Grand City"
+	P = "The Morrowgard"
 	_tale(P, "city_gate", "The city gate")
 	_tale(P, "capital", "Into the capital")
 	for i in main.CityS.City.PARTS.size():
@@ -284,7 +284,7 @@ func _fill() -> void:
 		for foes in M.ROAMERS[l]:
 			_battle(P, "Battle: hunting demons, level %d" % l, {1: "burned_fields", 3: "forest_road", 5: "forest_dead"}[l], foes, [], l)
 
-	P = "The Labyrinth"
+	P = "The Abyss"
 	var seen: Array = []
 	var kinds: Array = []
 	for floor_ in [0, 1]:

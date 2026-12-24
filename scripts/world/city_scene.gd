@@ -190,7 +190,7 @@ func speak(id: String) -> void:
 	elif does == "master" and _contract() != "" and company.flags.contract_won:
 		_paid(f)
 	elif does == "master" and not Bounties.ready(company).is_empty():
-		var names := "; ".join(Bounties.ready(company).map(func(b): return Bounties.LIST[b.id].name.trim_prefix("Labyrinth: ").trim_prefix("Kill ").trim_prefix("kill ")))
+		var names := "; ".join(Bounties.ready(company).map(func(b): return Bounties.LIST[b.id].name.trim_prefix("Abyss: ").trim_prefix("Kill ").trim_prefix("kill ")))
 		var learnt: Array = Growth.reward(company, Bounties.lesson(company))
 		var got: int = Bounties.pay(company)
 		company.save()
@@ -397,6 +397,7 @@ func _rite(f, c) -> void:
 		tw.tween_callback(func(): b.rise())
 		tw.tween_interval(0.9)
 	else:
+		tw.tween_callback(Sound.music.bind("sad"))
 		tw.tween_property(b, "modulate", Color(0.3, 0.29, 0.28, 1.0), 0.6)
 		tw.tween_property(b, "modulate:a", 0.0, 1.2)
 	tw.tween_property(glow, "color:a", 0.0, 0.6)
@@ -472,7 +473,7 @@ func _descend() -> void:
 		aloud("The Unbound Tome shakes his head. First we must finish a contract from the guild's board. Then we may go down.")
 		return
 	var t := int(company.party.supplies.torches)
-	talk.read(leader, "The Labyrinth", ([] if company.flags.get("lab_mulu", false) else [Laby.MISSING]) + ["So we are going down there. We carry %d %s and %d rations." % [t, "torch" if t == 1 else "torches", int(company.party.supplies.rations)] + " The monsters on the first floor are level %d, and we are level %d." % [Laby.LEVEL[0], Growth.company_level(company)]], _texts(["Go down.", "Not yet."]), func(i):
+	talk.read(leader, "The Abyss", ([] if company.flags.get("lab_mulu", false) else [Laby.MISSING]) + ["So we are going down there. We carry %d %s and %d rations." % [t, "torch" if t == 1 else "torches", int(company.party.supplies.rations)] + " The monsters on the first floor are level %d, and we are level %d." % [Laby.LEVEL[0], Growth.company_level(company)]], _texts(["Go down.", "Not yet."]), func(i):
 		if i == 0:
 			_through(City.PEOPLE.labyrinth.at - (ART - VIEW) / 2.0 - Vector2(0, 60), func(): below.emit()))
 

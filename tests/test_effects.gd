@@ -3,7 +3,7 @@ extends SceneTree
 # checks that each one ends, that its pieces are gone afterwards and that everybody stands where they stood.
 #   godot --headless --path . --script tests/test_effects.gd
 # PART=0..2  only a third of them (run three side by side)     ONLY="Hook,imp"  only these
-# OUT=folder/  photographs them (needs a window)               SHOW=1  plays them on the screen
+# OUT=folder/  photographs them (needs a window; SLOW=0.3 = more pictures)      SHOW=1  plays them on the screen
 const Skills = preload("res://scripts/data/skills.gd")
 const Cfg = preload("res://scripts/core/cfg.gd")
 const L = preload("res://scripts/battle/effect_list.gd")
@@ -54,6 +54,8 @@ func _go() -> void:
 	var show := OS.has_environment("SHOW")
 	if shots == "" and not show:
 		Engine.time_scale = 12.0
+	elif shots != "" and OS.has_environment("SLOW"):
+		Engine.time_scale = float(OS.get_environment("SLOW"))
 	for id in Skills.FOES:
 		check(L.ATTACKS.has(id), "a look for the attack of " + id)
 	for m in Skills.FOE_MOVES:
@@ -152,7 +154,7 @@ func _one(i: int, l: Array, shots: String, show: bool) -> void:
 			RenderingServer.force_draw(false)
 			root.get_texture().get_image().save_jpg("%s/%03d_%02d_%s.jpg" % [shots, i, n, l[0].replace(" ", "-")], 0.92)
 			n += 1
-			for q in 4:
+			for q in (2 if OS.has_environment("SLOW") else 4):
 				await process_frame
 				t += root.get_process_delta_time()
 		else:

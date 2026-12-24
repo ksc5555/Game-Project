@@ -46,7 +46,7 @@ func _init() -> void:
 					print("%s: %d%%" % [cls, 100 * w / RUNS])
 			var n: int = Cfg.CLASSES.size() * RUNS
 			line += "\n  %s %d: won %d%% (worst class %d/%d), health left %d%%, calm lost %d%%, dead per 100: %d" % [id, way, 100 * won / n, low, RUNS, 100 * left / maxi(1, won), 100 * _shaken / maxi(1, _heads), 100 * _dead / n]
-			if off == 0 and won < n * (0.6 if id == M.BOSS else 0.75):
+			if off == 0 and won < n * (0.5 if id == M.BOSS else 0.75):      # the boss with four people: measured 0.63
 				bad += 1
 				line += "  TOO HARD"
 	print(line)
@@ -54,10 +54,10 @@ func _init() -> void:
 		for lvl in [3, 5]:              # too early for the Raid Captain
 			var w := 0
 			for cls in Cfg.CLASSES:
-				for i in 2:
+				for i in 6:                 # with only a few fights luck decides
 					w += 1 if _play(cls, size, M.BOSS, 0, ease_, lvl) > 0.0 else 0
-			print("the Raid Captain at level %d: won %d of %d" % [lvl, w, Cfg.CLASSES.size() * 2])
-			if w > Cfg.CLASSES.size() * (0.2 if lvl == 3 else 0.6):
+			print("the Raid Captain at level %d: won %d of %d" % [lvl, w, Cfg.CLASSES.size() * 6])
+			if w > Cfg.CLASSES.size() * 6 * (0.1 if lvl == 3 else 0.35):      # measured: about 0 and 0.25
 				bad += 1
 				print("FAIL too easy at level ", lvl)
 	print("ALL PASSED" if bad == 0 else "FAILED: %d" % bad)

@@ -9,6 +9,7 @@ extends CanvasLayer
 
 signal done(hero: Dictionary)
 
+const Skills = preload("res://scripts/data/skills.gd")
 const Cfg = preload("res://scripts/core/cfg.gd")
 const CharS = preload("res://scripts/data/character_data.gd")
 const Sound = preload("res://scripts/core/sound.gd")
@@ -268,7 +269,7 @@ func _class_card() -> void:
 	y += 22
 	y += _height(_text(k.text, Vector2(x, y), w, TEXT)) + 5
 	var main: Array = k.main.map(func(m): return Cfg.ATTR_NAMES[m])
-	for line in [["Role", k.role], ["Power", k.power], ["Attributes", ", ".join(main)], ["Weapon", k.weapon],
+	for line in [["Role", k.role], ["Power", k.power], ["Attributes", ", ".join(main)], ["Weapon", "%s (%s)" % [k.weapon, Skills.DEALS_WORD[Skills.DEALS.get(_cls(), "magic")]]],
 			["Armour", "%s (unseen)" % Cfg.ARMOUR[k.armour].name], ["Good at", k.good], ["Weakness", k.weak]]:
 		_text(line[0], Vector2(x, y), 58, GOLD)
 		y += _height(_text(line[1], Vector2(x + 60, y), w - 60, TEXT)) + 1
@@ -277,8 +278,8 @@ func _class_card() -> void:
 	var pools := "Health %d    Stamina %d    " % [c.max_hp(), c.max_stamina()]
 	if c.magic_pool() != "":
 		pools += "%s %d    " % [c.magic_name(), c.max_magic()]
-	y += _height(_text("   ".join(attrs) + "\n" + pools + "Mind %d" % c.max_mind(), Vector2(x, y), w, TEXT)) + 4
-	_text("%s:  %s.  Drawback: %s." % [r.name, r.trait, str(r.drawback).to_lower().replace("mana", "Mana").replace("mind", "Mind")],
+	y += _height(_text("   ".join(attrs) + "\n" + pools + "Calm %d" % c.max_mind(), Vector2(x, y), w, TEXT)) + 4
+	_text("%s:  %s.  Drawback: %s." % [r.name, r.trait, str(r.drawback).to_lower().replace("mana", "Mana").replace("mind", "Calm")],
 		Vector2(x, y), w, DIM)
 
 
@@ -326,11 +327,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	match k:
 		KEY_UP, KEY_W:
-			Sound.ui("ui_move")
 			row = posmod(row - 1, _rows())
 			_refresh()
 		KEY_DOWN, KEY_S:
-			Sound.ui("ui_move")
 			row = posmod(row + 1, _rows())
 			_refresh()
 		KEY_LEFT, KEY_A:
@@ -360,7 +359,6 @@ func _type_name(event: InputEventKey, k: int) -> bool:
 
 
 func _change(step: int) -> void:
-	Sound.ui("ui_move")
 	match row:
 		ROW_RACE:
 			pick_race(race_i + step)

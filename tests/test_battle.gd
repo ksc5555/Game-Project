@@ -33,6 +33,8 @@ func _init() -> void:
 	_effects()
 	_war_clan()
 	_moves()
+	_bodies()
+	_after()
 	_sixth()
 	_bleeding()
 	# DW_WHO=bertram,anselm picks one party, so parties can be tested side by side.
@@ -216,6 +218,94 @@ func _effects() -> void:
 	ok(not co.party.drink(), "no water, no drink")
 
 
+# Open cuts and fire: who gets them, what they do, and what ends them.
+func _after() -> void:
+	var r = Rules.new()
+	r.begin(_company("ninja", ["bertram"]).party, ["goblin", "ironclad", "dreg"], [])
+	var foe := {}
+	for x in r.living(true):
+		foe[x.id] = x
+		x.max_hp = 9000
+		x.hp = 9000
+	var hero: Dictionary = r.living(false)[0]
+	hero.crit = 1000.0
+	for id in foe:
+		r._blow(hero, foe[id], {"sure": true})
+	ok(foe.goblin.cut_t == 2 and foe.goblin.cut >= 2, "a critical cut bleeds")
+	ok(foe.ironclad.cut_t == 0 and foe.dreg.cut_t == 0, "iron and slime do not bleed")
+	r._blow(hero, foe.ironclad, {"sure": true, "burn": 1.0, "deals": "magic"})
+	ok(foe.ironclad.burn_t == 1, "fire goes through iron")
+	for i in 1:
+		var hp: int = foe.ironclad.hp
+		var st: Dictionary = r.start_turn(foe.ironclad)
+		ok(st.get("burn", 0) >= 2 and foe.ironclad.hp == hp - st.burn, "the fire bites once")
+	ok(foe.ironclad.burn_t == 0 and r.start_turn(foe.ironclad).get("burn", 0) == 0, "and burns out")
+	r._blow(hero, foe.goblin, {"sure": true, "poison": 5})
+	ok(foe.goblin.poison_t == 2, "poison works for two turns")
+	r.start_turn(foe.goblin)
+	r.start_turn(foe.goblin)
+	ok(foe.goblin.poison_t == 0 and foe.goblin.poison == 0, "and is forgotten")
+	var took := 0
+	var race: String = hero.who.race
+	hero.who.race = "tideborn"
+	hero.hp = 9000
+	for i in 200:
+		hero.poison_t = 0
+		r._blow(foe.goblin, hero, {"sure": true, "power": 0.1, "poison": 1})
+		took += int(hero.poison_t > 0)
+	ok(took > 60 and took < 140, "Tideborn shrug off half of it: %d of 200" % took)
+	hero.who.race = race
+	hero.poison = 0
+	hero.poison_t = 0
+	hero.cut_t = 0
+	foe.goblin.crit = 1000.0
+	hero.hp = 500
+	hero.max_hp = 500
+	r._blow(foe.goblin, hero, {"sure": true})
+	ok(hero.cut_t == 2, "their blades cut us too")
+	hero.burn = 4
+	hero.burn_t = 2
+	r.act(hero, "defend")
+	ok(hero.burn_t == 0 and hero.cut_t == 2, "defending puts the fire out, not the bleeding")
+	for w in [["water", 2, 0], ["medicine", 0, 0]]:
+		hero.burn_t = 2
+		hero.item = w[0]
+		r.party.supplies[w[0]] = 1
+		r.act(hero, "item", hero)
+		ok(hero.cut_t == w[1] and hero.burn_t == w[2], w[0] + " cures the right things")
+
+
+# Swords for flesh, hammers for iron, points for hide, magic and heavy blows for slime (Skills.DEALS, BODY).
+func _bodies() -> void:
+	for id in Skills.FOES:
+		ok(Skills.BODY.has(Skills.FOES[id].get("body", "flesh")), "no such body: " + id)
+	var r = Rules.new()
+	r.begin(_company("oathsworn", ["bertram"]).party, ["ironclad", "goblin", "orc", "dreg"], [])
+	var foe := {}
+	for x in r.living(true):
+		foe[x.id] = x
+	var hero: Dictionary = r.living(false)[0]
+	for w in [["oathsworn", "goblin", 1.25], ["oathsworn", "ironclad", 0.75], ["runesmith", "ironclad", 1.25], ["runesmith", "orc", 0.75], ["slinger", "ironclad", 0.75], ["slinger", "goblin", 1.25], ["slinger", "dreg", 1.25], ["runesmith", "dreg", 1.25], ["talisman", "orc", 1.25], ["forgepriest", "orc", 1.25], ["forgepriest", "dreg", 1.0],
+			["archer", "orc", 1.25], ["archer", "dreg", 0.75], ["arcanist", "dreg", 1.25], ["arcanist", "ironclad", 1.0]]:
+		hero.cls = w[0]
+		ok(is_equal_approx(r.match_up(hero, foe[w[1]], {}), w[2]), "%s against %s" % [w[0], w[1]])
+	hero.cls = "oathsworn"
+	ok(is_equal_approx(r.match_up(hero, foe.ironclad, {"deals": "blunt"}), 1.25), "a shield bash crushes, whoever does it")
+	ok(r.match_up(foe.goblin, hero, {}) == 1.0, "only the party's blows are measured")
+	hero.crit = 1000.0
+	foe.ironclad.hp = 9000
+	foe.dreg.hp = 9000
+	r._blow(hero, foe.ironclad, {"sure": true, "deals": "blunt"})
+	ok(foe.ironclad.bare == 4 and foe.ironclad.bare_t == 1, "a heavy critical blow cracks iron")
+	r.start_turn(foe.ironclad)
+	ok(foe.ironclad.bare == 0, "for one turn only")
+	r._blow(hero, foe.dreg, {"sure": true, "deals": "magic"})
+	ok(foe.dreg.weak_t == 1, "a magic critical blow weakens")
+	var closed: int = r.preview(hero, foe.ironclad, {}).dmg
+	foe.ironclad.bare = 6
+	ok(r.body(foe.ironclad) == "flesh" and r.preview(hero, foe.ironclad, {}).dmg > closed * 1.5, "cracked iron is only flesh, and a sword bites again")
+
+
 # The drummer drives the others on until it falls; the cleaver needs a turn to raise its blade.
 # The skills of the monsters (Skills.FOE_MOVES).
 func _moves() -> void:
@@ -234,14 +324,14 @@ func _moves() -> void:
 	var mind: int = hero.mind
 	r.act(hounds[0], "attack", hero)
 	ok(hero.mind < mind and hounds[0].plan == "", "the howl takes calm")
-	# a cut bleeds for two turns, and medicine closes it
+	# a dirty cut bleeds for one turn, and medicine closes it
 	var got := false
 	for i in 60:
 		hero.hp = hero.max_hp
 		hounds[0].plan = "dirty_cut"
 		hounds[0].acc = 200.0
 		r.act(hounds[0], "attack", hero)
-		got = got or hero.cut_t == 2
+		got = got or hero.cut_t == 1
 	ok(got, "a dirty cut bleeds")
 	hero.hp = 20
 	hero.cut_t = 2

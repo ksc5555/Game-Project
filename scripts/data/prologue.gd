@@ -26,7 +26,7 @@ const SCENES := {
 		"cast": {
 			"leader": {"x": 190.0}, "c0": {"x": 140.0, "back": true}, "c1": {"x": 90.0}, "c2": {"x": 44.0, "back": true},
 			"captain": {"file": DEMONS + "raid_captain.png", "name": "Raid Captain", "x": 446.0, "foe": true, "left": false},
-			"knight": {"file": DEMONS + "nameless_knight.png", "name": "Black knight", "x": 556.0, "foe": true, "left": true},
+			"knight": {"file": DEMONS + "nameless_knight.png", "name": "Black Knight", "x": 556.0, "foe": true, "left": true},
 		},
 		"steps": [
 			["wait", 0.6],
@@ -161,7 +161,7 @@ const SCENES := {
 			"leader": {"x": 300.0}, "c0": {"x": 196.0, "back": true}, "c1": {"x": 142.0}, "c2": {"x": 90.0, "back": true},
 			"niamh": {"file": NIAMH, "name": "Niamh", "x": 246.0, "back": true},
 			"captain": {"file": DEMONS + "raid_captain.png", "name": "Raid Captain", "x": 740.0, "foe": true, "left": true, "back": true},
-			"knight": {"file": DEMONS + "nameless_knight.png", "name": "Black knight", "x": 700.0, "foe": true, "left": true},
+			"knight": {"file": DEMONS + "nameless_knight.png", "name": "Black Knight", "x": 700.0, "foe": true, "left": true},
 		},
 		"steps": [
 			["wait", 0.6],
@@ -182,7 +182,7 @@ const SCENES := {
 			"leader": {"x": 320.0, "down": true}, "c0": {"x": 196.0, "back": true}, "c1": {"x": 142.0}, "c2": {"x": 90.0, "back": true},
 			"niamh": {"file": NIAMH, "name": "Niamh", "x": 246.0, "back": true},
 			"captain": {"file": DEMONS + "raid_captain.png", "name": "Raid Captain", "x": 560.0, "foe": true, "left": true, "back": true},
-			"knight": {"file": DEMONS + "nameless_knight.png", "name": "Black knight", "x": 430.0, "foe": true, "left": true},
+			"knight": {"file": DEMONS + "nameless_knight.png", "name": "Black Knight", "x": 430.0, "foe": true, "left": true},
 		},
 		"steps": [
 			["wait", 0.7],
@@ -291,7 +291,7 @@ const SCENES := {
 		"cast": {
 			"leader": {"x": 272.0}, "c0": {"x": 214.0, "back": true}, "c1": {"x": 156.0}, "c2": {"x": 100.0, "back": true},
 			"niamh": {"file": NIAMH, "name": "Niamh", "x": 336.0, "back": true},
-			"knight": {"file": DEMONS + "nameless_knight.png", "name": "Black knight", "x": 740.0, "foe": true, "left": true},
+			"knight": {"file": DEMONS + "nameless_knight.png", "name": "Black Knight", "x": 740.0, "foe": true, "left": true},
 		},
 		"steps": [
 			["wait", 0.5],
@@ -318,7 +318,7 @@ const SCENES := {
 			"weaver": {"file": VILLAGE + "weaver.png", "name": "Old Hesper", "x": 496.0, "left": true},
 			"elder": {"file": VILLAGE + "elder.png", "name": "Elder Osric", "x": 380.0},
 			"o1": {"file": DEMONS + "war_orc_b.png", "name": "War orc", "x": 760.0, "foe": true, "left": true},
-			"knight": {"file": DEMONS + "nameless_knight.png", "name": "Black knight", "x": 780.0, "foe": true, "left": true},
+			"knight": {"file": DEMONS + "nameless_knight.png", "name": "Black Knight", "x": 780.0, "foe": true, "left": true},
 		},
 		"steps": [
 			["wait", 0.4],
@@ -407,7 +407,7 @@ const SCENES := {
 			["run", {"leader": 196.0, "c0": 146.0, "c1": 96.0, "c2": 48.0}, 2.6],
 			["say", "woman", ["Hush, she's coming out. It's the queen herself!"]],
 			["wait", 0.5],
-			["say", "queen", ["People of the Grand City, you have heard rumours from the east. I will not give you more rumours. I will give you the truth.", "The demons are here. A door was opened in the borderlands, and in one night they burned a village to the ground."]],
+			["say", "queen", ["People of Morrowgard, you have heard rumours from the east. I will not give you more rumours. I will give you the truth.", "The demons are here. A door was opened in the borderlands, and in one night they burned a village to the ground."]],
 			["say", "man", ["Demons? There are no demons! Those are just stories!"]],
 			["say", "leader", ["It was my village."]],
 			["wait", 0.6],
@@ -421,7 +421,7 @@ const SCENES := {
 			["wait", 0.6],
 			["say", "queen", ["But even she cannot be everywhere. So from today, the Adventurers' Guild rides in my name and is paid with my gold.", "If you can hold a blade, do not wait for me to order you."]],
 			["say", "queen", ["My Archmage has something to tell you as well. You know him as the Unbound Tome."]],
-			["say", "archmage", ["The Labyrinth lies under this city. The things that sleep inside it could arm us. The things that guard it are my concern.", "I shall go down and watch over it myself. The crown asked for its best mage, so naturally I said yes."]],
+			["say", "archmage", ["The Abyss lies under this city. The things that sleep inside it could arm us. The things that guard it are my concern.", "I shall go down and watch over it myself. The crown asked for its best mage, so naturally I said yes."]],
 			["say", "queen", ["We were here before the dark came, and we will be here after it is gone. Go home and bar your doors. Then open them to anyone who has no home."]],
 			["wait", 0.8],
 			["say", "woman", ["Only fourteen of you? Oh, you poor things."]],

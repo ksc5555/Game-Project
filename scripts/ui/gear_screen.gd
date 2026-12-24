@@ -293,7 +293,7 @@ func _paint_list() -> void:
 		var col: Color = t.get("col", UI.PARCHMENT)
 		UI.draw_text(sheet, t.name + ("  x%d" % t.n if t.get("n", 0) > 1 else ""), r.position + Vector2(26, 11 if t.has("sub") else 16), 9, col if t.ok or tab == "wear" else col.darkened(0.35))
 		if t.has("sub"):
-			UI.draw_text(sheet, t.sub, r.position + Vector2(26, 21), 8, UI.DIM)
+			UI.draw_text(sheet, UI.cap(t.sub), r.position + Vector2(26, 21), 8, UI.DIM)
 		UI.draw_text(sheet, t.get("right", ""), r.position + Vector2(0, 16), 8, UI.GOLD if t.ok else UI.BAD_COL, r.size.x - 6, 2)
 		_hot.append({"rect": r, "call": _tap_row.bind(i)})
 	if list.size() > SHOWN:

@@ -20,6 +20,8 @@ const LIFT := 58.0                  # the scene moves up this far, so the feet s
 const DARK := Color(0.42, 0.42, 0.5)    # the scene without a torch
 const STRIP := 10                    # faces in the turn order
 const HIT_COL := Color(0.95, 0.72, 0.5)
+const CUT_COL := Color(0.74, 0.2, 0.17)
+const FIRE_COL := Color(0.95, 0.56, 0.22)
 const DREAM_COL := Color(0.72, 0.6, 0.9)     # calm that is lost
 const HURT_COL := Color(0.9, 0.36, 0.28)
 const HEAL_COL := Color(0.62, 0.8, 0.42)
@@ -33,12 +35,15 @@ var actor := {}
 var command := ""
 var choices: Array = []             # who can be aimed at, in the order of the cards
 var red := 1.0                      # how strongly the struck flash
+var _linger := 0.0
 var effects                         # what the skills look like
 var auto := false                   # the tests let it play by itself
 var cards
 var needs
 var hud: Node2D                     # the panel and everything on it; does not move with the scene
 var _drawn := 0
+var called := {}                    # the name plate at the top: {who, name, foe}, for as long as _called_t lasts
+var _called_t := 0.0
 var headline := ""                  # one line over the panel: what is happening
 var _over: Node2D                   # bars, marks and numbers above everyone
 
@@ -54,8 +59,8 @@ func fight(company, place: String, foe_ids: Array, guests := [], ease := 1.0, so
 			var file: String = Skills.GUESTS[u.id].file if u.who == null else Cfg.anim_def(u.who.sheet()).file
 			list.append({"file": file, "back": u.row == "back"})
 	setup(place, list, Skills.looks(foe_ids, place))
-	var boss: bool = foe_ids.any(func(f): return Skills.FOES[f].get("terror", false))
-	Sound.music("deep" if solo or (place.begins_with("laby") and not boss) else "battle")
+	Sound.music(Sound.battle_music(foe_ids, place))
+	Sound.fight(self, true)
 	for i in list.size():
 		nodes[i] = heroes[i]
 		if rules.units[i].hp <= 0:          # still on the ground from the wave before
@@ -126,6 +131,14 @@ func _loop() -> void:
 			if u.hp <= 0:
 				_down(u)
 				continue
+		if s.get("burn", 0) > 0:
+			_number(u, str(s.burn), HEAL_COL if u.foe else HURT_COL)
+			effects.burn(node_of(u))
+			node_of(u).struck(0.4)
+			await _pause(0.45)
+			if u.hp <= 0:
+				_down(u)
+				continue
 		if s.get("dream", false):
 			_number(u, "bad dream", DREAM_COL, -14.0)
 			effects.haunt(node_of(u))
@@ -156,7 +169,6 @@ func _loop() -> void:
 		rules.end_turn(u)
 		actor = {}
 	state = "over"
-	Sound.drummer(false)
 
 	headline = "" if rules.result() != "won" else ("The field is yours." if rules.living(true).is_empty() else "We are still standing!")
 	await _pause(1.3 if rules.result() == "won" else 0.9)
@@ -176,9 +188,9 @@ func _show_act(u: Dictionary, what: String, target) -> void:
 	var s: Dictionary = rules.skill(u) if what == "skill" else {}
 	var kind: String = s.get("kind", "hit") if what in ["attack", "skill"] else ""
 	var from_x: float = a.position.x
+	_call_out(u, what, s)
 	Sound.act(s.name if what == "skill" else (u.item if what == "item" else ("attack:" + str(u.get("cls", "")) if what == "attack" and not u.foe else "")), from_x)
 	if what == "skill":
-		_number(u, s.name, UI.GOLD, -14.0)
 		headline = "%s: %s" % [u.name, s.name]
 	elif what == "defend":
 		Sound.play("guard", from_x)
@@ -190,30 +202,30 @@ func _show_act(u: Dictionary, what: String, target) -> void:
 	elif u.plan != "":
 		var m: Dictionary = Skills.FOE_MOVES[u.plan]
 		kind = ""
-		Sound.play(Sound.MOVES.get(m.name, ""), from_x)
-		if not Sound.MOVES.has(m.name):
+		Sound.act(m.name, from_x)
+		if not Sound.MOVES.has(m.name) and not Sound.ACTS.has(m.name):
 			Sound.voice(a.file, from_x)
-		_number(u, m.name, HURT_COL, -14.0)
 		headline = m.say % (_guarded(u, target) if m.kind == "hit" else u.mark).name if "%s" in m.say else m.say
 	elif rules.drums(u):
 		kind = ""
-		Sound.drummer(true)
+		Sound.drummer()
 		_number(u, "BOOM", UI.PARCHMENT, -14.0)
 		shake = 2.5
 		headline = "The drum beats. The demons will hit harder until the drummer falls."
 	elif rules.winds_up(u):
 		kind = ""
-		Sound.voice(a.file, from_x, 2.0, 0.9)
+		Sound.act("rears:" + u.id, from_x)
 		headline = Skills.FOES[u.id].get("rears", "The %s raises its blade. Defend, or stun it!" % u.name.to_lower())
 	elif rules.murmurs(u):
 		Sound.play("murmur", from_x)
-		_number(u, "weeps" if u.id == "weeper" else "murmurs", UI.PARCHMENT, -14.0)
 		headline = "%s %s" % [u.name, "weeps, and everybody hears it" if u.id == "weeper" else "murmurs names"]
 	elif not rules.borrowed(u).is_empty():
-		_number(u, "%s?" % rules.borrowed(u).name, UI.PARCHMENT, -14.0)
+		Sound.act("attack:" + u.id, from_x)
 		headline = "%s borrows %s" % [u.name, rules.borrowed(u).name]
 	else:
-		if u.foe and randf() < 0.4:
+		if u.foe and what == "attack":
+			Sound.act(("heavy:" if u.raised else "attack:") + u.id, from_x)
+		if u.foe and randf() < 0.15:
 			Sound.voice(a.file, from_x, -4.0)
 		headline = "%s strikes at %s" % [u.name, target.name]
 	var aim = target
@@ -223,7 +235,7 @@ func _show_act(u: Dictionary, what: String, target) -> void:
 		var worst := 0
 		var got: Array = []
 		var done: Array = rules.act(u, what, target)
-		Sound.landed((node_of(aim) if aim is Dictionary and node_of(aim) != null else a).position.x)
+		Sound.landed((node_of(aim) if aim is Dictionary and node_of(aim) != null else a).position.x, done.is_empty() or done.any(func(r): return not r.get("miss", false)))
 		while not rules.joined.is_empty():
 			_join(rules.joined.pop_front())
 		for r in done:
@@ -255,6 +267,30 @@ func _show_act(u: Dictionary, what: String, target) -> void:
 		if x.hp <= 0 and not node_of(x).fallen:
 			_down(x)
 	await _pause(0.15)
+
+
+# The name plate: who acts, and what the blow is called. Shown before it lands, for every enemy blow and every skill.
+func _call_out(u: Dictionary, what: String, s: Dictionary) -> void:
+	var n := ""
+	if what == "skill":
+		n = s.name
+	elif not u.foe or what != "attack":
+		return
+	elif u.plan != "":
+		n = Skills.FOE_MOVES[u.plan].name
+	elif rules.drums(u):
+		n = "War drum"
+	elif rules.winds_up(u):
+		n = "Gathers strength"
+	elif rules.murmurs(u):
+		n = "Weeping" if u.id == "weeper" else "Murmured names"
+	elif not rules.borrowed(u).is_empty():
+		n = "Borrowed: " + rules.borrowed(u).name
+	else:
+		n = Skills.STRIKES.get(u.id + "_heavy", "") if u.raised else ""
+		n = n if n != "" else Skills.STRIKES.get(u.id, "Strike")
+	called = {"who": u.name, "name": n, "foe": u.foe}
+	_called_t = 2.0
 
 
 # Somebody comes running in the middle of the fight, to the first place that is free.
@@ -323,13 +359,11 @@ func _result(by: Dictionary, r: Dictionary) -> void:
 		_number(r.on, "miss", UI.DIM)
 	elif r.has("dmg"):
 		f.struck(red)
-		if r.crit:
-			Sound.play("crit", f.position.x)
 		if r.get("counter", false):
 			_number(by, "Counter", UI.GOLD, -14.0) if not is_same(by, r.on) else null
 		_number(r.on, ("%d!" if r.crit else "%d") % r.dmg, HIT_COL if r.on.foe else HURT_COL)
 		if r.has("word"):
-			_number(r.on, r.word, HURT_COL if r.word.ends_with("wound") or r.word in ["bleeding", "bad dream"] else UI.GOLD, -14.0)
+			_number(r.on, r.word, HURT_COL if r.word.ends_with("wound") or r.word in ["bleeding", "burning", "bad dream"] else UI.GOLD, -14.0)
 		elif r.get("stun", false):
 			_number(r.on, "stunned", UI.DIM, -14.0)
 			effects.daze(f)
@@ -340,7 +374,7 @@ func _result(by: Dictionary, r: Dictionary) -> void:
 		if f.fallen and r.on.hp > 0:
 			f.rise()
 	elif r.has("pool"):
-		_number(r.on, "+%d %s" % [r.pool, r.on.pool_name.to_lower()], _pool_col(r.on).lightened(0.35))
+		_number(r.on, "+%d %s" % [r.pool, r.on.pool_name], _pool_col(r.on).lightened(0.35))
 	elif r.has("ward"):
 		_number(r.on, "hardened", WARD_COL)
 	elif r.has("word"):
@@ -349,17 +383,12 @@ func _result(by: Dictionary, r: Dictionary) -> void:
 
 func _down(u: Dictionary) -> void:
 	var f = node_of(u)
-	Sound.play("fall", f.position.x)
-	if u.foe:
-		Sound.voice(f.file, f.position.x, 2.0, 0.8)
-		if u.id == "drummer":
-			Sound.drummer(false)
-	else:
-		Sound.cry("die", f.file, f.position.x)
+	Sound.fall(f.position.x, f.height > 130.0)
+	if not u.foe:
 		Sound.hush(-16.0, 1.2)
 	node_of(u).fall()
 	if not u.foe and not rules.doomed:
-		_number(u, "Bleeding" if rules.bleeds(u) else "Knocked down", HURT_COL, -14.0)
+		_number(u, "Bleeding" if rules.bleeds(u) else "Downed", HURT_COL, -14.0)
 
 
 # Knocked down is not dead: once it is quiet, the others get them back on their feet. Between two
@@ -388,6 +417,7 @@ func _help_up() -> void:
 
 # A word or number that rises off someone.
 func _number(u: Dictionary, text: String, col: Color, lift := 0.0) -> void:
+	text = UI.cap(text)
 	var l := UI.label(text, 11 if text.is_valid_int() or text.ends_with("!") else 9, col)
 	l.add_theme_color_override("font_outline_color", Color(0.06, 0.04, 0.04))
 	l.add_theme_constant_override("outline_size", 4)
@@ -466,9 +496,12 @@ func _aim(what: String) -> void:
 		var c := {"icon": UI.portrait(node_of(x).file), "title": _short(x.name), "part": float(x.hp) / x.max_hp, "sub": "%d / %d" % [x.hp, x.max_hp]}
 		if x.foe:
 			var p: Dictionary = rules.preview(actor, x, s)
-			c["text"] = "Hit %d%%    harm %d" % [p.hit, p.dmg]
+			c["text"] = "Hit %d%%   harm %d" % [p.hit, p.dmg]
+			c["sub"] += "   " + Skills.BODY[rules.body(x)].name
+			if p.suits != 1.0:
+				c["mark"] = "strong" if p.suits > 1.0 else "weak"
 		else:
-			c["text"] = Cfg.STRESS_STAGES[rules.stress_stage(x)] if x.hp > 0 else ("Bleeding" if rules.bleeds(x) else "Down")
+			c["text"] = Cfg.STRESS_STAGES[rules.stress_stage(x)] if x.hp > 0 else ("Bleeding" if rules.bleeds(x) else "Downed")
 			if float(x.hp) / x.max_hp < float(choices[at].hp) / choices[at].max_hp:      # start on whoever is hurt worst
 				at = i
 		list.append(c)
@@ -522,7 +555,7 @@ func _answer(target) -> void:
 
 
 func _exit_tree() -> void:
-	Sound.drummer(false)
+	Sound.fight(self, false)
 	Sound.done()
 
 
@@ -557,9 +590,19 @@ func _process(dt: float) -> void:
 	if _over == null:
 		return
 	_over.queue_redraw()
+	_linger -= dt
+	_called_t -= dt
+	if _called_t <= 0.0:
+		called = {}
+	if _linger <= 0.0:                  # whoever burns or bleeds shows it all the time
+		_linger = 0.3
+		for i in rules.units.size():
+			var u: Dictionary = rules.units[i]
+			if nodes.get(i) != null and (u.burn_t > 0 or u.cut_t > 0 or u.poison_t > 0 or nodes[i].has_meta("sick") or nodes[i].has_meta("alight") or nodes[i].has_meta("cut")):
+				effects.linger(nodes[i], 1.0 if u.hp > 0 and u.burn_t > 0 else 0.0, u.hp > 0 and u.cut_t > 0, u.hp > 0 and u.poison_t > 0)
 	hud.position = stage.position + Vector2(0, lift)
-	var now := [side_now(), headline, cards.visible, rules.round_no, rules.order.size(), "" if actor.is_empty() else actor.name,
-		rules.units.map(func(u): return [u.hp, u.pool, u.mind, u.poison_t, u.weak_t, u.edge_t, u.ward_t, u.bare_t, u.cut_t, u.dream_t, u.mute_t, u.wounds.size()])].hash()
+	var now := [side_now(), headline, called, cards.visible, rules.round_no, rules.order.size(), "" if actor.is_empty() else actor.name,
+		rules.units.map(func(u): return [u.hp, u.pool, u.mind, u.poison_t, u.weak_t, u.edge_t, u.ward_t, u.bare_t, u.cut_t, u.burn_t, u.dream_t, u.mute_t, u.wounds.size()])].hash()
 	if now != _drawn:                   # the panel is drawn again only when something on it changed
 		_drawn = now
 		hud.queue_redraw()
@@ -584,6 +627,11 @@ func _draw_hud() -> void:
 		var w := UI.text_w(headline, 9) + 20.0
 		hud.draw_rect(Rect2(320 - w / 2.0, PANEL_Y - 17, w, 14), Color(0.03, 0.025, 0.025, 0.55))
 		UI.draw_text(hud, headline, Vector2(0, PANEL_Y - 6), 9, UI.PARCHMENT, 640, 1)
+	if not called.is_empty():
+		var w := maxf(UI.text_w(called.name, 12), UI.text_w(called.who, 8)) + 30.0
+		UI.draw_panel(hud, Rect2(320 - w / 2.0, 42, w, 29), HURT_COL.darkened(0.45) if called.foe else UI.GOLD.darkened(0.45))
+		UI.draw_text(hud, called.who, Vector2(0, 52), 8, UI.DIM, 640, 1)
+		UI.draw_text(hud, called.name, Vector2(0, 66), 12, HURT_COL.lightened(0.15) if called.foe else UI.GOLD, 640, 1)
 	if cards.visible:
 		_draw_actor(Vector2(10, PANEL_Y + 6))
 	else:
@@ -625,7 +673,7 @@ func _draw_party() -> void:
 		UI.draw_bar(hud, p + Vector2(42, 15), Vector2(bw, 5), float(u.hp) / u.max_hp, UI.HP_COL)
 		UI.draw_bar(hud, p + Vector2(42, 24), Vector2(bw, 4), float(u.pool) / maxi(1, u.max_pool), _pool_col(u))
 		UI.draw_bar(hud, p + Vector2(42, 32), Vector2(bw, 3), 1.0 - float(u.mind) / u.max_mind, UI.STRESS_COL)
-		var note := ("dead" if u.dead else ("bleeding: %d" % u.bleed if rules.bleeds(u) else "down")) if down else "%d / %d" % [u.hp, u.max_hp]
+		var note := ("Dead" if u.dead else ("Bleeding: %d" % u.bleed if rules.bleeds(u) else "Downed")) if down else "%d / %d" % [u.hp, u.max_hp]
 		if not down and rules.stress_stage(u) > 0:
 			note += "   " + Cfg.STRESS_STAGES[rules.stress_stage(u)]
 		UI.draw_text(hud, note, p + Vector2(0, 50), 8, UI.DIM)
@@ -638,8 +686,8 @@ func _draw_party() -> void:
 func _marks_of(u: Dictionary) -> String:
 	var w: Array = []
 	for loc in u.wounds:
-		w.append("%s wound" % Cfg.INJURY_NAMES[loc].to_lower())
-	for e in [["mute_t", "no skill"], ["poison_t", "poisoned"], ["cut_t", "bleeding"], ["dream_t", "bad dream"], ["weak_t", "weak"], ["edge_t", "strong"], ["ward_t", "hard"], ["bare_t", "bare"]]:
+		w.append("%s wound" % Cfg.INJURY_NAMES[loc])
+	for e in [["mute_t", "Silenced"], ["poison_t", "Poisoned"], ["cut_t", "Bleeding"], ["burn_t", "Burning"], ["dream_t", "Bad dream"], ["weak_t", "Weakened"], ["edge_t", "Strengthened"], ["ward_t", "Hardened"], ["bare_t", "Armour cracked"]]:
 		if u[e[0]] > 0:
 			w.append(e[1])
 	return ", ".join(w.slice(0, 2))
@@ -681,8 +729,12 @@ func _draw_over() -> void:
 			_over.draw_colored_polygon(PackedVector2Array([p + Vector2(-11, -2), p + Vector2(-4, -2), p + Vector2(-4, 3), p + Vector2(-7.5, 7), p + Vector2(-11, 3)]), UI.GOLD if u.guard else UI.PARCHMENT)
 		if u.raised:                    # the heavy blow comes next
 			_over.draw_colored_polygon(PackedVector2Array([p + Vector2(-9, -3), p + Vector2(-3, 1), p + Vector2(-9, 5)]), HURT_COL)
-		if u.poison_t > 0:
-			_over.draw_rect(Rect2(p + Vector2(29, 0), Vector2(3, 3)), HEAL_COL)
+		var dot := p + Vector2(29, 0)       # small squares beside the bar: poison, an open cut, fire
+		for e in [["poison_t", HEAL_COL], ["cut_t", CUT_COL], ["burn_t", FIRE_COL]]:
+			if u[e[0]] > 0:
+				_over.draw_rect(Rect2(dot - Vector2(1, 1), Vector2(5, 5)), Color(0.05, 0.04, 0.04, 0.8))
+				_over.draw_rect(Rect2(dot, Vector2(3, 3)), e[1])
+				dot.x += 5.0
 		if state == "target" and is_same(u, choices[mini(cards.pick, choices.size() - 1)]):
 			var y := -6.0 + 1.5 * sin(_t * 6.0)
 			_over.draw_colored_polygon(PackedVector2Array([p + Vector2(7, y - 8), p + Vector2(19, y - 8), p + Vector2(13, y)]), UI.GOLD)

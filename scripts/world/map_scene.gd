@@ -365,7 +365,7 @@ func _draw_hud() -> void:
 	hud.draw_texture(pic, Vector2(9, PANEL_Y + 3))
 	var x := 138.0
 	UI.draw_text(hud, n.name, Vector2(x, PANEL_Y + 14), 10, UI.GOLD)
-	UI.draw_text(hud, "won" if done else n.kind, Vector2(x + UI.text_w(n.name, 10) + 8, PANEL_Y + 14), 8, DONE if done else UI.DIM)
+	UI.draw_text(hud, "Won" if done else UI.cap(n.kind), Vector2(x + UI.text_w(n.name, 10) + 8, PANEL_Y + 14), 8, DONE if done else UI.DIM)
 	var why := M.locked(company, pick)
 	var text: String = why if why != "" else ("It is ours now." if done else n.goal)
 	if why == "" and pick != at() and M.path(company, at(), pick).is_empty():

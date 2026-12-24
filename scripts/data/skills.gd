@@ -11,16 +11,42 @@ extends RefCounted
 #                 calm    ease the whole party's stress
 #         power = x normal damage (hits), or how much is mended, hardened or eased
 #         hits, pierce (ignores armour), sure (never misses), anyrow (slips past the front row),
-#         stun (chance to lose the next turn), poison (damage each turn, three turns),
+#         stun (chance to lose the next turn), poison (damage each turn, two turns),
 #         mends (ward, edge: and mends this much),
 #         weak (chance: strikes more softly for two turns), bare (armour lost for three turns, and what is more than that is extra harm),
 #         counter (answers blows), calms (edgeall: and eases this much stress),
 #         guards (ward: and takes the blows meant for the others)
+#         deals = what kind of blow, if not the class's own (DEALS)
+#         bleed, burn = chance to leave an open cut or to set them on fire (AFTER), seals (heal: closes cuts too)
+#
+# DEALS and BODY: a sword bites into bare flesh and slides off iron; a hammer does not care about iron.
+#   Numbers: x harm. What is not listed is x1. An enemy without "body" is bare flesh. Broken armour is flesh too.
+
+const DEALS := {"oathsworn": "cut", "ninja": "cut", "niamh": "cut", "arbalister": "pierce", "archer": "pierce", "tidespear": "pierce", "stalker": "pierce",
+	"runesmith": "blunt", "shieldbearer": "blunt", "monk": "blunt", "saintess": "blunt", "slinger": "stone",
+	"forgepriest": "fire", "talisman": "fire"}      # everyone else: magic
+const DEALS_WORD := {"cut": "cuts", "pierce": "pierces", "blunt": "crushes", "stone": "crushes, but not armour", "fire": "burns", "magic": "magic"}
+# What goes on hurting after the blow, every turn, as a part of the striker's strength. Any critical hit
+# with something sharp leaves a cut. Armour and slime do not bleed; fire goes through armour.
+#   bleeding ends with medicine or Forge-fire; fire ends with water, medicine or by defending.
+const AFTER := {"cut": {"part": 0.2, "turns": 2}, "burn": {"part": 0.5, "turns": 1}}
+# What a critical blow does besides (the party's only): iron cracks under something heavy, magic saps the arm.
+const CRACK := {"bare": 4, "turns": 1}
+const SAP := 1
+const SHARP := ["goblin", "hound", "cleaver", "captain", "twinblade", "knight", "rat", "mother"]     # monsters with blades, claws or teeth
+const FIERY := {"forgepriest": 0.2, "talisman": 0.2, "imp": 0.25}                       # their plain attack is fire: chance to burn
+
+const BODY := {
+	"flesh": {"name": "Flesh", "cut": 1.25, "stone": 1.25},
+	"armour": {"name": "Armour", "blunt": 1.25, "cut": 0.75, "stone": 0.75},
+	"hide": {"name": "Hide", "pierce": 1.25, "fire": 1.25, "blunt": 0.75},
+	"slime": {"name": "Slime", "magic": 1.25, "blunt": 1.25, "stone": 1.25, "pierce": 0.75},
+}
 
 const SKILLS := {
 	"oathsworn": [
 		{"name": "Sworn Shield", "cost": 8, "kind": "guard", "icon": "shield", "text": "Take every blow meant for the others."},
-		{"name": "Shield bash", "cost": 7, "kind": "hit", "icon": "stun", "power": 0.7, "stun": 0.5, "text": "A blow with the shield. It may stun."},
+		{"name": "Shield bash", "deals": "blunt", "cost": 7, "kind": "hit", "icon": "stun", "power": 0.7, "stun": 0.5, "text": "A blow with the shield. It may stun."},
 		{"name": "Rally", "cost": 12, "kind": "edgeall", "icon": "sun", "calms": 8, "text": "Everyone grows calmer and strikes harder."},
 	],
 	"arbalister": [
@@ -29,7 +55,7 @@ const SKILLS := {
 		{"name": "Pinning shot", "cost": 8, "kind": "hit", "icon": "bone", "power": 0.9, "weak": 1.0, "stun": 0.3, "text": "A bolt in the arm: weaker blows, or none at all."},
 	],
 	"alchemist": [
-		{"name": "Fire flask", "cost": 12, "kind": "all", "icon": "fire", "power": 0.75, "text": "Burns every enemy."},
+		{"name": "Fire flask", "deals": "fire", "cost": 12, "kind": "all", "icon": "fire", "power": 0.7, "burn": 0.5, "text": "Burns every enemy, and may set them on fire."},
 		{"name": "Acid flask", "cost": 9, "kind": "hit", "icon": "poison", "power": 1.0, "bare": 6, "text": "Eats armour. Everyone hits that enemy harder."},
 		{"name": "Healing draught", "cost": 9, "kind": "heal", "icon": "medicine", "power": 17, "text": "Bitter, but it mends one ally."},
 	],
@@ -60,7 +86,7 @@ const SKILLS := {
 	],
 	"forgepriest": [
 		{"name": "Stoneskin", "cost": 11, "kind": "wardall", "icon": "stone", "power": 4, "text": "Everyone's skin turns hard as stone."},
-		{"name": "Forge-fire", "cost": 10, "kind": "heal", "icon": "fire", "power": 14, "text": "Seals the wounds of one ally."},
+		{"name": "Forge-fire", "cost": 10, "kind": "heal", "icon": "fire", "power": 14, "seals": true, "text": "Seals the wounds of one ally, and stops bleeding."},
 		{"name": "Hot iron", "cost": 11, "kind": "edgeall", "icon": "hammer", "text": "Blesses every weapon: the whole party strikes harder."},
 	],
 	"runesmith": [
@@ -71,7 +97,7 @@ const SKILLS := {
 	"tidespear": [
 		{"name": "Tide Thrust", "cost": 12, "kind": "row", "icon": "spear", "power": 0.85, "stun": 0.15, "text": "Runs through a whole enemy row. It may knock them down."},
 		{"name": "Into the shell", "cost": 8, "kind": "guard", "icon": "shield", "text": "Take every blow meant for the others."},
-		{"name": "Hook", "cost": 9, "kind": "hit", "icon": "glaive", "power": 1.1, "anyrow": true, "weak": 0.9, "text": "Reaches past the front row and wounds."},
+		{"name": "Hook", "cost": 9, "kind": "hit", "icon": "glaive", "power": 1.1, "anyrow": true, "weak": 0.9, "bleed": 0.5, "text": "Reaches past the front row and wounds."},
 	],
 	"tidecaller": [
 		{"name": "Dance of the Wave", "cost": 12, "kind": "row", "icon": "wave", "power": 1.0, "text": "A turning step, and water crashes over an enemy row."},
@@ -79,9 +105,9 @@ const SKILLS := {
 		{"name": "Dance of Dusk Rain", "cost": 14, "kind": "all", "icon": "water", "power": 0.65, "text": "A slow dance. Cold rain falls on every enemy."},
 	],
 	"stalker": [
-		{"name": "Frog poison", "cost": 8, "kind": "hit", "icon": "poison", "power": 0.9, "poison": 5, "text": "A small cut. The poison does the rest."},
+		{"name": "Frog poison", "deals": "cut", "cost": 8, "kind": "hit", "icon": "poison", "power": 0.9, "poison": 5, "text": "A small cut. The poison does the rest."},
 		{"name": "From the wall", "cost": 11, "kind": "hit", "icon": "daggers", "power": 1.4, "anyrow": true, "text": "Drops behind the front row."},
-		{"name": "Dust in the eyes", "cost": 9, "kind": "row", "icon": "stun", "power": 0.3, "weak": 0.8, "text": "A whole row strikes more softly."},
+		{"name": "Dust in the eyes", "deals": "magic", "cost": 9, "kind": "row", "icon": "stun", "power": 0.3, "weak": 0.8, "text": "A whole row strikes more softly."},
 	],
 	"monk": [
 		{"name": "Iron body", "cost": 9, "kind": "guard", "icon": "stone", "counter": true, "text": "Take the blows for others, and answer."},
@@ -90,8 +116,8 @@ const SKILLS := {
 	],
 	"ninja": [
 		{"name": "Silent cut", "cost": 11, "kind": "hit", "icon": "daggers", "power": 1.6, "anyrow": true, "text": "Slip past the front row, strike hard."},
-		{"name": "Twin knives", "cost": 9, "kind": "hit", "icon": "sword", "power": 0.8, "hits": 2, "text": "Two quick cuts at one enemy."},
-		{"name": "Smoke Veil", "cost": 10, "kind": "all", "icon": "dread", "power": 0.25, "weak": 0.7, "text": "Every enemy strikes more softly."},
+		{"name": "Twin knives", "cost": 9, "kind": "hit", "icon": "sword", "power": 0.8, "hits": 2, "bleed": 0.3, "text": "Two quick cuts at one enemy. It may bleed."},
+		{"name": "Smoke Veil", "deals": "magic", "cost": 10, "kind": "all", "icon": "dread", "power": 0.25, "weak": 0.7, "text": "Every enemy strikes more softly."},
 	],
 	"slinger": [
 		{"name": "Ram's Knock", "cost": 9, "kind": "hit", "icon": "stun", "power": 1.0, "stun": 0.5, "text": "A stone to the head. The enemy may lose its next turn."},
@@ -99,17 +125,17 @@ const SKILLS := {
 		{"name": "Skipping stone", "cost": 12, "kind": "row", "icon": "bone", "power": 0.85, "text": "Bounces along a whole enemy row."},
 	],
 	"talisman": [
-		{"name": "Sealing charm", "cost": 9, "kind": "hit", "icon": "charm", "power": 1.1, "stun": 0.5, "text": "A paper charm that burns and binds."},
-		{"name": "Burning charms", "cost": 13, "kind": "all", "icon": "fire", "power": 0.7, "text": "One for every enemy."},
+		{"name": "Sealing charm", "cost": 9, "kind": "hit", "icon": "charm", "power": 1.0, "stun": 0.5, "burn": 0.5, "text": "A paper charm that burns and binds."},
+		{"name": "Burning charms", "cost": 13, "kind": "all", "icon": "fire", "power": 0.65, "burn": 0.4, "text": "One for every enemy. They may catch fire."},
 		{"name": "Quiet charm", "cost": 8, "kind": "calm", "icon": "moon", "power": 12, "text": "Everyone's stress eases."},
 	],
 	"saintess": [
-		{"name": "Dawnstrike", "cost": 10, "kind": "row", "icon": "sun", "power": 1.0, "text": "A blade of sunlight cuts through an enemy row."},
+		{"name": "Dawnstrike", "deals": "magic", "cost": 10, "kind": "row", "icon": "sun", "power": 1.0, "text": "A blade of sunlight cuts through an enemy row."},
 		{"name": "Hail the Dawn", "cost": 12, "kind": "healall", "icon": "sun", "power": 7, "text": "Her light mends the whole party."},
 		{"name": "Hold the line", "cost": 8, "kind": "guard", "icon": "shield", "text": "Take every blow meant for the others."},
 	],
 	"niamh": [
-		{"name": "Thorn sweep", "cost": 10, "kind": "row", "icon": "glaive", "power": 0.9, "text": "The glaive sweeps an enemy row."},
+		{"name": "Thorn sweep", "cost": 10, "kind": "row", "icon": "glaive", "power": 0.9, "bleed": 0.25, "text": "The glaive sweeps an enemy row. They may bleed."},
 		{"name": "Bloom", "cost": 12, "kind": "healall", "icon": "leaf", "power": 5, "text": "Mends the whole party a little."},
 		{"name": "Leaf guard", "cost": 8, "kind": "guard", "icon": "shield", "text": "Take every blow meant for the others."},
 	],
@@ -122,9 +148,9 @@ const ATTACK_ICON := {"arbalister": "crossbow", "alchemist": "satchel", "dawnpri
 
 # From the pack in the middle of a fight (one each): health, stamina or magic, points off a need.
 const ITEMS := {
-	"medicine": {"name": "Medicine", "icon": "medicine", "heal": 25, "text": "Mends 25 health, stops poison, lifts the fallen."},
+	"medicine": {"name": "Medicine", "icon": "medicine", "heal": 25, "text": "Mends 25 health, stops poison, bleeding and fire, lifts the fallen."},
 	"rations":  {"name": "Ration", "icon": "bread", "heal": 10, "need": "hunger", "eases": 0.5, "text": "Mends 10 health. Hunger eases a little."},
-	"water":    {"name": "Water", "icon": "water", "pool": 14, "need": "thirst", "eases": 1.0, "text": "Gives back 14 strength. Thirst eases."},
+	"water":    {"name": "Water", "icon": "water", "pool": 14, "need": "thirst", "eases": 1.0, "text": "Gives back 14 strength. Thirst eases. Puts out fire."},
 }
 
 # stam = attack uses Strength; these fight with Intellect or Will instead
@@ -159,6 +185,15 @@ const FOE_MOVES := {
 	"sweep": {"name": "Sweeping cut", "kind": "front", "power": 0.5, "say": "The great sword sweeps through the whole front row."},
 }
 
+# What an enemy's ordinary blow is called on the name plate; "_heavy" = the great blow it raised its weapon for.
+const STRIKES := {
+	"imp": "Blood spit", "hound": "Rake", "thrall": "Clawing", "goblin": "Stab", "orc": "Hammer blow", "ironclad": "Iron hammer",
+	"cleaver": "Chop", "cleaver_heavy": "Splitting chop", "drummer": "Backhand", "ogre": "Heavy fist", "ironogre": "Heavy fist",
+	"twinblade": "Twin chop", "captain": "Cleave", "captain_heavy": "Execute", "knight": "Greatsword cut", "yue": "Open palm",
+	"dreg": "Cold touch", "rat": "Gnaw", "snuffer": "Snuff", "moth": "Wing claws", "face": "Borrowed hand", "hollow": "Empty hand",
+	"weeper": "Sorrow", "mother": "Claws", "mother_heavy": "Crushing claws", "unremembered": "Drowning weight",
+}
+
 # file = picture in the demons folder; row = where it likes to stand; melee demons only reach the front row
 const FOES := {
 	"yue": {"name": "Shi Yue", "file": "res://assets/sprites/characters/roster/monk_f.png", "hp": 150, "atk": 20, "def": 1, "acc": 84, "eva": 5, "spd": 7, "row": "front", "reach": true},      # the duel at the guild
@@ -166,27 +201,32 @@ const FOES := {
 	"hound":  {"name": "Horned hound", "file": "horned_hound", "looks": ["horned_hound", "horned_hound_b", "horned_hound_c"], "hp": 24, "atk": 9, "def": 0, "acc": 86, "eva": 9, "spd": 10, "row": "front", "reach": false, "fear": 1, "moves": {"howl": [2, 3]}},
 	"thrall": {"name": "Thrall", "file": "thrall_slave", "looks": ["thrall_slave", "thrall_slave_b"], "hp": 32, "atk": 9, "def": 0, "acc": 78, "eva": 2, "spd": 4, "row": "front", "reach": false, "fear": 1, "moves": {"cling": [2, 3]}},
 	"goblin": {"name": "War goblin", "file": "war_goblin", "looks": ["war_goblin", "war_goblin_b"], "hp": 30, "atk": 10, "def": 1, "acc": 84, "eva": 7, "spd": 7, "row": "front", "reach": false, "fear": 1, "moves": {"dirty_cut": [2, 3]}},
-	"ogre":   {"name": "War ogre", "terror": true, "file": "war_ogre", "hp": 84, "atk": 16, "def": 2, "acc": 76, "eva": 0, "spd": 3, "row": "front", "reach": false, "fear": 4, "moves": {"slam": [2, 3]}},
+	"ogre":   {"name": "War ogre", "body": "hide", "terror": true, "file": "war_ogre", "hp": 84, "atk": 16, "def": 3, "acc": 76, "eva": 0, "spd": 3, "row": "front", "reach": false, "fear": 4, "moves": {"slam": [2, 3]}},
+	"ironogre": {"name": "Armoured ogre", "body": "armour", "terror": true, "file": "war_ogre_iron", "hp": 88, "atk": 16, "def": 7, "acc": 76, "eva": 0, "spd": 2, "row": "front", "reach": false, "fear": 4, "moves": {"slam": [2, 3]}},
 	# Cannot be beaten in the prologue: he goes for the leader and hits harder every round.
-	"knight": {"name": "Black knight", "terror": true, "file": "nameless_knight", "hp": 900, "atk": 20, "def": 4, "acc": 100, "eva": 12, "spd": 9, "row": "front", "reach": true, "melee": true, "grows": 13, "fixed": true, "moves": {"dread": [2, 4], "sweep": [4, 4]}},
-	"captain": {"name": "Raid Captain", "terror": true, "file": "raid_captain", "hp": 150, "atk": 18, "def": 4, "acc": 84, "eva": 4, "spd": 6, "row": "front", "reach": false, "fear": 4, "moves": {"banner": [2, 5], "execute": [4, 5]}},
+	"knight": {"name": "Black Knight", "body": "armour", "terror": true, "file": "nameless_knight", "hp": 900, "atk": 20, "def": 10, "acc": 100, "eva": 12, "spd": 9, "row": "front", "reach": true, "melee": true, "grows": 13, "fixed": true, "moves": {"dread": [2, 4], "sweep": [4, 4]}},
+	"captain": {"name": "Raid Captain", "body": "armour", "terror": true, "file": "raid_captain", "hp": 150, "atk": 18, "def": 7, "acc": 84, "eva": 4, "spd": 6, "row": "front", "reach": false, "fear": 4, "moves": {"banner": [2, 5], "execute": [4, 5]}},
+	# An orc in iron with two cleavers.
+	"twinblade": {"name": "Twin-blade orc", "body": "armour", "file": "raid_captain_b", "hp": 56, "atk": 14, "def": 6, "acc": 82, "eva": 2, "spd": 5, "row": "front", "reach": false, "fear": 2, "moves": {"war_cry": [2, 4]}},
 	# The Labyrinth, floor 1: what leaks up from the Dreamer's sleep, and a rat that has gone wrong.
-	"dreg":   {"name": "Dreg", "file": "dreg", "hp": 22, "atk": 9, "def": 0, "acc": 82, "eva": 2, "spd": 4, "row": "front", "reach": false, "fear": 3, "moves": {"bad_dream": [2, 3]}},
+	"dreg":   {"name": "Dreg", "body": "slime", "file": "dreg", "looks": ["dreg", "dreg_b", "dreg_c", "dreg_d"], "hp": 22, "atk": 9, "def": 0, "acc": 82, "eva": 2, "spd": 4, "row": "front", "reach": false, "fear": 3, "moves": {"bad_dream": [2, 3]}},
 	"rat":    {"name": "Gnaw-rat", "file": "gnaw_rat", "looks": ["gnaw_rat", "gnaw_rat_c", "gnaw_rat_d", "gnaw_rat_b"], "hp": 24, "atk": 12, "def": 0, "acc": 88, "eva": 10, "spd": 10, "row": "front", "reach": false, "moves": {"filthy_bite": [2, 3]}},
-	"snuffer": {"name": "Snuffer", "file": "snuffer", "hp": 28, "atk": 8, "def": 0, "acc": 90, "eva": 4, "spd": 6, "row": "back", "reach": true, "snuffs": true},
-	"moth":   {"name": "Lamp-moth", "file": "lamp_moth", "hp": 16, "atk": 9, "def": 0, "acc": 86, "eva": 20, "spd": 12, "row": "back", "reach": true, "melee": true, "gnaws": 3},
-	"face":   {"name": "Borrowed face", "file": "borrowed_face", "hp": 46, "atk": 13, "def": 1, "acc": 84, "eva": 5, "spd": 6, "row": "front", "reach": true, "melee": true, "borrows": true, "fear": 2},
-	"unremembered": {"name": "The Unremembered", "terror": true, "file": "unremembered", "hp": 160, "atk": 19, "def": 1, "acc": 84, "eva": 0, "spd": 4, "row": "front", "reach": false, "murmurs": true, "fear": 3, "moves": {"forget": [2, 3]}},
+	"snuffer": {"name": "Snuffer", "body": "slime", "file": "snuffer", "looks": ["snuffer", "snuffer_b", "snuffer_c"], "hp": 28, "atk": 8, "def": 0, "acc": 90, "eva": 4, "spd": 6, "row": "back", "reach": true, "snuffs": true},
+	"moth":   {"name": "Lamp-moth", "file": "lamp_moth", "looks": ["lamp_moth", "lamp_moth_b", "lamp_moth_c", "lamp_moth_d"], "hp": 16, "atk": 9, "def": 0, "acc": 86, "eva": 20, "spd": 12, "row": "back", "reach": true, "melee": true, "gnaws": 3},
+	"face":   {"name": "Borrowed face", "body": "slime", "file": "borrowed_face", "looks": ["borrowed_face", "borrowed_face_b", "borrowed_face_c"], "hp": 46, "atk": 13, "def": 1, "acc": 84, "eva": 5, "spd": 6, "row": "front", "reach": true, "melee": true, "borrows": true, "fear": 2},
+	"unremembered": {"name": "The Unremembered", "body": "slime", "terror": true, "file": "unremembered", "hp": 160, "atk": 19, "def": 1, "acc": 84, "eva": 0, "spd": 4, "row": "front", "reach": false, "murmurs": true, "fear": 3, "moves": {"forget": [2, 3]}},
 	# heavy = she rears up for one turn and comes down on the next.
-	"mother": {"name": "The Gnaw-mother", "terror": true, "file": "gnaw_mother", "hp": 135, "atk": 16, "def": 1, "acc": 86, "eva": 4, "spd": 7, "row": "front", "reach": false, "heavy": 1.9, "rears": "The Gnaw-mother rears up. Defend, or stun her!", "moves": {"brood": [1, 1]}},
+	"mother": {"name": "The Gnaw-mother", "body": "hide", "terror": true, "file": "gnaw_mother", "hp": 135, "atk": 16, "def": 1, "acc": 86, "eva": 4, "spd": 7, "row": "front", "reach": false, "heavy": 1.9, "rears": "The Gnaw-mother rears up. Defend, or stun her!", "moves": {"brood": [1, 1]}},
 	# Floor 2: the same sleep, deeper down.
-	"weeper": {"name": "Weeper", "file": "weeper", "hp": 52, "atk": 11, "def": 1, "acc": 84, "eva": 0, "spd": 3, "row": "front", "reach": false, "murmurs": true, "fear": 2},
-	"hollow": {"name": "Hollow face", "file": "hollow_face", "hp": 58, "atk": 15, "def": 1, "acc": 86, "eva": 8, "spd": 8, "row": "front", "reach": true, "melee": true, "borrows": true, "fear": 3},
-	"orc":    {"name": "War orc", "file": "war_orc", "looks": ["war_orc", "war_orc_b"], "hp": 58, "atk": 14, "def": 2, "acc": 80, "eva": 2, "spd": 5, "row": "front", "reach": false, "fear": 2, "moves": {"war_cry": [2, 4]}},
+	"weeper": {"name": "Weeper", "body": "slime", "file": "weeper", "hp": 52, "atk": 11, "def": 1, "acc": 84, "eva": 0, "spd": 3, "row": "front", "reach": false, "murmurs": true, "fear": 2},
+	"hollow": {"name": "Hollow face", "body": "slime", "file": "hollow_face", "looks": ["hollow_face", "hollow_face_b"], "hp": 58, "atk": 15, "def": 1, "acc": 86, "eva": 8, "spd": 8, "row": "front", "reach": true, "melee": true, "borrows": true, "fear": 3},
+	"orc":    {"name": "War orc", "body": "hide", "file": "war_orc", "looks": ["war_orc", "war_orc_b"], "hp": 58, "atk": 14, "def": 2, "acc": 80, "eva": 2, "spd": 5, "row": "front", "reach": false, "fear": 2, "moves": {"war_cry": [2, 4]}},
+	# The War clan gives its best fighters iron. The first one stands at the fort.
+	"ironclad": {"name": "Ironclad orc", "body": "armour", "file": "war_ironclad", "hp": 54, "atk": 14, "def": 6, "acc": 80, "eva": 0, "spd": 4, "row": "front", "reach": false, "fear": 2, "moves": {"war_cry": [2, 4]}},
 	# fear = calm that every blow of theirs takes from whoever it hits.
 	# drums = the others hit harder with every beat, until it falls. heavy = one turn to raise the blade, the next to bring it down.
-	"drummer": {"name": "War drummer", "file": "war_drummer", "hp": 44, "atk": 10, "def": 1, "acc": 80, "eva": 2, "spd": 6, "row": "back", "reach": true, "melee": true, "drums": true},
-	"cleaver": {"name": "Orc cleaver", "file": "war_cleaver", "hp": 62, "atk": 13, "def": 2, "acc": 84, "eva": 0, "spd": 4, "row": "front", "reach": false, "fear": 3, "heavy": 2.0},
+	"drummer": {"name": "War drummer", "body": "hide", "file": "war_drummer", "hp": 44, "atk": 10, "def": 1, "acc": 80, "eva": 2, "spd": 6, "row": "back", "reach": true, "melee": true, "drums": true},
+	"cleaver": {"name": "Orc cleaver", "body": "hide", "file": "war_cleaver", "hp": 62, "atk": 13, "def": 3, "acc": 84, "eva": 0, "spd": 4, "row": "front", "reach": false, "fear": 3, "heavy": 2.0},
 }
 
 

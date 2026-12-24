@@ -82,7 +82,6 @@ func _input(event: InputEvent) -> void:
 		match event.physical_keycode:
 			KEY_UP, KEY_W, KEY_DOWN, KEY_S:
 				pick = posmod(pick + (-1 if event.physical_keycode in [KEY_UP, KEY_W] else 1), ROWS.size())
-				Sound.ui("ui_move")
 			KEY_LEFT, KEY_A:
 				change(-0.1)
 			KEY_RIGHT, KEY_D:

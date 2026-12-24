@@ -179,6 +179,16 @@ func _look() -> void:
 	var talk = s.get("talk") if s != null else null
 	var now := "%s %s %d %s %s" % [s.get_instance_id() if s != null else 0, main.menu.is_open, x, talk.page + 100 * hash(talk.pages) if talk != null and talk.talking else 0, s.rules.acted if s != null and s.get("rules") != null and s.rules.get("acted") != null else ""]
 	if s != null and s.get("rules") != null:
+		for u in s.rules.units:
+			var who: String = str(u.get("name", u.id))
+			if u.hp < 0 or u.hp > u.max_hp:
+				bad("%s has %s of %s health in a fight" % [who, u.hp, u.max_hp])
+			if u.poison_t > 2 or u.cut_t > 2 or u.burn_t > 1 or u.poison > 15:
+				bad("%s: poison %d for %d, cut %d, fire %d turns" % [who, u.poison, u.poison_t, u.cut_t, u.burn_t])
+			if u.poison_t == 0 and u.poison != 0:
+				bad("%s remembers old poison" % who)
+			if u.cut_t > 0 and s.rules.body(u) == "slime":
+				bad("%s is slime and bleeds" % who)
 		now += str(s.rules.round_no) + str(s.rules.units.map(func(u): return u.hp))
 	same = same + 1 if now == before else 0
 	before = now

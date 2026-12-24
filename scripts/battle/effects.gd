@@ -30,6 +30,12 @@ const SKILLS := {
 
 # the monsters of the Labyrinth do not bleed red
 const VIOLET := ["dreg", "gnaw_", "snuffer", "lamp_moth", "borrowed_face", "hollow_face", "weeper", "unremembered"]
+const THIN := 3                     # anything narrower than about twice this is a weapon, not a body
+const BARE := ["gnaw_", "horned_hound", "lamp_moth", "thrall", "imp", "war_goblin"]      # nothing big held out: all of it is body
+# big things held in front of the body, as parts of the drawing: from the left, from the top, wide, tall
+const HELD := {"shieldbearer": [0.56, 0.28, 0.44, 0.72], "oathsworn": [0.0, 0.28, 0.34, 0.45], "war_cleaver": [0.45, 0.62, 0.55, 0.28],
+	"war_drummer": [0.47, 0.48, 0.53, 0.5], "nameless_knight": [0.5, 0.0, 0.5, 0.46],
+	"horned_hound": [0.6, 0.0, 0.4, 0.52], "gnaw_": [0.62, 0.0, 0.38, 0.6]}      # these two: the head, which hangs low
 const SOFT := 0.5                   # how strongly effects light people up
 
 # particles: colours from birth to death, speed, direction and spread (degrees), pull downwards,
@@ -43,10 +49,15 @@ const BITS := {
 	"dust": {"cols": [Color(0.5, 0.44, 0.38, 0.0), Color(0.5, 0.44, 0.38, 0.4), Color(0.48, 0.43, 0.38, 0.0)], "speed": [14, 60], "dir": -90, "spread": 82, "pull": -6, "secs": 1.0, "size": [2.0, 5.0], "burst": 0.85},
 	"drops": {"cols": [Color(0.72, 0.84, 0.84), Color(0.42, 0.58, 0.63), Color(0.26, 0.4, 0.47, 0.0)], "speed": [50, 165], "dir": -80, "spread": 48, "pull": 380, "secs": 0.75, "size": [0.6, 1.8], "burst": 0.8},
 	"spray": {"cols": [Color(0.62, 0.74, 0.75, 0.0), Color(0.62, 0.74, 0.75, 0.3), Color(0.55, 0.66, 0.68, 0.0)], "speed": [8, 34], "dir": -90, "spread": 60, "pull": 10, "secs": 0.8, "size": [2.0, 4.5], "burst": 0.3},
+	"cinders": {"cols": [Color(0.72, 0.36, 0.18, 0.0), Color(0.66, 0.3, 0.15, 0.85), Color(0.28, 0.14, 0.12, 0.0)], "speed": [6, 17], "dir": -90, "spread": 24, "pull": -16, "secs": 1.1, "size": [0.95, 1.05], "burst": 0.7},
+	"blood": {"cols": [Color(0.6, 0.13, 0.11), Color(0.45, 0.09, 0.08), Color(0.3, 0.06, 0.06, 0.0)], "speed": [2, 8], "dir": 90, "spread": 20, "pull": 130, "secs": 0.7, "size": [0.8, 1.2], "burst": 1.0},
+	"dark": {"cols": [Color(0.55, 0.2, 0.13), Color(0.38, 0.12, 0.09), Color(0.24, 0.07, 0.06, 0.0)], "speed": [2, 8], "dir": 90, "spread": 20, "pull": 130, "secs": 0.7, "size": [0.8, 1.2], "burst": 1.0},
 	"ash": {"cols": [Color(0.72, 0.62, 0.45), Color(0.3, 0.25, 0.22), Color(0.16, 0.14, 0.14, 0.0)], "speed": [10, 46], "dir": -90, "spread": 70, "pull": 26, "secs": 1.2, "size": [0.8, 1.7], "burst": 0.5},
 }
 
 var battle                          # the battle scene, for its shake
+var blunt := false                  # a shield, a fist, or a hammer that was no critical hit: dirt and splinters, no blood
+var wound := 0.0                    # how far above the middle of the body a stab goes in
 
 
 static func has(skill: String) -> bool:
@@ -98,12 +109,19 @@ func look(l: Dictionary, who, at: Array, land: Callable) -> void:
 			await _wait(0.3)
 	await _wait(l.get("wait", 0.0))
 	if l.move in ["strike", "leap"] and not l.has("swing"):      # bare weight: air before the blow
-		Sound.play("swing_heavy", aim.position.x)
+		Sound.piece("boulder", aim.position.x)
 	if l.has("fly"):
 		await _throw(l, who, at)
+	if l.has("body"):
+		await _wind_up(l.body, who, w)
 	for f in at:
 		for p in l.get("swing", []):
-			_put(p, f, w)
+			if p[0].begins_with("stab") and not l.has("fly"):      # along the weapon: at the height it is held, but never over their head
+				_stab(p, who, f, w)
+			else:
+				_put(p, f, w)
+	if l.has("body"):
+		_let_go(l.body, who, w)
 	if l.has("area") and not at.is_empty():
 		var mid := Vector2.ZERO
 		for f in at:
@@ -111,7 +129,7 @@ func look(l: Dictionary, who, at: Array, land: Callable) -> void:
 		mid.y = at.map(func(f): return f.position.y).max()
 		for p in l.area:
 			_put(p, null, w, mid, at)
-	await _wait(l.get("lag", 0.07 if l.has("swing") else 0.0))
+	await _wait(l.get("lag", 0.07 if l.has("swing") or l.has("body") else 0.0))
 	var reached: Array = []
 	for x in land.call():
 		var f = battle.node_of(x.on)
@@ -121,8 +139,16 @@ func look(l: Dictionary, who, at: Array, land: Callable) -> void:
 		if f == who and not who in at and x.has("dmg"):      # they answered the blow
 			_put(L.HIT, who, -w)
 			continue
+		wound = _wound(who, f) if not l.has("fly") and l.get("swing", [[""]])[0][0].begins_with("stab") else 0.0
+		blunt = l.get("hit", []).any(func(p): return p[0].begins_with("crack"))
+		if blunt and x.get("crit", false) and l.get("body", "") == "smash":      # only a hammer that lands perfectly draws blood
+			blunt = false
+			if not l.hit.any(func(p): return p[0] == "blood"):
+				_put(["blood", "chest", 0.0], f, w)
 		for p in l.get("hit", []):
 			_put(p, f, w)
+		blunt = false
+		wound = 0.0
 		_light(f, col, 0.6, 0.8)
 		if x.get("crit", false):
 			_put(["burst_steel", "chest", 0.04], f, w)
@@ -142,6 +168,8 @@ func look(l: Dictionary, who, at: Array, land: Callable) -> void:
 
 # One piece on a fighter, or on a spot between them. p: [name, place, delay]. goes_along: they are about to run.
 func _put(p: Array, f, w: float, spot := Vector2.ZERO, at := [], goes_along := false) -> void:
+	if p[0] == "blood" and blunt:
+		return
 	if p[2] > 0.0:
 		await _wait(p[2])
 	if f != null:
@@ -149,14 +177,14 @@ func _put(p: Array, f, w: float, spot := Vector2.ZERO, at := [], goes_along := f
 		at = [f]
 	var kind: String = p[0]
 	if kind == "blood":
-		kind = "burst_" + _blood(f)
+		kind = "drops_" + _blood(f)
 	if not _known(kind):                       # it goes round the body: half behind, half in front
 		_put([p[0] + "_back", "behind", 0.0], f, w, spot, at, goes_along)
 		kind += "_front"
 	var s: Sprite2D
 	match p[1]:
 		"chest":
-			s = _strip(kind, _chest(f), 2)
+			s = _strip(kind, _chest(f) - Vector2(0, wound), 2)
 		"head":
 			s = _strip(kind, spot - Vector2(0, f.height * 0.92), 2)
 		"hand":
@@ -197,15 +225,111 @@ func daze(f) -> void:
 	tw.tween_callback(s.queue_free)
 
 
-# The poison works.
+# The poison works: its pixels on the body light up together, then fade back.
 func poison(f) -> void:
-	_put(["rise_acid", "feet", 0.0], f, 1.0)
-	_light(f, L.LIGHT.acid, 0.5, 0.7)
+	Sound.piece("rise_acid", f.position.x)
+	f.mat.set_shader_parameter("burn_mask", body_mask(f.file))
+	var show := func(v): f.mat.set_shader_parameter("bite", v)
+	var tw: Tween = f.create_tween()
+	tw.tween_method(show, 0.0, 1.0, 0.15)
+	tw.tween_interval(0.25)
+	tw.tween_method(show, 1.0, 0.0, 0.8)
 
 
 # An open cut bleeds on.
 func bleed(f) -> void:
 	_put(L.HIT, f, _way(f) * -1.0)
+
+
+# The fire bites: more of the same embers, and a warm light.
+func burn(f) -> void:
+	Sound.piece("rise_forge", f.position.x)
+	_bits("cinders", Vector2(0, -f.height * 0.4), 9, 9, f.height * 0.3, f)
+	_light(f, L.LIGHT.forge, 0.5, 0.6)
+
+
+# What of a drawing is body: thin things (blades, staffs) fall away when it is worn down and grown back,
+# and so does whatever is held out beyond the feet.
+static var _masks := {}
+
+static func body_mask(file: String) -> Texture2D:
+	if not _masks.has(file):
+		var img: Image = (load(file) as Texture2D).get_image()
+		if img.is_compressed():
+			img.decompress()
+		var m := BitMap.new()
+		m.create_from_image_alpha(img, 0.5)
+		var size := m.get_size()
+		var all := Rect2i(Vector2i.ZERO, size)
+		m.grow_mask(-THIN, all)
+		m.grow_mask(THIN, all)
+		var used := img.get_used_rect()
+		var from := size.x
+		var to := 0
+		for y in range(used.end.y - int(used.size.y * 0.16), used.end.y):
+			for x in size.x:
+				if m.get_bit(x, y):
+					from = mini(from, x)
+					to = maxi(to, x)
+		var free: bool = BARE.any(func(n): return file.get_file().begins_with(n))
+		for x in 0 if free else size.x:
+			if x < from - 1 or x > to + 1:
+				m.set_bit_rect(Rect2i(x, 0, 1, size.y), false)
+		for n in HELD:
+			if file.get_file().begins_with(n):
+				var h: Array = HELD[n]
+				m.set_bit_rect(Rect2i(used.position + Vector2i(Vector2(used.size) * Vector2(h[0], h[1])), Vector2i((Vector2(used.size) * Vector2(h[2], h[3])).ceil())).intersection(all), false)
+		_masks[file] = ImageTexture.create_from_image(m.convert_to_image())
+	return _masks[file]
+
+
+# The fire inside the body's own pixels (scene_light.gdshader).
+func _smoulder(f, to: float) -> void:
+	var now = f.mat.get_shader_parameter("burn")
+	var from := 0.0 if now == null else float(now)
+	f.mat.set_shader_parameter("burn_mask", body_mask(f.file))
+	f.mat.set_shader_parameter("burn_seed", floorf(absf(f.home.x) * 1.7))
+	f.create_tween().tween_method(func(v): f.mat.set_shader_parameter("burn", v), from, to, 0.5)
+
+
+# Between turns, what is upon someone: fire (1, less on its last turn, 0 = out), an open cut, poison.
+func linger(f, burning: float, cut: bool, sick := false) -> void:
+	var fire := burning > 0.0
+	var on: bool = f.has_meta("alight")
+	if fire and not on:
+		var p := _bits("cinders", Vector2(0, -f.height * 0.42), 6, 11, f.height * 0.32, f)
+		p.one_shot = false
+		p.explosiveness = 0.0
+		f.set_meta("alight", p)
+	elif on and not fire:
+		var p: CPUParticles2D = f.get_meta("alight")
+		f.remove_meta("alight")
+		p.emitting = false
+		var tw := p.create_tween()
+		tw.tween_interval(p.lifetime)
+		tw.tween_callback(p.queue_free)
+	if burning != f.get_meta("burning", 0.0):
+		f.set_meta("burning", burning)
+		_smoulder(f, burning)
+	if sick != f.has_meta("sick"):
+		if sick:
+			f.set_meta("sick", true)
+			f.mat.set_shader_parameter("burn_mask", body_mask(f.file))
+		else:
+			f.remove_meta("sick")
+		f.create_tween().tween_method(func(v): f.mat.set_shader_parameter("sick", v), 0.0 if sick else 1.0, 1.0 if sick else 0.0, 0.8)
+	if cut != f.has_meta("cut"):       # specks of blood that stay while the cut is open
+		var c: Color = {"blood": Color(0.56, 0.11, 0.1), "demon": Color(0.5, 0.15, 0.09), "violet": Color(0.38, 0.22, 0.5)}[_blood(f)]
+		if cut:
+			f.set_meta("cut", true)
+			f.mat.set_shader_parameter("burn_mask", body_mask(f.file))
+			if not f.has_meta("alight"):
+				f.mat.set_shader_parameter("burn_seed", floorf(absf(f.home.x) * 1.7))
+		else:
+			f.remove_meta("cut")
+		f.create_tween().tween_method(func(v): f.mat.set_shader_parameter("bleed", Color(c, v)), 0.0 if cut else 1.0, 1.0 if cut else 0.0, 0.8)
+	if cut and randf() < 0.45:
+		_bits("blood" if _blood(f) == "blood" else "dark", Vector2(randf_range(-5, 5), -f.height * 0.5), 1, 3, 3, f)
 
 
 # What the deep has left on somebody.
@@ -238,6 +362,40 @@ func _walk(who, aim) -> void:
 	if who.foe:
 		tw.parallel().tween_method(who._flare, 0.0, 1.0, 0.25)
 	await tw.finished
+
+
+func _wound(who, f) -> float:
+	return _chest(f).y - clampf(who.position.y - who.height * 0.56, f.position.y - f.height * 0.8, f.position.y - f.height * 0.4)
+
+
+func _stab(p: Array, who, f, w: float) -> void:
+	if p[2] > 0.0:
+		await _wait(p[2])
+	var s := _strip(p[0], _chest(f) - Vector2(0, _wound(who, f)), 2)
+	if w < 0.0:
+		s.scale.x = -K
+
+
+# The body before the blow: a point is drawn back, a hammer goes up over the shoulder.
+func _wind_up(how: String, who, w: float) -> void:
+	var stab := how == "stab"
+	var tw: Tween = who.create_tween().set_parallel()
+	tw.tween_property(who, "position:x", who.position.x - (13.0 if stab else 5.0) * w, 0.13 if stab else 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(who, "position:y", who.position.y - (0.0 if stab else 7.0), 0.13 if stab else 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(who, "rotation", (-0.05 if stab else -0.24) * w, 0.13 if stab else 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	await tw.finished
+	await _wait(0.03 if stab else 0.07)
+
+
+# And the blow: it darts in, or comes down with everything it has. Then it takes a moment to straighten up.
+func _let_go(how: String, who, w: float) -> void:
+	var stab := how == "stab"
+	var tw: Tween = who.create_tween().set_parallel()
+	tw.tween_property(who, "position:x", who.position.x + (32.0 if stab else 15.0) * w, 0.07)
+	tw.tween_property(who, "position:y", who.position.y + (0.0 if stab else 7.0), 0.07)
+	tw.tween_property(who, "rotation", (0.07 if stab else 0.19) * w, 0.07).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.chain().tween_interval(0.1 if stab else 0.16)
+	tw.chain().tween_property(who, "rotation", 0.0, 0.22).set_trans(Tween.TRANS_SINE)
 
 
 func _leap(who, aim) -> void:
@@ -497,6 +655,7 @@ func _song(who, at: Array, land: Callable, col: Color) -> void:
 	_pool(_chest(f), col, 120.0, 0.7, 0.35)
 	_pool(f.position, col, 200.0, 0.9, 0.35, 0.16)
 	battle.shake = 2.5
+	_strip("split_gold", _chest(f), 2)
 	land.call()
 	await _wait(0.6)
 	await _back(who)
@@ -522,6 +681,7 @@ func _hammer(who, at: Array, land: Callable, col: Color) -> void:
 	_dim(0.6, 0.9)
 	_behind(_strip("slabs_back", hit), [f]).flip_h = w < 0.0
 	_strip("slabs_front", hit + Vector2(0, 4), 2).flip_h = w < 0.0
+	_strip("crack_forge", _chest(f), 3)
 	_strip("dust_roll", hit + Vector2(0, 5), 3)
 	_bits("grit", hit + Vector2(0, -6), 9, 22, 3)
 	_pool(hit, col, 260.0, 1.0, 0.5, 0.16)
@@ -555,6 +715,7 @@ func _wave(who, at: Array, land: Callable, col: Color) -> void:
 	land.call()
 	battle.shake = 4.0
 	for f in at:
+		_strip("split_water", _chest(f), 2)
 		_bits("drops", f.home + Vector2(4.0 * w, -16), 9, 14, 12)
 		_bits("spray", f.home + Vector2(4.0 * w, -14), 6, 16, 10)
 		_light(f, col, 0.4, 0.8)
@@ -579,6 +740,7 @@ func _charms(who, at: Array, land: Callable, col: Color) -> void:
 		_light(f, col, 0.65, 0.9)
 		_pool(_chest(f), col, 110.0, 0.8, 0.35)
 		_bits("embers", _chest(f) - f.position, 5, 8, 8, f)
+		_strip("split_forge", _chest(f), 3)
 	land.call()
 	await _wait(0.65)
 	await _back(who)
