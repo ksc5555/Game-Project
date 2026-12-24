@@ -1,5 +1,11 @@
 # Changelog
 
+## 24 December 2026: more people in Morrowgard
+
+- Six new citizens in the streets, one of them strolling past the guild and one in Delvers' row, and a bigger crowd for the queen.
+- Delvers' row and the expedition camp talk about the money in the Abyss. Four adventurers there can now be spoken to.
+- People call the goddess by her name: the Dawn of Purity.
+
 ## 24 December 2026: new attributes
 
 - Strength, Endurance, Dexterity, Intellect, Will and Luck, and a Speed that only decides who acts first (class and gear set it).
@@ -20,6 +26,7 @@
 - Taking the blows for others protects better. Mountain Wall hits back, Iron body hits back harder, Stoneskin adds 10% damage,
   and the Tidecaller soaks enemies, so the next blow does 10% more. The strongest stuns and weakening were toned down.
 - The auto-battle knows what a stun, poison or weakness is worth.
+- Aisling, Amihan and Shizu only talk for now. They cannot be asked along yet.
 - Nobody is hired for gold any more: Bai Lian, Hiraya, Brigid and Dawit have left the capital for now. The ranks before the Raid Captain are slightly weaker.
 - The Raid Captain acts sooner (Speed 7). The violet glow is back in the crack of the Abyss gate.
 - All 17 classes were measured again in three different parties, and demons were strengthened to match.

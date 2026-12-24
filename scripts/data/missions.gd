@@ -139,7 +139,7 @@ const TALES := {
 		"before": [["strike", "orc", "s2"], ["fall", "s2"], ["say", "godwin", ["Close the gap! Spears to the front! If this gate falls, there is nothing between them and the city!"]],
 			["shake", 3.0], ["say", "godwin", ["Do you hear that drum? The harder it beats, the harder they fight. Somebody has to silence the drummer!", "And that big one wears iron! Swords slide right off it. Use a hammer, or crack the iron open first!"]],
 			["strike", "gob", "k2"], ["say", "s1", ["My lady, there are only nine of us left!"]], ["strike", "saint", "orc"],
-			["say", "saint", ["Then nine of us will hold it! The Dawn is watching, so stand up straight!"]], ["shake", 4.0], ["run", {"orc2": 626.0}, 1.0],
+			["say", "saint", ["Then nine of us will hold it! The Dawn of Purity is watching, so stand up straight!"]], ["shake", 4.0], ["run", {"orc2": 626.0}, 1.0],
 			["face", "saint", "left"], ["say", "saint", ["You there! Yes, you! Help us!"]], ["with", "anselm", "anselm", ["That is the Saintess, the Dawnlit Staff! That is really HER!"]], ["face", "saint", "right"]],
 		"ask": "There's an ogre coming up the road behind them. What do we do?", "ways": [
 			{"text": "Stand next to the Dawnlit Staff, in front of the gate.", "foes": ["cleaver", "ironclad", "goblin", "drummer"], "say": "We're with you! Tell us where you want us!"},
@@ -151,7 +151,7 @@ const TALES := {
 		"after": [["say", "saint", ["The gate is still standing, and so are we. Thank you. I shouted at the first people I saw, and I was lucky that it was you."]],
 			["say", "godwin", ["We were twenty this morning, my lady. I will need their names, all of them."]], ["say", "leader", ["We came from the village that burned. We know about names."]],
 			["say", "saint", ["Then you know better than anybody why I am here. This is only the first step. We hold this fort, then we cross the river, and then we close their door."]],
-			["run", {"cap": 562.0, "s3": 616.0}, 1.4], ["say", "cap", ["The army is here, my lady. All of it, and most of it is out of breath."]], ["say", "s1", ["All hail the Dawn!"]],
+			["run", {"cap": 562.0, "s3": 616.0}, 1.4], ["say", "cap", ["The army is here, my lady. All of it, and most of it is out of breath."]], ["say", "s1", ["All hail the Dawn of Purity!"]],
 			["say", "saint", ["Harrow and Godwin will hold these walls now. I must go back and light the wards of the city again, because I can't leave them dark for long. Find me at the cathedral."]]]},
 	"mine": {
 		"cast": {},

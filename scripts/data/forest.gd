@@ -38,7 +38,7 @@ const PEOPLE := {
 		"by": {"jun": "That's old Marek's tent. He taught me how to set a snare.", "isolde": "There's no blood here. Why is there no blood?", "bertram": "They didn't even have time to reach their spears."}},
 	"claws": {"name": "Claw marks", "part": 1, "at": Vector2(622, 320), "tall": 170.0,
 		"look": ["There are three cuts in the bark. They are as deep as my hand, and far above my head."],
-		"by": {"jun": "No bear in these woods is that tall.", "bertram": "Whatever did that, the east gate won't stop it.", "anselm": "May the Dawn protect us."}},
+		"by": {"jun": "No bear in these woods is that tall.", "bertram": "Whatever did that, the east gate won't stop it.", "anselm": "May the Dawn of Purity protect us."}},
 	"stones": {"name": "Standing stones", "part": 2, "at": Vector2(110, 325), "tall": 110.0,
 		"look": ["These stones have always been here, but the red marks are new.", "The stones feel warm."],
 		"by": {"anselm": "Nobody ever taught me a prayer like this one. Do not say the words aloud.", "isolde": "It isn't paint. I tried to scrape it off, but it's burning inside the stone."}},

@@ -124,22 +124,16 @@ func _screens() -> void:
 	main.screen.speak("tomas")
 	ok(main.screen.talk.options.size() == 2, "Tekle asks from the first day")
 	main.screen.talk.auto_answer(1)
-	_at("maren")
-	main.screen.speak("maren")
-	main.screen.talk.auto_answer(0)
-	ok(co.party.find("maren") != null and co.gold == 100 and co.party.members.size() == 5, "Aisling joins, and asks for nothing")
-	await create_timer(0.1).timeout
-	main.screen.talk.auto_answer(0)
-	_at("maren")
-	for i in 2:                             # asking again straight away must not add them twice
-		main.screen._recruit("maren", main.screen.people.values()[0], "x", false)
-		main.screen.talk.auto_answer(0)
-	ok(co.party.members.size() == 5 and not co.add_candidate("maren"), "nobody joins twice")
-	_at("oona")
-	main.screen.speak("oona")
-	main.screen.talk.auto_answer(0)
-	ok(co.party.reserve.size() == 1 and co.gold == 100, "the sixth waits at the guild")
-	main.screen.talk.auto_answer(0)
+	for id in ["maren", "oona", "sela"]:    # they only talk for now
+		for k in 2:
+			_at(id)
+			main.screen.speak(id)
+			ok(main.screen.talk.talking and main.screen.talk.options.is_empty(), id + " talks, and cannot be asked along")
+			main.screen.talk.auto_answer(0)
+		ok(co.party.find(id) == null, id + " stays where they are")
+	ok(co.add_candidate("maren") and co.party.members.size() == 5, "a full party")
+	ok(not co.add_candidate("maren"), "nobody joins twice")
+	ok(co.add_candidate("oona", true) and co.party.reserve.size() == 1 and co.gold == 100, "the sixth waits at the guild")
 	# --- Hale's list: one stays, one comes
 	main._streets(guild, 1)
 	co.flags.met.append("master")

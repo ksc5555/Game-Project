@@ -8,7 +8,7 @@ extends RefCounted
 #            recruits have neither: their picture and words come from Cfg.CANDIDATES (same id)
 #            does: door (to) | rest | board | master | gate | shop | mend      needs: a flag that must be set first
 # CONTRACTS  what hangs on the quest board: where, against whom, for how much
-# CROWD      people who only stand there, per place ("speech" = before the castle's doors, where the queen speaks)
+# CROWD      people who only stand there, per place; {"far"} further back, {"walk": px} strolling ("speech" = before the castle's doors, where the queen speaks)
 
 const DIR := "res://assets/sprites/characters/"
 const FOLK := DIR + "city/"
@@ -125,24 +125,36 @@ const PEOPLE := {
 		"again": ["A rabbit family has the room now. There are six of them, and they are so noisy! I'd forgotten what a full house sounds like."]},
 	# --- Delvers' row: everything one needs to go down, and somebody to buy what comes up
 	"hob": {"name": "Hob", "does": "shop", "part": 5, "x": 372.0, "left": true, "file": FOLK + "man_c.png",
-		"first": ["I sell rope! You get fifty paces of it, and you should tie a knot every ten. People laugh at the knots, until they have to count them on the way back in the dark.", "You need a lantern, two flasks of oil and some chalk. If you won't take the chalk, I won't sell you anything. I want customers who come back."],
-		"again": ["Put your chalk marks on the left wall when you go down. Always the left. Then they'll be on your right when you come home."]},
+		"first": ["Rope, lanterns, chalk! Everything you need to go down and come back up rich. I've sold to three crews this morning.", "Tie a knot in the rope every ten paces. People laugh at the knots until they have to count them in the dark. Then they come back and buy more rope."],
+		"again": ["Put your chalk marks on the left wall. Then they'll be on your right on the way home, when your pockets are full."]},
 	"ottla": {"name": "Dalisay", "part": 5, "x": 150.0, "left": false, "file": FOLK + "frog_b.png",
-		"first": ["If you have cuts, burns or broken bones, please sit on the left. If you hear someone calling your name when nobody is there, please sit on the right.", "The people on the right are quieter. They worry me more."],
-		"again": ["Drink water and get some sleep. If you dream about stairs, wake up and come to see me."]},
+		"first": ["Sit down, I'll be quick. They come up with cuts, burns and a bag of silver, and all they ask me is how soon they can go down again.", "I used to tell them that it was dangerous. Now I just ask them to pay before they leave."],
+		"again": ["Yesterday I sewed up a man who was counting his coins the whole time. He never even said ouch."]},
 	"waystone": {"name": "The waystone", "part": 5, "at": Vector2(640, 330), "tall": 84.0,
 		"look": ["A maze is carved into the stone. Everyone who goes down touches it, so the middle is worn smooth."],
 		"by": {"anselm": "That is only a superstition. ...Did you touch it? Good. So did I.", "jun": "After forty steps and a left turn, the carving is wrong. I think they did that on purpose."}},
+	"kebede": {"name": "Kebede", "part": 5, "x": 262.0, "left": false, "file": FOLK + "adv_tunneller_a.png",
+		"first": ["A day in the mine pays two coins. A day in the Abyss pays forty. I am not a clever man, but I can count.", "Monsters? Of course there are monsters. There was bad air in the mine, and nobody paid me extra for that."],
+		"again": ["I hit a wall down there yesterday, and it was full of silver. I hit a slime, too. It was not."]},
+	"marian": {"name": "Marian Pike", "part": 5, "x": 446.0, "left": true, "file": FOLK + "adv_hunter_a.png",
+		"first": ["Are you new? We're all here for the same thing, so don't look so serious. You go down, you grab what shines, and you come up.", "I lost the eye on the first floor. I sold what I found there for ninety gold. I'd call that a fair price."],
+		"again": ["There's a war in the east? I heard. It's very good for prices."]},
 	# --- The expedition camp
+	"gao": {"name": "Gao Shan", "part": 6, "x": 100.0, "left": false, "file": FOLK + "adv_boar_a.png",
+		"first": ["Hah! Another crew! Good, the more of you go in front, the fewer things bite me.", "I came for one week, to earn a little money. That was two years ago. The money is still down there, so I am still here."],
+		"again": ["You hit it, it falls over, you look in its nest. That is the whole job. Why do the scholars write such long books about it?"]},
+	"rolf": {"name": "Rolf Carter", "part": 6, "x": 356.0, "left": true, "file": FOLK + "adv_mercenary_a.png",
+		"first": ["I was a soldier for twenty years, and all I got was a bad knee. I did one month down there, and I bought a house.", "People say that something is waking up at the bottom. Let it. I'm only paid to go to the second floor."],
+		"again": ["Heroes go down there to save the world. I go down on Mondays and Thursdays."]},
 	"ragna": {"name": "Captain Orla", "part": 6, "x": 248.0, "left": false, "file": FOLK + "adv_duellist_a.png",
-		"first": ["We're the third crew of the Copper Lantern. In spring, we were the first crew. Don't ask what happened to the second.", "The halls move, but never while you're looking. You mark a wall, and when you come back, the mark is on a different wall."],
-		"again": ["We're going down again when the bell rings. We'll be back by supper. At least, that's what we always say."]},
+		"first": ["We're the third crew of the Copper Lantern. We go down, fill the bags, come up and sell. It's a job, like fishing, only the pay is better.", "The halls move when you're not looking, so we lose a mark now and then. We lost a crew once, too. Their shares were split fairly."],
+		"again": ["Down when the bell rings, and up by supper. One more good week, and I can buy my own boat."]},
 	"feldor": {"name": "Anurak", "part": 6, "x": 566.0, "left": true, "file": FOLK + "adv_scout_a.png",
-		"first": ["On a clear day, you can see the giant stone hands from here. The old books cannot agree on whose hands they are.", "One book says that a giant is holding the door shut. Another says that the giant is trying to open it. I sleep badly either way."],
-		"again": ["The hands haven't moved. I measure them every morning. Someone should."]},
+		"first": ["Do you see those giant stone hands? The scholars argue about what they are holding shut. I only ask whether one of them wears a ring.", "Think about it. A ring that size! I would never have to work again."],
+		"again": ["No ring on the left hand. I checked. I'm still saving up for a longer rope to look at the right one."]},
 	"wenna": {"name": "Wenna", "part": 6, "x": 452.0, "left": true, "file": FOLK + "woman_b.png",
-		"first": ["We light one candle for each person who goes down. When they come back up, they blow out their own candle.", "That one is for my husband. It's a good candle. It burns slowly."],
-		"again": ["His candle is still burning. That doesn't mean anything yet."]},
+		"first": ["We light a candle for each person who goes down, and they blow it out when they come back. That one is for my husband.", "This is his third trip this week. He says one more, and we can pay for the new roof. He said that about the oven, too."],
+		"again": ["His candle is still burning. He'll be filling his pockets, the greedy thing. Supper is getting cold."]},
 	# --- The Labyrinth gate
 	"archmage": {"name": "The Unbound Tome", "part": 7, "x": 236.0, "left": false, "file": FOLK + "archmage.png", "needs": "queen",
 		"first": ["Mind the chains. The people who forged them knew exactly what they were locking in. Nobody has known since then, but soon I will.", "Wait, stand still. How curious. You smell of a day that has already happened."],
@@ -159,7 +171,10 @@ const PEOPLE := {
 		"first": ["I'm Edric Hale, and I run this guild. You're the ones from the village, so I don't need to warn you about danger.", "The work is on the board. Take one job, and up to three bounties. A bounty tells you what to kill and what it's worth, and I'm the one who pays."],
 		"again": ["First go to the board, then to the city gate, then come back to me. It's not complicated.", "If you need more people, walk through the city. Some of the good ones drink at the Last Lantern, and one of them trains out in the street."]},
 	"quests": {"name": "The quest board", "part": GUILD, "at": Vector2(345, 306), "tall": 84.0, "does": "board"},
-	"maren": {"part": GUILD, "x": 432.0, "left": true},
+	# Aisling, Amihan and Shizu only talk for now: they cannot be asked along yet
+	"maren": {"name": "Aisling", "part": GUILD, "x": 432.0, "left": true, "file": DIR + "roster/archer_f.png",
+		"first": ["I am Aisling. The woods where I was born have been poisoned, so now I read the papers on this board instead of the trees.", "I can hear every word that is said in this hall. You would be surprised how often people talk about you."],
+		"again": ["I have twenty-two arrows and nowhere to go yet. Ask me again when the leaves turn.", "Somebody by the door is telling your story wrong. In his version, you are much taller."]},
 	"tomas": {"part": GUILD, "x": 512.0, "left": true},
 	"yue": {"part": 3, "x": 236.0, "left": false},             # by the training dummies
 	# --- Inside the cathedral
@@ -174,19 +189,27 @@ const PEOPLE := {
 	"innkeeper": {"name": "Old Yang", "part": TAVERN, "x": 150.0, "left": false, "file": FOLK + "innkeeper.png", "does": "rest",
 		"first": ["Welcome to the Last Lantern! My name is Yang. Mind your head, because the beams are low. I keep hitting them with my horns.", "You're the ones who escaped the fire. Your first night here is free, and I won't hear a word about it."],
 		"again": ["You're back in one piece! Well, mostly. Come and sit down."]},
-	"oona": {"part": TAVERN, "x": 290.0, "left": true},
+	"oona": {"name": "Amihan", "part": TAVERN, "x": 290.0, "left": true, "file": DIR + "roster/tidecaller_f.png",
+		"first": ["I am Amihan. The river brought me here, but now the river has gone quiet.", "I am waiting for it to speak again. Until then, I listen to the soup. It has less to say, but it is warmer."],
+		"again": ["Nothing yet. A river that says nothing is thinking about something.", "Old Yang lets me sit here all day. I keep his water clean, and he pretends not to know why it tastes so good."]},
 	"mulu": {"part": TAVERN, "x": 372.0, "left": true, "needs": "lab_mulu"},      # once she is out of the Labyrinth
-	"sela": {"part": TAVERN, "x": 452.0, "left": true},
+	"sela": {"name": "Shizu", "part": TAVERN, "x": 452.0, "left": true, "file": DIR + "roster/ninja_f.png",
+		"first": ["I'm Shizu. Don't ask what I left behind, and I won't ask what you're running towards.", "This is the best chair in the house. I can see both doors and every hand in the room."],
+		"again": ["You walk too loudly. I heard you two streets away.", "I'm still deciding about this city. And about you."]},
 }
 
 const CROWD := {
-	"city_refugees": [["guard_a", 74, false], ["rabbit_a", 604, true]],
-	"city_square": [["guard_b", 60, false], ["man_a", 300, true]],
-	"city_smiths": [["man_b", 70, false], ["guard_b", 520, false]],
-	"city_guild": [["guard_a", 398, true]],
-	"city_castle": [["man_c", 112, false], ["bodyguard", 252, false], ["bodyguard", 388, true], ["dwarf_b", 592, true]],
-	"city_delvers": [["adv_tunneller_a", 262, false], ["adv_hunter_a", 446, true]],
-	"city_camp": [["adv_boar_a", 100, false], ["adv_mercenary_a", 356, true]],
+	"city_refugees": [["guard_a", 74, false], ["rabbit_a", 604, true],
+		["citizens/man_baker", 152, false]],
+	"city_square": [["guard_b", 60, false], ["man_a", 300, true],
+		["citizens/woman_sister", 124, false]],
+	"city_smiths": [["man_b", 70, false], ["guard_b", 520, false],
+		["citizens/man_porter", 436, true]],
+	"city_guild": [["guard_a", 398, true],
+		["citizens/woman_basket", 330, false, {"walk": 220.0}]],
+	"city_castle": [["man_c", 112, false], ["bodyguard", 252, false], ["bodyguard", 388, true], ["dwarf_b", 592, true],
+		["citizens/elder_petitioner", 182, false]],
+	"city_delvers": [["citizens/man_scholar", 320, false, {"walk": 220.0}]],
 	"city_labyrinth": [["guard_b", 118, false], ["guard_a", 430, false], ["adv_hunter_b", 522, true], ["adv_scout_b", 598, true]],
 	"city_guildhall": [["adv_boar_b", 256, false], ["adv_tunneller_b", 400, true], ["deer_b", 566, true]],
 	"cathedral": [["woman_c", 92, false], ["man_a", 520, true]],
@@ -196,5 +219,6 @@ const CROWD := {
 	"border_camp": [["guard_c", 316, false], ["guard_e", 520, true]],
 	"stone_bridge": [["guard_b", 520, false], ["guard_d", 580, true]],
 	"long_field": [["guard_c", 300, false], ["guard_d", 404, false], ["guard_e", 446, false]],
-	"speech": [["guard_b", 14, false], ["rabbit_a", 118, false], ["dwarf_b", 170, false], ["deer_a", 566, true], ["man_a", 604, true]],
+	"speech": [["guard_b", 14, false], ["rabbit_a", 118, false], ["dwarf_b", 170, false], ["deer_a", 566, true], ["man_a", 604, true],
+		["citizens/man_baker", 66, false, {"far": true}], ["citizens/woman_sister", 146, false, {"far": true}], ["citizens/man_scholar", 450, true, {"far": true}], ["citizens/woman_basket", 500, true, {"far": true}], ["citizens/elder_petitioner", 546, true, {"far": true}], ["citizens/man_porter", 586, true, {"far": true}]],
 }

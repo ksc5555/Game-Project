@@ -35,5 +35,5 @@ const PEOPLE := {
 		"by": {"isolde": "Look at all that smoke. It's the good kind. It comes from kitchens.", "anselm": "That is the great cathedral. I have dreamed of those spires.", "jun": "How do they feed that many people?", "bertram": "Now those are real walls. All we had was a fence."}},
 	"lantern": {"name": "Wayside lantern", "part": 2, "at": Vector2(40, 280), "tall": 96.0,
 		"look": ["This lantern is for travellers who have died on the road. Somebody still lights it.", "Then tonight it burns for Osric."],
-		"by": {"niamh": "For Osric, and for everyone who died before him.", "anselm": "May the Dawn find him."}},
+		"by": {"niamh": "For Osric, and for everyone who died before him.", "anselm": "May the Dawn of Purity light his way."}},
 }

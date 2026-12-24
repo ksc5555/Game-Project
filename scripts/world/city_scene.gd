@@ -10,6 +10,8 @@ signal out                          # through the city gate, onto the war map
 
 const City = preload("res://scripts/data/city.gd")
 const Passage = preload("res://scripts/ui/passage.gd")
+const Stroller = preload("res://scripts/world/stroller.gd")
+const FAR := 9.0                    # px further back, but still on the stones: those who stroll behind the others
 
 signal errand(id: String)           # off to do what somebody at the guild asked for
 signal below                        # down into the Labyrinth
@@ -39,9 +41,14 @@ static func crowd(scene_, place: String) -> void:
 	var row: Node = scene_.ground.get_child(2)
 	for c in City.CROWD.get(place, []):
 		var f = scene_._fighter((City.DIR if "/" in c[0] else City.FOLK) + c[0] + ".png", false, true, float(c[1]), row, scene_.ground.get_child(1))
-		f.place(f.position - Vector2(0, 7))
+		var how: Dictionary = c[3] if c.size() > 3 else {}
+		f.place(f.position - Vector2(0, 7.0 if how.is_empty() else FAR))
 		f.face(c[2])
 		f.modulate = Color(0.8, 0.78, 0.78)
+		if how.has("walk"):
+			var s := Stroller.new()
+			f.add_child(s)
+			s.stroll(how.walk, how.get("pace", 1.0))
 		row.move_child(f, 0)
 
 

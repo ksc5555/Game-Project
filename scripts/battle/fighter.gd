@@ -125,6 +125,11 @@ func step(phase: float) -> void:
 	if foot != _foot and phase > 0.0 and _hover == 0.0:
 		Sound.step(position.x)
 	_foot = foot
+	bob(phase)
+
+
+# The same without a sound (people strolling in the background).
+func bob(phase: float) -> void:
 	sprite.position.y = -roundf(absf(sin(phase)) * 2.0)
 
 
