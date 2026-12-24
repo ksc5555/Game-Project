@@ -11,6 +11,7 @@ extends "res://scripts/battle/battle_scene.gd"
 signal set_out                      # left by the east gate
 
 const Village = preload("res://scripts/data/village.gd")
+const Greetings = preload("res://scripts/data/greetings.gd")
 const DialogueS = preload("res://scripts/ui/dialogue.gd")
 const NeedsS = preload("res://scripts/ui/needs_bar.gd")
 const CampS = preload("res://scripts/world/camp_scene.gd")
@@ -333,7 +334,7 @@ func speak(id: String) -> void:
 		lines[0] = lines[0] % who.name
 		talk.open(f, title, lines, [], Callable())
 	elif first and d.has("options"):
-		talk.open(f, title, d.first, d.options.map(func(t): return {"text": t}), func(i):
+		talk.open(f, title, Greetings.first(id, company.party.leader(), d.first), d.options.map(func(t): return {"text": t}), func(i):
 			talk.open(f, name_of(id), [d.replies[maxi(i, 0)]], [], Callable()))
 	else:
 		talk.open(f, title, d.first if first else d.again, [], Callable())

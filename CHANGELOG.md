@@ -1,5 +1,24 @@
 # Changelog
 
+## 24 December 2026: Heavier blows, refugee children, greetings, a stranger Abyss
+
+- Every heavy blow, stone attack and falling body has a new sound that small speakers can play. Before, most of it was
+  deep bass, and only the small stones on top could be heard.
+- The ogres have sounds of their own: a heave, a blow that breaks the ground, and a much bigger ground slam.
+- The thud of a fall comes when the body lands. Big enemies land harder and shake the ground; slimes and ghosts land softly.
+- Everybody notices which people you belong to. Your own people greet you in their own way ("Still in leaf", "Stone hold
+  you, oath-kin", "Dusk find you, river-kin", "Dawn find you", "Fist and palm, Junior Brother"), and others have something
+  to say as well. Niamh learns your greeting on the way. Four companions have a talk by the fire for their own people only.
+- The Raid Captain has a second, lower throat, and the Black Knight a hollow voice inside his helmet. No other demon has a
+  voice in a fight; only the sounds of their skills are left.
+- The Black Knight swings his great sword: raised over the shoulder, then brought down. He uses Dread in his first turn and
+  Sweeping cut in every second one. In story scenes the demons' blows look and sound as they do in a fight.
+- The two gods no longer share one voice. The Grave Ledger is a hushed choir of the dead, and his book
+  closes at the end. The Hour That Remembers speaks in bells played backwards, over a slow tick.
+- The Abyss gets things a little wrong. Sometimes one more foot comes down after we stop. In the rat runs it whispers our
+  names, and on floor 2 it repeats what a companion has really said by the fire. Once a descent, there is one too many of us.
+- Three refugee boys in the refugee quarter: Robin at the wall of names, Wat in the soup queue, and Perkin in his brother's hat.
+
 ## 24 December 2026: The changed day stays a secret
 
 - Only the hero knows that the day was lived twice. Niamh, Elder Osric, Tilly and the Unbound Tome no longer say anything

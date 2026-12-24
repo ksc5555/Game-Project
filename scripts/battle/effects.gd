@@ -374,6 +374,14 @@ func _stab(p: Array, who, f, w: float) -> void:
 
 # The body before the blow: a point is drawn back, a hammer goes up over the shoulder.
 func _wind_up(how: String, who, w: float) -> void:
+	if how == "great":                           # a great sword goes up slowly, and stays there for a moment
+		who.pose("up")
+		var up: Tween = who.create_tween().set_parallel()
+		up.tween_property(who, "position:x", who.position.x - 9.0 * w, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		up.tween_property(who, "rotation", -0.1 * w, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		await up.finished
+		await _wait(0.16)
+		return
 	var stab := how == "stab"
 	var tw: Tween = who.create_tween().set_parallel()
 	tw.tween_property(who, "position:x", who.position.x - (13.0 if stab else 5.0) * w, 0.13 if stab else 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -385,6 +393,15 @@ func _wind_up(how: String, who, w: float) -> void:
 
 # And the blow: it darts in, or comes down with everything it has. Then it takes a moment to straighten up.
 func _let_go(how: String, who, w: float) -> void:
+	if how == "great":
+		who.pose("down")
+		var fell: Tween = who.create_tween().set_parallel()
+		fell.tween_property(who, "position:x", who.position.x + 20.0 * w, 0.06)
+		fell.tween_property(who, "rotation", 0.1 * w, 0.06)
+		fell.chain().tween_interval(0.42)
+		fell.chain().tween_property(who, "rotation", 0.0, 0.25).set_trans(Tween.TRANS_SINE)
+		fell.chain().tween_callback(who.pose.bind(""))
+		return
 	var stab := how == "stab"
 	var tw: Tween = who.create_tween().set_parallel()
 	tw.tween_property(who, "position:x", who.position.x + (32.0 if stab else 15.0) * w, 0.07)

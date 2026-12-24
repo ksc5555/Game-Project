@@ -5,12 +5,13 @@ extends RefCounted
 #
 # A scene: place, cast (who stands where) and steps, one after another:
 #   ["think", who, [pages]] to themself, shown in brackets
+#   ["kin", who, {people: [pages]}]  by the people the leader belongs to; "" for all the others
 #   ["say", who, [pages]]            ["ask", who, [pages], [answers], flag]   answer number -> company.flags[flag]
 #   ["walk", who, x, seconds]        ["run", {who: x}, seconds] together      ["flee", (only these)] off to the left
 #   ["face", who, "left"/"right"]            ["wait", seconds]
 #   ["strike", who, whom]            ["fall", who]                            ["shake", strength]
 #   ["hurt", text] said by whoever was knocked down in the fight before
-#   ["show", who, seconds]           ["dark", seconds]                        ["with", id, who, [pages]] only if id came along
+#   ["show", who, seconds]           ["dark", seconds]        ["sound", name] ["with", id, who, [pages]] only if id came along
 # cast: who -> {file, x, foe, back, left, hidden, down}. file "stay" = a village recruit who was not asked along. "leader" and "c0".."c2" (companions) are filled in.
 # In texts {name} is the leader.
 
@@ -233,6 +234,8 @@ const SCENES := {
 				["ledger", "The night thou leavest behind doth not vanish. There thou liest dead, and the world goeth on without thee. That is a debt, and I write down every debt."]]],
 			["face", "leader", "right"],
 			["say", "ledger", ["Go, then. I shall be counting."]],
+			["sound", "book_close"],
+			["wait", 0.7],
 			["face", "leader", "left"],
 			["say", "hour", ["Awake, {name}. The bell shall ring anon."]],
 			["dark", 1.4],
@@ -380,7 +383,12 @@ const SCENES := {
 		"steps": [
 			["wait", 0.8],
 			["think", "leader", ["I've never seen so many people in one place. Where did they all come from?"]],
-			["say", "niamh", ["You are staring. They come from everywhere. The Tideborn lost their marshes to the flood, and the Mountain Dwellers lost their hold.", "My own people are here, too. The Sylvan realm has fallen. This is the last kingdom that still stands, so everybody runs here."]],
+			["kin", "niamh", {
+				"": ["You are staring. They come from everywhere. The Tideborn lost their marshes to the flood, and the Mountain Dwellers lost their hold.", "My own people are here, too. The Sylvan realm has fallen. This is the last kingdom that still stands, so everybody runs here."],
+				"sylvan": ["You are staring. They come from everywhere. The Tideborn lost their marshes to the flood, and the Mountain Dwellers lost their hold.", "Look by the wall, {name}. Flowers of every season. Those are our people. Our realm has fallen, and this is the last kingdom that still stands."],
+				"tideborn": ["You are looking for your own people. They are here. The marshes are under water now, {name}. All of them. I am sorry. I should have found a gentler way to say it.", "My own realm has fallen, too. This is the last kingdom that still stands, so everybody runs here."],
+				"mountain_dweller": ["You are counting the rings in their braids. Yes, {name}. They are from the hold. The gate did not stand. I am sorry.", "My own realm has fallen, too. This is the last kingdom that still stands, so everybody runs here."],
+				"beastfolk": ["You are staring. They come from everywhere, and the Beastfolk are here, too. They say that one sect held a mountain pass for a whole day, so that these people could get away.", "My own realm has fallen. This is the last kingdom that still stands, so everybody runs here."]}],
 			["walk", "girl", 440.0, 1.6],
 			["walk", "boy", 484.0, 0.6],
 			["say", "boy", ["You're alive! Tilly said you would be. She said it the whole way here."]],
@@ -388,6 +396,12 @@ const SCENES := {
 			["wait", 0.7],
 			["say", "leader", ["Then this is where we start. We'll find people who can fight, and then we'll go back."]],
 			["say", "niamh", ["I cannot come with you yet. I am carrying something that must not be trapped in a city if its walls fall.", "But now I owe you my life, and not only a drink of water. When you need me on the road, I will find you."]],
+			["kin", "niamh", {
+				"sylvan": ["Stay in leaf, {name}."],
+				"tideborn": ["Dusk find you, {name}. A boatwoman taught me that this morning. Did I say it well?"],
+				"mountain_dweller": ["Stone hold you, {name}. That is how your people say it. I asked."],
+				"beastfolk": ["Fist and palm. There! This time, I know how to do it."],
+				"lowlander": ["Dawn find you, {name}."]}],
 			["face", "niamh", "right"],
 			["walk", "niamh", 720.0, 3.0],
 			["dark", 1.6],

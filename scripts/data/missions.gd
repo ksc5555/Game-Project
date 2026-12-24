@@ -366,7 +366,7 @@ static func scene(company, id: String) -> Dictionary:
 		steps += t.before
 		if node == BOSS:
 			cast["niamh"] = {"file": DIR + "story/niamh_prologue.png", "name": "Niamh", "x": -60.0}
-			steps += [["walk", "niamh", 316.0, 1.6], ["say", "niamh", ["I told you I would find you on the road.", "I have hunted them every night since we parted. You are not the only one who has grown stronger.", "I am with you until this is over."]]]
+			steps += [["walk", "niamh", 316.0, 1.6], ["kin", "niamh", {"sylvan": ["Still in leaf, {name}? Good. So am I."], "tideborn": ["Dusk find you, {name}. And it is nearly dusk."], "mountain_dweller": ["Stone hold you, {name}."], "beastfolk": ["Fist and palm, {name}. I have been practising."], "lowlander": ["Dawn find you, {name}. Let us make sure that it does."]}], ["say", "niamh", ["I told you I would find you on the road.", "I have hunted them every night since we parted. You are not the only one who has grown stronger.", "I am with you until this is over."]]]
 		steps.append(["ask", "leader", [t.ask], t.ways.map(func(w): return w.text), "way"])
 		steps.append(["reply", "way", t.ways.map(func(w): return ["leader", w.say])])
 		if node == BOSS:                 # he goes behind his ranks

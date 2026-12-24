@@ -139,7 +139,8 @@ func _process(dt: float) -> void:
 			w.phase += dt * 11.0
 		else:
 			w.phase = 0.0
-		f.step(w.phase)
+		if not w.has("silent"):
+			f.step(w.phase)
 		ahead = _x(f)
 
 

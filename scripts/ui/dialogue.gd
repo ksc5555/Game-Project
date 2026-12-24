@@ -85,6 +85,7 @@ func open(who_, name_: String, pages_: Array, options_: Array, cb_: Callable) ->
 	var pic = who.get("file")
 	_tone = Sound.talker(pic if pic is String else "", name_)
 	_folk = _tone[0].get_slice("_", 0)
+	Sound.awe = _folk in Sound.GODS
 	_beat = Sound.SLOW.get(_tone[0], [Sound.RHYTHM.get(_folk, Sound.EVEN)[0], TALK]).duplicate()
 	_owed = -1
 	_said = 0
@@ -217,6 +218,8 @@ func _murmur(text: String, i: int) -> void:
 	if _folk in Sound.FLAT:
 		_step = clampi(_step, -1, 0)
 	Sound.say(_tone, text[i].to_lower(), _step, (-3.0 if text.begins_with("...") or text.begins_with("(") else 0.0) - minf(9.0, _said * 0.5))
+	if Sound.UNDER.has(_tone[0]) and _said % int(Sound.UNDER[_tone[0]][1]) == 0:
+		Sound.play(Sound.UNDER[_tone[0]][0])
 	_said += 1
 	if not _tone[0] in Sound.SLOW:             # the rhythm of their people
 		var r: Array = Sound.RHYTHM.get(_folk, Sound.EVEN)

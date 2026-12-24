@@ -7,7 +7,7 @@ extends Node
 #   fight()  the background is silent during a battle
 #   say()    one note of somebody who talks (gods, demons and the black knight murmur)
 #   mood()   the calm of the party: fear dulls the music and brings a heartbeat
-# Volumes are kept in user://settings.cfg. The sounds are built by Game Project/Sound/build_sounds.py.
+# Volumes are kept in user://settings.cfg. The sounds are built by Game Project/Sound/build_sounds.py, then heavy.py.
 
 const Cfg = preload("res://scripts/core/cfg.gd")
 const DIR := "res://assets/audio/"
@@ -56,9 +56,11 @@ const PIECES := {
 }
 
 # start of a monster's picture -> [voice, pitch]. Bigger ones speak lower.
+# In a fight, the only demons with a voice are the Raid Captain and the Black Knight.
+const OFTEN := {"captain": 0.4, "knight": 0.4}      # how often a blow comes with their voice; everybody else rarely
 const THROATS := {
-	"imp": ["imp", 1.0], "horned_hound": ["hound", 1.0], "thrall": ["thrall", 1.0], "war_goblin": ["goblin", 1.0], "war_orc": ["orc", 1.0], "orc": ["orc", 0.94],
-	"war_drummer": ["orc", 1.06], "war_cleaver": ["orc", 0.9], "war_ironclad": ["orc", 0.95], "monk": ["", 1.0], "war_ogre": ["ogre", 1.0], "war_ogre_iron": ["ogre", 1.0], "raid_captain": ["ogre", 0.9], "nameless_knight": ["", 1.0], "dreg": ["slime", 1.0], "swallower": ["slime", 0.7],
+	"imp": ["", 1.0], "horned_hound": ["", 1.0], "thrall": ["", 1.0], "war_goblin": ["", 1.0], "war_orc": ["", 1.0], "orc": ["", 1.0],
+	"war_drummer": ["", 1.0], "war_cleaver": ["", 1.0], "war_ironclad": ["", 1.0], "monk": ["", 1.0], "war_ogre": ["", 1.0], "war_ogre_iron": ["", 1.0], "raid_captain": ["captain", 1.0], "nameless_knight": ["knight", 1.0], "dreg": ["slime", 1.0], "swallower": ["slime", 0.7],
 	"gnaw_rat": ["rat", 1.0], "gnaw_mother": ["mother", 1.0], "lamp_moth": ["moth", 1.0], "snuffer": ["ghost", 0.9], "borrowed_face": ["ghost", 1.1],
 	"hollow_face": ["ghost", 1.0], "weeper": ["ghost", 1.2], "unremembered": ["ghost", 0.75],
 }
@@ -97,28 +99,29 @@ const ACTS := {
 	"attack:oathsworn": ["", "slash"], "attack:archer": ["bow", "arrow_in"], "attack:shieldbearer": ["", "shield_blow"], "attack:tidespear": ["", "stab"], "attack:stalker": ["", "stab"],
 	"attack:ninja": ["", "knife"], "attack:monk": ["", "fist"], "attack:saintess": ["", "staff_dawn"], "attack:niamh": ["", "glaive"],
 	# what a monster strikes with, and the great blow it has raised its weapon for
-	"attack:hound": ["", "claws"], "attack:thrall": ["", "claws"], "attack:goblin": ["", "knife"], "attack:orc": ["", "hammer"], "attack:ironclad": ["", "hammer"], "attack:cleaver": ["", "cleave"], "attack:drummer": ["", "fist"],
-	"attack:ogre": ["", "fist_big"], "attack:ironogre": ["", "fist_big"], "attack:captain": ["", "cleave"], "attack:twinblade": ["", "cleave"], "attack:knight": ["", "greatsword"], "attack:yue": ["", "fist"], "attack:dreg": ["", "hit_violet"], "attack:rat": ["", "claws"],
+	"attack:hound": ["", "claws"], "attack:thrall": ["", "claws"], "attack:goblin": ["", "knife"], "attack:orc": ["", "hammer"], "attack:ironclad": ["", "hammer"], "attack:cleaver": ["", "cleave"], "attack:drummer": ["", "club"],
+	"attack:ogre": ["heave", "ogre_blow"], "attack:ironogre": ["heave", "ogre_blow"], "attack:captain": ["", "cleave"], "attack:twinblade": ["", "cleave"], "attack:knight": ["", "greatsword"], "attack:yue": ["", "fist"], "attack:dreg": ["", "hit_violet"], "attack:rat": ["", "claws"],
 	"attack:moth": ["", "claws"], "attack:mother": ["", "claws_big"], "attack:face": ["", "cold_hand"], "attack:hollow": ["", "cold_hand"], "attack:weeper": ["", "hit_violet"], "attack:unremembered": ["", "slime_big"],
 	"rears:cleaver": ["blade_raise", ""], "rears:mother": ["voice_mother", ""],
 	"heavy:cleaver": ["", "cleave_down"], "heavy:captain": ["", "cleave_down"], "heavy:mother": ["", "claws_big"],
-	"Cling": ["", "grab"], "Dirty cut": ["", "knife_dirty"], "Filthy bite": ["", "bite"], "Ground slam": ["", "rocks"], "Sweeping cut": ["", "greatsword"], "Execute": ["blade_raise", ""],
+	"Cling": ["", "grab"], "Dirty cut": ["", "knife_dirty"], "Filthy bite": ["", "bite"], "Ground slam": ["heave", "ground_slam"], "Sweeping cut": ["", "greatsword"], "Execute": ["blade_raise", ""],
 }
 # the blow itself: heard with a skill that has no landing sound of its own
 const BODILY := ["burst_blood", "burst_demon", "burst_violet"]
 const SHOTS := {"crossbow": 0.25, "bow": 0.25, "bows": 0.25, "sling": 0.12}      # seconds until the arm lets go
-const AIR := {"lamp_pole": "swing_heavy", "fist_big": "swing_heavy", "hammer": "swing_heavy", "cleave": "swing_heavy", "cleave_down": "swing_heavy", "greatsword": "swing_heavy", "claws_big": "swing_heavy",
+const AIR := {"lamp_pole": "swing_heavy", "ogre_blow": "swing_heavy", "club": "swing_heavy", "fist_big": "swing_heavy", "hammer": "swing_heavy", "cleave": "swing_heavy", "cleave_down": "swing_heavy", "greatsword": "swing_heavy", "claws_big": "swing_heavy",
 	"shield_blow": "swing_heavy", "shield_bash": "swing_heavy", "slash": "swing", "glaive": "swing", "knife": "swing", "knife_deep": "swing", "knife_dirty": "swing", "knife_poison": "swing", "knives": "swing",
 	"stab": "swing", "hook": "swing", "claws": "swing", "bite": "swing", "fist": "swing", "staff_dawn": "swing", "grab": "swing", "cold_hand": "swing", "slime_big": "swing_heavy", "hit_violet": "swing",
 	"arrow_in": "swing", "bolt_in": "swing", "arrows_in": "swing", "arrow_steel": "swing", "bolt_through": "swing", "thread_cut": "swing", "ram": "swing_heavy"}      # what is left of a blow that misses
+const FALLING := 0.5                # seconds until somebody who goes down hits the ground
 const PER_ACT := 2                  # sounds of one action
 const STEP_GAP := 300               # ms between footsteps, however many people walk
 
 # a picture (its start) -> [voice, pitch]: who sounds like which people
 const TALKERS := {
-	"": ["plain_m", 1.0], "niamh": ["air_f", 1.04], "saintess": ["plain_f", 0.95], "the_ledger": ["god", 0.94], "the_hour": ["god", 1.12],
+	"": ["plain_m", 1.0], "niamh": ["air_f", 1.04], "saintess": ["plain_f", 0.95], "the_ledger": ["ledger", 1.0], "the_hour": ["hour", 1.0],
 	"nameless_knight": ["helm", 1.0], "raid_captain": ["demon", 0.9], "war_": ["demon", 1.1], "unremembered": ["god", 1.3],
-	"elder": ["plain_m", 0.84], "farmer": ["plain_f", 0.96], "weaver": ["plain_f", 0.84], "boy": ["plain_f", 1.36], "girl": ["plain_f", 1.5],
+	"elder": ["plain_m", 0.84], "farmer": ["plain_f", 0.96], "weaver": ["plain_f", 0.84], "boy": ["plain_f", 1.36], "girl": ["plain_f", 1.5], "kid_": ["plain_f", 1.42],
 	"blacksmith": ["plain_m", 0.88], "queen": ["plain_f", 0.88], "bishop": ["plain_f", 0.82], "guildmaster": ["plain_f", 0.9], "nell": ["plain_f", 1.08],
 	"archmage": ["air_m", 0.86], "brunna": ["rough_f", 1.0], "innkeeper": ["growl_m", 0.86], "bodyguard": ["plain_m", 0.86],
 	"woman": ["plain_f", 1.0], "man": ["plain_m", 1.0], "guard": ["plain_m", 0.98], "knight_captain": ["plain_m", 0.88], "dawn_": ["plain_m", 0.92],
@@ -128,7 +131,9 @@ const TALKERS := {
 }
 const SPEECH := {"lowlander": "plain", "sylvan": "air", "mountain_dweller": "rough", "tideborn": "water", "beastfolk": "growl"}
 const BUILDS := {"tidespear": 0.88, "monk": 0.86, "ninja": 1.16, "stalker": 1.1, "slinger": 1.05}      # big and small people of the same folk
-const SLOW := {"god": [0.3, 26.0], "helm": [0.16, 40.0], "demon": [0.13, 46.0]}      # seconds from syllable to syllable, letters a second
+const SLOW := {"god": [0.3, 26.0], "ledger": [0.36, 25.0], "hour": [0.4, 25.0], "helm": [0.16, 40.0], "demon": [0.13, 46.0]}      # seconds from syllable to syllable, letters a second
+const GODS := ["ledger", "hour"]
+const UNDER := {"hour": ["tick", 2]}      # goes on under what they say: every second syllable
 const VOWELS := "aeiouy"
 # Everybody else speaks in soft notes, an instrument for each people. All in A minor, like the music.
 # Strings for humans, wind for elves, stone for dwarves, water for lizardfolk, wood for beastfolk.
@@ -256,7 +261,7 @@ func _play(sound: String, at_x: float, db: float, pitch: float, wait: float, whi
 		push_error("no such sound: " + sound)
 		return
 	if wait > 0.0 and is_inside_tree():
-		get_tree().create_timer(wait, false).timeout.connect(_play.bind(sound, at_x, db, pitch, 0.0))
+		get_tree().create_timer(wait, false).timeout.connect(_play.bind(sound, at_x, db, pitch, 0.0, which))
 		return
 	if log_on:
 		heard.append(sound)
@@ -355,8 +360,9 @@ static func usual(t: Array) -> int:
 
 
 # Somebody dies: only a body falling, no cry. big: a heavy one falls lower.
-static func fall(at_x: float, big := false) -> void:
-	play("fall", at_x, 1.0 if big else -1.0, 0.78 if big else 1.0)
+static func fall(at_x: float, big := false, file := "") -> void:
+	var soft: bool = throat(file)[0] in ["slime", "ghost"]
+	play("fall_big" if big else ("fall_soft" if soft else "fall"), at_x, 0.0, 1.0, FALLING)
 
 
 static func throat(file: String) -> Array:
@@ -368,6 +374,20 @@ static func voice(file: String, at_x: float, db := 0.0, pitch := 1.0) -> void:
 	var t := throat(file)
 	if t[0] != "":
 		play("voice_" + t[0], at_x, db, t[1] * pitch)
+
+
+# Something in the Abyss repeats somebody's voice: their own notes, too low and too slow.
+static func whisper(file: String, name_: String) -> void:
+	var t := talker(file, name_)
+	if t[0] in SLOW:
+		return
+	for i in 3:
+		me()._play(NOTES[t[0].get_slice("_", 0)], -4.0, -9.0 - 2.0 * i, 0.7, 0.34 * i, clampi(usual(t) - [0, 1, 3][i], 0, 14))
+
+
+# One more foot comes down, after everybody has stopped.
+static func late_step() -> void:
+	play("step_stone", 90.0, -5.0, 0.86)
 
 
 # One foot down: earth outside, stone in the city and below.
@@ -462,6 +482,8 @@ var _fights := {}
 var _hush: Tween
 var _still := 0.0                    # the background, quieter (dB)
 static var talking := false          # somebody speaks: the music steps back
+static var awe := false              # a god speaks: the whole world does
+var _awed := 0.0
 
 func _lower(db: float) -> void:
 	_ducked = db
@@ -496,8 +518,10 @@ static func drummer() -> void:
 
 func _process(dt: float) -> void:
 	var soft := move_toward(_soft, -5.0 if talking else 0.0, dt * 9.0)
-	if soft != _soft:
+	var awed := move_toward(_awed, -11.0 if talking and awe else 0.0, dt * 14.0)
+	if soft != _soft or awed != _awed:
 		_soft = soft
+		_awed = awed
 		_set_volumes()
 	var dull := smoothstep(0.35, 0.95, _fear)
 	_low.cutoff_hz = lerpf(_low.cutoff_hz, lerpf(MUSIC_TOP, 900.0, sqrt(dull)), minf(1.0, dt * 1.5))
@@ -530,4 +554,4 @@ func _set_volumes() -> void:
 		var v: float = volumes[{"Music": "Music", "Voices": "Voices", "Talk": "Voices"}.get(b, "Sounds")]
 		var i := AudioServer.get_bus_index(b)
 		AudioServer.set_bus_mute(i, v < 0.05)
-		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v * v, 0.0001)) + 3.0 + (_ducked + _soft if b == "Music" else (EFFECTS_DB if b == "Effects" else (_still if b == "Places" else 0.0))))
+		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v * v, 0.0001)) + 3.0 + (_ducked + _soft if b == "Music" else (EFFECTS_DB if b == "Effects" else (_still + _awed if b == "Places" else 0.0))))

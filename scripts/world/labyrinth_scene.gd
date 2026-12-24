@@ -14,6 +14,7 @@ signal lifted                       # the Archmage's short way up
 const L = preload("res://scripts/data/labyrinth.gd")
 const MapS = preload("res://scripts/ui/laby_map.gd")
 const Growth = preload("res://scripts/data/growth.gd")
+const Dreaming = preload("res://scripts/world/dreaming.gd")
 const DARK := preload("res://assets/shaders/torch_dark.gdshader")
 const DIM_FULL := 0.62              # how black the corners are with a fresh torch, and without one
 const DIM_NONE := 0.93
@@ -22,6 +23,7 @@ var lab := true
 var rooms
 var map
 var large
+var dreaming                        # the small wrong things
 var from_x := 0.0
 var _dice := RandomNumberGenerator.new()
 var _veil: ColorRect
@@ -67,6 +69,9 @@ func open(co, part_: int, side: int, at := -1.0) -> void:
 	map.position = Vector2(546, 34)
 	add_child(map)
 	_people_in()
+	dreaming = Dreaming.new()
+	add_child(dreaming)
+	dreaming.begin(self)
 
 
 # Things to look at and whoever waits here.

@@ -209,7 +209,7 @@ const FOES := {
 	"ogre":   {"name": "War ogre", "body": "hide", "terror": true, "file": "war_ogre", "hp": 84, "atk": 16, "def": 3, "acc": 76, "eva": 0, "spd": 3, "row": "front", "reach": false, "fear": 4, "moves": {"slam": [2, 3]}},
 	"ironogre": {"name": "Armoured ogre", "body": "armour", "terror": true, "file": "war_ogre_iron", "hp": 88, "atk": 16, "def": 7, "acc": 76, "eva": 0, "spd": 2, "row": "front", "reach": false, "fear": 4, "moves": {"slam": [2, 3]}},
 	# Cannot be beaten in the prologue: he goes for the leader and hits harder every round.
-	"knight": {"name": "Black Knight", "body": "armour", "terror": true, "file": "nameless_knight", "hp": 900, "atk": 20, "def": 10, "acc": 100, "eva": 12, "spd": 9, "row": "front", "reach": true, "grows": 13, "fixed": true, "moves": {"dread": [2, 4], "sweep": [4, 4]}},
+	"knight": {"name": "Black Knight", "body": "armour", "terror": true, "file": "nameless_knight", "hp": 900, "atk": 20, "def": 10, "acc": 100, "eva": 12, "spd": 9, "row": "front", "reach": true, "grows": 13, "fixed": true, "moves": {"dread": [1, 5], "sweep": [2, 2]}},
 	"captain": {"name": "Raid Captain", "body": "armour", "terror": true, "file": "raid_captain", "hp": 150, "atk": 18, "def": 7, "acc": 84, "eva": 4, "spd": 7, "row": "front", "reach": false, "fear": 4, "moves": {"banner": [2, 5], "execute": [4, 5]}},
 	# An orc in iron with two cleavers.
 	"twinblade": {"name": "Twin-blade orc", "body": "armour", "file": "raid_captain_b", "hp": 56, "atk": 14, "def": 6, "acc": 82, "eva": 2, "spd": 5, "row": "front", "reach": false, "fear": 2, "moves": {"war_cry": [2, 4]}},

@@ -10,6 +10,8 @@ const Meetings = preload("res://scripts/data/meetings.gd")
 const Guild = preload("res://scripts/data/guild.gd")
 const CityS = preload("res://scripts/world/city_scene.gd")
 const DialogueS = preload("res://scripts/ui/dialogue.gd")
+const Effects = preload("res://scripts/battle/effects.gd")
+const Skills = preload("res://scripts/data/skills.gd")
 
 var company
 var script_id := ""
@@ -18,6 +20,7 @@ var names := {}
 var alias := {}                     # "c0" -> the companion's id
 var felled: Array = []              # fell in the fight before this scene, and stays down
 var talk
+var effects                         # the blows look as they do in a fight
 var fade: ColorRect
 
 
@@ -70,6 +73,9 @@ func play(co, id: String) -> void:
 			felled.append(key)              # the knight has already cut this one down, or the last wave did
 		if c.get("down", false) or key in felled:        # already on the ground when the scene opens
 			f.fall().custom_step(9.0)
+	effects = Effects.new()
+	effects.battle = self
+	row.add_child(effects)
 	talk = DialogueS.new()
 	add_child(talk)
 	fade = ColorRect.new()
@@ -89,6 +95,20 @@ func _is_down(who: String, key: String) -> bool:
 	return c != null and c.alive() and c.hp <= 0
 
 
+# Asked by effects.gd: here everybody is a fighter already.
+func node_of(f):
+	return f
+
+
+# Which monster this is (Skills.FOES), or "".
+func _kind(f) -> String:
+	var pic: String = f.file.get_file().get_basename()
+	for id in Skills.FOES:
+		if f.foe and pic in Skills.FOES[id].get("looks", [Skills.FOES[id].file]):
+			return id
+	return ""
+
+
 func _hint() -> String:
 	return ""
 
@@ -103,7 +123,7 @@ func _process(dt: float) -> void:
 func _run(steps: Array) -> void:
 	for step in steps:
 		var s: Array = step.duplicate()
-		if s[0] in ["strike", "fall", "walk", "face", "show", "say", "think"]:
+		if s[0] in ["strike", "fall", "walk", "face", "show", "say", "kin", "think"]:
 			for i in range(1, mini(s.size(), 3)):
 				if s[i] is String and alias.has(s[i]):
 					s[i] = alias[s[i]]
@@ -114,6 +134,8 @@ func _run(steps: Array) -> void:
 		match s[0]:
 			"say":
 				await _say(s[1], s[2])
+			"kin":                          # by the people the leader belongs to; "" = everybody else
+				await _say(s[1], s[2].get(company.party.leader().race, s[2].get("", [])))
 			"think":                        # to themself: in brackets, and nobody answers
 				await _say(s[1], s[2].map(func(p): return "(%s)" % p))
 			"hurt":                         # whoever was knocked down in the last fight
@@ -130,6 +152,8 @@ func _run(steps: Array) -> void:
 				await _say(r[0], [r[1]])
 			"wait":
 				await get_tree().create_timer(s[1], false).timeout
+			"sound":
+				Sound.play(s[1])
 			"shake":
 				shake = s[1]
 				Sound.play("boom")
@@ -158,11 +182,21 @@ func _run(steps: Array) -> void:
 				var b = cast[s[2]]
 				lean_to = 0.0
 				create_tween().tween_property(self, "lean", 0.8, 0.4)
-				await a.strike(b, func():
-					Sound.play("swing_heavy", b.position.x)
-					Sound.play("hit_flesh" if not b.foe else "hit_demon", b.position.x)
-					b.struck()
-					shake = 4.0).finished
+				var id := _kind(a)
+				if id != "":                # the same blow as in a fight
+					Sound.act("attack:" + id, a.position.x)
+					await effects.attack(id, a, [b], func():
+						Sound.landed(b.position.x, true)
+						b.struck()
+						shake = 4.0
+						return [{"on": b}])
+					Sound.done()
+				else:
+					await a.strike(b, func():
+						Sound.play("swing_heavy", b.position.x)
+						Sound.play("hit_flesh" if not b.foe else "hit_demon", b.position.x)
+						b.struck()
+						shake = 4.0).finished
 				create_tween().tween_property(self, "lean", 0.0, 0.5)
 			"fall":
 				Sound.fall(cast[s[1]].position.x)
@@ -188,6 +222,8 @@ signal _spoken(i: int)
 
 func _say(who: String, pages: Array, answers := []) -> int:
 	var lead: String = company.party.leader().name
+	if pages.is_empty():
+		return -1
 	talk.open(cast[who], names[who], pages.map(func(p): return p.replace("{name}", lead)),
 		answers.map(func(t): return {"text": t}), func(i): _spoken.emit.call_deferred(i))
 	return await _spoken

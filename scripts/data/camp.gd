@@ -6,6 +6,7 @@ extends RefCounted
 # company.flags: told {companion id: talks heard}, edge (sharpened weapons, for the next battle).
 
 const PartyState = preload("res://scripts/data/party_state.gd")
+const Greetings = preload("res://scripts/data/greetings.gd")
 
 const TASKS := {
 	"cook": {"name": "Cook", "icon": "meat", "text": "A warm meal. Everyone heals more.", "good": ["alchemist", "slinger", "tidecaller", "forgepriest"]},
@@ -205,6 +206,9 @@ static func talk(company) -> Dictionary:
 	var best := {}
 	var least := 99
 	for c in company.party.living():
+		var own: Dictionary = Greetings.camp(c.id, company.party.leader(), company.flags.get(Greetings.TOLD, []))
+		if not own.is_empty():               # somebody of the leader's own people
+			return {"id": c.id, "talk": own, "kin": true}
 		var n := int(told.get(c.id, 0))
 		if TALKS.has(c.id) and n < TALKS[c.id].size() and n < least:
 			least = n
@@ -212,7 +216,10 @@ static func talk(company) -> Dictionary:
 	return best
 
 
-static func heard(company, id: String) -> void:
+static func heard(company, id: String, kin := false) -> void:
+	if kin:
+		company.flags[Greetings.TOLD] = company.flags.get(Greetings.TOLD, []) + [id]
+		return
 	var told: Dictionary = company.flags.get("told", {})
 	told[id] = int(told.get(id, 0)) + 1
 	company.flags["told"] = told

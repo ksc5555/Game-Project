@@ -230,7 +230,7 @@ func _show_act(u: Dictionary, what: String, target) -> void:
 	else:
 		if u.foe and what == "attack":
 			Sound.act(("heavy:" if u.raised else "attack:") + u.id, from_x)
-		if u.foe and randf() < 0.15:
+		if u.foe and randf() < Sound.OFTEN.get(Sound.throat(a.file)[0], 0.15):
 			Sound.voice(a.file, from_x, -4.0)
 		headline = "%s strikes at %s" % [u.name, target.name]
 	var aim = target
@@ -388,7 +388,9 @@ func _result(by: Dictionary, r: Dictionary) -> void:
 
 func _down(u: Dictionary) -> void:
 	var f = node_of(u)
-	Sound.fall(f.position.x, f.height > 130.0)
+	Sound.fall(f.position.x, f.height > 130.0, f.file)
+	if f.height > 130.0:                        # the ground feels it
+		get_tree().create_timer(Sound.FALLING, false).timeout.connect(func(): shake = maxf(shake, 5.0))
 	if not u.foe:
 		Sound.hush(-16.0, 1.2)
 	node_of(u).fall()

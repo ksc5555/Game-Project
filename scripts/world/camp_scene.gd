@@ -192,14 +192,14 @@ func _talk() -> void:
 		return
 	var p: Dictionary = people.filter(func(x): return x.who.id == t.id)[0]
 	var lead: Dictionary = people.filter(func(x): return x.who.is_leader)[0] if people.any(func(x): return x.who.is_leader) else p
-	var fill := func(s): return s.replace("{name}", lead.who.name)
+	var fill := func(s): return s.replace("{name}", lead.who.name).replace("{sib}", "Sister" if lead.who.sex == "f" else "Brother")
 	var a: Array = t.talk.answers
 	talk.open(p.node, p.who.name, t.talk.say.map(fill), a.map(func(x): return {"text": x[0]}), func(i): _spoken.emit.call_deferred(i))
 	var i: int = maxi(0, await _spoken)
 	talk.open(p.node, p.who.name, [fill.call(a[i][1])], [], func(k): _spoken.emit.call_deferred(k))
 	await _spoken
 	p.who.gain_mind(5)
-	Camp.heard(company, t.id)
+	Camp.heard(company, t.id, t.get("kin", false))
 
 
 # On from the last words: into the fight, or into the morning.

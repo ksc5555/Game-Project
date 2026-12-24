@@ -172,6 +172,9 @@ func speak(id: String) -> void:
 	var first := not met(id)
 	if first:
 		company.flags.met.append(id)
+		if d.has("first"):
+			d = d.duplicate()
+			d.first = Greetings.first(id, company.party.leader(), d.first)
 	if does == "shop":
 		_shop(id, f, d.first if first else [d.again[-1]])
 	elif does == "smith":
@@ -199,7 +202,7 @@ func speak(id: String) -> void:
 	elif does == "master" and not first and (not company.party.reserve.is_empty() or _can_wait().size() > 0):
 		_bench(f, d.again)
 	elif Guild.QUESTS.has(id) and not Guild.done(company, id):
-		_asks(id, f)
+		_asks(id, f, first)
 	elif first and d.has("options"):
 		talk.open(f, name_of(id), d.first, _texts(d.options), func(i):
 			talk.open(f, name_of(id), [d.replies[maxi(i, 0)]], [], Callable()))
@@ -212,15 +215,16 @@ func speak(id: String) -> void:
 ########################################## Company ###########################################
 
 # Someone at the guild wants something done before they will come along.
-func _asks(id: String, f) -> void:
+func _asks(id: String, f, first := false) -> void:
 	var q: Dictionary = Guild.QUESTS[id]
+	var hello := func(pages): return Greetings.first(id, company.party.leader(), pages) if first else pages
 	if id in Guild.open_(company):          # just accepted, and on the way out
 		talk.open(f, name_of(id), q.go, [], Callable())
 		return
 	if not Guild.ready(company, id):
-		talk.open(f, name_of(id), q.early, [], Callable())
+		talk.open(f, name_of(id), hello.call(q.early), [], Callable())
 		return
-	talk.open(f, name_of(id), q.ask, _texts([q.yes, "Not now."]), func(i):
+	talk.open(f, name_of(id), hello.call(q.ask), _texts([q.yes, "Not now."]), func(i):
 		if i != 0:
 			return
 		if q.has("at"):                     # they go ahead; it happens when we come to them

@@ -109,6 +109,15 @@ func _picture(tex: Texture2D, off: Vector2, m: ShaderMaterial) -> Sprite2D:
 	return s
 
 
+# Another picture of the same body, if there is one ("up": weapon raised, "down": brought down); "" = as they stand.
+func pose(name_: String) -> void:
+	var p := file if name_ == "" else file.trim_suffix(".png") + "_%s.png" % name_
+	if not ResourceLoader.exists(p):
+		return
+	for s in [sprite, contact, shadow.get_child(0)]:
+		s.texture = load(p)
+
+
 # Look the other way (people in the village turn to whoever speaks to them).
 func face(to_left: bool) -> void:
 	sprite.flip_h = to_left
