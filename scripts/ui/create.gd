@@ -1,6 +1,6 @@
 extends CanvasLayer
 # Character creation (GDD 2.3): pick a race, then one of its own classes, and that class's
-# card appears; then man or woman, a name, and the Lowlander's free attribute point.
+# card appears; then man or woman, and a name. The Lowlander's free point goes to the class's first main attribute.
 #   Race, Class   tabs along the top; only the picked race's classes are shown
 #   Left panel    the man and the woman of the class, the chosen one lit
 #   Right panel   the class card (words from Cfg.CLASSES, numbers from data/character_data.gd)
@@ -23,7 +23,7 @@ const ROW_RACE := 0
 const ROW_CLASS := 1
 const ROW_SEX := 2
 const ROW_NAME := 3
-const ROW_GIFT := 4                 # only Lowlanders have this row
+const ROWS := 4
 const LEFT := Rect2(14, 84, 290, 214)
 const CARD := Rect2(312, 84, 314, 214)
 const FLOOR_Y := 270.0              # where the two figures stand
@@ -35,7 +35,6 @@ var row := ROW_RACE
 var race_i := 0
 var cls_i := 0
 var sex_i := 0
-var gift_i := -1                    # -1 = the class's first main attribute
 var hero_name := ""
 var tabs: Control                   # rebuilt on every change: race, class and bottom rows
 var card: Control                   # rebuilt on every change: the class card
@@ -118,18 +117,8 @@ func _sex() -> String:
 	return Cfg.SEXES.keys()[sex_i]
 
 
-func _has_gift() -> bool:
-	return Cfg.RACES[_race()].get("free", false)
-
-
 func _gift() -> String:
-	if not _has_gift():
-		return ""
-	return Cfg.ATTRS[gift_i] if gift_i >= 0 else str(Cfg.CLASSES[_cls()].main[0])
-
-
-func _rows() -> int:
-	return ROW_GIFT + 1 if _has_gift() else ROW_GIFT
+	return str(Cfg.CLASSES[_cls()].main[0]) if Cfg.RACES[_race()].get("free", false) else ""
 
 
 func _hero() -> Dictionary:
@@ -144,18 +133,11 @@ func pick_race(i: int) -> void:
 
 func pick_class(i: int) -> void:
 	cls_i = posmod(i, Cfg.RACES[_race()].classes.size())
-	gift_i = -1                     # the free point follows the new class until you change it
-	row = mini(row, _rows() - 1)
 	_refresh()
 
 
 func pick_sex(i: int) -> void:
 	sex_i = posmod(i, Cfg.SEXES.size())
-	_refresh()
-
-
-func pick_gift(step: int) -> void:
-	gift_i = posmod(Cfg.ATTRS.find(_gift()) + step, Cfg.ATTRS.size())
 	_refresh()
 
 
@@ -198,7 +180,7 @@ func _tab_row(r: int, names: Array, picked: int, y: float, w: float, act: Callab
 		x += w + gap
 
 
-# Man or woman, name, the Lowlander's free point, and Begin.
+# Man or woman, name, and Begin.
 func _bottom_row() -> void:
 	var y := 308.0
 	for i in Cfg.SEXES.size():
@@ -211,10 +193,6 @@ func _bottom_row() -> void:
 	_button(Rect2(150, y, 170, 20), "Name:  " + shown, false, row == ROW_NAME, func():
 		row = ROW_NAME
 		_refresh())
-	if _has_gift():
-		_button(Rect2(328, y, 170, 20), "Free point:  +%d %s" % [Cfg.FREE_POINT, Cfg.ATTR_NAMES[_gift()]], false, row == ROW_GIFT, func():
-			row = ROW_GIFT
-			pick_gift(1))
 	_button(Rect2(526, y, 100, 20), "Begin", true, false, _begin)
 
 
@@ -266,21 +244,16 @@ func _class_card() -> void:
 	var where: String = "Front or back row" if k.either_row else str(k.row).capitalize() + " row"
 	var tag := _text((k.lineage + "  -  " if k.lineage != "" else "") + where, Vector2(x, y + 5), w, DIM)
 	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	y += 22
-	y += _height(_text(k.text, Vector2(x, y), w, TEXT)) + 5
-	var main: Array = k.main.map(func(m): return Cfg.ATTR_NAMES[m])
-	for line in [["Role", k.role], ["Power", k.power], ["Attributes", ", ".join(main)], ["Weapon", "%s (%s)" % [k.weapon, Skills.DEALS_WORD[Skills.DEALS.get(_cls(), "magic")]]],
-			["Armour", "%s (unseen)" % Cfg.ARMOUR[k.armour].name], ["Good at", k.good], ["Weakness", k.weak]]:
-		_text(line[0], Vector2(x, y), 58, GOLD)
-		y += _height(_text(line[1], Vector2(x + 60, y), w - 60, TEXT)) + 1
-	y += 4
-	var attrs: Array = Cfg.ATTRS.map(func(a): return "%s %d" % ["Luck" if a == "lck" else str(Cfg.ATTR_NAMES[a]).substr(0, 3), int(c.attrs[a])])
-	var pools := "Health %d    Stamina %d    " % [c.max_hp(), c.max_stamina()]
+	y += 27
+	y += _height(_text(k.text, Vector2(x, y), w, TEXT, 10)) + 10
+	for line in [["Role", k.role.replace(" / ", " and ")], ["Weapon", k.weapon], ["Good at", k.good], ["Weak spot", k.weak]]:
+		_text(line[0], Vector2(x, y), 58, GOLD, 10)
+		y += _height(_text(line[1], Vector2(x + 64, y), w - 64, TEXT, 10)) + 5
+	var pools := "Health %d      Stamina %d" % [c.max_hp(), c.max_stamina()]
 	if c.magic_pool() != "":
-		pools += "%s %d    " % [c.magic_name(), c.max_magic()]
-	y += _height(_text("   ".join(attrs) + "\n" + pools + "Calm %d" % c.max_mind(), Vector2(x, y), w, TEXT)) + 4
-	_text("%s:  %s.  Drawback: %s." % [r.name, r.trait, str(r.drawback).to_lower().replace("mana", "Mana").replace("mind", "Calm")],
-		Vector2(x, y), w, DIM)
+		pools += "      %s %d" % [c.magic_name(), c.max_magic()]
+	_text(pools, Vector2(x, CARD.end.y - 46), w, TEXT, 10)
+	_text("%s:  %s" % [r.name, r.text], Vector2(x, CARD.end.y - 24), w, DIM)
 
 
 func _text(t: String, pos: Vector2, w: float, col: Color, size := 8, title := false) -> Label:
@@ -327,10 +300,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	match k:
 		KEY_UP, KEY_W:
-			row = posmod(row - 1, _rows())
+			row = posmod(row - 1, ROWS)
 			_refresh()
 		KEY_DOWN, KEY_S:
-			row = posmod(row + 1, _rows())
+			row = posmod(row + 1, ROWS)
 			_refresh()
 		KEY_LEFT, KEY_A:
 			_change(-1)
@@ -366,5 +339,3 @@ func _change(step: int) -> void:
 			pick_class(cls_i + step)
 		ROW_SEX:
 			pick_sex(sex_i + step)
-		ROW_GIFT:
-			pick_gift(step)

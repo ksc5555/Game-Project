@@ -24,6 +24,7 @@ const VillageS = preload("res://scripts/world/village_scene.gd")
 const ForestS = preload("res://scripts/world/forest_scene.gd")
 const TrekS = preload("res://scripts/world/trek_scene.gd")
 const RestS = preload("res://scripts/world/rest_scene.gd")
+const NoteS = preload("res://scripts/ui/save_note.gd")
 const PassageS = preload("res://scripts/ui/passage.gd")
 const CityS = preload("res://scripts/world/city_scene.gd")
 const MapS = preload("res://scripts/world/map_scene.gd")
@@ -45,7 +46,12 @@ var is_day := true
 var phase_t := 34.0
 var _halving := false
 
-var company
+var company:
+	set(co):
+		company = co
+		if co != null and not co.saved.is_connected(note.show_it):
+			co.saved.connect(note.show_it)
+var note = NoteS.new()              # "Saved", at the top
 var cam: Camera2D
 var menu
 var screen: Node                    # the screen currently shown on the stage
@@ -62,6 +68,7 @@ func _ready() -> void:
 	menu = MenuS.new()
 	add_child(menu)
 	add_child(OptionsS.new())
+	add_child(note)
 	if OS.has_environment("DW_AUTOTEST"):
 		var t = load("res://tests/autotest.gd").new()
 		t.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -122,16 +129,48 @@ func _along(n: Node, side: int) -> void:
 
 func _title() -> void:
 	Sound.place("title")
-	if CompanyS.has_save() and CompanyS.load_saved() != null:
-		menu.open("Unclaimed", "Your company is waiting in Morrowgard.",
-			[{"text": "Continue"}, {"text": "New company (the saved one is lost)"}], -1, func(r):
-				if r[0] == 0:
-					company = CompanyS.load_saved()
-					_resume()
-				else:
-					_create())
-	else:
+	var used: Array = CompanyS.used_slots()
+	if used.is_empty():
+		CompanyS.slot = 1
 		_create()
+		return
+	var list: Array = []
+	for n in range(1, Cfg.SAVE_SLOTS + 1):
+		if n in used:
+			var co = CompanyS.load_saved(CompanyS.slot_path(n))
+			list.append({"text": co.summary() + ("   (last played)" if n == used[0] and used.size() > 1 else "") if co != null else "A save this version cannot read", "ok": co != null})
+		else:
+			list.append({"text": "Empty  -  begin a new company"})
+	list.append({"text": "Begin again in a used slot"})
+	menu.open("Unclaimed", "Choose a company.", list, -1, func(r):
+		if r[0] == Cfg.SAVE_SLOTS:
+			_begin_again(used)
+			return
+		CompanyS.slot = r[0] + 1
+		if CompanyS.slot in used:
+			company = CompanyS.load_saved()
+			_resume()
+		else:
+			_create())
+
+
+# Giving up an old company for a new one is always asked twice.
+func _begin_again(used: Array) -> void:
+	var slots: Array = used.duplicate()
+	slots.sort()
+	var list: Array = slots.map(func(n):
+		var co = CompanyS.load_saved(CompanyS.slot_path(n))
+		return {"text": co.summary() if co != null else "A save this version cannot read"})
+	menu.open("Begin again", "Which company should be replaced?", list + [{"text": "None. Go back."}], -1, func(r):
+		if r[0] == slots.size():
+			_title()
+			return
+		menu.open("Are you sure?", "The old company will be gone for good:\n" + str(list[r[0]].text), [{"text": "No, keep it."}, {"text": "Yes, replace it."}], -1, func(r2):
+			if r2[0] == 0:
+				_title()
+				return
+			CompanyS.slot = slots[r[0]]
+			_create()))
 
 
 func _create() -> void:
@@ -148,6 +187,8 @@ func _founded(hero: Dictionary) -> void:
 # The hometown on its last quiet morning: three screens, people to meet, companions to ask.
 # side: -1 the leader comes in from the left, 1 from the right.
 func _village(part: int, side: int) -> void:
+	company.flags["village"] = part
+	_stage_is("village")
 	var v = VillageS.new()
 	_along(v, side)
 	v.open(company, part, side)
@@ -165,6 +206,8 @@ func _stage_is(s: String) -> void:
 
 func _resume() -> void:
 	match company.flags.get("stage", ""):
+		"village":
+			_village(int(company.flags.get("village", 0)), -1)
 		"forest":
 			_forest(0, -1)
 		"warning":

@@ -360,6 +360,7 @@ func _recruit(id: String, f, title: String, first: bool) -> void:
 		return
 	talk.open(f, title, lines, to_opts.call(Village.JOIN), func(i):
 		if i == 0 and company.add_candidate(id):
+			company.save()
 			talk.open(f, title, [Village.JOINED], [], Callable()))
 
 

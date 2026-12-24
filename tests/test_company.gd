@@ -44,7 +44,7 @@ func _races_and_classes() -> void:
 			ok(not seen.has(c), "%s belongs to one race" % c)
 			seen[c] = true
 			ok(Cfg.CLASSES[c].race == r, "%s knows its race" % c)
-			for f in ["text", "power", "weapon", "good", "weak"]:
+			for f in ["text", "weapon", "good", "weak"]:
 				ok(str(Cfg.CLASSES[c][f]) != "", "%s card has %s" % [c, f])
 			for sx in Cfg.SEXES:
 				var ch = CharS.make("t", "T", c, sx)
@@ -232,4 +232,32 @@ func _save_round_trip() -> void:
 	ok(JSON.stringify(back.to_dict()) == JSON.stringify(co.to_dict()), "save round trip is exact")
 	ok(back.party.find("maren").injuries.arm == "untreated", "injury survives the save")
 	ok(back.party.find("maren").max_hp() == co.party.find("maren").max_hp(), "maximums match after loading")
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	# A broken save falls back to the one before it, and a broken one never becomes the backup.
+	co.gold = 44
+	ok(co.save(path) and CompanyS.load_saved(path).gold == 44, "saved over the old one")
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string("{ \"party\": half a sa")
+	f.close()
+	back = CompanyS.load_saved(path)
+	ok(back != null and back.gold == 33, "a broken save is replaced by its backup")
+	ok(co.save(path) and CompanyS._read(path + ".bak").gold == 33, "the broken file did not replace the backup")
+	ok(not FileAccess.file_exists(path + ".new"), "no leftovers")
+	for x in [path, path + ".bak"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(x))
+	ok(CompanyS.load_saved(path) == null, "a deleted save stays deleted")
+	# Three slots that do not touch each other.
+	CompanyS.base = "user://test_slots.json"     # never the real saves
+	var was: int = CompanyS.slot
+	for n in range(1, Cfg.SAVE_SLOTS + 1):
+		CompanyS.slot = n
+		co.gold = 100 + n
+		ok(co.save(), "slot %d saves" % n)
+	for n in range(1, Cfg.SAVE_SLOTS + 1):
+		CompanyS.slot = n
+		ok(CompanyS.load_saved().gold == 100 + n and "Wren, Archer" in CompanyS.load_saved().summary(), "slot %d keeps its own company" % n)
+	ok(CompanyS.used_slots().size() == Cfg.SAVE_SLOTS, "all slots are found")
+	for n in range(1, Cfg.SAVE_SLOTS + 1):
+		for x in [CompanyS.slot_path(n), CompanyS.slot_path(n) + ".bak"]:
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(x))
+	CompanyS.slot = was
+	CompanyS.base = Cfg.SAVE_PATH

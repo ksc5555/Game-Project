@@ -377,13 +377,42 @@ func _chest(l: Dictionary) -> void:
 	if part in l.opened:
 		_aloud(["It's empty. We are the ones who emptied it, for once."], "The chest")
 		return
+	var hands: Array = L.pickers(company, part)
+	if hands.is_empty():
+		_aloud(["The lock is jammed. Maybe we will have more luck on our next trip down."], "The chest")
+		return
+	_ask_lock(hands, "The chest is locked. Quick hands and a little luck might open it." if L.tried(company, part).is_empty() else "Still locked. Somebody else can try.")
+
+
+# Who tries the lock? Everybody's chance is shown.
+func _ask_lock(hands: Array, words: String) -> void:
+	var list: Array = hands.map(func(c): return "%s   %d%%" % [c.name, roundi(L.pick_chance(c, part) * 100.0)])
+	var left: int = mini(L.PICK_TRIES - L.tried(company, part).size(), hands.size())
+	talk.read(leader, "The chest", [words + "  " + ("Tries left: %d" % left if left > 1 else "This is the last try.")], _texts(list + ["Leave it."]), func(i):
+		if i < 0 or i >= hands.size():
+			return
+		_dice.randomize()
+		var good := L.pick_lock(company, hands[i], part, _dice)
+		company.save()                       # a try is a try, even after quitting
+		if good:
+			_open_chest(hands[i])
+			return
+		Sound.play("steel", -1.0, -9.0, 1.5)
+		var rest: Array = L.pickers(company, part)
+		if rest.is_empty():
+			_aloud(["%s tries, and something snaps inside. The lock is jammed." % hands[i].name], "The chest")
+		else:
+			_ask_lock(rest, "%s tries, but the lock does not move." % hands[i].name))
+
+
+func _open_chest(c_) -> void:
 	Sound.play("chest")
 	_dice.randomize()
 	var got := L.open_chest(company, part, _dice)
 	var c: Dictionary = L.CHESTS[part]
 	rooms.PEOPLE["chest"].name = "Empty"
 	company.save()
-	_aloud(["Inside: %s." % ", ".join(got)] + c.words, "The chest")
+	_aloud(["%s opens the lock. Inside: %s." % [c_.name, ", ".join(got)]] + c.words, "The chest")
 
 
 # An hour in somebody else's bedroll: once a descent.

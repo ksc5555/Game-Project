@@ -63,7 +63,7 @@ animations, the phone layout.
 | `tests/` | See below |
 
 Section numbers in code comments, such as "GDD 6.10", refer to the Game Design Document. The current
-one is Revision 149 (24 Dec 2026); it and the Lore Book are kept outside this repository. Some older
+one is Revision 150 (24 Dec 2026); it and the Lore Book are kept outside this repository. Some older
 comments still use the numbering of earlier revisions.
 
 The first, real-time version of the prologue is kept as the git tag `realtime-prologue-v0.5`.

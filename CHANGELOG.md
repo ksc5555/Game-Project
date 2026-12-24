@@ -1,5 +1,12 @@
 # Changelog
 
+## 24 December 2026: saves, simpler class cards and locked chests
+
+- Three save slots, a backup of every save, a small "Saved" note, and saving in the village.
+- The class cards on the creation screen are short and plain: role, weapon, what they are good at and their weak spot.
+- Every chest in the Abyss is locked. Anybody may try, two tries for each chest: Agility makes the chance, Luck multiplies it, and
+  Ninjas and Stalkers know locks best.
+
 ## 24 December 2026: sound, music, armour and one tone for everyone
 
 ### Sound

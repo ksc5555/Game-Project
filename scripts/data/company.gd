@@ -8,14 +8,15 @@ extends RefCounted
 #   flags     story flags: prologue choices now (PrologueFlags), war and Abyss milestones later
 #   fallen    the dead whose bodies were not brought home, for the record
 #
-# save() / load_saved() write and read Cfg.SAVE_PATH as JSON. The world map, hubs and Abyss
-# state will join this file as those phases are built.
+# save() / load_saved() write and read JSON. There are Cfg.SAVE_SLOTS slots; CompanyS.slot is the one in play.
 
 const Cfg = preload("res://scripts/core/cfg.gd")
 const CharS = preload("res://scripts/data/character_data.gd")
 const PartyS = preload("res://scripts/data/party_state.gd")
 const Gear = preload("res://scripts/data/gear.gd")
 const Growth = preload("res://scripts/data/growth.gd")
+
+signal saved(good: bool)            # after every save of the game itself
 
 var party
 var gold := Cfg.START_GOLD
@@ -130,23 +131,86 @@ static func from_dict(d: Dictionary):
 	return co
 
 
-func save(path := Cfg.SAVE_PATH) -> bool:
-	var f := FileAccess.open(path, FileAccess.WRITE)
+# Which of the save slots this game is played in, and its file.
+static var slot := 1
+static var base := Cfg.SAVE_PATH      # tests point this somewhere else
+
+static func slot_path(n: int) -> String:
+	return base if n == 1 else base.replace(".json", "_%d.json" % n)
+
+
+# No path = the slot being played. Written to a new file first and swapped in when it is complete, so a
+# crash can never leave half a save. The save before it stays next to it as .bak.
+func save(path := "") -> bool:
+	var to := path if path != "" else slot_path(slot)
+	var good := _write(to)
+	if path == "":
+		saved.emit(good)
+	return good
+
+
+func _write(to: String) -> bool:
+	var f := FileAccess.open(to + ".new", FileAccess.WRITE)
 	if f == null:
 		return false
-	f.store_string(JSON.stringify(to_dict(), "  "))
-	return true
+	var whole := f.store_string(JSON.stringify(to_dict(), "  "))
+	f.close()
+	if not whole:
+		return false
+	if _read(to) != null:                # never keep a broken file as the backup
+		DirAccess.copy_absolute(ProjectSettings.globalize_path(to), ProjectSettings.globalize_path(to + ".bak"))
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(to + ".new"), ProjectSettings.globalize_path(to)) == OK
 
 
-static func has_save(path := Cfg.SAVE_PATH) -> bool:
-	return FileAccess.file_exists(path)
+static func has_save(path := "") -> bool:
+	return FileAccess.file_exists(path if path != "" else slot_path(slot))
 
 
 # The saved company, or null if there is none (or it is from the old real-time prologue).
-static func load_saved(path := Cfg.SAVE_PATH):
-	if not FileAccess.file_exists(path):
+# A save that cannot be read is replaced by its backup.
+static func load_saved(path := ""):
+	var from := path if path != "" else slot_path(slot)
+	if not FileAccess.file_exists(from):
 		return null
-	var d = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not (d is Dictionary) or int(d.get("version", 0)) != Cfg.SAVE_VERSION:
+	var d = _read(from)
+	if d == null:
+		d = _read(from + ".bak")
+	if d == null or int(d.get("version", 0)) != Cfg.SAVE_VERSION:
 		return null
 	return from_dict(d)
+
+
+# The file as a Dictionary, or null if it is missing or broken.
+static func _read(path: String):
+	if not FileAccess.file_exists(path):
+		return null
+	var j := JSON.new()                  # quiet: a broken file is no reason for an error message
+	return j.data if j.parse(FileAccess.get_file_as_string(path)) == OK and j.data is Dictionary and j.data.has("party") else null
+
+
+# Slots that hold something, the one played last first.
+static func used_slots() -> Array:
+	var list: Array = range(1, Cfg.SAVE_SLOTS + 1).filter(func(n): return has_save(slot_path(n)))
+	list.sort_custom(func(a, b): return FileAccess.get_modified_time(slot_path(a)) > FileAccess.get_modified_time(slot_path(b)))
+	return list
+
+
+# One line for the title screen: who leads this company, and where they are.
+func summary() -> String:
+	var c = party.leader()
+	return "%s, %s, level %d  -  %s" % [c.name, c.class_title(), c.level, _where()]
+
+
+func _where() -> String:
+	match flags.get("stage", ""):
+		"village":
+			return "The village"
+		"forest":
+			return "The forest"
+		"warning", "raid", "stand", "black", "again":
+			return "The raid"
+		"trek":
+			return "The road to Morrowgard"
+	if flags.get("lab", {}).get("on", false):
+		return "The Abyss"
+	return "The war map" if flags.get("on_map", false) else "Morrowgard"

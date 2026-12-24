@@ -80,6 +80,7 @@ func _init() -> void:
 	var gold: int = co.gold
 	L.leave(co, false)
 	ok(co.gold == gold, "a lost bag pays nothing")
+	_locks()
 	# The rescue opens the gate; the bosses stay dead and others move in.
 	ok(L.boss(co, L.NEST) == "mother" and L.steps(co, L.GATE, true) == -1, "the gate is shut")
 	co.flags.merge({"lab_mother": true, "lab_gate": true}, true)
@@ -150,3 +151,48 @@ func _fight(list: Array, size: int, level: int, ease_: float, who: int) -> bool:
 			health[0] += float(maxi(u.hp, 0)) / u.max_hp
 			health[1] += 1
 	return ru.result() == "won"
+
+
+# Locked chests: quick and lucky hands do best, a try is a try, and two failures jam the lock.
+func _locks() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var by := {}
+	for cls in load("res://scripts/core/cfg.gd").CLASSES:
+		var one = CompanyS.found({"name": "T", "cls": cls, "sex": "m"})
+		by[cls] = L.pick_chance(one.party.leader(), 0)
+		ok(by[cls] >= 0.05 and by[cls] <= 0.95, cls + " has some chance")
+		ok(L.pick_chance(one.party.leader(), 70) <= by[cls], "the locks below are no easier")
+	ok(by.keys().all(func(c): return by[c] <= by.ninja) and by.stalker > by.archer and by.archer > maxf(by.slinger, by.talisman), "Ninja, Stalker, Archer, then the rest")
+	var quick = CompanyS.found({"name": "T", "cls": "oathsworn", "sex": "m"}).party.leader()
+	var plain: float = L.pick_chance(quick, 0)
+	quick.attrs.lck += 2
+	var lucky: float = L.pick_chance(quick, 0)
+	quick.attrs.lck -= 2
+	quick.attrs.agi += 2
+	ok(L.pick_chance(quick, 0) > lucky and lucky > plain, "Agility helps more than Luck, and Luck helps")
+	print("locks: ", by.keys().map(func(c): return "%s %d%%" % [c, roundi(by[c] * 100)]))
+	var party = CompanyS.found({"name": "T", "cls": "oathsworn", "sex": "m"})
+	for id in ["anselm", "isolde", "jun"]:
+		party.add_candidate(id)
+	var full: int = party.party.living().size()
+	L.begin(party)
+	var hands: Array = L.pickers(party, 0)
+	ok(hands.size() == full and L.pick_chance(hands[0], 0) >= L.pick_chance(hands[-1], 0), "the best hands come first")
+	L.pick_lock(party, hands[0], 0, rng)
+	party.save("user://lab_test.json")
+	var again = CompanyS.load_saved("user://lab_test.json")
+	ok(L.pickers(again, 0).size() == full - 1 and not L.pickers(again, 0).any(func(c): return c.id == hands[0].id), "nobody tries twice, not even after quitting")
+	for c in hands.slice(1, L.PICK_TRIES):
+		L.pick_lock(party, c, 0, rng)
+	ok(L.pickers(party, 0).is_empty() and L.pickers(party, 27).size() == full, "two failures jam this lock and no other")
+	L.begin(party)
+	ok(L.pickers(party, 0).size() == full, "the next descent brings a new lock")
+	var n := 0
+	for i in 2000:
+		L.begin(party)
+		while not L.pickers(party, 0).is_empty():
+			if L.pick_lock(party, L.pickers(party, 0)[0], 0, rng):
+				n += 1
+				break
+	print("a party without a thief opens %d%% of the chests" % (n / 20))

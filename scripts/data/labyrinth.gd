@@ -98,13 +98,24 @@ const REST_BETWEEN := 3             # squares between two of them
 const TORCH := 16                   # squares one torch burns
 const BREATH := 0.35                # of their health comes back after a fight (0.25 on the roads): there are many fights in one descent
 const DARK_MIND := 2                # stress for everyone, each square in the dark
+# Every chest is locked. Anybody may try, once per chest, but after PICK_TRIES the lock jams until the next
+# descent. Agility makes the chance, Luck multiplies it: (PICK_BASE + PICK_STEP for each point of Agility
+# above PICK_FROM) x (1 + PICK_LUCK for each point of Luck above the usual).
+const PICK_TRIES := 2
+const PICK_BASE := 0.07
+const PICK_STEP := 0.09
+const PICK_FROM := 4
+const PICK_LUCK := 0.25
+# What a class has learnt on top: thieves know locks, archers have fine fingers; hooves do not.
+const PICK_CRAFT := {"ninja": 0.05, "stalker": 0.15, "archer": 0.14, "slinger": -0.1, "talisman": -0.1}
+const PICK_DEEP := 0.1               # the wardens' locks on floor 2 are better
 const CHEST_GEAR := 0.75             # chance of something to wear; otherwise more supplies
 const CHEST_DEEP := 0.4              # on floor 2: chance that it is something only the Labyrinth has
 const CHESTS := {0: {"gold": [16, 32], "words": ["These are a king's coins, but I've never heard of this king.", "And look, nobody forced the lock. Somebody left this here for us to find."]},
 	27: {"gold": [8, 20], "words": ["There are candles all around it, and every one of them is lit.", "Who lights them?"]},
 	37: {"gold": [12, 24], "words": ["The rats have not touched this one. They have not even touched the candles."]},
 	39: {"gold": [8, 18], "words": ["There is a stone face above it, with its eyes closed.", "I would rather it stayed that way."]},
-	49: {"gold": [8, 18], "words": ["It was not even locked."]},
+	49: {"gold": [8, 18], "words": ["That lock is older than the city, and it still works. Worked."]},
 	68: {"gold": [6, 14], "words": ["Somebody has scratched a line for every visitor. We are number three hundred and six."]},
 	70: {"gold": [12, 22], "words": ["This belonged to the wardens. They left all of it behind, and they left in a hurry."]},
 	76: {"gold": [12, 22], "words": ["The candles are warm, but there is no wax on the floor. Nobody lit these today, or any other day."]},
@@ -370,6 +381,36 @@ static func beaten(company, _foes: Array) -> void:
 			l.gear.append(PRIZES[l.cell])
 		l.done.append(l.cell)
 	l["wander"] = []
+
+
+static func pick_chance(c, cell: int) -> float:
+	var hands: float = PICK_BASE + PICK_STEP * (c.attr("agi") - PICK_FROM)
+	var luck: float = maxf(0.5, 1.0 + PICK_LUCK * (c.attr("lck") - Cfg.ATTR_BASE))
+	return clampf(hands * luck + float(PICK_CRAFT.get(c.cls, 0.0)) - (PICK_DEEP if storey(cell) == 2 else 0.0), 0.05, 0.95)
+
+
+# Who has tried this chest already, on this descent.
+static func tried(company, cell: int) -> Array:
+	return run(company).get("picked", {}).get(str(cell), [])
+
+
+# Who may still try, the best hands first. Empty = the lock is jammed.
+static func pickers(company, cell: int) -> Array:
+	var before := tried(company, cell)
+	if before.size() >= PICK_TRIES:
+		return []
+	var list: Array = company.party.living().filter(func(c): return not c.id in before)
+	list.sort_custom(func(a, b): return pick_chance(a, cell) > pick_chance(b, cell))
+	return list
+
+
+# One try. True = the lock is open.
+static func pick_lock(company, c, cell: int, rng: RandomNumberGenerator) -> bool:
+	var l := run(company)
+	var all: Dictionary = l.get("picked", {})
+	all[str(cell)] = tried(company, cell) + [c.id]
+	l["picked"] = all
+	return rng.randf() < pick_chance(c, cell)
 
 
 # What lies in a chest this time. Gold and things to wear go into the bag, supplies into the pack.
