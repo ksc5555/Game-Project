@@ -5,6 +5,7 @@ extends Node2D
 # A card: {icon: Texture2D, title, sub, sub_col, text, ok, part (0..1, a health bar), key}
 # Everything but title may be missing. key = what is written in the corner ("Esc" on the last one).
 
+const Sound = preload("res://scripts/core/sound.gd")
 const UI = preload("res://scripts/ui/ui_theme.gd")
 const H := 62.0
 const GAP := 4.0
@@ -15,16 +16,21 @@ var width := 470.0                  # the whole row
 var max_card := 154.0
 var _t := 0.0
 var _drawn := -1
+var _heard := 0                     # the card last moved to
 
 
 func show_cards(cards: Array, pick_ := 0) -> void:
 	list = cards
 	pick = pick_
+	_heard = pick
 	queue_redraw()
 
 
 func _process(dt: float) -> void:
 	_t += dt
+	if pick != _heard:
+		_heard = pick
+		Sound.ui("ui_move")
 	var beat := int(_t * 12.0) * 100 + pick        # the glow of the picked card moves in small steps
 	if visible and not list.is_empty() and beat != _drawn:
 		_drawn = beat

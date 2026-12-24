@@ -1,0 +1,473 @@
+extends Node
+# Everything you hear. Use it through a preload: Sound.play("hit_flesh"), Sound.place("tavern").
+# It makes itself on first use and stays for the whole game.
+#   play()   one sound: never the same version twice in a row, a little higher or lower each time
+#   place()  the music, the background and the echo that belong to a scene
+#   act()    a skill begins: from here to done() its own sound replaces those of its picture
+#   say()    one note of somebody who talks (gods, demons and the black knight murmur)
+#   mood()   the calm of the party: fear dulls the music and brings a heartbeat
+# Volumes are kept in user://settings.cfg. The sounds are built by Game Project/Sound/build_sounds.py.
+
+const Cfg = preload("res://scripts/core/cfg.gd")
+const DIR := "res://assets/audio/"
+const SETTINGS := "user://settings.cfg"
+const VOICES := 20                  # sounds at once
+const FADE := 1.6                   # seconds from one music or background to the next
+const MUSIC_DB := -9.0          # behind everything else
+const MUSIC_TOP := 6000.0       # its brightest tones are taken off
+const PLACE_DB := -7.0
+
+# how a kind of place echoes: [room size, how much of it is heard]
+const ECHO := {"open": [0.2, 0.03], "street": [0.4, 0.08], "room": [0.3, 0.06], "stone": [0.85, 0.2], "void": [0.95, 0.3]}
+
+# scene (or the start of its name; the longest match wins) -> [music, background, echo]. "" = none
+const PLACES := {
+	"village": ["home", "wind", "open"], "village_dusk": ["deep", "night", "open"], "village_burning": ["battle", "burning", "open"],
+	"village_left_burning": ["battle", "burning", "open"], "village_ruins": ["deep", "wind", "open"],
+	"forest": ["road", "woods", "open"], "forest_deep": ["deep", "deep", "open"], "forest_dead": ["deep", "deep", "open"], "forest_portal": ["deep", "portal", "open"],
+	"night": ["home", "night", "open"], "mountain_pass": ["road", "wind", "open"], "city_hill": ["home", "wind", "open"],
+	"void": ["", "void", "void"],
+	"city": ["home", "city", "street"], "city_refugees": ["home", "city", "street"], "city_guildhall": ["home", "tavern", "room"], "tavern": ["home", "tavern", "room"],
+	"tavern_room": ["home", "hearth", "room"], "cathedral": ["", "church", "stone"], "war_council": ["home", "hearth", "stone"],
+	"laby": ["", "labyrinth", "stone"], "laby_cells": ["", "cells", "stone"], "laby_prison": ["", "cells", "stone"], "old_mine": ["", "labyrinth", "stone"],
+	"captains_camp": ["deep", "portal", "open"], "burned_fields": ["road", "wind", "open"], "map": ["road", "wind", "open"], "title": ["home", "wind", "open"],
+	"": ["road", "wind", "open"],
+}
+
+# what a painted effect sounds like: its family, or family_colour (the longest match wins)
+const PIECES := {
+	"slash": "swing", "slash_demon": "swing_heavy", "thrust": "thrust", "claws": "claws",
+	"burst_blood": "hit_flesh", "burst_demon": "hit_demon", "burst_violet": "hit_violet", "burst_gold": "gold_hit", "burst_forge": "fire", "burst_water": "water",
+	"burst_leaf": "leaf_hit", "burst_acid": "acid_hit", "burst_steel": "steel", "burst_dust": "dust",
+	"rise_gold": "magic_gold", "rise_forge": "magic_forge", "rise_violet": "magic_violet", "rise_demon": "magic_demon", "rise_acid": "magic_acid",
+	"rise_leaf": "magic_leaf", "rise_petal": "magic_petal",
+	"shell_gold": "magic_gold", "shell_stone": "ward_stone", "shell_leaf": "ward_leaf", "shell_water": "magic_water", "shell_steel": "ward_steel",
+	"ring": "boom", "ring_gold": "gold_hit", "ring_water": "water", "ring_violet": "violet_hit", "cloud_ink": "magic_violet", "cloud_dust": "dust", "cloud_acid": "acid_hit",
+	"comet": "fire", "comet_gold": "magic_gold", "comet_leaf": "magic_leaf", "comet_water": "magic_water", "comet_violet": "magic_violet",
+	"rain": "wave", "arrowfall": "arrow_rain", "arrow": "bow", "bolt": "bow", "pebble": "sling", "boulder": "swing_heavy", "daze": "", "flask": "sling",
+	"stones": "rocks", "stones_front": "",
+	"flask_bang": "fire", "flask_back": "", "flask_front": "", "verse": "paper", "song_back": "", "song_front": "", "slabs_back": "rocks", "slabs_front": "",
+	"dust_roll": "boom", "tide_back": "wave", "tide_front": "", "charm": "paper", "charm_fire": "fire",
+}
+
+# start of a monster's picture -> [voice, pitch]. Bigger ones speak lower.
+const THROATS := {
+	"imp": ["imp", 1.0], "horned_hound": ["hound", 1.0], "thrall": ["thrall", 1.0], "war_goblin": ["goblin", 1.0], "war_orc": ["orc", 1.0], "orc": ["orc", 0.94],
+	"war_drummer": ["orc", 1.06], "war_cleaver": ["orc", 0.9], "monk": ["", 1.0], "war_ogre": ["ogre", 1.0], "raid_captain": ["ogre", 0.9], "nameless_knight": ["", 1.0], "dreg": ["slime", 1.0],
+	"gnaw_rat": ["rat", 1.0], "gnaw_mother": ["mother", 1.0], "lamp_moth": ["moth", 1.0], "snuffer": ["ghost", 0.9], "borrowed_face": ["ghost", 1.1],
+	"hollow_face": ["ghost", 1.0], "weeper": ["ghost", 1.2], "unremembered": ["ghost", 0.75],
+}
+
+# what a skill sounds like as it begins, besides what its picture brings
+const MOVES := {"Cackle": "laugh", "Howl": "howl", "War cry": "roar", "Ground slam": "rocks", "Bad dream": "murmur", "Raise the banner": "roar",
+	"Call the brood": "roar", "Forget": "murmur", "Dread": "dread", "Sweeping cut": "swing_heavy", "Execute": "dread"}
+
+# skill, item or "attack:<class>" -> [sound as it begins, sound as it lands]
+const ACTS := {
+	"Sworn Shield": ["shield_up", ""], "Shield bash": ["shield_bash", ""], "Rally": ["rally", ""],
+	"Piercing bolt": ["pierce", "crossbow"], "Sure aim": ["aim", "crossbow"], "Pinning shot": ["crossbow", "knock"],
+	"Fire flask": ["sling", "glass_fire"], "Acid flask": ["sling", "glass_acid"], "Healing draught": ["sling", "draught"],
+	"Dawnlight": ["holy_heal", ""], "Morning ward": ["holy_ward", ""], "Steady hearts": ["holy_calm", ""],
+	"Twin Thorns": ["leaf_arrow", "leaf_hit"], "Falling Leaves": ["leaf_arrow", "arrow_rain"], "Hand shot": ["", "steel"],
+	"Binding Song": ["song", ""], "Cutting Verse": ["verse", ""], "Snaring Chorus": ["chorus", ""],
+	"Spring": ["spring", ""], "Summer": ["summer", ""], "Winter": ["winter", ""],
+	"Mountain Wall": ["wall_stone", ""], "Rockslide": ["swing_heavy", "rockslide"], "Dig in": ["dig_in", ""],
+	"Stoneskin": ["stoneskin", ""], "Forge-fire": ["forge_heal", ""], "Hot iron": ["hot_iron", ""],
+	"Hammerfall": ["swing_heavy", "hammerfall"], "Breaking rune": ["swing_heavy", "rune"], "Raised stone": ["stone_rise", ""],
+	"Tide Thrust": ["", "tide_thrust"], "Into the shell": ["shell_shut", ""], "Hook": ["hook", ""],
+	"Dance of the Wave": ["tide_wave", ""], "Dance of the Undertow": ["undertow", ""], "Dance of Dusk Rain": ["rainfall", ""],
+	"Frog poison": ["frog", "acid_hit"], "From the wall": ["drop_in", ""], "Dust in the eyes": ["grit", ""],
+	"Iron body": ["iron_body", ""], "Ox charge": ["ox_charge", "boom"], "Ox Breath": ["ox_breath", ""],
+	"Silent cut": ["silent", ""], "Twin knives": ["", "knives"], "Smoke Veil": ["smoke", ""],
+	"Ram's Knock": ["spin", "knock"], "Mountain Stone": ["spin", "mountain_stone"], "Skipping stone": ["spin", "skip"],
+	"Sealing charm": ["charm_seal", ""], "Burning charms": ["charm_burn", "fire"], "Quiet charm": ["charm_quiet", ""],
+	"Dawnstrike": ["holy_blade", ""], "Hail the Dawn": ["holy_dawn", ""], "Hold the line": ["holy_wall", ""],
+	"Thorn sweep": ["", "thorns"], "Bloom": ["bloom", ""], "Leaf guard": ["leaf_guard", ""],
+	"rations": ["eat", ""], "water": ["drink", ""], "medicine": ["bandage", ""],
+	"attack:arbalister": ["crossbow", ""], "attack:alchemist": ["sling", "glass_acid"], "attack:dawnpriest": ["holy_spark", ""],
+	"attack:arcanist": ["string", ""], "attack:druid": ["leaf_arrow", "leaf_hit"], "attack:tidecaller": ["", "water"],
+	"attack:forgepriest": ["", "fire"], "attack:talisman": ["paper", "fire"], "attack:slinger": ["sling", "stone"], "attack:runesmith": ["", "rune"],
+}
+# effects that are heard even then: steel, blood and stone on a body
+const BODILY := ["slash", "thrust", "claws", "burst_blood", "burst_demon", "burst_violet", "burst_steel", "burst_dust", "arrow"]
+
+# a picture (its start) -> [voice, pitch]: who sounds like which people
+const TALKERS := {
+	"": ["plain_m", 1.0], "niamh": ["air_f", 1.04], "saintess": ["plain_f", 0.95], "the_ledger": ["god", 0.94], "the_hour": ["god", 1.12],
+	"nameless_knight": ["helm", 1.0], "raid_captain": ["demon", 0.9], "war_": ["demon", 1.1], "unremembered": ["god", 1.3],
+	"elder": ["plain_m", 0.84], "farmer": ["plain_f", 0.96], "weaver": ["plain_f", 0.84], "boy": ["plain_f", 1.36], "girl": ["plain_f", 1.5],
+	"blacksmith": ["plain_m", 0.88], "queen": ["plain_f", 0.88], "bishop": ["plain_f", 0.82], "guildmaster": ["plain_f", 0.9], "nell": ["plain_f", 1.08],
+	"archmage": ["air_m", 0.86], "brunna": ["rough_f", 1.0], "innkeeper": ["growl_m", 0.86], "bodyguard": ["plain_m", 0.86],
+	"woman": ["plain_f", 1.0], "man": ["plain_m", 1.0], "guard": ["plain_m", 0.98], "knight_captain": ["plain_m", 0.88], "dawn_": ["plain_m", 0.92],
+	"dwarf": ["rough_m", 1.0], "elf": ["air_m", 0.96], "deer": ["growl_m", 1.1], "rabbit": ["growl_f", 1.18], "frog": ["water_f", 1.0], "gecko": ["water_m", 1.08],
+	"adv_boar": ["growl_m", 0.8], "adv_duellist": ["plain_f", 0.96], "adv_hunter": ["plain_f", 1.02], "adv_mercenary": ["plain_m", 0.92],
+	"adv_scout": ["water_m", 1.0], "adv_tunneller": ["rough_m", 0.95],
+}
+const SPEECH := {"lowlander": "plain", "sylvan": "air", "mountain_dweller": "rough", "tideborn": "water", "beastfolk": "growl"}
+const BUILDS := {"tidespear": 0.88, "monk": 0.86, "ninja": 1.16, "stalker": 1.1, "slinger": 1.05}      # big and small people of the same folk
+const SLOW := {"god": [0.3, 26.0], "helm": [0.16, 40.0], "demon": [0.13, 46.0]}      # seconds from syllable to syllable, letters a second
+const VOWELS := "aeiouy"
+# Everybody else speaks in soft notes, an instrument for each people. All in A minor, like the music.
+const NOTES := {"plain": "note_wood", "air": "note_flute", "rough": "note_deep", "water": "note_drop", "growl": "note_reed"}
+const EFFECTS_DB := -3.0        # blows sit in the music, not on top of it
+
+static var _me: Node = null
+static var log_on := false          # the test listens here
+static var heard: Array = []
+static var here := ""               # the scene we are in
+
+var volumes := {"Music": 0.7, "Sounds": 0.8, "Voices": 0.7}
+var _pool: Array = []
+var _next := 0
+var _made := {}                     # sound -> its versions
+var _last := {}                     # sound -> the version heard last
+var _when := {}                     # sound -> when (ms)
+var _tracks := {"music": ["", null], "places": ["", null]}
+var _duck: Tween
+var _low: AudioEffectLowPassFilter
+var _echo: AudioEffectReverb
+var _fear := 0.0
+var _beat := 0.0
+var _drums := false
+var _drum_t := 0.0
+
+
+########################################### Making #############################################
+
+static func me() -> Node:
+	if not is_instance_valid(_me):
+		_me = load("res://scripts/core/sound.gd").new()
+		_me.name = "Sound"
+		_me.process_mode = Node.PROCESS_MODE_ALWAYS
+		_me._build()
+		Engine.get_main_loop().root.add_child.call_deferred(_me)
+	return _me
+
+
+func _build() -> void:
+	for b in ["Music", "Places", "Effects", "UI", "Voices", "Talk"]:
+		if AudioServer.get_bus_index(b) < 0:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, b)
+	_low = AudioEffectLowPassFilter.new()
+	_low.cutoff_hz = MUSIC_TOP
+	AudioServer.add_bus_effect(AudioServer.get_bus_index("Music"), _low)
+	var calm := AudioEffectEQ6.new()            # less rumble, and room in the middle for blows and talk
+	for i in 6:                                 # 32, 100, 320, 1000, 3200, 10000 Hz
+		calm.set_band_gain_db(i, [-9.0, -3.5, -1.0, -2.5, -4.0, -4.0][i])
+	AudioServer.add_bus_effect(AudioServer.get_bus_index("Music"), calm)
+	var even := AudioEffectCompressor.new()     # its loud passages stay near its quiet ones
+	even.threshold = -34.0
+	even.ratio = 2.5
+	even.attack_us = 20000.0
+	even.release_ms = 600.0
+	AudioServer.add_bus_effect(AudioServer.get_bus_index("Music"), even)
+	_echo = AudioEffectReverb.new()
+	_echo.dry = 1.0
+	_echo.damping = 0.75
+	_echo.hipass = 0.15
+	AudioServer.add_bus_effect(AudioServer.get_bus_index("Effects"), _echo)
+	AudioServer.add_bus_effect(AudioServer.get_bus_index("Voices"), _echo)
+	for b in ["Music", "Places"]:               # a heavy blow pushes the rest back for a moment
+		var press := AudioEffectCompressor.new()
+		press.sidechain = "Effects"
+		press.threshold = -26.0
+		press.ratio = 3.0
+		press.attack_us = 4000.0
+		press.release_ms = 260.0
+		AudioServer.add_bus_effect(AudioServer.get_bus_index(b), press)
+	var glue := AudioEffectCompressor.new()     # everything through one gentle press: one world, not many files
+	glue.threshold = -16.0
+	glue.ratio = 2.0
+	glue.attack_us = 12000.0
+	glue.release_ms = 180.0
+	AudioServer.add_bus_effect(0, glue)
+	var limit := AudioEffectHardLimiter.new()
+	limit.ceiling_db = -1.0
+	AudioServer.add_bus_effect(0, limit)
+	for i in VOICES:
+		var p := AudioStreamPlayer2D.new()
+		p.max_distance = 100000.0
+		p.attenuation = 0.0
+		p.panning_strength = 0.55
+		add_child(p)
+		_pool.append(p)
+	for folder in ["sfx/", "skills/", "voices/"]:
+		for f in ResourceLoader.list_directory(DIR + folder):
+			var stem: String = f.get_basename()
+			var n := stem.substr(0, stem.rfind("_"))
+			if not _made.has(n):
+				_made[n] = []
+			_made[n].append(DIR + folder + f)
+	for n in _made:
+		_made[n].sort()
+	var c := ConfigFile.new()
+	if c.load(SETTINGS) == OK:
+		for k in volumes:
+			volumes[k] = clampf(float(c.get_value("sound", k, volumes[k])), 0.0, 1.0)
+	_set_volumes()
+
+
+func _exit_tree() -> void:
+	if _me == self:
+		_me = null
+
+
+########################################### Sounds #############################################
+
+# at_x: where on the 640 px wide screen it happens (below 0 = in the middle). db: louder or softer.
+static func play(sound: String, at_x := -1.0, db := 0.0, pitch := 1.0, wait := 0.0) -> void:
+	if sound != "":
+		me()._play(sound, at_x, db, pitch, wait)
+
+
+static func ui(sound: String) -> void:
+	me()._play(sound, -2.0, 0.0, 1.0, 0.0)
+
+
+func _play(sound: String, at_x: float, db: float, pitch: float, wait: float, which := -1) -> void:
+	if log_on:
+		heard.append(sound)
+	if not _made.has(sound):
+		push_error("no such sound: " + sound)
+		return
+	if wait > 0.0 and is_inside_tree():
+		get_tree().create_timer(wait, false).timeout.connect(_play.bind(sound, at_x, db, pitch, 0.0))
+		return
+	var now := Time.get_ticks_msec()
+	if which < 0 and now - _when.get(sound, -1000) < 45:      # the same blow on five people is one sound
+		return
+	_when[sound] = now
+	if not is_inside_tree():
+		return
+	var all: Array = _made[sound]
+	var i := randi() % all.size()
+	if all.size() > 1 and i == _last.get(sound, -1):
+		i = (i + 1) % all.size()
+	if which >= 0:
+		i = which % all.size()
+	_last[sound] = i
+	var p: AudioStreamPlayer2D = _pool[_next]
+	for k in VOICES:                            # a free one, or else the oldest
+		var q: AudioStreamPlayer2D = _pool[(_next + k) % VOICES]
+		if not q.playing:
+			p = q
+			_next = (_next + k) % VOICES
+			break
+	_next = (_next + 1) % VOICES
+	var full := get_viewport().get_visible_rect().size
+	p.stream = load(all[i])
+	p.bus = "Talk" if at_x < -3.5 else "Voices" if at_x < -2.5 else ("UI" if at_x < -1.5 else "Effects")
+	p.position = Vector2(full.x * (0.5 if at_x < 0.0 else clampf(at_x / 640.0, 0.0, 1.0)), full.y / 2.0)
+	p.volume_db = db + randf_range(-1.2, 0.6)
+	p.pitch_scale = maxf(0.05, pitch * (randf_range(0.94, 1.06) if which < 0 else 1.0))
+	p.play()
+
+
+static func _longest(table: Dictionary, word: String) -> String:
+	var best := ""
+	for k in table:
+		if word.begins_with(k) and k.length() > best.length():
+			best = k
+	return best
+
+
+# The sound of a painted effect.
+static func piece_sound(kind: String) -> String:
+	return PIECES.get(_longest(PIECES, kind), "")
+
+
+static func piece(kind: String, at_x: float) -> void:
+	if _act.is_empty() or BODILY.any(func(b): return kind.begins_with(b)):
+		play(piece_sound(kind), at_x)
+
+
+# what: a skill, an item or "attack:<class>". Without an entry the pictures speak for themselves.
+static func act(what: String, at_x: float) -> void:
+	_act = ACTS.get(what, [])
+	if not _act.is_empty():
+		play(_act[0], at_x)
+
+
+static func landed(at_x: float) -> void:
+	if not _act.is_empty():
+		play(_act[1], at_x)
+
+
+static func done() -> void:
+	_act = []
+
+
+# How somebody sounds: [voice, pitch]. name: a little different for everyone.
+static func talker(file: String, name_ := "") -> Array:
+	var f := file.get_file().get_basename()
+	var t: Array = TALKERS[_longest(TALKERS, f)]
+	if "/roster/" in file:
+		var cls := f.get_slice("_", 0)
+		t = [SPEECH[Cfg.CLASSES[cls].race] + "_" + f.get_slice("_", 1), BUILDS.get(cls, 1.0)]
+	return [t[0], t[1] * (0.96 + 0.08 * float(absi(name_.hash()) % 100) / 100.0)]
+
+
+# One syllable. vowel: a letter of VOWELS. up: steps above or below their usual note. db: quieter as they go on.
+static func say(t: Array, vowel: String, up: int, db: float) -> void:
+	if t[0] in SLOW:
+		me()._play("say_" + t[0], -3.0, db, t[1] * (1.0 + 0.035 * up), 0.0, VOWELS.find(vowel))
+	else:
+		me()._play(NOTES[t[0].get_slice("_", 0)], -4.0, db, 1.0, 0.0, clampi(usual(t) + up, 0, 14))
+
+
+# The note somebody comes back to: men lower than women, children higher, elders lower.
+static func usual(t: Array) -> int:
+	return (4 if t[0].ends_with("_m") else 7) + roundi(6.0 * log(t[1]) / log(2.0))
+
+
+# A person in a fight. what: hurt or die.
+static func cry(what: String, file: String, at_x: float, db := 0.0) -> void:
+	var t := talker(file)
+	if t[0] in SLOW:                            # the black knight makes no sound
+		return
+	play(what + "_" + t[0].right(1), at_x, db, lerpf(1.0, t[1], 0.7))
+
+
+# A monster's voice. file: its picture.
+static func voice(file: String, at_x: float, db := 0.0, pitch := 1.0) -> void:
+	var t: Array = THROATS.get(_longest(THROATS, file.get_file()), ["", 1.0])
+	if t[0] != "":
+		play("voice_" + t[0], at_x, db, t[1] * pitch)
+
+
+# One foot down: earth outside, stone in the city and below.
+static func step(at_x: float) -> void:
+	var stone: bool = PLACES[_longest(PLACES, here)][2] in ["street", "room", "stone"] and here != "old_mine"
+	play("step_stone" if stone else "step_earth", at_x)
+
+
+# Through a door (below ground there are none).
+static func door() -> void:
+	if not here.begins_with("laby"):
+		play("door")
+
+
+######################################## Places and Music ######################################
+
+static func place(scene: String) -> void:
+	here = scene
+	var p: Array = PLACES[_longest(PLACES, scene)]
+	var m := me()
+	m._change("music", p[0])
+	m._change("places", p[1])
+	m._echo.room_size = ECHO[p[2]][0]
+	m._echo.wet = ECHO[p[2]][1]
+
+
+# Another music for the same place: a battle. "" = silence.
+static func music(track: String) -> void:
+	me()._change("music", track)
+
+
+func _change(what: String, to: String) -> void:
+	var now: Array = _tracks[what]
+	if now[0] == to:
+		return
+	if not is_inside_tree():                    # asked for on the very first frame
+		_change.call_deferred(what, to)
+		return
+	if now[1] != null:
+		var old: AudioStreamPlayer = now[1]
+		var out := create_tween()
+		out.tween_property(old, "volume_db", -50.0, FADE).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_SINE)
+		out.tween_callback(old.queue_free)
+	_tracks[what] = [to, null]
+	if to == "":
+		return
+	var p := AudioStreamPlayer.new()
+	var s: AudioStreamOggVorbis = load(DIR + what + "/" + to + ".ogg")
+	s.loop = true
+	p.stream = s
+	p.bus = "Music" if what == "music" else "Places"
+	p.volume_db = -40.0
+	add_child(p)
+	p.play()
+	create_tween().tween_property(p, "volume_db", MUSIC_DB if what == "music" else PLACE_DB, FADE).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+	_tracks[what] = [to, p]
+
+
+# The music makes room: a little under somebody's words, almost gone when someone dies.
+static func hush(db: float, secs: float) -> void:
+	var m := me()
+	if not m.is_inside_tree():
+		return
+	if m._duck:
+		m._duck.kill()
+	m._duck = m.create_tween()
+	m._duck.tween_method(m._lower, m._ducked, db, 0.12)
+	m._duck.tween_interval(secs)
+	m._duck.tween_method(m._lower, db, 0.0, 1.4)
+
+
+var _ducked := 0.0
+var _soft := 0.0
+static var _act := []                # the sounds of the skill that is being done
+static var talking := false          # somebody speaks: the music steps back
+
+func _lower(db: float) -> void:
+	_ducked = db
+	_set_volumes()
+
+
+# fear: 0 = calm, 1 = the worst.
+static func mood(fear: float) -> void:
+	me()._fear = clampf(fear, 0.0, 1.0)
+
+
+# The War clan's drummer, over any music, for as long as he stands.
+static func drummer(on: bool) -> void:
+	var m := me()
+	if on and not m._drums:
+		m._drum_t = 0.0
+	m._drums = on
+
+
+func _process(dt: float) -> void:
+	var soft := move_toward(_soft, -5.0 if talking else 0.0, dt * 9.0)
+	if soft != _soft:
+		_soft = soft
+		_set_volumes()
+	var dull := smoothstep(0.35, 0.95, _fear)
+	_low.cutoff_hz = lerpf(_low.cutoff_hz, lerpf(MUSIC_TOP, 900.0, sqrt(dull)), minf(1.0, dt * 1.5))
+	if get_tree().paused:
+		return
+	if dull > 0.15:
+		_beat -= dt
+		if _beat <= 0.0:
+			_beat = lerpf(1.25, 0.8, dull)
+			_play("heart", -1.0, lerpf(-12.0, -4.0, dull), 1.0, 0.0)
+	if _drums:
+		_drum_t -= dt
+		if _drum_t <= 0.0:                      # boom, boom-boom: in time with the battle music (140 a minute)
+			_drum_t = 60.0 / 140.0 * 8.0
+			for k in [0.0, 4.0, 5.0]:
+				_play("drum", 480.0, -7.0 if k > 0.0 else -4.0, 1.0, 60.0 / 140.0 * k)
+
+
+########################################### Volume #############################################
+
+static func volume(what: String, to := -1.0) -> float:
+	var m := me()
+	if to >= 0.0:
+		m.volumes[what] = clampf(snappedf(to, 0.1), 0.0, 1.0)
+		m._set_volumes()
+		var c := ConfigFile.new()
+		c.load(SETTINGS)
+		for k in m.volumes:
+			c.set_value("sound", k, m.volumes[k])
+		c.save(SETTINGS)
+	return m.volumes[what]
+
+
+func _set_volumes() -> void:
+	for b in {"Music": "Music", "Places": "Sounds", "Effects": "Sounds", "UI": "Sounds", "Voices": "Voices", "Talk": "Voices"}:
+		var v: float = volumes[{"Music": "Music", "Voices": "Voices", "Talk": "Voices"}.get(b, "Sounds")]
+		var i := AudioServer.get_bus_index(b)
+		AudioServer.set_bus_mute(i, v < 0.05)
+		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v * v, 0.0001)) + 3.0 + (_ducked + _soft if b == "Music" else (EFFECTS_DB if b == "Effects" else 0.0)))

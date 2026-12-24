@@ -134,7 +134,7 @@ func _hint() -> String:
 	var todo := "Speak with the elder at the longhouse"
 	if met(Village.ELDER):
 		todo = "Ask who will come with you, then leave by the east gate"
-	return "%s      Arrows  walk      E  talk      I  pack" % todo
+	return "%s      Arrows  walk      E  talk      I  pack      O  sound" % todo
 
 
 # What stands under an arrow.

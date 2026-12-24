@@ -25,6 +25,7 @@ const Bounties = preload("res://scripts/data/bounties.gd")
 const M = preload("res://scripts/data/missions.gd")
 const Growth = preload("res://scripts/data/growth.gd")
 const Meetings = preload("res://scripts/data/meetings.gd")
+const Sound = preload("res://scripts/core/sound.gd")
 const NeedsS = preload("res://scripts/ui/needs_bar.gd")
 const CardsS = preload("res://scripts/ui/cards.gd")
 const GearS = preload("res://scripts/ui/gear_screen.gd")
@@ -60,6 +61,7 @@ var _t := 0.0
 func open(co, words := []) -> void:
 	layer = 2
 	company = co
+	Sound.place("map")
 	var fill := ColorRect.new()
 	fill.color = Color.BLACK
 	fill.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -195,6 +197,7 @@ func act() -> void:
 # Along every road to the goal. Emits arrived / city, or ambush on the way.
 func _travel(goal: String) -> void:
 	going = true
+	Sound.ui("ui_pick")
 	cards.visible = false
 	hud.queue_redraw()
 	for id in M.path(company, at(), goal):
@@ -355,7 +358,7 @@ func _draw_hud() -> void:
 	for b in Bounties.taken(company):      # the papers in the pocket
 		UI.draw_text(hud, Bounties.line(b), Vector2(0, y), 8, DONE if Bounties.done(b) else UI.PARCHMENT, 634, 2)
 		y += 10.0
-	UI.draw_text(hud, "Arrows  choose      Enter  go      I  pack      G  gear      C  company", Vector2(0, PANEL_Y - 9), 8, UI.PARCHMENT, 640, 1)
+	UI.draw_text(hud, "Arrows  choose      Enter  go      I  pack      G  gear      C  company      O  sound", Vector2(0, PANEL_Y - 9), 8, UI.PARCHMENT, 640, 1)
 	UI.draw_tray(hud, PANEL_Y)
 	var pic: Texture2D = _picture(n.place)
 	hud.draw_rect(Rect2(8, PANEL_Y + 2, 122, 70), UI.EDGE)

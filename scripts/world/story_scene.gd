@@ -130,6 +130,7 @@ func _run(steps: Array) -> void:
 				await get_tree().create_timer(s[1], false).timeout
 			"shake":
 				shake = s[1]
+				Sound.play("boom")
 			"face":
 				cast[s[1]].face(s[2] == "left")
 			"show":
@@ -156,10 +157,18 @@ func _run(steps: Array) -> void:
 				lean_to = 0.0
 				create_tween().tween_property(self, "lean", 0.8, 0.4)
 				await a.strike(b, func():
+					Sound.play("swing_heavy", b.position.x)
+					Sound.play("hit_flesh" if not b.foe else "hit_demon", b.position.x)
 					b.struck()
 					shake = 4.0).finished
 				create_tween().tween_property(self, "lean", 0.0, 0.5)
 			"fall":
+				Sound.play("fall", cast[s[1]].position.x)
+				if cast[s[1]].foe:
+					Sound.voice(cast[s[1]].file, cast[s[1]].position.x, 2.0, 0.8)
+				else:
+					Sound.cry("die", cast[s[1]].file, cast[s[1]].position.x)
+					Sound.hush(-24.0, 1.6)
 				await cast[s[1]].fall().finished
 			"dark":
 				await create_tween().tween_property(fade, "color:a", 1.0, s[1]).finished

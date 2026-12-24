@@ -11,6 +11,7 @@ signal done(hero: Dictionary)
 
 const Cfg = preload("res://scripts/core/cfg.gd")
 const CharS = preload("res://scripts/data/character_data.gd")
+const Sound = preload("res://scripts/core/sound.gd")
 const UI = preload("res://scripts/ui/ui_theme.gd")
 const SCALE := 2.0
 const LESS := 3                 # px taken off the font's own line height, so every class fits its card
@@ -77,7 +78,7 @@ func _ready() -> void:
 		figures[sx] = s
 	tabs = _layer()
 	card = _layer()
-	var foot := UI.label("Up / Down  choose      Left / Right  change      type your name      Enter  begin", 8, DIM)
+	var foot := UI.label("Up / Down  choose      Left / Right  change      type your name      Enter  begin      O  sound", 8, DIM)
 	foot.position = Vector2(0, 343)
 	foot.size = Vector2(640, 12)
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -158,6 +159,7 @@ func pick_gift(step: int) -> void:
 
 
 func _begin() -> void:
+	Sound.ui("ui_pick")
 	get_tree().paused = false
 	done.emit(_hero())
 	queue_free()
@@ -324,9 +326,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	match k:
 		KEY_UP, KEY_W:
+			Sound.ui("ui_move")
 			row = posmod(row - 1, _rows())
 			_refresh()
 		KEY_DOWN, KEY_S:
+			Sound.ui("ui_move")
 			row = posmod(row + 1, _rows())
 			_refresh()
 		KEY_LEFT, KEY_A:
@@ -356,6 +360,7 @@ func _type_name(event: InputEventKey, k: int) -> bool:
 
 
 func _change(step: int) -> void:
+	Sound.ui("ui_move")
 	match row:
 		ROW_RACE:
 			pick_race(race_i + step)

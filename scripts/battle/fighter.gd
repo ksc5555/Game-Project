@@ -3,6 +3,7 @@ extends Node2D
 # the ground, and the small motions done in code (breathing, stepping in, being knocked back).
 # The node's position is the spot on the ground between the feet.
 
+const Sound = preload("res://scripts/core/sound.gd")
 const Cfg = preload("res://scripts/core/cfg.gd")
 const LIGHT := preload("res://assets/shaders/scene_light.gdshader")
 const SHADOW := preload("res://assets/shaders/cast_shadow.gdshader")
@@ -54,7 +55,15 @@ func setup(file_: String, foe_: bool, back_: bool, sc: Dictionary, shadows: Node
 	mat.set_shader_parameter("light_side", float(sc.light_side) * (-1.0 if foe else 1.0))
 	_side = float(sc.light_side)
 	mat.set_shader_parameter("body", body)
-	mat.set_shader_parameter("mute", Cfg.HERO_MUTE if "/roster/" in file else 0.0)
+	mat.set_shader_parameter("mute", Cfg.HERO_MUTE if Cfg.MUTED.any(func(d): return d in file) else 0.0)
+	mat.set_shader_parameter("gold", 1.0 if file.ends_with("saintess.png") else 0.0)
+	var of_dreams := Cfg.OF_DREAMS.any(func(d): return file.get_file().begins_with(d))
+	if of_dreams:
+		mat.set_shader_parameter("mute", Cfg.DREAM_MUTE)
+	elif "/demons/" in file:
+		var t: Color = sc.tint
+		var g := (t.r + t.g + t.b) / 3.0
+		mat.set_shader_parameter("earth", Color(Cfg.FOE_ASH.r, Cfg.FOE_ASH.g, Cfg.FOE_ASH.b, Cfg.FOE_EARTH * (0.5 if t.r > 1.25 * g else 1.0)))
 	var m: Color = sc.mist
 	mat.set_shader_parameter("haze", Color(m.r, m.g, m.b, Cfg.BATTLE_BACK_HAZE if back else 0.0))
 	# Contact: a dark line right under the shoes and hems, so nobody seems to float.
@@ -109,7 +118,13 @@ func face(to_left: bool) -> void:
 
 
 # A small bob while walking, until there are walking animations. 0 = standing.
+var _foot := 0
+
 func step(phase: float) -> void:
+	var foot := int(phase / PI)
+	if foot != _foot and phase > 0.0 and _hover == 0.0:
+		Sound.step(position.x)
+	_foot = foot
 	sprite.position.y = -roundf(absf(sin(phase)) * 2.0)
 
 
@@ -202,6 +217,11 @@ func rise() -> Tween:
 
 # red: how strongly they flash (softer when a skill lights them up already).
 func struck(red := 1.0) -> void:
+	if foe:                             # it cries out, now and then
+		if randf() < 0.2:
+			Sound.voice(file, position.x, -7.0)
+	elif randf() < 0.12:                # seldom: a fight is not a choir of grunts
+		Sound.cry("hurt", file, position.x, -5.0)
 	var away := 16.0 * (1.0 if foe else -1.0)
 	mat.set_shader_parameter("flash", red)
 	var tw := create_tween()

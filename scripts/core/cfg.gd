@@ -576,6 +576,11 @@ const BATTLE_FOE_DIR := "res://assets/sprites/characters/demons/"
 const BATTLE_SPRITE_SCALE := 1.5    # fighters are shown half as big again as drawn (3 screen px at 1280x720)
 # Spots on the path, screen x, front to back; the row decides how deep they stand.
 static var HERO_MUTE := 0.35         # the player classes as muted as the city people (0 = as painted)
+const MUTED := ["/roster/", "/village/", "niamh", "saintess"]      # who it is for; city people are painted that way
+static var FOE_EARTH := 0.6          # how much of the place is in the grey of the demons (0 = as painted)
+static var FOE_ASH := Color(1.07, 0.985, 0.92)      # the colour of their skin: ash grey with a little warmth (user: not brown)
+static var DREAM_MUTE := 0.35        # the creatures of the Labyrinth, as muted as the heroes; the violet still shows
+const OF_DREAMS := ["dreg", "gnaw", "lamp", "snuffer", "borrowed", "hollow", "weeper", "unremembered"]      # creatures of the Labyrinth: muted, never brown
 const BATTLE_HERO_X := [272.0, 214.0, 156.0, 100.0, 46.0]
 const BATTLE_HERO_X6 := [286.0, 240.0, 192.0, 144.0, 94.0, 42.0]      # closer together when a story character joins a full party
 const BATTLE_FOE_X := [372.0, 440.0, 510.0, 584.0]

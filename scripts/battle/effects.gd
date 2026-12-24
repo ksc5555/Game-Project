@@ -19,6 +19,7 @@ const STRIPS := {
 	"charm": [8, Vector2(9, 9), 16.0], "charm_fire": [18, Vector2(28, 49), 15.0],
 }
 # Skills with an effect of their own -> the function that plays it, and the colour of its light.
+const Sound = preload("res://scripts/core/sound.gd")
 const SKILLS := {
 	"Fire flask": ["_flask", Color(1.0, 0.55, 0.25)],
 	"Binding Song": ["_song", Color(0.95, 0.75, 0.38)],
@@ -96,6 +97,8 @@ func look(l: Dictionary, who, at: Array, land: Callable) -> void:
 		_:
 			await _wait(0.3)
 	await _wait(l.get("wait", 0.0))
+	if l.move in ["strike", "leap"] and not l.has("swing"):      # bare weight: air before the blow
+		Sound.play("swing_heavy", aim.position.x)
 	if l.has("fly"):
 		await _throw(l, who, at)
 	for f in at:
@@ -268,6 +271,7 @@ func _blink(who, spot: Vector2, turned: bool) -> void:
 # One strip, played once (or round and round until freed).
 # on: a fighter it clings to (then pos is seen from their feet).
 func _strip(kind: String, pos: Vector2, z := 2, loop := false, on = null) -> Sprite2D:
+	Sound.piece(kind, pos.x if on == null else on.position.x)
 	var d: Array = STRIPS[kind] if STRIPS.has(kind) else L.PIECES[kind]
 	var s := Sprite2D.new()
 	s.texture = load(DIR + kind + ".png")

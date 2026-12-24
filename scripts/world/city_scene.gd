@@ -536,7 +536,7 @@ func _may_camp() -> bool:
 
 
 func _hint() -> String:
-	return "%s      Arrows  walk      E  talk, look, enter      I  pack      G  gear      C  company" % City.PARTS[part].name
+	return "%s      Arrows  walk      E  talk, look, enter      I  pack      G  gear      C  company      O  sound" % City.PARTS[part].name
 
 
 func _unhandled_input(event: InputEvent) -> void:

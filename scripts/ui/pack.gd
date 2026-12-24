@@ -11,6 +11,7 @@ signal camp                         # "Make camp" was chosen (the pack has close
 
 const UI = preload("res://scripts/ui/ui_theme.gd")
 const Cfg = preload("res://scripts/core/cfg.gd")
+const Sound = preload("res://scripts/core/sound.gd")
 const CardsS = preload("res://scripts/ui/cards.gd")
 const NeedsS = preload("res://scripts/ui/needs_bar.gd")
 const VIEW := Vector2(640, 360)
@@ -74,6 +75,7 @@ func choose(i: int) -> void:
 	if not cards.list[i].ok:
 		_fill()
 		return
+	Sound.play(["eat", "drink", "bandage", "guard"][i])
 	match i:
 		0:
 			party.eat()

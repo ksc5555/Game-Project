@@ -1,5 +1,24 @@
 # Changelog
 
+## 23 December 2026: sound, music and one tone for everyone
+
+### Sound
+- **Music** for home, the road, dark places and battle, kept in the background.
+- **A sound for every skill, attack and monster skill.** Mountain Dwellers, Tideborn and Beastfolk are built
+  from real recordings: anvil and stone, river and frogs, temple bell, drum, bison, bamboo and paper.
+- **Talking** is soft notes, different for each people; gods, demons and the black knight murmur.
+- **Monster voices:** a real wolf's howl, chains for thralls, a bison for orcs, drawn-in air for the faceless.
+- Backgrounds for every kind of place. The Labyrinth is dry stone.
+- An options screen with separate volumes for music, sounds and voices.
+- All sources and licences are in `CREDITS.md`.
+
+### Look
+- Demons are a darker ash grey, so they sit in the scene; their eyes, horns and veins stay red.
+- Labyrinth creatures, the villagers, Niamh and the Dawnlit Staff are toned down like the heroes.
+
+### Tests
+- `test_sound.gd` checks that every sound exists, and who and what makes it.
+
 ## 23 December 2026: skill effects and monster skills
 
 ### Battle

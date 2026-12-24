@@ -13,6 +13,8 @@ extends Node2D
 # Game rules live in scripts/data (characters, party, company save); tuning in cfg.gd.
 #   City gate       ->  the war map of Act 1 (scripts/data/missions.gd), and back
 
+const Sound = preload("res://scripts/core/sound.gd")
+const OptionsS = preload("res://scripts/ui/options.gd")
 const Cfg = preload("res://scripts/core/cfg.gd")
 const CompanyS = preload("res://scripts/data/company.gd")
 const MenuS = preload("res://scripts/ui/menu.gd")
@@ -59,6 +61,7 @@ func _ready() -> void:
 	_lighter()
 	menu = MenuS.new()
 	add_child(menu)
+	add_child(OptionsS.new())
 	if OS.has_environment("DW_AUTOTEST"):
 		var t = load("res://tests/autotest.gd").new()
 		t.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -118,6 +121,7 @@ func _along(n: Node, side: int) -> void:
 ########################################## Flow ##############################################
 
 func _title() -> void:
+	Sound.place("title")
 	if CompanyS.has_save() and CompanyS.load_saved() != null:
 		menu.open("The Demon War", "Your company is waiting in the Grand City.",
 			[{"text": "Continue"}, {"text": "New company (the saved one is lost)"}], -1, func(r):

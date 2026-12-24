@@ -187,7 +187,7 @@ func _may_camp() -> bool:
 
 
 func _hint() -> String:
-	return "%s      Arrows  walk      E  look      M  map      T  torch      I  pack      G  gear" % rooms.PARTS[part].name
+	return "%s      Arrows  walk      E  look      M  map      T  torch      I  pack      G  gear      O  sound" % rooms.PARTS[part].name
 
 
 ######################################### Walking ############################################
@@ -361,6 +361,7 @@ func _chest(l: Dictionary) -> void:
 	if part in l.opened:
 		_aloud(["It's empty. We are the ones who emptied it, for once."], "The chest")
 		return
+	Sound.play("chest")
 	_dice.randomize()
 	var got := L.open_chest(company, part, _dice)
 	var c: Dictionary = L.CHESTS[part]
@@ -448,6 +449,7 @@ func torch() -> void:
 		return
 	if L.light(company):
 		company.save()
+		Sound.play("torch")
 		needs.say(["We light a new torch."])
 	else:
 		_aloud(["That was our last torch."])

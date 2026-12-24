@@ -5,6 +5,7 @@ extends CanvasLayer
 #   into()   through a door: the leader steps in, the camera follows, and it gets dark
 # Both screens stay alive until it is over; the old one takes no more input.
 
+const Sound = preload("res://scripts/core/sound.gd")
 const SLIDE := 0.7                  # seconds
 const DOOR := 0.6
 const SEAM := 150.0                 # px of shadow between two screens
@@ -57,6 +58,7 @@ func stop() -> void:
 
 # door: where it is on the screen. then: opens the next screen.
 static func into(old: CanvasLayer, leader: Node2D, door: Vector2, then: Callable) -> void:
+	Sound.door()
 	var dark := ColorRect.new()
 	dark.color = Color(0, 0, 0, 0)
 	dark.set_anchors_preset(Control.PRESET_FULL_RECT)

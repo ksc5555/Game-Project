@@ -10,6 +10,7 @@ extends CanvasLayer
 
 signal closed
 
+const Sound = preload("res://scripts/core/sound.gd")
 const UI = preload("res://scripts/ui/ui_theme.gd")
 const Cfg = preload("res://scripts/core/cfg.gd")
 const Gear = preload("res://scripts/data/gear.gd")
@@ -138,12 +139,14 @@ func act() -> void:
 		"wear":
 			var name_: String = Gear.worn_name(hero(), slot)
 			if Gear.wear(company, hero(), slot, id):
+				Sound.play("equip")
 				line = "%s takes off: %s." % [hero().name, name_] if id == "" else "%s wears: %s." % [hero().name, Gear.ITEMS[id].name]
 		"buy":
 			if Gear.buy(company, id):
 				line = "Sold: %s. It is with your things; Tab, then Wear." % Gear.ITEMS[id].name
 		"improve":
 			if Gear.improve(company, hero()):
+				Sound.play("anvil")
 				line = "The hammer rings until dark. %s." % Gear.weapon_name(hero())
 		"sell":
 			if Gear.sell(company, id):

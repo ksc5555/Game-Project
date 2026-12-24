@@ -15,6 +15,8 @@ uniform float shade_amount = 0.34;
 uniform vec4 haze = vec4(0.0);        // rgb, amount: thin air in front of the back row
 uniform vec2 body = vec2(0.4, 0.93);  // top and bottom of the body, in cell fractions
 uniform float mute = 0.0;             // 0..1 colour taken out, and a little light with it (heroes beside city people)
+uniform vec4 earth = vec4(0.0);        // rgb, amount: the colour of the place in their greys (demons); their reds stay
+uniform float gold = 0.0;             // 1 = bright gold is not muted (the sun on the Dawnlit Staff)
 uniform float breath = 0.0;           // 1 = the upper body sits one pixel lower
 uniform vec4 lit = vec4(0.0);         // rgb, amount: light from a spell or a fire beside them
 uniform float flash = 0.0;            // 0..1 red, when hit
@@ -39,7 +41,13 @@ void fragment() {
 	bool glow = c.r > 0.78 && c.g < 0.59 && c.b < 0.43;
 	bool line = light < 0.133;
 	float h = clamp((uv.y - body.x) / max(body.y - body.x, 0.01), 0.0, 1.0);
-	vec3 o = mix(c.rgb, c.rgb * tint * 1.7, tint_amount) * brightness * (1.06 - 0.22 * h);
+	vec3 own = c.rgb;
+	if (earth.a > 0.0) {                  // dust of the road: more of it towards the feet
+		float red = smoothstep(0.1, 0.26, c.r - max(c.g, c.b));
+		own = mix(own, dot(own, vec3(0.3, 0.59, 0.11)) * earth.rgb, earth.a * (0.8 + 0.4 * h) * (1.0 - red));
+		own *= 1.0 - earth.a * (1.0 - red) * (0.12 + 0.5 * smoothstep(0.25, 0.75, light));      // pale skin takes less light
+	}
+	vec3 o = mix(own, own * tint * 1.7, tint_amount) * brightness * (1.06 - 0.22 * h);
 
 	// edge light, just inside the outline
 	float rim = 0.0;
@@ -64,7 +72,8 @@ void fragment() {
 		dark = 1.0;
 	}
 	o = mix(o, shade_color, dark * shade_amount);
-	o = mix(o, vec3(dot(o, vec3(0.333))), mute) * (1.0 - 0.3 * mute);
+	float quiet = mute * (1.0 - gold * step(0.7, c.r) * step(0.35, c.r - c.b));
+	o = mix(o, vec3(dot(o, vec3(0.333))), quiet) * (1.0 - 0.3 * quiet);
 	o = mix(o, haze.rgb, haze.a);
 	if (glow) {
 		o = min(c.rgb * (0.95 + 0.07 * sin(TIME * 3.1) + 0.45 * flare), vec3(1.0));

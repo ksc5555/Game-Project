@@ -54,6 +54,8 @@ func fight(company, place: String, foe_ids: Array, guests := [], ease := 1.0, so
 			var file: String = Skills.GUESTS[u.id].file if u.who == null else Cfg.anim_def(u.who.sheet()).file
 			list.append({"file": file, "back": u.row == "back"})
 	setup(place, list, Skills.looks(foe_ids, place))
+	var boss: bool = foe_ids.any(func(f): return Skills.FOES[f].get("terror", false))
+	Sound.music("deep" if solo or (place.begins_with("laby") and not boss) else "battle")
 	for i in list.size():
 		nodes[i] = heroes[i]
 		if rules.units[i].hp <= 0:          # still on the ground from the wave before
@@ -102,6 +104,7 @@ func _loop() -> void:
 		var u: Dictionary = rules.next()
 		while not rules.gone.is_empty():
 			var d: Dictionary = rules.gone.pop_front()
+			Sound.hush(-60.0, 2.2)
 			_number(d, "Dead", HURT_COL, -14.0)
 			node_of(d).modulate = Color(0.34, 0.34, 0.38)
 			headline = "%s is dead." % d.name
@@ -153,6 +156,8 @@ func _loop() -> void:
 		rules.end_turn(u)
 		actor = {}
 	state = "over"
+	Sound.drummer(false)
+
 	headline = "" if rules.result() != "won" else ("The field is yours." if rules.living(true).is_empty() else "We are still standing!")
 	await _pause(1.3 if rules.result() == "won" else 0.9)
 	if rules.result() == "won":
@@ -170,10 +175,13 @@ func _show_act(u: Dictionary, what: String, target) -> void:
 	var a = node_of(u)
 	var s: Dictionary = rules.skill(u) if what == "skill" else {}
 	var kind: String = s.get("kind", "hit") if what in ["attack", "skill"] else ""
+	var from_x: float = a.position.x
+	Sound.act(s.name if what == "skill" else (u.item if what == "item" else ("attack:" + str(u.get("cls", "")) if what == "attack" and not u.foe else "")), from_x)
 	if what == "skill":
 		_number(u, s.name, UI.GOLD, -14.0)
 		headline = "%s: %s" % [u.name, s.name]
 	elif what == "defend":
+		Sound.play("guard", from_x)
 		_number(u, "Defend", UI.PARCHMENT)
 		headline = "%s holds back and breathes" % u.name
 	elif what == "item":
@@ -182,23 +190,31 @@ func _show_act(u: Dictionary, what: String, target) -> void:
 	elif u.plan != "":
 		var m: Dictionary = Skills.FOE_MOVES[u.plan]
 		kind = ""
+		Sound.play(Sound.MOVES.get(m.name, ""), from_x)
+		if not Sound.MOVES.has(m.name):
+			Sound.voice(a.file, from_x)
 		_number(u, m.name, HURT_COL, -14.0)
 		headline = m.say % (_guarded(u, target) if m.kind == "hit" else u.mark).name if "%s" in m.say else m.say
 	elif rules.drums(u):
 		kind = ""
+		Sound.drummer(true)
 		_number(u, "BOOM", UI.PARCHMENT, -14.0)
 		shake = 2.5
 		headline = "The drum beats. The demons will hit harder until the drummer falls."
 	elif rules.winds_up(u):
 		kind = ""
+		Sound.voice(a.file, from_x, 2.0, 0.9)
 		headline = Skills.FOES[u.id].get("rears", "The %s raises its blade. Defend, or stun it!" % u.name.to_lower())
 	elif rules.murmurs(u):
+		Sound.play("murmur", from_x)
 		_number(u, "weeps" if u.id == "weeper" else "murmurs", UI.PARCHMENT, -14.0)
 		headline = "%s %s" % [u.name, "weeps, and everybody hears it" if u.id == "weeper" else "murmurs names"]
 	elif not rules.borrowed(u).is_empty():
 		_number(u, "%s?" % rules.borrowed(u).name, UI.PARCHMENT, -14.0)
 		headline = "%s borrows %s" % [u.name, rules.borrowed(u).name]
 	else:
+		if u.foe and randf() < 0.4:
+			Sound.voice(a.file, from_x, -4.0)
 		headline = "%s strikes at %s" % [u.name, target.name]
 	var aim = target
 	if kind == "all":
@@ -207,6 +223,7 @@ func _show_act(u: Dictionary, what: String, target) -> void:
 		var worst := 0
 		var got: Array = []
 		var done: Array = rules.act(u, what, target)
+		Sound.landed((node_of(aim) if aim is Dictionary and node_of(aim) != null else a).position.x)
 		while not rules.joined.is_empty():
 			_join(rules.joined.pop_front())
 		for r in done:
@@ -233,6 +250,7 @@ func _show_act(u: Dictionary, what: String, target) -> void:
 		await _pause(0.35)
 		land.call()
 		await _pause(0.6)
+	Sound.done()
 	for x in rules.units:
 		if x.hp <= 0 and not node_of(x).fallen:
 			_down(x)
@@ -305,6 +323,8 @@ func _result(by: Dictionary, r: Dictionary) -> void:
 		_number(r.on, "miss", UI.DIM)
 	elif r.has("dmg"):
 		f.struck(red)
+		if r.crit:
+			Sound.play("crit", f.position.x)
 		if r.get("counter", false):
 			_number(by, "Counter", UI.GOLD, -14.0) if not is_same(by, r.on) else null
 		_number(r.on, ("%d!" if r.crit else "%d") % r.dmg, HIT_COL if r.on.foe else HURT_COL)
@@ -328,6 +348,15 @@ func _result(by: Dictionary, r: Dictionary) -> void:
 
 
 func _down(u: Dictionary) -> void:
+	var f = node_of(u)
+	Sound.play("fall", f.position.x)
+	if u.foe:
+		Sound.voice(f.file, f.position.x, 2.0, 0.8)
+		if u.id == "drummer":
+			Sound.drummer(false)
+	else:
+		Sound.cry("die", f.file, f.position.x)
+		Sound.hush(-16.0, 1.2)
 	node_of(u).fall()
 	if not u.foe and not rules.doomed:
 		_number(u, "Bleeding" if rules.bleeds(u) else "Knocked down", HURT_COL, -14.0)
@@ -457,6 +486,7 @@ func _choose(i: int) -> void:
 	cards.pick = i
 	if not cards.list[i].get("ok", true):
 		return
+	Sound.ui("ui_pick")
 	match state:
 		"menu":
 			match i:
@@ -489,6 +519,11 @@ func _answer(target) -> void:
 	state = "wait"
 	cards.visible = false
 	_answered.emit([command, target])
+
+
+func _exit_tree() -> void:
+	Sound.drummer(false)
+	Sound.done()
 
 
 func _back() -> void:

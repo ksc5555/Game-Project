@@ -4,6 +4,7 @@ extends Node2D
 # begins. On the road and in the city the supplies and the purse stand at the right.
 # A change of stage is said once, in a line below. Tapping the strip opens the pack.
 
+const Sound = preload("res://scripts/core/sound.gd")
 const UI = preload("res://scripts/ui/ui_theme.gd")
 const Cfg = preload("res://scripts/core/cfg.gd")
 const CELL := 66.0
@@ -18,6 +19,7 @@ var _t := 0.0
 var _said: Array = []
 var _said_t := 0.0
 var _drawn := 0
+var _purse := -1                     # what was in it a moment ago
 var _worst := false                 # some need is at its last stage: it pulses
 
 
@@ -32,11 +34,20 @@ func _process(dt: float) -> void:
 	_said_t = maxf(0.0, _said_t - dt)
 	if party == null:
 		return
+	Sound.mood(stress if stress >= 0.0 else party.stress())
+	if gold != _purse:
+		if _purse >= 0 and gold >= 0:
+			Sound.play("coins")
+		_purse = gold
 	# Draw again only when a number changed, or something moves (a pulse, a fading line).
 	var now := [party.needs, party.supplies, gold, snappedf(stress if stress >= 0.0 else party.stress(), 0.01)].hash()
 	if now != _drawn or _said_t > 0.0 or _worst:
 		_drawn = now
 		queue_redraw()
+
+
+func _exit_tree() -> void:
+	Sound.mood(0.0)
 
 
 func rect() -> Rect2:

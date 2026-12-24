@@ -46,8 +46,11 @@ var _dust_node: Node2D
 ######################################### Setup ##############################################
 
 # hero_list: [{file, back}] front row first. foe_list: file names in the demons folder, front first.
+const Sound = preload("res://scripts/core/sound.gd")
+
 func setup(place: String, hero_list: Array, foe_list: Array) -> void:
 	layer = 2
+	Sound.place(place)
 	var shut := place.ends_with("_shut")      # the same place after its portal has closed
 	scene = Cfg.BATTLE_SCENES[place.trim_suffix("_shut")]
 	place = place.trim_suffix("_shut")

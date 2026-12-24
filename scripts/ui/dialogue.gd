@@ -14,8 +14,10 @@ extends CanvasLayer
 # The scene that owns it passes on the input: advance(), choose(i) or tap(point). Up / Down move
 # through the answers here.
 
+const Sound = preload("res://scripts/core/sound.gd")
 const UI = preload("res://scripts/ui/ui_theme.gd")
 const CPS := 60.0               # characters typed per second
+const TALK := 46.0              # the same while somebody speaks
 const SIZE := 10
 const LINE := 13.0
 const LOW := 78.0               # the box is at least this high
@@ -41,6 +43,14 @@ var _lines: Array = []          # the page, broken into lines
 var _rows: Array = []           # [{rect, lines}] one per answer
 var _ready_t := 0.0             # since the answers appeared
 var _t := 0.0
+
+var _tone := ["plain_m", 1.0]   # how the one who speaks sounds
+var _beat := [0.15, CPS]       # seconds between syllables, letters a second
+var _since := 0.0
+var _step := 0                  # the last note, up or down from their usual one
+var _said := 0                  # syllables on this page
+var _owed := -1                 # a vowel that came too soon after the last: said as soon as there is room
+var _hold := 0.0                # a breath after a comma or a full stop
 
 var root: Control
 
@@ -70,6 +80,15 @@ func open(who_, name_: String, pages_: Array, options_: Array, cb_: Callable) ->
 	typed = 0.0
 	pick = 0
 	talking = true
+	Sound.talking = true
+	Sound.ui("ui_page")
+	var pic = who.get("file")
+	_tone = Sound.talker(pic if pic is String else "", name_)
+	_beat = Sound.SLOW.get(_tone[0], [0.15, TALK])
+	_owed = -1
+	_said = 0
+	_step = 0
+	_hold = 0.0
 	var f = who.get("file")
 	_face = UI.portrait(f) if f is String and not who.has_meta("veiled") else null
 	_opened_frame = Engine.get_process_frames()
@@ -88,6 +107,7 @@ func close(result: int = -1) -> void:
 	if not talking:
 		return
 	talking = false
+	Sound.talking = false
 	root.visible = false
 	who = null
 	var c := cb
@@ -145,10 +165,56 @@ func _process(dt: float) -> void:
 		close(-1)
 		return
 	_t += dt
-	typed = minf(float(_page_text().length()), typed + CPS * dt)
+	_since += dt
+	_hold -= dt
+	var text := _page_text()
+	if _owed >= 0 and _since >= _beat[0]:
+		_murmur(text, _owed)
+	if plain:
+		typed = minf(float(text.length()), typed + CPS * dt)
+	elif _hold <= 0.0:
+		var from := int(typed)
+		typed = minf(float(text.length()), typed + _beat[1] * dt)
+		for i in range(from, int(typed)):
+			if _speak(text, i):
+				typed = float(i + 1)
+				break
 	if can_choose():
 		_ready_t += dt
 	root.queue_redraw()
+
+
+# The letter that was just written, aloud: a murmur on the vowels, a breath after a sentence.
+# True = wait here a moment.
+func _speak(text: String, i: int) -> bool:
+	var c := text[i].to_lower()
+	var ends := i + 1 >= text.length() or text[i + 1] in [" ", "\""]
+	if c in [".", "!", "?", ",", ":", ";"] and ends and i + 1 < text.length():
+		_hold = 0.09 if c in [",", ":", ";"] else 0.2
+		return true
+	if not c in Sound.VOWELS or (i > 0 and text[i - 1].to_lower() in Sound.VOWELS):
+		return false
+	if _since < _beat[0]:
+		_owed = i
+	else:
+		_murmur(text, i)
+	return false
+
+
+func _murmur(text: String, i: int) -> void:
+	_owed = -1
+	_since = 0.0
+	var stop := i                              # how the sentence ends decides how it is sung
+	while stop < text.length() and not text[stop] in [".", "!", "?"]:
+		stop += 1
+	var mark := text[stop] if stop < text.length() else "."
+	var left := text.substr(i, stop - i).count(" ")
+	if left == 0:                              # the last word: down at the end, up in a question
+		_step = 2 if mark == "?" else (1 if mark == "!" else -2)
+	else:                                      # before that a small walk, always the same for the same words
+		_step = clampi(_step + [-1, 1, 0, 1, -1, 1][Sound.VOWELS.find(text[i].to_lower())], -1, 2)
+	Sound.say(_tone, text[i].to_lower(), _step, (-3.0 if text.begins_with("...") else 0.0) - minf(5.0, _said * 0.25))
+	_said += 1
 
 
 func _paint() -> void:
@@ -206,8 +272,13 @@ func advance() -> void:
 		return
 	if int(typed) < _page_text().length():
 		typed = float(_page_text().length())
+		_owed = -1
 	elif not _last_page():
 		page += 1
+		_said = 0
+		_hold = 0.0
+		_owed = -1
+		Sound.ui("ui_page")
 		typed = 0.0
 		_layout()
 	elif options.is_empty():
@@ -222,6 +293,7 @@ func can_choose() -> bool:
 
 func choose(i: int) -> void:
 	if can_choose() and i >= 0 and i < options.size() and options[i].get("ok", true):
+		Sound.ui("ui_pick")
 		close(i)
 
 
@@ -241,8 +313,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var k: int = event.physical_keycode
 	if k in [KEY_UP, KEY_W, KEY_DOWN, KEY_S]:
+		Sound.ui("ui_move")
 		pick = posmod(pick + (-1 if k in [KEY_UP, KEY_W] else 1), options.size())
 		get_viewport().set_input_as_handled()
+
+
+func _exit_tree() -> void:
+	if talking:
+		Sound.talking = false
 
 
 ############################################ Tests #############################################

@@ -7,6 +7,7 @@ extends CanvasLayer
 #   options are Dictionaries: {"text": String, "cost": int (budget only), "ok": bool (optional)}
 # Message only:   open(title, body, [], -1, cb)            -> Enter closes, cb([])
 
+const Sound = preload("res://scripts/core/sound.gd")
 const UI = preload("res://scripts/ui/ui_theme.gd")
 
 var panel: PanelContainer
@@ -153,6 +154,7 @@ func confirm() -> void:
 ########################################### Closing ############################################
 
 func _close(result: Array) -> void:
+	Sound.ui("ui_pick")
 	is_open = false
 	panel.visible = false
 	get_tree().paused = false

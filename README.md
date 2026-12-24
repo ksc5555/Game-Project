@@ -82,6 +82,7 @@ godot --headless --path . --script tests/test_missions.gd    # Act 1, place by p
 godot --headless --path . --script tests/test_bounties.gd    # the guild's papers
 godot --headless --path . --script tests/test_guild.gd       # recruits and their quests
 godot --headless --path . --script tests/test_labyrinth.gd   # the floors, fights and bosses
+godot --headless --path . --script tests/test_sound.gd      # every sound, voice and piece of music
 godot --headless --path . --script tests/test_files.gd       # opens every file of the game
 godot --headless --path . --script tests/test_fuzz.gd        # every character with every move
 godot --headless --fixed-fps 30 --path . --script tests/monkey.gd       # presses random keys
@@ -94,3 +95,4 @@ DW_AUTOTEST=1 DW_FROM=act1 DW_LAB=1 godot --headless --fixed-fps 30 --path .  # 
 
 ## Credits
 The font Grenze is used under the SIL Open Font License (`assets/fonts/grenze_OFL.txt`).
+Music and recorded sounds, with their authors and licences, are listed in [CREDITS.md](CREDITS.md).
