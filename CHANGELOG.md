@@ -1,5 +1,15 @@
 # Changelog
 
+## 24 December 2026: The end of Act 1
+
+- Act 1 has an ending. The survivors come home, bury their dead and ring the chapel bell, and you choose what is mended
+  first: the gate (demon iron), the well (water) or the chapel roof (calm).
+- The queen has your company written down as the Unclaimed, and a runner brings news from the Sect Lands. Snow shuts the
+  pass for a month. A last scene shows who else is waiting for it to melt.
+- A card sums up the act. After it you play on in the city, and the war map shows the closed pass. Edda talks about the building.
+- A finished Act 1 from an older save gets the ending when it is loaded. Closed in the middle, it goes on where it was.
+- The Mountain Dwellers no longer talk about rings in their beards and braids.
+
 ## 24 December 2026: A new look for the Hour
 
 - The Hour That Remembers has a new look: heavy scarves, and long written scrolls hanging from his arm. His portrait matches.

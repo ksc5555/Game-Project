@@ -28,6 +28,8 @@ const NoteS = preload("res://scripts/ui/save_note.gd")
 const PassageS = preload("res://scripts/ui/passage.gd")
 const CityS = preload("res://scripts/world/city_scene.gd")
 const MapS = preload("res://scripts/world/map_scene.gd")
+const EndCardS = preload("res://scripts/world/end_card.gd")
+const Ending = preload("res://scripts/data/ending.gd")
 const Missions = preload("res://scripts/data/missions.gd")
 const Meetings = preload("res://scripts/data/meetings.gd")
 const LabyS = preload("res://scripts/world/labyrinth_scene.gd")
@@ -242,6 +244,8 @@ func _resume() -> void:
 			_city()
 		"act1" when company.flags.get("lab", {}).get("on", false):
 			_below(int(company.flags.lab.cell), -1, 320.0)
+		"act1" when company.flags.get("act1_won", false) and not company.flags.get("act1_ended", false):
+			_ending()
 		"act1" when company.flags.get("on_map", false):
 			_map()
 		"act1":
@@ -623,6 +627,7 @@ func _mission_fight(id: String, way: Dictionary, list: Array) -> void:
 			calm.erase("hurt")               # what we prepared only helps in the first fight
 			_story("m_%s_%s" % [id, Missions.between(id, list.size() - 1)], func(): _mission_fight(id, calm, list.slice(1)))
 		else:
+			company.flags.erase("guest_hp")      # whoever was knocked down stands again
 			_story("m_%s_after" % id, func(): _mission_won(id, way)), float(way.get("hurt", 0.0)), _fall_back, Missions.fierce(id, list[0], not help.is_empty()), list.size() > 1)
 
 
@@ -656,8 +661,34 @@ func _mission_won(id: String, way: Dictionary) -> void:
 		words.append("They heard us. Alert: %s." % Missions.ALERTS[fl.alert].to_lower())
 	if id == Missions.BOSS:
 		fl["act1_won"] = true
-		words = ["Act 1 is won. The portal is closed, and the borderlands are free."]
+		_ending()
+		return
 	_map(words)
+
+
+# The end of Act 1: home, the queen, the pass, the card. Saved after every scene, so it goes on where it was left.
+func _ending() -> void:
+	var fl: Dictionary = company.flags
+	fl.merge({"on_map": false, "map_goal": "", "map_at": Missions.START, "map_from": Missions.START}, true)
+	var part := int(fl.get("ending", 0))
+	company.save()
+	if part < Ending.ORDER.size():
+		_story(Ending.ORDER[part], func():
+			fl["ending"] = part + 1
+			if part == 0:
+				fl["mended"] = Ending.mend(company)
+			_ending())
+		return
+	var card = EndCardS.new()
+	_show(card)
+	card.done.connect(func():
+		fl["act1_ended"] = true
+		company.gold += Ending.REWARD
+		company.party.rest_at_hub()
+		var words: Array = ["The queen gives us %d gold." % Ending.REWARD] + fl.get("mended", [])
+		fl.erase("mended")
+		_streets(CityS.City.CASTLE, 1, 236.0, " ".join(words) + " " + Ending.PASS))
+	card.open("End of Act 1", "Ashes of Home", Ending.tally(company), "When the snow melts", "Act 2: The Sect Lands")
 
 
 # Beaten, but not broken: back the way they came, with less in the packs and on their minds.

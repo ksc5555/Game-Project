@@ -9,6 +9,7 @@ signal slept                        # to the bedroom upstairs
 signal out                          # through the city gate, onto the war map
 
 const City = preload("res://scripts/data/city.gd")
+const Ending = preload("res://scripts/data/ending.gd")
 const Passage = preload("res://scripts/ui/passage.gd")
 const Stroller = preload("res://scripts/world/stroller.gd")
 const FAR := 9.0                    # px further back, but still on the stones: those who stroll behind the others
@@ -169,6 +170,9 @@ func speak(id: String) -> void:
 	var d: Dictionary = City.PEOPLE[id]
 	leader.face(_x(f) < _x(leader))
 	f.face(_x(leader) < _x(f))
+	if id == "edda" and company.flags.get("act1_ended", false):      # they are building again
+		d = d.duplicate()
+		d.again = Ending.MENDS[clampi(int(company.flags.get("mend_first", 0)), 0, 2)].edda
 	var first := not met(id)
 	if first:
 		company.flags.met.append(id)

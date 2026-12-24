@@ -8,6 +8,7 @@ const Story = preload("res://scripts/data/prologue.gd")
 const Missions = preload("res://scripts/data/missions.gd")
 const Meetings = preload("res://scripts/data/meetings.gd")
 const Guild = preload("res://scripts/data/guild.gd")
+const Ending = preload("res://scripts/data/ending.gd")
 const CityS = preload("res://scripts/world/city_scene.gd")
 const DialogueS = preload("res://scripts/ui/dialogue.gd")
 const Effects = preload("res://scripts/battle/effects.gd")
@@ -29,7 +30,7 @@ var fade: ColorRect
 func play(co, id: String) -> void:
 	company = co
 	script_id = id
-	var d: Dictionary = Missions.scene(co, id) if id.begins_with("m_") else (Meetings.scene(co, id.substr(2), Missions.PARTY) if id.begins_with("r_") else (Guild.scene(id, Missions.PARTY) if id.begins_with("q_") else Story.SCENES[id]))
+	var d: Dictionary = Missions.scene(co, id) if id.begins_with("m_") else (Meetings.scene(co, id.substr(2), Missions.PARTY) if id.begins_with("r_") else (Guild.scene(id, Missions.PARTY) if id.begins_with("q_") else (Ending.SCENES[id] if id.begins_with("e_") else Story.SCENES[id])))
 	setup(d.place, [], [])
 	CityS.crowd(self, d.get("crowd", d.place))
 	var shadows := ground.get_child(1)
@@ -203,6 +204,8 @@ func _run(steps: Array) -> void:
 				if not cast[s[1]].foe:
 					Sound.hush(-24.0, 1.6)
 				await cast[s[1]].fall().finished
+			"light":
+				await create_tween().tween_property(fade, "color:a", 0.0, s[1]).finished
 			"dark":
 				await create_tween().tween_property(fade, "color:a", 1.0, s[1]).finished
 	done.emit()

@@ -5,7 +5,7 @@ two campaigns: the Demon War above, fought place by place on a war map, and the 
 prison explored square by square. Both use the same turn-based party battle. It is planned for
 mobile first, then Steam; this prototype is played with a keyboard.
 
-**Status:** the prologue, all of Act 1 and the first two Abyss floors can be played from start
+**Status:** the prologue, all of Act 1 with its ending, and the first two Abyss floors can be played from start
 to finish. What changed and when is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Run it
@@ -79,6 +79,7 @@ godot --headless --path . --script tests/test_battle.gd      # battle rules and 
 godot --headless --path . --script tests/test_effects.gd     # every skill, attack and monster skill on screen
 godot --headless --path . --script tests/test_growth.gd      # levels and experience
 godot --headless --path . --script tests/test_gear.gd        # equipment and the smithy
+godot --headless --path . --script tests/test_ending.gd      # the end of Act 1
 godot --headless --path . --script tests/test_missions.gd    # Act 1, place by place
 godot --headless --path . --script tests/test_bounties.gd    # the guild's papers
 godot --headless --path . --script tests/test_guild.gd       # recruits and their quests

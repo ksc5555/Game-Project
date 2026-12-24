@@ -203,8 +203,10 @@ const TALES := {
 		"ask": "This is the one who burned our home.", "ways": [
 			{"text": "This is for Osric, for Garrick, and for all of them.", "foes": [], "say": "This is for every name on that wall."},
 			{"text": "Say nothing, and draw your weapon.", "foes": [], "say": "..."}],
+		"after_cast": {"captain": {"file": DIR + "demons/raid_captain.png", "name": "Raid Captain", "x": 470.0, "foe": true, "down": true}, "niamh": {"file": DIR + "story/niamh_prologue.png", "name": "Niamh", "x": 316.0}},
 		"after": [["say", "leader", ["He is dead, and the portal knows it. Look, its light is going out."]], ["shake", 4.0], ["wait", 0.8],
-			["say", "leader", ["Closed.", "There were orders in his tent. Rhazul's packs are gathering in the Sect Lands, and the Black Knight has gone ahead of us.", "We'll follow him tomorrow. Tonight, we go home."]]]},
+			["say", "niamh", ["It is closed. Do you hear that? The forest is quiet."]],
+			["say", "leader", ["There are orders in his tent. Somebody called Rhazul is gathering his packs in the Sect Lands, and the Black Knight has gone ahead of us.", "But not tonight. Tonight, we go home."]]]},
 }
 
 # Where the company stands in every scene.

@@ -11,7 +11,7 @@ extends RefCounted
 #   ["face", who, "left"/"right"]            ["wait", seconds]
 #   ["strike", who, whom]            ["fall", who]                            ["shake", strength]
 #   ["hurt", text] said by whoever was knocked down in the fight before
-#   ["show", who, seconds]           ["dark", seconds]        ["sound", name] ["with", id, who, [pages]] only if id came along
+#   ["show", who, seconds]           ["dark", seconds], ["light", seconds]        ["sound", name] ["with", id, who, [pages]] only if id came along
 # cast: who -> {file, x, foe, back, left, hidden, down}. file "stay" = a village recruit who was not asked along. "leader" and "c0".."c2" (companions) are filled in.
 # In texts {name} is the leader.
 
@@ -387,7 +387,7 @@ const SCENES := {
 				"": ["You are staring. They come from everywhere. The Tideborn lost their marshes to the flood, and the Mountain Dwellers lost their hold.", "My own people are here, too. The Sylvan realm has fallen. This is the last kingdom that still stands, so everybody runs here."],
 				"sylvan": ["You are staring. They come from everywhere. The Tideborn lost their marshes to the flood, and the Mountain Dwellers lost their hold.", "Look by the wall, {name}. Flowers of every season. Those are our people. Our realm has fallen, and this is the last kingdom that still stands."],
 				"tideborn": ["You are looking for your own people. They are here. The marshes are under water now, {name}. All of them. I am sorry. I should have found a gentler way to say it.", "My own realm has fallen, too. This is the last kingdom that still stands, so everybody runs here."],
-				"mountain_dweller": ["You are counting the rings in their braids. Yes, {name}. They are from the hold. The gate did not stand. I am sorry.", "My own realm has fallen, too. This is the last kingdom that still stands, so everybody runs here."],
+				"mountain_dweller": ["You are looking for faces that you know. Yes, {name}. They are from the hold. The gate did not stand. I am sorry.", "My own realm has fallen, too. This is the last kingdom that still stands, so everybody runs here."],
 				"beastfolk": ["You are staring. They come from everywhere, and the Beastfolk are here, too. They say that one sect held a mountain pass for a whole day, so that these people could get away.", "My own realm has fallen. This is the last kingdom that still stands, so everybody runs here."]}],
 			["walk", "girl", 440.0, 1.6],
 			["walk", "boy", 484.0, 0.6],

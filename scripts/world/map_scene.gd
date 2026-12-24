@@ -35,6 +35,8 @@ const VIEW := Vector2(640, 360)
 const ART := Vector2(688, 384)
 const PANEL_Y := 284.0
 const HUNT := Rect2(138, PANEL_Y + 44, 314, 24)       # the hunt button
+const GATE := Vector2(599, 78)       # the portal in the painting
+const PASS := Vector2(393, 264)      # the road into the southern mountains, where Act 2 begins
 const SPEED := 70.0                 # px of road per second
 const OPEN := Color(0.94, 0.78, 0.45)
 const DONE := Color(0.62, 0.72, 0.45)
@@ -314,6 +316,14 @@ func _draw_marks() -> void:
 				marks.draw_rect(Rect2(p - Vector2(1, 1), Vector2(2, 2)), col)
 				rest += 7.0
 			rest -= len_
+	if company.flags.get("act1_won", false):      # the portal is out, and the snow lies on the pass
+		marks.draw_circle(GATE, 9.0, Color(0.07, 0.055, 0.055))
+		_diamond(PASS, 8.0, Color(0.05, 0.04, 0.04, 0.95))
+		_diamond(PASS, 6.0, Color(0.74, 0.8, 0.88))
+		var sign_ := "To the Sect Lands: snowed shut"
+		var at := PASS + Vector2(16, 0)
+		marks.draw_rect(Rect2(at + Vector2(-3, -6), Vector2(UI.text_w(sign_, 8) + 6, 12)), Color(0.04, 0.03, 0.03, 0.72))
+		UI.draw_text(marks, sign_, at + Vector2(0, 3), 8, Color(0.74, 0.8, 0.88))
 	var taken: Array = []               # labels already written; a name that would cover one is left out
 	for id in [pick] + M.NODES.keys().filter(func(k): return k != pick):
 		var p: Vector2 = M.NODES[id].at

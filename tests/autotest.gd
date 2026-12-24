@@ -196,6 +196,14 @@ func _process(dt: float) -> void:
 					if main.screen.sleepers.size() != main.company.party.living().size():
 						village_why = "%d asleep" % main.screen.sleepers.size()
 				t = 0.5
+			elif main.screen != null and main.screen.has_method("go_on"):      # the card at the end of the act
+				_shot("end_card")
+				main.screen.go_on()
+				t = 0.5
+			elif main.company != null and main.company.flags.get("act1_ended", false) and main.screen != null and main.screen.get("walkers") != null and not has_meta("ended"):
+				set_meta("ended", true)
+				_shot("after_act1")
+				main.screen.company_wanted.emit()
 			elif main.screen != null and main.screen.get("cast") != null:
 				_story(dt)
 				t = 0.5
@@ -964,7 +972,7 @@ func _story(dt: float) -> void:
 		get_tree().quit(0 if ok else 1)
 		return
 	if not v.script_id in stories and not v.script_id.begins_with("m_") and not v.script_id.begins_with("r_"):
-		stories += [] if v.script_id.begins_with("q_") else [v.script_id]      # (the guild's quests may be done or not)
+		stories += [] if v.script_id.begins_with("q_") or v.script_id.begins_with("e_") else [v.script_id]      # (the guild's quests may be done or not)
 	if not v.talk.talking or v_t < 0.2:
 		return
 	if turned != v.talk.pages:
@@ -1009,6 +1017,8 @@ func _finish() -> void:
 		why = "%d fights, %d lost" % [fights, lost]
 	elif not co.flags.get("act1_won", false) or co.flags.map_won.size() != 12:
 		why = "the act was not won: %s" % [co.flags.get("map_won", [])]
+	elif not co.flags.get("act1_ended", false):
+		why = "the act did not end"
 	elif not battle_ok:
 		why = "battle scene is missing fighters"
 	elif co.party.leader() == null or co.party.leader().name != hero:

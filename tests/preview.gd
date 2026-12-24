@@ -267,6 +267,13 @@ func _fill() -> void:
 			if not waves[w].is_empty():
 				_battle(P, "Battle: " + n + (" (%d of %d)" % [w + 1, waves.size()] if waves.size() > 1 else ""), M.NODES[id].place, waves[w], [M.HELP[id]] if M.HELP.has(id) else [], M.level(id))
 		_tale(P, "m_%s_after" % id, n + ": afterwards", won)
+		if id == "captain":
+			for x in [["e_home", "The ending: home"], ["e_council", "The ending: the queen's council"], ["e_pass", "The ending: the pass"]]:
+				_tale(P, x[0], x[1], order)
+			_add(P, "The ending: the card", func():
+				var c = main.EndCardS.new()
+				main._show(c)
+				c.open("End of Act 1", "Ashes of Home", main.Ending.tally(co), "When the snow melts", "Act 2: The Sect Lands"))
 		if id == "bridge":
 			_tale(P, "q_tomas_before", "The Last Wall: Tekle's quest", won)
 			_battle(P, "Battle: The Last Wall", "stone_bridge", ["orc", "goblin", "orc", "hound"], ["tomas"], 3)
