@@ -1,5 +1,9 @@
 # Changelog
 
+## 24 December 2026: A new look for the Hour
+
+- The Hour That Remembers has a new look: heavy scarves, and long written scrolls hanging from his arm. His portrait matches.
+
 ## 24 December 2026: Heavier blows, refugee children, greetings, a stranger Abyss
 
 - Every heavy blow, stone attack and falling body has a new sound that small speakers can play. Before, most of it was
