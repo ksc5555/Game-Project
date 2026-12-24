@@ -294,12 +294,12 @@ func nearest() -> String:
 	return best
 
 
-# "..." over everyone not met yet; the name of whoever is close enough to talk to.
+# Only over whoever we are walking past: their name, and "..." if we have not met yet.
 func _marks(free: bool) -> void:
 	var near := nearest() if free else ""
 	for id in people:
 		var f = people[id]
-		_cues[id].visible = free and not met(id)
+		_cues[id].visible = id == near and not met(id)
 		_cues[id].position = (f.get_global_transform().origin - stage.position + Vector2(0, -f.height - 10.0)).round()
 	_name.visible = near != ""
 	if near != "":

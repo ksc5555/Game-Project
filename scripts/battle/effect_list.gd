@@ -51,6 +51,7 @@ const PIECES := {
 	"stab_water": [9, Vector2(80, 30), 20.0],
 	"stab_gold": [9, Vector2(80, 30), 20.0],
 	"stab_demon": [9, Vector2(80, 30), 20.0],
+	"lamp_front": [20, Vector2(46, 91), 14.0], "lamp_back": [20, Vector2(46, 91), 14.0], "flask_oil": [4, Vector2(6, 6), 14.0],      # lamplighter.py
 	"slash_steel_up": [9, Vector2(52, 48), 22.0],
 	"drops_blood": [9, Vector2(24, 24), 18.0], "drops_demon": [9, Vector2(24, 24), 18.0], "drops_violet": [9, Vector2(24, 24), 18.0],
 }
@@ -90,6 +91,7 @@ const ATTACKS := {
 	"slinger": {"col": "dust", "move": "cast", "fly": ["pebble", 12.0, 0.24], "hit": [["crack_dust", "chest", 0.0]]},
 	"talisman": {"col": "forge", "move": "cast", "fly": ["charm", 16.0, 0.32], "hit": [["split_forge", "chest", 0.0]]},
 	"saintess": {"col": "gold", "move": "strike", "body": "smash", "swing": [["smash_gold", "chest", 0.0]], "hit": [["crack_gold", "chest", 0.0], HIT]},
+	"lamplighter": {"col": "forge", "move": "strike", "body": "smash", "swing": [["smash_forge", "chest", 0.0]], "hit": [["crack_dust", "chest", 0.0]], "shake": 3.0},
 	"niamh": {"col": "leaf", "move": "strike", "swing": [["slash_leaf", "chest", 0.0]], "hit": [HIT]},
 	# demons
 	"imp": {"col": "demon", "move": "cast", "fly": ["comet_demon", 14.0, 0.34], "hit": [["split_demon", "chest", 0.0]]},
@@ -108,6 +110,7 @@ const ATTACKS := {
 	"yue": {"col": "dust", "move": "strike", "body": "stab", "hit": [["crack_dust", "chest", 0.0], ["ring_dust", "ground", 0.0]], "shake": 4.0},
 	# the Labyrinth
 	"dreg": {"col": "violet", "move": "strike", "hit": [["burst_violet", "chest", 0.0]]},
+	"swallower": {"col": "violet", "move": "strike", "body": "smash", "hit": [["split_violet", "chest", 0.0], ["cloud_dust", "feet", 0.05]], "shake": 4.0},
 	"rat": {"col": "violet", "move": "strike", "swing": [["claws_violet", "chest", 0.0]], "hit": [HIT]},
 	"snuffer": {"col": "violet", "move": "cast", "fly": ["comet_violet", 18.0, 0.4], "hit": [["cloud_ink", "feet", 0.0], ["split_violet", "chest", 0.0]]},
 	"moth": {"col": "violet", "move": "strike", "swing": [["claws_violet", "chest", 0.0]], "hit": [HIT]},
@@ -135,6 +138,8 @@ const MOVES := {
 	"war_cry": {"col": "demon", "move": "still", "own": [["ring_demon", "ground", 0.0], ["cloud_dust", "feet", 0.0], ["rise_demon", "feet", 0.1]], "dim": 0.65, "shake": 3.5, "rest": 0.9},
 	"slam": {"col": "dust", "move": "leap", "area": [["ring_dust", "ground", 0.0], ["dust_roll", "feet", 0.0], ["stones_front", "feet", 0.0]], "hit": [["crack_dust", "chest", 0.0]], "dim": 0.6, "shake": 8.0, "rest": 0.7},
 	"bad_dream": {"col": "violet", "move": "strike", "swing": [["rise_violet", "feet", 0.0]], "hit": [["split_violet", "chest", 0.0]], "dim": 0.7, "lag": 0.2, "rest": 0.7},
+	"swallow": {"col": "violet", "move": "strike", "swing": [["rise_violet", "feet", 0.0]], "hit": [["split_violet", "chest", 0.0]], "dim": 0.7, "shake": 3.0, "lag": 0.2, "rest": 0.7},
+	"wave": {"col": "violet", "move": "still", "own": [["ring_violet", "ground", 0.0]], "dim": 0.7, "lag": 0.5, "rest": 0.9},
 	"filthy_bite": {"col": "acid", "move": "strike", "swing": [["claws_violet", "chest", 0.0]], "hit": [HIT, ["cloud_acid", "feet", 0.1]], "rest": 0.6},
 	# --- bosses
 	"banner": {"col": "demon", "move": "still", "own": [["ring_demon", "ground", 0.0], ["ring_demon", "ground", 0.25], ["cloud_dust", "feet", 0.0]], "hit": [["rise_demon", "feet", 0.0]], "dim": 0.45, "shake": 4.0, "lag": 0.3, "rest": 1.0},
@@ -199,6 +204,9 @@ const SKILLS := {
 	"Sealing charm": {"col": "forge", "move": "cast", "fly": ["charm", 24.0, 0.36], "swing": [["charm_fire", "chest", 0.0], ["shell_gold", "feet", 0.05]], "hit": [["split_forge", "chest", 0.0]], "lag": 0.42, "dim": 0.6, "rest": 0.8},
 	"Quiet charm": {"col": "leaf", "move": "cast", "own": [["charm_fire", "hand", 0.0]], "hit": [["rise_leaf", "feet", 0.0]], "lag": 0.3, "dim": 0.75, "rest": 1.0},
 	# --- people of the story
+	"Show the Way": {"col": "gold", "move": "cast", "own": [["ring_gold", "ground", 0.05]], "swing": [["lamp", "feet", 0.0]], "lag": 0.45, "dim": 0.45, "rest": 1.0},
+	"Lamp Oil": {"col": "forge", "move": "cast", "fly": ["flask_oil", 44.0, 0.42], "hit": [["split_forge", "chest", 0.0], ["rise_forge", "feet", 0.1]], "dim": 0.6, "shake": 3.0, "rest": 0.9},
+	"Grow Back": {"col": "petal", "move": "still", "own": [["shell_water", "feet", 0.0], ["rise_petal", "feet", 0.35]], "dim": 0.7, "lag": 0.45, "rest": 1.0},
 	"Dawnstrike": {"col": "gold", "move": "strike", "own": [["rise_gold", "feet", 0.0]], "swing": [["slash_gold", "chest", 0.0]], "area": [["ring_gold", "ground", 0.05]], "hit": [["split_gold", "chest", 0.0]], "dim": 0.45, "shake": 6.0},
 	"Hail the Dawn": {"col": "gold", "move": "cast", "own": [["ring_gold", "ground", 0.1]], "hit": [["rise_gold", "feet", 0.0]], "dim": 0.5, "rest": 1.0},
 	"Hold the line": {"col": "gold", "move": "still", "own": [["shell_gold", "feet", 0.0], ["ring_gold", "ground", 0.0]], "dim": 0.65, "rest": 0.9},

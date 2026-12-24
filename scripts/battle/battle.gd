@@ -67,6 +67,8 @@ func fight(company, place: String, foe_ids: Array, guests := [], ease := 1.0, so
 			nodes[i].fall().custom_step(9.0)
 	for i in foe_ids.size():
 		nodes[list.size() + i] = foes[i]
+		if foe_ids[i] == "swallower":       # its bar hangs above the waving hand, not across it
+			foes[i].height += 11.0
 	lift = LIFT
 	hint.visible = false
 	_over = Node2D.new()
@@ -139,6 +141,9 @@ func _loop() -> void:
 			if u.hp <= 0:
 				_down(u)
 				continue
+		if s.get("grown", 0) > 0:
+			_number(u, "+%d" % s.grown, HEAL_COL)
+			await _pause(0.3)
 		if s.get("dream", false):
 			_number(u, "bad dream", DREAM_COL, -14.0)
 			effects.haunt(node_of(u))
@@ -594,6 +599,15 @@ func _process(dt: float) -> void:
 	_called_t -= dt
 	if _called_t <= 0.0:
 		called = {}
+	for i in rules.units.size():        # the lantern stays on whoever it was turned on
+		var f = nodes.get(i)
+		var on: bool = rules.units[i].hp > 0 and rules.units[i].shown_t > 0
+		if f != null and on != f.has_meta("shown"):
+			if on:
+				f.set_meta("shown", true)
+			else:
+				f.remove_meta("shown")
+			f.create_tween().tween_property(f, "modulate", Color(1.26, 1.13, 0.86) if on else Color.WHITE, 0.4)
 	if _linger <= 0.0:                  # whoever burns or bleeds shows it all the time
 		_linger = 0.3
 		for i in rules.units.size():
@@ -602,7 +616,7 @@ func _process(dt: float) -> void:
 				effects.linger(nodes[i], 1.0 if u.hp > 0 and u.burn_t > 0 else 0.0, u.hp > 0 and u.cut_t > 0, u.hp > 0 and u.poison_t > 0)
 	hud.position = stage.position + Vector2(0, lift)
 	var now := [side_now(), headline, called, cards.visible, state, cards.pick, rules.round_no, rules.order.size(), "" if actor.is_empty() else actor.name,
-		rules.units.map(func(u): return [u.hp, u.pool, u.mind, u.poison_t, u.weak_t, u.edge_t, u.ward_t, u.bare_t, u.cut_t, u.burn_t, u.dream_t, u.mute_t, u.soak, u.wounds.size()])].hash()
+		rules.units.map(func(u): return [u.hp, u.pool, u.mind, u.poison_t, u.weak_t, u.edge_t, u.ward_t, u.bare_t, u.cut_t, u.burn_t, u.dream_t, u.mute_t, u.shown_t, u.regrow_t, u.soak, u.wounds.size()])].hash()
 	if now != _drawn:                   # the panel is drawn again only when something on it changed
 		_drawn = now
 		hud.queue_redraw()
@@ -688,7 +702,7 @@ func _marks_of(u: Dictionary) -> String:
 	var w: Array = []
 	for loc in u.wounds:
 		w.append("%s wound" % Cfg.INJURY_NAMES[loc])
-	for e in [["mute_t", "Silenced"], ["poison_t", "Poisoned"], ["cut_t", "Bleeding"], ["burn_t", "Burning"], ["dream_t", "Bad dream"], ["weak_t", "Weakened"], ["edge_t", "Strengthened"], ["ward_t", "Hardened"], ["bare_t", "Armour cracked"], ["soak", "Soaked"]]:
+	for e in [["mute_t", "Silenced"], ["poison_t", "Poisoned"], ["cut_t", "Bleeding"], ["burn_t", "Burning"], ["dream_t", "Bad dream"], ["weak_t", "Weakened"], ["edge_t", "Strengthened"], ["ward_t", "Hardened"], ["bare_t", "Armour cracked"], ["soak", "Soaked"], ["shown_t", "Lit up"], ["regrow_t", "Growing back"]]:
 		if u[e[0]] > 0:
 			w.append(e[1])
 	return ", ".join(w.slice(0, 2))

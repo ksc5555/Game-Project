@@ -39,9 +39,9 @@ const MEETS := {
 			{"text": "Nothing today.", "say": "Maybe next time. Keep off the road after dark."}],
 		"end": [["say", "gecko", ["It was a pleasure! If you find anything strange out there, remember that I buy strange things too."]]]},
 	"delvers": {"side": "west", "place": "city_hill",
-		"cast": {"boar": {"file": FOLK + "adv_boar_c.png", "name": "Boarfolk delver", "x": 384.0, "left": true}, "merc": {"file": FOLK + "adv_mercenary_c.png", "name": "Hired axe", "x": 456.0, "left": true, "back": true}},
-		"steps": [["say", "boar", ["Look at them. You can see those hands from every road in the kingdom. My grandfather said that they're holding the door shut."]],
-			["say", "merc", ["And mine said that they're pulling it open. We're going down tomorrow to find out."]]],
+		"cast": {"boar": {"file": FOLK + "adv_boar_c.png", "name": "Boarfolk delver", "x": 384.0, "left": true}, "merc": {"file": FOLK + "adv_mercenary_c.png", "name": "Rolf Carter", "x": 456.0, "left": true, "back": true}},
+		"steps": [["say", "boar", ["Look at the size of those hands! You can see them from every road in the kingdom. My grandfather had a story about them, but I never listened."]],
+			["say", "merc", ["We're going down tomorrow. He wants the silver, and I want to see what's behind the next door."]]],
 		"ask": "They are on their way to the Abyss.", "ways": [
 			{"text": "Ask them what they know about it.", "mind": 2, "gain": {"torches": 1}, "say": "What should we know before we go down there ourselves?"},
 			{"text": "Tell them to join the war instead.", "alert": -1, "say": "There are demons at the river. We could use an axe like yours up here."}],

@@ -10,7 +10,7 @@ const PartyState = preload("res://scripts/data/party_state.gd")
 const TASKS := {
 	"cook": {"name": "Cook", "icon": "meat", "text": "A warm meal. Everyone heals more.", "good": ["alchemist", "slinger", "tidecaller", "forgepriest"]},
 	"tend": {"name": "Bandage", "icon": "bandage", "text": "Bandages everyone and heals the worst hurt.", "good": ["dawnpriest", "druid", "alchemist"]},
-	"watch": {"name": "Keep watch", "icon": "torch", "text": "Fewer attacks at night, but little sleep.", "good": ["archer", "arbalister", "stalker", "ninja"]},
+	"watch": {"name": "Keep watch", "icon": "torch", "text": "Fewer attacks at night, but little sleep.", "good": ["archer", "arbalister", "stalker", "ninja", "lamplighter"]},
 	"calm": {"name": "Calm someone", "icon": "heart", "text": "Calms whoever is most afraid.", "good": ["dawnpriest", "monk", "talisman", "arcanist"]},
 	"sharpen": {"name": "Sharpen", "icon": "sword", "text": "Everyone hits harder in the next battle.", "good": ["oathsworn", "shieldbearer", "runesmith", "forgepriest", "tidespear"]},
 	"sleep": {"name": "Sleep early", "icon": "moon", "text": "This person heals more.", "good": []},
@@ -135,6 +135,12 @@ const TALKS := {
 			"answers": [["Do you pray to the fire?", "No, my friend. I pray near it, because my knees are old."], ["What are you making?", "Hinges, for the fort. A prayer is good, but a hinge holds the door."]]},
 		{"say": ["I have buried two apprentices and a brother. I sang for each of them with a hammer in my hand.", "I am tired of that song."],
 			"answers": [["Then teach us a better one.", "It has only three notes, and you must sing it badly. Listen."], ["We'll bring everyone home.", "Do not promise it. Only do it."]]},
+	],
+	"feldor": [
+		{"say": ["You can put that fire out if you like. I have the lantern. I am not saying it is better than a fire. I am only saying it has never burnt anybody's boots."],
+			"answers": [["We like the fire.", "Everybody does. Nobody writes a song about a lantern."], ["Does it ever go out?", "Twice. I got new fingers both times."]]},
+		{"say": ["People ask if it hurts, {name}. It does. Then it itches for a week, and then I have an arm again.", "The itching is worse."],
+			"answers": [["Do you ever miss the old ones?", "Only the one with the ring."], ["Has it ever grown back wrong?", "Once. Six fingers. It was a very good month for carrying things."]]},
 	],
 	"mulu": [
 		{"say": ["You are all looking at my hammer. Go on, ask. Yes, I still count the hours. Every hour, my hand wants to hit something."],

@@ -129,6 +129,8 @@ func _process(dt: float) -> void:
 	# Each one follows the one in front.
 	var ahead: float = _x(leader)
 	for w in walkers:
+		if w.has("ahead"):             # somebody who has stepped to the front (labyrinth_scene.gd)
+			continue
 		var f = w.f
 		var gap := ahead - _x(f)
 		if absf(gap) > GAP + 1.0:

@@ -1,10 +1,26 @@
 # Changelog
 
+## 24 December 2026: Anurak the Lamplighter
+
+- A new companion with a quest of his own, "The Other Arm": a slime on the first floor of the Abyss has swallowed Anurak's
+  arm. The arm grew back, but his silver ring did not. He is in the expedition camp and joins for free.
+- Lamplighter is a class of its own that cannot be picked for a new hero. Show the Way lights up one enemy: nobody misses it
+  and it takes 50% more damage. Lamp Oil burns. Grow Back heals him now and for two more turns. He also heals a little every
+  turn, and torches last four rooms longer while he is with you.
+- A new monster, the Swallower, and four new sounds.
+
+## 24 December 2026: Mulu is further down
+
+- Mulu is no longer behind the Gnaw-mother. Her party got past the sleeping rat, and the Unremembered killed them in the last
+  room of floor 2, in front of the gate to floor 3. She has locked herself into the cell next door and is freed when it falls.
+- Killing the Gnaw-mother opens the way to floor 2. The chalk marks now lead through both floors.
+
 ## 24 December 2026: more people in Morrowgard
 
 - Six new citizens in the streets, one of them strolling past the guild and one in Delvers' row, and a bigger crowd for the queen.
-- Delvers' row and the expedition camp talk about the money in the Abyss. Four adventurers there can now be spoken to.
+- Delvers' row and the expedition camp talk about silver and new doors. Delvers do not know what the Abyss really is, and do not care. Four adventurers there can now be spoken to.
 - People call the goddess by her name: the Dawn of Purity.
+- The little speech bubble only shows over somebody you are walking past.
 
 ## 24 December 2026: new attributes
 

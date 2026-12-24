@@ -51,7 +51,7 @@ func _races_and_classes() -> void:
 				ok(ch.race == r and ch.max_hp() > 0 and ch.max_mind() > 0 and ch.power() > 0 and ch.defence() > 0, "%s works" % c)
 				ok(ResourceLoader.exists(Cfg.anim_def(ch.sheet()).file), "%s %s has a sprite" % [c, sx])
 				ok((ch.magic_pool() == "") == (ch.max_magic() == 0), "%s magic pool" % c)
-	ok(seen.size() == 17 and Cfg.CLASSES.size() == 17, "seventeen classes")
+	ok(seen.size() == 17 and Cfg.CLASSES.size() == 18 and not "lamplighter" in seen, "seventeen classes to pick, and the lamplighter")
 	# Lowlanders get one free point; nobody else does.
 	var o = CharS.make("t", "T", "oathsworn", "m", "str")
 	ok(o.attrs.str == Cfg.ATTR_BASE + Cfg.CLASS_MAIN_BONUS + Cfg.FREE_POINT, "the free point adds to Strength")

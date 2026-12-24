@@ -122,7 +122,7 @@ func _foe(id: String) -> Dictionary:
 func _clean() -> Dictionary:
 	return {"defend": false, "guard": false, "counter": 0.0, "stun": false, "poison": 0, "poison_t": 0, "ward": 0, "ward_t": 0, "lift": 1.0, "soak": 0,
 		"weak_t": 0, "edge_t": 0, "bare": 0, "bare_t": 0, "wounds": [], "bleed": BLEED, "dead": false, "out": false, "use": 0, "item": "medicine", "beat": 0, "raised": false,
-		"turns": 0, "plan": "", "mark": {}, "blow": 0.0, "called": false, "cut": 0, "cut_t": 0, "burn": 0, "burn_t": 0, "dream_t": 0, "mute_t": 0}
+		"turns": 0, "plan": "", "mark": {}, "blow": 0.0, "called": false, "cut": 0, "cut_t": 0, "burn": 0, "burn_t": 0, "dream_t": 0, "mute_t": 0, "shown_t": 0, "regrow": 0, "regrow_t": 0}
 
 
 ######################################### Turns ##############################################
@@ -155,6 +155,8 @@ const STUN_SKILL := 0.02           # each point of the attribute they strike wit
 const OPEN := 1.25                  # x harm to somebody who is stunned
 const VENOM := 0.5                  # poison: more each turn for every such point
 const LIFTED := 3
+const SHOWN := 1.5                 # x harm to somebody who stands in the lantern light; and nobody misses them
+const LIMBS := 3                   # what a lamplighter grows back every turn
 var mortal := false
 var gone: Array = []                    # who died just now (the battle takes them off this list)
 
@@ -252,6 +254,12 @@ func start_turn(u: Dictionary) -> Dictionary:
 			u.bare = 0
 	if u.cls == "druid" and u.hp > 0:           # living bark
 		u.hp = mini(u.max_hp, u.hp + roundi(u.bark * u.grow))
+	if u.cls == "lamplighter" and u.hp > 0:     # axolotls heal while they walk
+		u.hp = mini(u.max_hp, u.hp + roundi(LIMBS * u.grow))
+	if u.regrow_t > 0 and u.hp > 0:
+		u.regrow_t -= 1
+		out["grown"] = mini(u.regrow, u.max_hp - u.hp)
+		u.hp += out.grown
 	u.pool = mini(u.max_pool, u.pool + int(round(REST * u.rest * _breath(u))))
 	if u.hp > 0 and not u.foe and not out.lose:
 		_nerve(u, out)
@@ -275,6 +283,7 @@ func end_turn(u: Dictionary) -> void:
 	u.weak_t = maxi(0, u.weak_t - 1)
 	u.edge_t = maxi(0, u.edge_t - 1)
 	u.mute_t = maxi(0, u.mute_t - 1)
+	u.shown_t = maxi(0, u.shown_t - 1)
 
 
 # Exhausted people may nod off; people at the end of their nerves panic, rage or find resolve.
@@ -386,7 +395,13 @@ func act(u: Dictionary, command: String, target = null) -> Array:
 				"heal":
 					if s.get("seals", false):
 						target.cut_t = 0
+					if s.has("again"):
+						target.regrow = roundi(s.again * u.mends * u.grow)
+						target.regrow_t = 2
 					return [_mend(target, roundi(s.power * u.mends * u.grow))]
+				"show":
+					target.shown_t = 3
+					return [{"on": target, "word": "lit up"}]
 				"healall":
 					return living(u.foe).map(func(x): return _mend(x, roundi(s.power * u.mends * u.grow)))
 				"edgeall":
@@ -639,6 +654,8 @@ func _blow(u: Dictionary, x: Dictionary, s: Dictionary) -> Dictionary:
 
 # Chance to hit in percent, and the harm of a middling blow: used by the blow and by the cards.
 func chance(u: Dictionary, x: Dictionary) -> float:
+	if x.shown_t > 0:
+		return 100.0
 	return clampf(u.acc * (IN_THE_DARK if snuffed and not u.foe else 1.0) - x.eva, 30.0, 97.0)
 
 
@@ -648,7 +665,7 @@ func _damage(u: Dictionary, x: Dictionary, s: Dictionary, luck: float) -> int:
 		v *= WEAK
 	if u.edge_t > 0:
 		v *= EDGE
-	v *= u.lift * (SOAKED if x.soak > 0 else 1.0)
+	v *= u.lift * (SOAKED if x.soak > 0 else 1.0) * (SHOWN if x.shown_t > 0 else 1.0)
 	if u.beat > 0 and living(true).any(func(x): return Skills.FOES[x.id].get("drums", false)):
 		v *= 1.0 + BEAT * u.beat
 	if not s.get("pierce", false):
@@ -709,6 +726,10 @@ func numbers(u: Dictionary, s: Dictionary) -> String:
 	var out: Array = []
 	if s.kind in ["heal", "healall"]:
 		out.append("Heals %d" % roundi(s.power * u.mends * u.grow))
+	if s.has("again"):
+		out.append("then %d a turn" % roundi(s.again * u.mends * u.grow))
+	if s.kind == "show":
+		out.append("Never missed, damage taken +%d%%" % roundi((SHOWN - 1.0) * 100.0))
 	if s.kind in ["hit", "row", "all"]:
 		out.append("Damage %d%s" % [roundi(u.atk * s.power), " x%d" % s.hits if s.has("hits") else ""])
 	if s.kind in ["ward", "wardall"]:
@@ -849,6 +870,11 @@ func choose_hero(u: Dictionary) -> Array:
 			return ["skill", null]
 		if s.kind == "calm" and living(false).any(func(x): return stress_stage(x) == 2):
 			return ["skill", null]
+		if s.kind == "show" and living(false).size() > 1:      # worth it only on somebody who will stand for a while
+			var big := targets(u, "skill").filter(func(x): return x.shown_t == 0 and x.hp > u.atk * 3.0)
+			big.sort_custom(func(a, b): return a.hp > b.hp)
+			if not big.is_empty():
+				return ["skill", big[0]]
 		if s.kind in ["hit", "row", "all"]:
 			for x in (living(true) if s.kind == "all" else targets(u, "skill")):
 				var v := 0.0

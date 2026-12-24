@@ -61,7 +61,7 @@ func _init() -> void:
 	for c in L.ADVENTURERS:
 		ok(c in cells and not L.FOES.has(c) and ResourceLoader.exists(L.ADVENTURERS[c].file) and not L.letter(c) in ["v", "c", "u", "t", "d", "s"], "adventurer at %d" % c)
 	for c in L.MARKS:
-		ok(c in cells and not L.FOES.has(c) and L.storey(c) < 2, "mark at %d" % c)
+		ok(c in cells and not L.FOES.has(c) and not L.ADVENTURERS.has(c), "mark at %d" % c)
 	var co = CompanyS.found({"name": "T", "cls": "oathsworn", "sex": "m"})
 	var torches: int = co.party.supplies.torches
 	L.begin(co)
@@ -87,6 +87,10 @@ func _init() -> void:
 	L.begin(co)
 	L.run(co).cell = L.NEST
 	ok(L.boss(co, L.NEST) == "" and L.waiting(co, L.NEST) == L.AFTER[L.NEST] and L.steps(co, L.GATE, true) == 101 and L.steps(co, 101, false) == L.GATE, "the gate is open")
+	for c in [104, 97, 82, 72]:
+		ok(not L.mark(co, c).is_empty() and L.storey(c) == 2 and not L.FOES.has(c), "Mulu's marks lead through floor 2: %d" % c)
+	co.flags["lab_mulu"] = true
+	ok(L.mark(co, 72).is_empty(), "no marks once she is found")
 	ok(co.add_candidate("mulu") and co.party.find("mulu").cls == "runesmith", "Mulu can join")
 	# The fights of every storey, by parties below, at and above its level. Everyone starts fresh and
 	# plainly dressed; the self-player tests a whole descent.

@@ -21,7 +21,7 @@ const MOST_LATE := 20               # after EARLY an attribute may go this high 
 const TOUGH := 0.195               # demons: this much stronger with every level of the place
 const LATE := 0.1                   # and this much after EARLY, when people grow more slowly too
 const XP := {"imp": 4, "hound": 5, "thrall": 5, "goblin": 6, "orc": 12, "cleaver": 14, "ironclad": 16, "drummer": 12, "ogre": 22, "ironogre": 28, "captain": 80, "twinblade": 16,
-	"dreg": 4, "rat": 4, "snuffer": 6, "moth": 4, "face": 12, "weeper": 14, "hollow": 16, "mother": 60, "unremembered": 90}
+	"dreg": 4, "swallower": 30, "rat": 4, "snuffer": 6, "moth": 4, "face": 12, "weeper": 14, "hollow": 16, "mother": 60, "unremembered": 90}
 
 
 static func toughness(place_level: int) -> float:

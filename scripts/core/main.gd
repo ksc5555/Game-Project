@@ -498,7 +498,7 @@ func _lab_fight(cell: int, side: int, x: float, foes: Array) -> void:
 	var list: Array = _for_party(foes)
 	var boss: String = Laby.boss(company, cell) if l.get("wander", []).is_empty() else ""
 	var level: int = Laby.LEVEL[Laby.storey(cell)]
-	_fight(Laby.room(cell)[0], list, [], func():
+	_fight(Laby.room(cell)[0], list, Laby.guests(company, cell), func():
 		l.torch = maxi(0, l.torch - screen.rules.eaten)
 		if screen.rules.snuffed:
 			l.torch = 0
@@ -512,15 +512,21 @@ func _lab_fight(cell: int, side: int, x: float, foes: Array) -> void:
 		var learnt: Array = Growth.learn(company, list, level)
 		_breathe(Laby.BREATH)
 		if boss == "mother":
-			company.flags.merge({"lab_mother": true, "lab_mulu": true, "lab_gate": true}, true)
-			learnt += Growth.reward(company, Laby.RESCUE)
+			company.flags.merge({"lab_mother": true, "lab_gate": true}, true)
 		elif boss != "":
 			company.flags["lab_two"] = true
+		var found: bool = boss == "unremembered" and not company.flags.get("lab_mulu", false)      # old saves already have her
+		if found:
+			company.flags["lab_mulu"] = true
+			learnt += Growth.reward(company, Laby.RESCUE)
 		_below(cell, side, x, (["They left something behind: %s. It goes into the bag." % left] if left != "" else ["It is quiet again."]) + paper + learnt.slice(1) + (["The torch has gone out. Press T to light another."] if l.torch == 0 else []))
-		if boss == "mother":
-			screen.rescue()
+		if "swallower" in list:
+			screen.other_arm(func(): return Growth.reward(company, Guild.QUESTS.feldor.xp))
+		elif boss == "mother":
+			if not company.flags.get("lab_mulu", false):
+				screen.empty_nest()
 		elif boss != "":
-			screen.last_words(), 0.0, func():
+			screen.last_words(screen.rescue if found else Callable()), 0.0, func():
 		_breathe(0.5)
 		for c in company.party.living():
 			c.lose_mind(4)

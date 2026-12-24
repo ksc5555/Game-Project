@@ -49,6 +49,10 @@ func open(co, part_: int, side: int, at := -1.0) -> void:
 	_furnish(side)
 	super(co, part_, side, at)
 	from_x = _x(leader)
+	if not L.guests(company, part).is_empty():
+		var n = _fighter(Cfg.CLASSES.lamplighter.file, false, true, _x(leader) - GAP * (walkers.size() + 1) * (1.0 if side < 0 else -1.0), _row, _shadows)
+		n.face(side > 0)
+		walkers.append({"f": n, "id": "feldor", "name": "Anurak", "phase": 0.0})
 	for g in guards:
 		g.face(side < 0)
 	_make_veil()
@@ -69,8 +73,8 @@ func open(co, part_: int, side: int, at := -1.0) -> void:
 func _furnish(side: int) -> void:
 	var k := L.letter(part)
 	var p := {}
-	if L.MARKS.has(part) and not company.flags.get("lab_mulu", false):
-		p["mark"] = {"name": L.MARKS[part][0], "at": Vector2(214, 316), "tall": 96.0}
+	if not L.mark(company, part).is_empty():
+		p["mark"] = {"name": L.mark(company, part)[0], "at": Vector2(214, 316), "tall": 96.0}
 	if k in ["a", "n"] and L.way(part, "n") != "":
 		p["north"] = {"name": "Barred" if not L.open_way(company, part, "n") else "Onward", "at": Vector2(arch_x() + 24.0, 316), "tall": 128.0}
 	if k == "s":
@@ -217,6 +221,9 @@ func _walk_to(x: float) -> void:
 func _meet() -> void:
 	_forget_goal()
 	leaving = true
+	if danger.foes[0] == "swallower":
+		_wave()
+		return
 	var line: String = L.WALK_ON if not L.run(company).get("wander", []).is_empty() else L.MEET[danger.foes[0]]
 	talk.open(leader, company.party.leader().name, [line], [], func(_i): fight.emit(danger.foes))
 
@@ -331,13 +338,13 @@ func speak(id: String) -> void:
 			_steps(L.steps(company, part, false))
 		"down" when L.steps(company, part, true) >= 0:
 			if part == L.GATE and not (L.STOREY * 2 + 31) in L.seen(company):      # the first time
-				talk.read(leader, "The gate below", ["The runes on the lock are dark now, and the gate swings open without a sound.", "The monsters below are much stronger (level %d). We are level %d." % [L.LEVEL[2], Growth.company_level(company)]], _texts(["Go down to floor 2.", "Not yet."]), func(i):
+				talk.read(leader, "The gate below", ["The runes on the lock are dark, and the gate swings open without a sound.", "The monsters below are much stronger (level %d). We are level %d." % [L.LEVEL[2], Growth.company_level(company)]], _texts(["Go down to floor 2.", "Not yet."]), func(i):
 					if i == 0:
 						_steps(L.steps(company, part, true)))
 			else:
 				_steps(L.steps(company, part, true))
 		"mark":
-			_aloud(L.MARKS[part][1], L.MARKS[part][0])
+			_aloud(L.mark(company, part)[1], L.mark(company, part)[0])
 		"adv":
 			var a: Dictionary = L.ADVENTURERS[part]
 			var saved: bool = a.has("saved") and company.flags.get("lab_mulu", false)
@@ -351,7 +358,7 @@ func speak(id: String) -> void:
 			if part == L.DEEP_GATE:
 				_aloud(["The stairs go down into a violet light, and somebody is breathing down there, very slowly.", "We should not go any further today."], "The stairs to floor 3")
 			else:
-				_aloud(["The gate opens by the width of a hand, and then it stops. The lock is covered in runes, and none of us can read them."], "The gate below")
+				_aloud(L.GATE_SHUT, "The gate below")
 		"mage":
 			var paid: bool = company.flags.get(L.PAID[part][0], false)
 			var words: Array = [L.MAGE, L.MAGE_AGAIN] if part == L.GATE else [L.MAGE_DEEP, L.MAGE_DEEP_AGAIN]
@@ -451,7 +458,12 @@ func _rest(l: Dictionary, first: bool) -> void:
 		ask.call(0)
 
 
-# The Gnaw-mother is dead, and somebody climbs out from behind the wall.
+# The Gnaw-mother is dead: behind her heap is the way down.
+func empty_nest() -> void:
+	talk.open(leader, company.party.leader().name, L.NEST_EMPTY, [], Callable())
+
+
+# The Unremembered is gone, and somebody comes out of the cell next door.
 func rescue() -> void:
 	var f = _fighter(_recruit_file("mulu"), false, true, 520.0, _row, _shadows)
 	f.face(true)
@@ -477,14 +489,88 @@ func rescue() -> void:
 				talk.open(f, "Mulu", [L.MULU_WAITS], [], Callable())))
 
 
+# Anurak walks in front of the others, where the light is needed and where he can be seen.
+func _in_front(w: Dictionary, dir: float) -> void:
+	w["ahead"] = true
+	w.f.face(dir < 0.0)
+	var to: float = leader.position.x + dir * 66.0
+	var from: float = w.f.position.x
+	var tw := create_tween()
+	tw.tween_method(func(k: float):
+		w.f.position.x = lerpf(from, to, k)
+		w.f.step(k * 16.0), 0.0, 1.0, 1.1)
+	tw.tween_callback(func(): w.f.step(0.0))
+
+
+# The slime with the arm in it, and the arm says hello.
+func _wave() -> void:
+	var dir := 1.0 if from_x < VIEW.x / 2.0 else -1.0
+	var pics := ["swallower", "swallower_b"].map(func(n): return load(Cfg.BATTLE_FOE_DIR + n + ".png"))
+	var f = _fighter(Cfg.BATTLE_FOE_DIR + "swallower.png", true, false, 320.0 + dir * 150.0, _row, _shadows)
+	f.modulate.a = 0.0
+	Sound.play("voice_slime", -1.0, -4.0, 0.7)
+	var him: Dictionary = walkers.filter(func(w): return w.id == "feldor")[0]
+	_in_front(him, dir)
+	var greet := func(who, times: int):
+		var tw := create_tween()
+		for i in times:
+			tw.tween_callback(func(): who.sprite.texture = pics[i % 2])
+			tw.tween_interval(0.24)
+	var tw := create_tween()
+	tw.tween_property(f, "modulate:a", 1.0, 0.5)
+	tw.tween_callback(func(): greet.call(f, 9))
+	tw.tween_interval(1.2)
+	tw.tween_callback(func():
+		talk.open(leader, company.party.leader().name, L.ARM_LEADER, [], func(_i):
+			greet.call(f, 13)
+			var hop := create_tween()          # and he waves back, with his whole body
+			for i in 3:
+				hop.tween_property(him.f, "position:y", him.f.position.y - 5.0, 0.12)
+				hop.tween_property(him.f, "position:y", him.f.position.y, 0.12)
+			talk.open(him.f, "Anurak", L.ARM_HIS, [], func(_j):
+				talk.open(leader, company.party.leader().name, L.ARM_FIGHT, [], func(_k): fight.emit(danger.foes if not danger.is_empty() else L.ARM_FOES)))))
+
+
+# The slime is gone. What it leaves: an arm, a ring, and a friend.
+func other_arm(learn: Callable) -> void:
+	var walker: Dictionary = walkers.filter(func(w): return w.id == "feldor")[0]
+	var f = walker.f
+	var arm := Sprite2D.new()
+	arm.texture = load(Cfg.BATTLE_FOE_DIR + "other_arm.png")
+	arm.scale = Vector2.ONE * Cfg.BATTLE_SPRITE_SCALE
+	var dir := 1.0 if _x(leader) < VIEW.x / 2.0 else -1.0
+	arm.position = Vector2(leader.position.x + dir * 122.0, leader.position.y - 17.0)
+	_in_front(walker, dir)
+	_row.add_child(arm)
+	var me: String = company.party.leader().name
+	talk.open(f, "Anurak", L.ARM_WON, [], func(_i):
+		talk.open(leader, me, [L.ARM_KEEP], [], func(_j):
+			var room: bool = company.party.can_add()
+			talk.open(f, "Anurak", L.ARM_NO, [{"text": L.ARM_ASK[0], "ok": room}, {"text": L.ARM_ASK[1]}], func(i):
+				company.flags["guild"] = company.flags.get("guild", []) + ["feldor"]
+				var along: bool = room and i == 0
+				company.add_candidate("feldor", not along)
+				var words: Array = learn.call()
+				company.save()
+				talk.open(f, "Anurak", L.ARM_JOINS if along else [L.ARM_WAITS], [], func(_k):
+					walker.erase("ahead")
+					if not along:
+						walkers.erase(walker)
+						f.create_tween().tween_property(f, "modulate:a", 0.0, 0.8)
+					needs.say(["Anurak the Lamplighter joins the company." if along else "Anurak goes ahead to the guild."] + words)))))
+
+
 # What the boss says as it comes apart.
-func last_words() -> void:
+func last_words(after := Callable()) -> void:
 	var me: String = company.party.leader().name
 	var f = _fighter(Cfg.BATTLE_FOE_DIR + "unremembered.png", true, true, 440.0, _row, _shadows)
 	f.modulate = Color(0.75, 0.75, 0.8)
 	talk.open(f, "The Unremembered", [L.BOSS_WORDS[0], L.BOSS_WORDS[1] % me], [], func(_i):
 		f.fall()
-		talk.open(leader, company.party.leader().name, ["...It said my name."], [], Callable()))
+		talk.open(leader, company.party.leader().name, ["...It said my name."], [], func(_j):
+			f.create_tween().tween_property(f, "modulate:a", 0.0, 0.9)
+			if after.is_valid():
+				after.call()))
 
 
 ######################################### Input ##############################################

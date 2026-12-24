@@ -29,7 +29,7 @@ const SKILLS := {
 }
 
 # the monsters of the Labyrinth do not bleed red
-const VIOLET := ["dreg", "gnaw_", "snuffer", "lamp_moth", "borrowed_face", "hollow_face", "weeper", "unremembered"]
+const VIOLET := ["dreg", "swallower", "gnaw_", "snuffer", "lamp_moth", "borrowed_face", "hollow_face", "weeper", "unremembered"]
 const THIN := 3                     # anything narrower than about twice this is a weapon, not a body
 const BARE := ["gnaw_", "horned_hound", "lamp_moth", "thrall", "imp", "war_goblin"]      # nothing big held out: all of it is body
 # big things held in front of the body, as parts of the drawing: from the left, from the top, wide, tall

@@ -137,6 +137,12 @@ const CLASSES := {
 		"magic": "", "row": "front", "either_row": true, "hp": 6, "dmg": 7.5, "spd": 9, "armour": "light", "height": {"m": 60, "f": 60},
 		"text": "A masked rabbit. Strikes fast, from where nobody looks.",
 		"weapon": "Two knives", "good": "Reaching the back row, opening locks", "weak": "Goes down fast when caught"},
+	# --- one of a kind: in no race's list above, so nobody can pick it. file = his own picture
+	"lamplighter": {"role": "Support / Damage", "name": "Lamplighter", "race": "tideborn", "lineage": "Axolotl", "main": ["dex", "wil"],
+		"magic": "", "row": "back", "either_row": true, "hp": 21, "dmg": 14.5, "spd": 6, "armour": "light", "reach": true, "height": {"m": 65, "f": 65},
+		"file": "res://assets/sprites/characters/city/adv_scout_a.png",
+		"text": "He carries the light, so that others can see what they hit.",
+		"weapon": "Lantern pole", "good": "Lighting up one enemy, healing himself", "weak": "Hits only one enemy at a time"},
 	"slinger": {"role": "Damage / Control", "name": "Slinger", "race": "beastfolk", "lineage": "Goat", "main": ["dex", "str"],
 		"magic": "", "row": "back", "either_row": false, "hp": 5, "dmg": 9.8, "spd": 7, "armour": "light", "reach": true, "height": {"m": 75, "f": 75},
 		"text": "A goat herder who never runs out of stones.",
@@ -296,9 +302,11 @@ const CANDIDATES := [
 	{"id": "sela", "at": "tavern", "name": "Shizu", "cls": "ninja", "sex": "f", "origin": "Refugee",
 		"lines": ["I'm Shizu. Don't ask what I left behind, and I won't ask what you're running towards.", "Out there, quiet feet are worth more than a sword. I'll come with you, if you'll have me."]},
 	{"id": "mulu", "at": "labyrinth", "name": "Mulu", "cls": "runesmith", "sex": "f", "origin": "Lost expedition",
-		"lines": ["You came! I washed twice, and I still smell of rat.", "I can read the locks down there, and I owe you my life. My hammer is ready when you are."]},
+		"lines": ["You came! I have slept for a whole day, and nobody asked me my name.", "I can read the locks down there, and I owe you my life. My hammer is ready when you are."]},
 	{"id": "yue", "at": "guild", "name": "Shi Yue", "cls": "monk", "sex": "f", "origin": "Guild fighter",
 		"lines": ["I am Shi Yue. You have earned my ear.", "I eat a lot, I sleep early, and I do not step back. Is that what you need?"]},
+	{"id": "feldor", "at": "labyrinth", "name": "Anurak", "cls": "lamplighter", "sex": "m", "origin": "Expedition camp",
+		"lines": ["Where to? I only need to know how much oil to bring."]},
 	{"id": "bailian", "at": "guild", "name": "Bai Lian", "cls": "talisman", "sex": "f", "origin": "Hired",
 		"lines": ["I am Bai Lian. I write charms for doors, cradles and coffins. Lately it has mostly been coffins.", "My price is fair, and my ink is better than my handwriting. Shall we go?"]},
 	{"id": "hiraya", "at": "guild", "name": "Hiraya", "cls": "tidespear", "sex": "f", "origin": "Hired",
@@ -499,7 +507,7 @@ static func anim_def(key: String) -> Dictionary:
 	if ANIMS.has(key):
 		return ANIMS[key]
 	var p := key.split("_")
-	return {"file": ROSTER_DIR + "%s_%s.png" % [p[1], p[2]], "cols": 1, "rows": 1, "motion": p[1],
+	return {"file": CLASSES[p[1]].get("file", ROSTER_DIR + "%s_%s.png" % [p[1], p[2]]), "cols": 1, "rows": 1, "motion": p[1],
 		"cell": ROSTER_CELL, "feet": ROSTER_FEET, "height": int(CLASSES[p[1]].height[p[2]]), "still": true,
 		"walk": [0, 1, 1.0], "attack": [0, [1000]], "block": -1,
 		"idle": [0, 1, 1.0], "hurt": [0, 1, 1.0], "death": [0, 1, 1.0]}
@@ -572,7 +580,7 @@ const MUTED := ["/roster/", "/village/", "niamh", "saintess"]      # who it is f
 static var FOE_EARTH := 0.6          # how much of the place is in the grey of the demons (0 = as painted)
 static var FOE_ASH := Color(1.07, 0.985, 0.92)      # the colour of their skin: ash grey with a little warmth (user: not brown)
 static var DREAM_MUTE := 0.35        # the creatures of the Labyrinth, as muted as the heroes; the violet still shows
-const OF_DREAMS := ["dreg", "gnaw", "lamp", "snuffer", "borrowed", "hollow", "weeper", "unremembered"]      # creatures of the Labyrinth: muted, never brown
+const OF_DREAMS := ["dreg", "swallower", "gnaw", "lamp", "snuffer", "borrowed", "hollow", "weeper", "unremembered"]      # creatures of the Labyrinth: muted, never brown
 const BATTLE_HERO_X := [272.0, 214.0, 156.0, 100.0, 46.0]
 const BATTLE_HERO_X6 := [286.0, 240.0, 192.0, 144.0, 94.0, 42.0]      # closer together when a story character joins a full party
 const BATTLE_FOE_X := [372.0, 440.0, 510.0, 584.0]

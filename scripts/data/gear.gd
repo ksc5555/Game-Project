@@ -63,7 +63,8 @@ const NONE := {"weapon": 0, "armour": "", "t1": "", "t2": ""}
 const WEAPONS := {"oathsworn": ["Arming sword", "sword"], "arbalister": ["Crossbow", "crossbow"], "alchemist": ["Thrown flasks", "flask"], "dawnpriest": ["Dawn staff", "staff"],
 	"archer": ["Longbow", "bow"], "arcanist": ["Spellbook", "book"], "druid": ["Crook staff", "staff"], "shieldbearer": ["Tower shield", "tower"], "forgepriest": ["Hammer staff", "hammer"],
 	"runesmith": ["Great warhammer", "hammer"], "tidespear": ["Long spear", "spear"], "tidecaller": ["Paddle staff", "paddle"], "stalker": ["Wavy kris", "kris"], "monk": ["Hand wraps", "gloves"],
-	"ninja": ["Twin knives", "daggers"], "slinger": ["Sling", "sling"], "talisman": ["Ink brush", "brush"]}
+	"ninja": ["Twin knives", "daggers"], "slinger": ["Sling", "sling"], "talisman": ["Ink brush", "brush"],
+	"lamplighter": ["Lantern pole", "staff"]}
 const CLOTHES := {"light": ["Travel clothes", "quilted"], "medium": ["Worn leather", "leather"], "heavy": ["Old mail", "mail"]}
 
 # --- the smithy

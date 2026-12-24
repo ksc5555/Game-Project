@@ -156,7 +156,7 @@ func _process(dt: float) -> void:
 						if OS.get_environment("DW_FROM") == "laby":      # only the Labyrinth: from its gate, down, and back up
 							main.company.flags.merge({"stage": "act1", "queen": true, "contracts_done": ["chapel"], "niamh_here": false}, true)
 							main.company.party.supplies.merge({"torches": 14, "rations": 60, "water": 20, "medicine": 12}, true)
-							for c in main.company.party.members:      # trained and dressed for floor 2; Mulu is the fifth
+							for c in main.company.party.members:      # trained and dressed for floor 2; Tekle is the fifth
 								var leg := OS.get_environment("DW_LEG")
 								Growth.catch_up(c, 6 if leg == "1" else 10)
 								Growth.auto(c)
@@ -168,8 +168,8 @@ func _process(dt: float) -> void:
 								TOUR = TOUR.slice(0, TOUR.find(101)) + [31]
 							elif OS.get_environment("DW_LEG") == "2":
 								TOUR = TOUR.slice(TOUR.find(35))
-								main.company.flags.merge({"lab_mother": true, "lab_mulu": true, "lab_gate": true, "lab_bars": [13, 50]}, true)
-								main.company.add_candidate("mulu")
+								main.company.flags.merge({"lab_mother": true, "lab_gate": true, "lab_bars": [13, 50]}, true)
+								main.company.add_candidate("tomas")
 							step = 50
 							if OS.has_environment("DW_BOSSES"):
 								main.company.flags["lab_bars"] = [13, 50]
@@ -557,7 +557,7 @@ func _papers() -> void:
 			Bounties.take(co, id)
 
 
-# Down into the Labyrinth to train: floor 1 while the company is weak (Mulu is there), floor 2 for
+# Down into the Labyrinth to train: floor 1 while the company is weak, floor 2 for Mulu and
 # the best gear before the captain. Supplies are bought at the shop's prices.
 var trips: Array = []               # the floor of each trip
 var trip := false
@@ -734,7 +734,7 @@ func _laby(dt: float) -> void:
 			var why := ""
 			if lab_gold != bag or bag <= 0:
 				why = "gold %d, bag %d" % [lab_gold, bag]
-			elif fl.get("lab_two", false) == (OS.get_environment("DW_LEG") == "1") or not fl.get("lab_mother", false) or fl.get("lab_bars", []).size() != (2 if OS.get_environment("DW_LEG") == "1" else 3) or main.company.party.find("mulu") == null:
+			elif fl.get("lab_two", false) == (OS.get_environment("DW_LEG") == "1") or not fl.get("lab_mother", false) or fl.get("lab_bars", []).size() != (2 if OS.get_environment("DW_LEG") == "1" else 3) or fl.get("lab_mulu", false) != fl.get("lab_two", false):
 				why = "bosses, bars or Mulu %s" % [fl.get("lab_bars", [])]
 			elif fl.lab.on or main.company.flags.met.size() < 5:
 				why = "not out"
@@ -756,7 +756,7 @@ func _laby(dt: float) -> void:
 			print("SHOWCASE DONE both bosses, %d fights, %d lost" % [fights + roads, lost])
 			step = 99
 			return
-		if 42 in l.done:                    # on to the second one: stronger, better dressed, with Mulu
+		if 42 in l.done:                    # on to the second one: stronger, better dressed, on the way to Mulu
 			for c in main.company.party.members:
 				Growth.catch_up(c, 10)
 				Growth.auto(c)

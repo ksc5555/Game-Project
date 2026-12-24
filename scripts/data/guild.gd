@@ -13,11 +13,20 @@ extends RefCounted
 #         place  foes  hold (the rounds to last)  solo (the leader alone)  guest  tough (x their health)  fierce (x all their strength)
 # SCENES  played by story_scene.gd as "q_<id>_before" and "q_<id>_after" (steps: see prologue.gd)
 
+const Laby = preload("res://scripts/data/labyrinth.gd")
 const DIR := "res://assets/sprites/characters/"
 const MIN_LEVEL := 2                # the demons at the bridge are never weaker than this
 
 
 const QUESTS := {
+	# played in the Abyss itself (labyrinth.gd, ARM): he comes along until the slime is found
+	"feldor": {"xp": 90, "after": "", "at": "abyss", "deep": true, "note": "Anurak waits on the first stair of the Abyss",
+		"early": ["Do you see those giant stone hands? Everybody asks me what they are. I tell them that they are hands.", "I only want to know if one of them wears a ring. A ring that size! I would never have to work again."],
+		"ask": ["Anurak, Lamplighter. I walk in front and carry the light, and the crew behind me pays by the trip. I have been down there two hundred times, and I still could not tell you what it is.", "I have a small problem. A slime on the first floor has swallowed my arm. This is the new one. The arm is not the problem.",
+			"My ring was on it. Silver, with my grandmother's name inside. Come down with me and get it back, and I will carry your light for nothing."],
+		"yes": "Let's find your ring.",
+		"go": ["Good. I will wait on the first stair. Follow the wet marks to the west, slimes never clean up after themselves."],
+		"won": ["There it is. Silver, and not a scratch on it."]},
 	"tomas": {"xp": 100, "after": "", "at": "bridge", "card": "Stand with Tekle", "note": "Tekle waits at the stone bridge",
 		"go": ["Then I'll go ahead. Meet me at the old stone bridge, past the border camp, and bring medicine if you have any."],
 		"ask": ["I'm Tekle, son of Haile. My people are walking here over the old stone bridge. There are forty of them, and most are wounded or old.", "The War clan will see them. I'm going to stand on that bridge until the last cart is across, but I can't do it alone. Will you stand with me?"],
@@ -58,6 +67,8 @@ static func done(company, id: String) -> bool:
 
 
 static func ready(company, id: String) -> bool:
+	if QUESTS[id].get("deep", false) and not Laby.ready(company):
+		return false
 	var a: String = QUESTS[id].after
 	return a == "" or a in company.flags.get("map_won", [])
 

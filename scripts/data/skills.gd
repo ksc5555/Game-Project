@@ -24,7 +24,7 @@ extends RefCounted
 #   Numbers: x harm. What is not listed is x1. An enemy without "body" is bare flesh. Broken armour is flesh too.
 
 const DEALS := {"oathsworn": "cut", "ninja": "cut", "niamh": "cut", "arbalister": "pierce", "archer": "pierce", "tidespear": "pierce", "stalker": "pierce",
-	"runesmith": "blunt", "shieldbearer": "blunt", "monk": "blunt", "saintess": "blunt", "slinger": "stone",
+	"runesmith": "blunt", "shieldbearer": "blunt", "monk": "blunt", "saintess": "blunt", "slinger": "stone", "lamplighter": "blunt",
 	"forgepriest": "fire", "talisman": "fire"}      # everyone else: magic
 const DEALS_WORD := {"cut": "cuts", "pierce": "pierces", "blunt": "crushes", "stone": "crushes, but not armour", "fire": "burns", "magic": "magic"}
 # What goes on hurting after the blow, every turn, as a part of the striker's strength. Any critical hit
@@ -45,6 +45,11 @@ const BODY := {
 }
 
 const SKILLS := {
+	"lamplighter": [
+		{"name": "Show the Way", "cost": 8, "kind": "show", "icon": "torch", "text": "Turn the lantern on one enemy. Nobody misses it for three turns."},
+		{"name": "Lamp Oil", "deals": "fire", "cost": 10, "kind": "hit", "icon": "fire", "power": 1.45, "burn": 0.6, "text": "Oil first, then the flame."},
+		{"name": "Grow Back", "cost": 10, "kind": "heal", "self": true, "icon": "heart", "power": 28, "again": 9, "text": "Whatever is missing comes back. Only for himself."},
+	],
 	"oathsworn": [
 		{"name": "Sworn Shield", "cost": 8, "kind": "guard", "icon": "shield", "text": "Take every blow meant for the others."},
 		{"name": "Shield bash", "deals": "blunt", "cost": 7, "kind": "hit", "icon": "stun", "power": 0.7, "stun": 0.5, "text": "A blow with the shield. It may stun."},
@@ -145,7 +150,7 @@ const SKILLS := {
 # What Attack looks like on its card.
 const ATTACK_ICON := {"arbalister": "crossbow", "alchemist": "satchel", "dawnpriest": "sun", "archer": "arrows", "arcanist": "book",
 	"druid": "leaf", "forgepriest": "fire", "runesmith": "hammer", "tidespear": "spear", "tidecaller": "wave", "stalker": "daggers",
-	"monk": "fist", "ninja": "daggers", "slinger": "stone", "talisman": "charm", "niamh": "glaive", "saintess": "sun"}
+	"monk": "fist", "ninja": "daggers", "slinger": "stone", "talisman": "charm", "niamh": "glaive", "saintess": "sun", "lamplighter": "torch"}
 
 # From the pack in the middle of a fight (one each): health, stamina or magic, points off a need.
 const ITEMS := {
@@ -156,9 +161,9 @@ const ITEMS := {
 
 # stam = attack uses Strength; these fight with Intellect or Will instead
 const STRIKES_WITH := {"oathsworn": "str", "shieldbearer": "str", "runesmith": "str", "tidespear": "str", "monk": "str",
-	"arbalister": "dex", "archer": "dex", "stalker": "dex", "ninja": "dex", "slinger": "dex"}      # all others: Intellect
+	"arbalister": "dex", "archer": "dex", "stalker": "dex", "ninja": "dex", "slinger": "dex", "lamplighter": "dex"}      # all others: Intellect
 # Chance of a foe to shake off a stun, poison, fire, a cut or weakness: strong bodies, and those who lead.
-const STURDY := {"orc": 0.1, "cleaver": 0.1, "ironclad": 0.1, "twinblade": 0.1, "ogre": 0.1, "ironogre": 0.1, "captain": 0.4, "mother": 0.4, "unremembered": 0.4, "knight": 0.4}
+const STURDY := {"swallower": 0.2, "orc": 0.1, "cleaver": 0.1, "ironclad": 0.1, "twinblade": 0.1, "ogre": 0.1, "ironogre": 0.1, "captain": 0.4, "mother": 0.4, "unremembered": 0.4, "knight": 0.4}
 # colour of what flies through the air when someone strikes from afar
 const BOLT := {"arbalister": Color(0.75, 0.7, 0.62), "archer": Color(0.8, 0.72, 0.55), "slinger": Color(0.62, 0.6, 0.56),
 	"alchemist": Color(0.55, 0.8, 0.3), "dawnpriest": Color(1.0, 0.85, 0.5), "druid": Color(0.6, 0.72, 0.4),
@@ -183,6 +188,8 @@ const FOE_MOVES := {
 	# --- bosses
 	"banner": {"name": "Raise the banner", "kind": "edgeall", "calm": 4, "say": "He raises the banner, and every demon strikes harder."},
 	"execute": {"name": "Execute", "kind": "wind", "power": 2.3, "say": "He points his blade at %s. Defend, guard them, or stun him!"},
+	"swallow": {"name": "Swallow", "kind": "hit", "power": 0.9, "weak": 1.0, "say": "The slime closes over %s, up to the elbow."},
+	"wave": {"name": "Wave", "kind": "taunt", "calm": 5, "say": "The arm waves at %s. It would be easier if it did not."},
 	"brood": {"name": "Call the brood", "kind": "call", "who": "rat", "many": 2, "say": "The Gnaw-mother screams, and her young come running."},
 	"forget": {"name": "Forget", "kind": "forget", "power": 1.05, "calm": 3, "say": "It reaches into the memory of %s."},
 	"dread": {"name": "Dread", "kind": "scare", "calm": 6, "say": "He only looks at you, and your courage runs out like water."},
@@ -194,7 +201,7 @@ const STRIKES := {
 	"imp": "Blood spit", "hound": "Rake", "thrall": "Clawing", "goblin": "Stab", "orc": "Hammer blow", "ironclad": "Iron hammer",
 	"cleaver": "Chop", "cleaver_heavy": "Splitting chop", "drummer": "Backhand", "ogre": "Heavy fist", "ironogre": "Heavy fist",
 	"twinblade": "Twin chop", "captain": "Cleave", "captain_heavy": "Execute", "knight": "Greatsword cut", "yue": "Open palm",
-	"dreg": "Cold touch", "rat": "Gnaw", "snuffer": "Snuff", "moth": "Wing claws", "face": "Borrowed hand", "hollow": "Empty hand",
+	"dreg": "Cold touch", "swallower": "Heavy slap", "rat": "Gnaw", "snuffer": "Snuff", "moth": "Wing claws", "face": "Borrowed hand", "hollow": "Empty hand",
 	"weeper": "Sorrow", "mother": "Claws", "mother_heavy": "Crushing claws", "unremembered": "Drowning weight",
 }
 
@@ -214,6 +221,7 @@ const FOES := {
 	"twinblade": {"name": "Twin-blade orc", "body": "armour", "file": "raid_captain_b", "hp": 56, "atk": 14, "def": 6, "acc": 82, "eva": 2, "spd": 5, "row": "front", "reach": false, "fear": 2, "moves": {"war_cry": [2, 4]}},
 	# The Labyrinth, floor 1: what leaks up from the Dreamer's sleep, and a rat that has gone wrong.
 	"dreg":   {"name": "Dreg", "body": "slime", "file": "dreg", "looks": ["dreg", "dreg_b", "dreg_c", "dreg_d"], "hp": 22, "atk": 9, "def": 0, "acc": 82, "eva": 2, "spd": 4, "row": "front", "reach": false, "fear": 3, "moves": {"bad_dream": [2, 3]}},
+	"swallower": {"name": "Swallower", "body": "slime", "file": "swallower", "hp": 190, "atk": 28, "def": 2, "acc": 84, "eva": 0, "spd": 4, "row": "front", "reach": false, "fear": 2, "moves": {"wave": [1, 4], "swallow": [2, 3]}},
 	"rat":    {"name": "Gnaw-rat", "file": "gnaw_rat", "looks": ["gnaw_rat", "gnaw_rat_c", "gnaw_rat_d", "gnaw_rat_b"], "hp": 24, "atk": 12, "def": 0, "acc": 88, "eva": 10, "spd": 10, "row": "front", "reach": false, "moves": {"filthy_bite": [2, 3]}},
 	"snuffer": {"name": "Snuffer", "body": "slime", "file": "snuffer", "looks": ["snuffer", "snuffer_b", "snuffer_c"], "hp": 28, "atk": 8, "def": 0, "acc": 90, "eva": 4, "spd": 6, "row": "back", "reach": true, "snuffs": true},
 	"moth":   {"name": "Lamp-moth", "file": "lamp_moth", "looks": ["lamp_moth", "lamp_moth_b", "lamp_moth_c", "lamp_moth_d"], "hp": 16, "atk": 9, "def": 0, "acc": 86, "eva": 20, "spd": 12, "row": "back", "reach": true, "melee": true, "gnaws": 3},
@@ -253,6 +261,9 @@ const PROLOGUE_EASE := 0.85
 
 # People who fight beside the party for a while.
 const GUESTS := {
+	"feldor": {"name": "Anurak", "cls": "lamplighter", "file": "res://assets/sprites/characters/city/adv_scout_a.png",
+		"hp": 44, "atk": 11, "def": 1, "acc": 90, "eva": 8, "spd": 6, "stamina": 44, "row": "back", "reach": true,
+		"grows": {"hp": 5.0, "atk": 1.2, "def": 0.3, "stamina": 1.5}},
 	"tomas": {"name": "Tekle", "cls": "shieldbearer", "file": "res://assets/sprites/characters/roster/shieldbearer_m.png",
 		"hp": 72, "atk": 10, "def": 4, "acc": 86, "eva": 2, "spd": 4, "stamina": 46, "row": "front", "reach": false},
 	"saintess": {"name": "The Dawnlit Staff", "cls": "saintess", "file": "res://assets/sprites/characters/story/saintess.png",

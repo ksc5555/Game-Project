@@ -18,6 +18,7 @@ const HEADS := {
 	"runesmith_f": [48, 54, 19, 20], "runesmith_m": [51, 56, 18, 20], "shieldbearer_f": [48, 52, 19, 20], "shieldbearer_m": [50, 54, 17, 21],
 	"slinger_f": [50, 40, 35, 27], "slinger_m": [48, 40, 37, 27], "stalker_f": [55, 54, 19, 18], "stalker_m": [55, 53, 19, 19],
 	"talisman_f": [51, 45, 19, 22], "talisman_m": [48, 44, 23, 23], "tidecaller_f": [50, 58, 22, 17], "tidecaller_m": [42, 62, 31, 15],
+	"lamplighter_m": [45, 43, 31, 20],
 	"tidespear_f": [63, 41, 22, 16], "tidespear_m": [56, 42, 24, 16],
 }
 

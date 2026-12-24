@@ -306,13 +306,13 @@ func _fill() -> void:
 			_battle(P, "Battle: floor %d" % (floor_ + 1), L.room(c)[0], foes, [], 3 + floor_ * 3, c)
 		var boss: int = L.NEST if floor_ == 0 else L.PRISON
 		_battle(P, "Boss: the Gnaw-mother" if floor_ == 0 else "Boss: the Unremembered", L.room(boss)[0], L.FOES[boss], [], 5 + floor_ * 3, boss)
-		if floor_ == 0:
+		if floor_ == 1:
 			_add(P, "The rescue of Mulu", func():
 				_company(0)
 				L.begin(co)
 				L.run(co).cell = boss
 				L.run(co).done = [boss]
-				co.flags.merge({"lab_mother": true, "lab_mulu": true}, true)
+				co.flags.merge({"lab_mother": true, "lab_gate": true, "lab_two": true, "lab_mulu": true}, true)
 				var f = main.LabyS.new()
 				main._show(f)
 				f.open(co, boss, -1, 300.0)
