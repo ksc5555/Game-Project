@@ -7,6 +7,7 @@
 - Unfinished ideas that did nothing are gone too: building materials, rewinds, adventurer tiers, corruption marks, traits and
   carrying slots. The company screen no longer shows Materials and Rewinds. Old saves still load.
 - The choice panel only asks questions now, and code that was written twice is shared.
+- Pictures nothing used any more are gone: the first human sprite sheets, the old village buildings, plants and props.
 
 ## 24 December 2026: What is going on in the world
 
