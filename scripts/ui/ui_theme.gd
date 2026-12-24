@@ -5,7 +5,7 @@ extends RefCounted
 # character screen stay alike.
 
 const UI_DIR := "res://assets/sprites/ui/"
-const TITLE_FONT := preload("res://assets/fonts/demonwar_gothic.ttf")
+const TITLE_FONT := preload("res://assets/fonts/unclaimed_gothic.ttf")
 const BODY_FONT := preload("res://assets/fonts/grenze.ttf")      # Grenze, free under the OFL (grenze_OFL.txt)
 const GROW := 2                 # Grenze is small for its size: added to every size asked for
 

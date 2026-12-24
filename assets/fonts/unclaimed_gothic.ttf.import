@@ -3,12 +3,12 @@
 importer="font_data_dynamic"
 type="FontFile"
 uid="uid://dk8030f3aotf0"
-path="res://.godot/imported/demonwar_gothic.ttf-53924a25ebfff7d7adbe6f21b5233215.fontdata"
+path="res://.godot/imported/unclaimed_gothic.ttf-72bcb078f2fbaaf84e0df17ef9911c0d.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/demonwar_gothic.ttf"
-dest_files=["res://.godot/imported/demonwar_gothic.ttf-53924a25ebfff7d7adbe6f21b5233215.fontdata"]
+source_file="res://assets/fonts/unclaimed_gothic.ttf"
+dest_files=["res://.godot/imported/unclaimed_gothic.ttf-72bcb078f2fbaaf84e0df17ef9911c0d.fontdata"]
 
 [params]
 

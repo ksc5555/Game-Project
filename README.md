@@ -71,7 +71,7 @@ The first, real-time version of the prologue is kept as the git tag `realtime-pr
 ## Tests
 Tests write to the save file, so give them a scratch folder as `HOME` to keep your own save safe.
 ```
-export HOME=/tmp/demonwar-test && mkdir -p $HOME
+export HOME=/tmp/unclaimed-test && mkdir -p $HOME
 
 godot --headless --path . --script tests/test_company.gd     # people, needs, injuries, saving
 godot --headless --path . --script tests/test_battle.gd      # battle rules and skills
