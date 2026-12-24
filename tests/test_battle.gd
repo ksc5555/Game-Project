@@ -1,4 +1,5 @@
 extends SceneTree
+const Gear = preload("res://scripts/data/gear.gd")
 # Plays the prologue's battles by themselves, hundreds of times, and checks the rules:
 #   godot --headless --path . --script tests/test_battle.gd
 # Prints how often a sensible player wins, so the numbers in data/skills.gd can be tuned.
@@ -37,6 +38,7 @@ func _init() -> void:
 	_after()
 	_sixth()
 	_bleeding()
+	_stats()
 	# DW_WHO=bertram,anselm picks one party, so parties can be tested side by side.
 	var asked := OS.get_environment("DW_WHO")
 	for who in [Array(asked.split(",", false))]:
@@ -227,6 +229,7 @@ func _after() -> void:
 		foe[x.id] = x
 		x.max_hp = 9000
 		x.hp = 9000
+		x.resist = 0.0
 	var hero: Dictionary = r.living(false)[0]
 	hero.crit = 1000.0
 	for id in foe:
@@ -261,6 +264,7 @@ func _after() -> void:
 	foe.goblin.crit = 1000.0
 	hero.hp = 500
 	hero.max_hp = 500
+	hero.resist = 0.0
 	r._blow(foe.goblin, hero, {"sure": true})
 	ok(hero.cut_t == 2, "their blades cut us too")
 	hero.burn = 4
@@ -364,11 +368,14 @@ func _moves() -> void:
 	ok(cap.plan == "" and is_same(r.choose_foe(cap), us[2]), "then at the one he marked")
 	us[0].guard = true
 	cap.acc = 200.0
+	var struck := false
 	for i in 20:
-		us[0].hp = 999
+		us[0].max_hp = 9999
+		us[0].hp = 9999
 		cap.raised = true
 		r.act(cap, "attack", r.choose_foe(cap))
-	ok(us[2].hp == 5 and us[0].hp < 999, "a guard takes it for them")
+		struck = struck or us[0].hp < 9999
+	ok(us[2].hp == 5 and struck, "a guard takes it for them")
 	# her young come once, when half her health is gone
 	r = Rules.new()
 	r.begin(_company("oathsworn", ["bertram", "anselm"]).party, ["mother", "rat", "rat"], [])
@@ -489,3 +496,46 @@ func _bleeding() -> void:
 	lying.hp = 0
 	r.finish()
 	ok(an.hp == 1, "up again when it is over")
+
+
+# What the attributes do, in numbers.
+func _stats() -> void:
+	var who := func(cls: String, k: String, v: int) -> Dictionary:
+		var c = CompanyS.found({"name": "T", "cls": cls, "sex": "m"})
+		c.party.leader().attrs[k] = v
+		c.party.leader().restore()
+		var r = Rules.new()
+		r.rng.seed = 5
+		r.begin(c.party, ["ogre", "thrall"], [])
+		return {"r": r, "me": r.units.filter(func(u): return not u.foe)[0], "ogre": r.units.filter(func(u): return u.foe)[0]}
+	for pair in [["oathsworn", "str"], ["archer", "dex"], ["arcanist", "int"]]:
+		var low: Dictionary = who.call(pair[0], pair[1], 5)
+		var high: Dictionary = who.call(pair[0], pair[1], 15)
+		ok(is_equal_approx(high.me.atk, low.me.atk * 1.5), "ten points are half as much harm again: " + pair[0])
+	var priest: Dictionary = who.call("dawnpriest", "int", 15)
+	ok(priest.r.numbers(priest.me, Skills.SKILLS.dawnpriest[0]).begins_with("Heals"), "the card says how much it heals")
+	ok(is_equal_approx(priest.me.mends, 1.5), "Intellect mends")
+	var weak: Dictionary = who.call("stalker", "dex", 5)
+	var deft: Dictionary = who.call("stalker", "dex", 15)
+	ok(weak.r.venom(weak.me, {"poison": 5}) == 5 and deft.r.venom(deft.me, {"poison": 5}) == 10, "poison grows with Dexterity")
+	ok(is_equal_approx(weak.r.stun_chance(weak.me, {"stun": 0.5}), 0.5) and is_equal_approx(deft.r.stun_chance(deft.me, {"stun": 0.5}), 0.7), "so does the chance to stun")
+	ok(weak.r.stun_chance(deft.me, {}) == 0.0, "no stun out of nothing")
+	var calm: Dictionary = who.call("oathsworn", "wil", 30)
+	ok(calm.me.resist == Cfg.RESIST_MOST and calm.ogre.resist == 0.1, "resisting has a limit")
+	var n := 0
+	for i in 2000:
+		n += int(calm.r._resists(calm.me, {}))
+	ok(n > 900 and n < 1100, "half of it is resisted: %d" % n)
+	var before: int = weak.r.preview(weak.me, weak.ogre, {}).dmg
+	weak.ogre.stun = true
+	ok(weak.r.preview(weak.me, weak.ogre, {}).dmg > before, "a stunned enemy is open")
+	var quick := {}
+	for cls in Cfg.CLASSES:
+		quick[cls] = CompanyS.found({"name": "T", "cls": cls, "sex": "m"}).party.leader().speed()
+	ok(quick.values().max() == quick.ninja and quick.shieldbearer == quick.values().min(), "the ninja is first, the wall is last")
+	for id in Gear.ITEMS:
+		var sum := 0
+		for k in Cfg.ATTRS:
+			sum += int(Gear.ITEMS[id].get(k, 0))
+			ok(int(Gear.ITEMS[id].get(k, 0)) <= 2, "gear adds little: " + id)
+		ok(sum <= 2 or id == "ring", "gear adds little in all: " + id)

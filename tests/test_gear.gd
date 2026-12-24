@@ -48,12 +48,12 @@ func _init() -> void:
 		Gear.wear(co, c, "t1", "")
 	ok(c.hp <= 11, "changing clothes does not heal: %d" % c.hp)
 	Gear.wear(co, c, "t1", "ox_heart")
-	ok(c.attr("vit") == int(c.attrs.vit) + 2 and c.max_hp() == Cfg.HP_BASE + c.attr("vit") * Cfg.HP_PER_VIT + int(Cfg.CLASSES[c.cls].hp), "Vitality raises Health")
+	ok(c.attr("end") == int(c.attrs.end) + 1 and c.max_hp() == Cfg.HP_BASE + c.attr("end") * Cfg.HP_PER_END + int(Cfg.CLASSES[c.cls].hp) + int(Gear.ITEMS.ox_heart.hp), "Endurance raises Health")
 	var hit: float = c.power()
 	co.gold = 200
 	co.iron = 4
 	ok(Gear.improve(co, c) and Gear.improve(co, c) and not Gear.improve(co, c), "two levels, then no iron")
-	ok(co.gold == 140 and co.iron == 0 and is_equal_approx(c.power(), hit + 2.0 * Gear.PER_LEVEL), "the smith is paid and the blade bites")
+	ok(co.gold == 140 and co.iron == 0 and is_equal_approx(c.power(), hit + 2.0 * Gear.PER_LEVEL * (1.0 + Cfg.MIGHT * c.skill())), "the smith is paid and the blade bites")
 	ok(Gear.buy(co, "mail") and co.gold == 112 and not Gear.buy(co, "ring"), "bought; relics are never sold")
 	Gear.wear(co, c, "armour", "mail")
 	co.save("user://gear_test.json")

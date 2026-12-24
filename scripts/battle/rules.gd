@@ -3,19 +3,21 @@ extends RefCounted
 # be reached, what a blow does. battle.gd shows what happens here; tests run it on its own.
 #
 #   units      one Dictionary per fighter (see _hero, _foe). hp 0 = down.
-#   order      turn order of this round, fastest first (Agility, with a little luck)
+#   order      turn order of this round, fastest first (Speed, with a little chance)
 #   act(...)   does one command and returns what happened: [{on, dmg, miss, crit, heal, stun, ...}]
 
 const Cfg = preload("res://scripts/core/cfg.gd")
+const Growth = preload("res://scripts/data/growth.gd")
 const Skills = preload("res://scripts/data/skills.gd")
 
 const DEFEND := 0.5                 # x damage while defending; shields do better
 const DEFEND_SHIELD := 0.35
-const GUARD_TAKEN := 0.7            # x damage for someone taking the blows for the others
+const GUARD_TAKEN := 0.58            # x damage for someone taking the blows for the others
 const REST := 3                     # Stamina back every turn
 const REST_DEFEND := 6              # more when defending
 const WEAK := 0.65                  # x damage of someone weakened
 const EDGE := 1.35                  # x damage of someone strengthened (or in a rage)
+const SOAKED := 1.1               # x harm of the next blow on somebody who is wet through
 
 var party                           # PartyState, for supplies and needs
 var units: Array = []
@@ -87,7 +89,8 @@ func _hero(c, row: String) -> Dictionary:
 		"rest": 1.0 if c.magic_pool() != "" else float(Cfg.RACES[c.race].mods.get("stamina_regen", 1.0)),
 		"atk": atk * party.need_mult("phys_dmg"), "def": c.defence(), "acc": c.accuracy() * party.need_mult("accuracy"),
 		"eva": c.evasion() * party.need_mult("evasion"), "spd": c.speed() * party.need_mult("speed"),
-		"crit": c.crit(), "will": c.attr("wil"),
+		"crit": c.crit(), "skill": c.skill(), "grow": Growth.skill(c.level), "bark": clampi(2 + int((c.attr("end") - Cfg.ATTR_BASE) / 2.0), 2, 5), "mends": 1.0 + Cfg.MIGHT * (c.attr("int") - Cfg.ATTR_BASE), "firm": 1.0 + Cfg.MIGHT * (c.attr("wil") - Cfg.ATTR_BASE),
+		"resist": clampf(Cfg.RESIST * c.attr("wil"), 0.0, Cfg.RESIST_MOST),
 		"shield": d.get("shield", false) and not c.has_flag("no_shield")}.merged(_clean())
 	u.pool = mini(u.pool, u.max_pool)
 	u.out = c.hp <= 0                   # went down in an earlier wave, bandaged but not back up
@@ -105,7 +108,7 @@ func _guest(id: String) -> Dictionary:
 	return {"who": null, "id": id, "name": g.name, "cls": g.cls, "foe": false, "row": g.row, "reach": g.reach,
 		"hp": g.hp, "max_hp": g.hp, "pool": g.stamina, "max_pool": g.stamina, "pool_name": "Stamina", "rest": 1.0, "mind": 40, "max_mind": 40,
 		"atk": float(g.atk), "def": float(g.def), "acc": float(g.acc), "eva": float(g.eva), "spd": float(g.spd),
-		"crit": 6.0, "will": 6, "shield": false}.merged(_clean())
+		"crit": 6.0, "skill": 2, "grow": Growth.skill(int(level)), "mends": 1.0, "firm": 1.05, "resist": 0.2, "shield": false}.merged(_clean())
 
 
 func _foe(id: String) -> Dictionary:
@@ -113,11 +116,11 @@ func _foe(id: String) -> Dictionary:
 	return {"who": null, "id": id, "name": g.name, "cls": "", "foe": true, "row": g.row, "reach": g.reach,
 		"hp": g.hp, "max_hp": g.hp, "pool": 0, "max_pool": 0, "pool_name": "", "rest": 0.0, "mind": 1, "max_mind": 1,
 		"atk": float(g.atk), "def": float(g.def), "acc": float(g.acc), "eva": float(g.eva), "spd": float(g.spd),
-		"crit": 4.0, "will": 0, "shield": false}.merged(_clean())
+		"crit": 4.0, "skill": 0, "grow": 1.0, "mends": 1.0, "firm": 1.0, "resist": float(Skills.STURDY.get(id, 0.0)), "shield": false}.merged(_clean())
 
 
 func _clean() -> Dictionary:
-	return {"defend": false, "guard": false, "counter": false, "stun": false, "poison": 0, "poison_t": 0, "ward": 0, "ward_t": 0,
+	return {"defend": false, "guard": false, "counter": 0.0, "stun": false, "poison": 0, "poison_t": 0, "ward": 0, "ward_t": 0, "lift": 1.0, "soak": 0,
 		"weak_t": 0, "edge_t": 0, "bare": 0, "bare_t": 0, "wounds": [], "bleed": BLEED, "dead": false, "out": false, "use": 0, "item": "medicine", "beat": 0, "raised": false,
 		"turns": 0, "plan": "", "mark": {}, "blow": 0.0, "called": false, "cut": 0, "cut_t": 0, "burn": 0, "burn_t": 0, "dream_t": 0, "mute_t": 0}
 
@@ -148,6 +151,9 @@ func slain() -> Array:
 # them up again (weak: a third of what it mends), and nothing else does. But after BLEED new rounds it is too late. The leader and the people
 # of the story never die this way, and nobody does in the prologue.
 const BLEED := 3
+const STUN_SKILL := 0.02           # each point of the attribute they strike with: this much more likely to stun
+const OPEN := 1.25                  # x harm to somebody who is stunned
+const VENOM := 0.5                  # poison: more each turn for every such point
 const LIFTED := 3
 var mortal := false
 var gone: Array = []                    # who died just now (the battle takes them off this list)
@@ -212,7 +218,7 @@ func start_turn(u: Dictionary) -> Dictionary:
 	u.stun = false
 	u.defend = false
 	u.guard = false
-	u.counter = false
+	u.counter = 0.0
 	if u.poison_t > 0:
 		u.poison_t -= 1
 		out.poison = _gnaw(u, u.poison)
@@ -239,12 +245,13 @@ func start_turn(u: Dictionary) -> Dictionary:
 		u.ward_t -= 1
 		if u.ward_t == 0:
 			u.ward = 0
+			u.lift = 1.0
 	if u.bare_t > 0:
 		u.bare_t -= 1
 		if u.bare_t == 0:
 			u.bare = 0
 	if u.cls == "druid" and u.hp > 0:           # living bark
-		u.hp = mini(u.max_hp, u.hp + 2)
+		u.hp = mini(u.max_hp, u.hp + roundi(u.bark * u.grow))
 	u.pool = mini(u.max_pool, u.pool + int(round(REST * u.rest * _breath(u))))
 	if u.hp > 0 and not u.foe and not out.lose:
 		_nerve(u, out)
@@ -298,7 +305,7 @@ func stress_stage(u: Dictionary) -> int:
 
 func _dread(u: Dictionary, amount: int) -> void:
 	var m := 1.0 if u.who == null else float(Cfg.RACES[u.who.race].mods.get("mind_loss", 1.0))
-	u.mind = maxi(0, u.mind - int(round(amount * m * party.need_mult("stress"))))
+	u.mind = maxi(0, u.mind - int(round(amount * m * (1.0 - u.resist) * party.need_mult("stress"))))
 
 
 ######################################### Reach ##############################################
@@ -374,39 +381,40 @@ func act(u: Dictionary, command: String, target = null) -> Array:
 			match s.kind:
 				"guard":
 					u.guard = true
-					u.counter = s.get("counter", false)
+					u.counter = float(s.get("counter", 0.0))
 					return []
 				"heal":
 					if s.get("seals", false):
 						target.cut_t = 0
-					return [_mend(target, int(s.power) + u.will)]
+					return [_mend(target, roundi(s.power * u.mends * u.grow))]
 				"healall":
-					return living(u.foe).map(func(x): return _mend(x, int(s.power) + u.will / 2))
+					return living(u.foe).map(func(x): return _mend(x, roundi(s.power * u.mends * u.grow)))
 				"edgeall":
 					for x in living(u.foe):
 						x.edge_t = 3 if not is_same(u, x) else 4
 						if s.has("calms"):
-							x.mind = mini(x.max_mind, x.mind + int(s.calms) + u.will / 2)
+							x.mind = mini(x.max_mind, x.mind + roundi(s.calms * u.firm))
 					return living(u.foe).map(func(x): return {"on": x, "word": "strengthened"})
 				"wardall":
 					for x in living(u.foe):
-						x.ward = int(s.power) + u.will / 3       # grows with the one who casts it
+						x.ward = roundi(s.power * u.firm * u.grow)
+						x.lift = float(s.get("lifts", 1.0))
 						x.ward_t = 3 if not is_same(u, x) else 4
 					return living(u.foe).map(func(x): return {"on": x, "ward": true})
 				"edge":
 					target.edge_t = 3 if not is_same(u, target) else 4
-					return [{"on": target, "word": "strengthened"}] + ([_mend(target, int(s.mends) + u.will)] if s.has("mends") else [])
+					return [{"on": target, "word": "strengthened"}] + ([_mend(target, roundi(s.mends * u.mends * u.grow))] if s.has("mends") else [])
 				"calm":
 					var eased: Array = []
 					for x in living(u.foe):
-						x.mind = mini(x.max_mind, x.mind + int(s.power) + u.will / 2)
+						x.mind = mini(x.max_mind, x.mind + roundi(s.power * u.firm))
 						eased.append({"on": x, "word": "calmer"})
 					return eased
 				"ward":
-					target.ward = int(s.power)
+					target.ward = roundi(s.power * u.firm * u.grow)
 					target.ward_t = 3
 					u.guard = u.guard or s.get("guards", false)
-					return [{"on": target, "ward": true}] + ([_mend(target, int(s.mends) + u.will)] if s.has("mends") else [])
+					return [{"on": target, "ward": true}] + ([_mend(target, roundi(s.mends * u.mends * u.grow))] if s.has("mends") else [])
 				"all":
 					return living(not u.foe).map(func(x): return _blow(u, x, s))
 				"row":
@@ -570,8 +578,8 @@ func _strike(u: Dictionary, target: Dictionary, s := {}) -> Array:
 		if g.guard:
 			target = g
 	var out := [_blow(u, target, borrowed(u) if s.is_empty() else s)]
-	if target.counter and target.hp > 0 and not u.reach:
-		var back := _blow(target, u, {"power": 0.7})
+	if target.counter > 0.0 and target.hp > 0 and not u.reach:
+		var back := _blow(target, u, {"power": target.counter})
 		back["counter"] = true
 		out.append(back)
 	return out
@@ -583,6 +591,7 @@ func _blow(u: Dictionary, x: Dictionary, s: Dictionary) -> Dictionary:
 	var crit: bool = rng.randf() * 100.0 < u.crit
 	var dmg := mini(x.hp, _damage(u, x, s, rng.randf_range(0.85, 1.15) * (1.5 if crit else 1.0)))
 	x.hp -= dmg
+	x.soak = 1 if s.get("soaks", false) else 0         # the water runs off with the blow
 	if doomed and (x.foe or round_no < 2):     # he never falls, and nobody falls before their first round is over
 		x.hp = maxi(x.hp, 1)
 	var out := {"on": x, "dmg": dmg, "crit": crit}
@@ -596,18 +605,18 @@ func _blow(u: Dictionary, x: Dictionary, s: Dictionary) -> Dictionary:
 			eaten += int(Skills.FOES[u.id].gnaws)
 			out["word"] = "eats the light"
 	if x.hp > 0:
-		if rng.randf() < float(s.get("stun", 0.0)) and not (doomed and x.foe and round_no > 5):      # nothing holds the black knight for long
+		if rng.randf() < stun_chance(u, s) and not (doomed and x.foe and round_no > 5) and not _resists(x, out):      # nothing holds the black knight for long
 			x.stun = true
 			out["stun"] = true
-		if rng.randf() < float(s.get("weak", 0.0)):
+		if rng.randf() < float(s.get("weak", 0.0)) and not _resists(x, out):
 			x.weak_t = 2
 			out["word"] = "weakened"
-		if s.has("cut"):
+		if s.has("cut") and not _resists(x, out):
 			x.cut = int(s.cut)
 			x.cut_t = 1
 			out["word"] = "bleeding"
 		_after(u, x, s, crit, out)
-		if s.has("dream") and not x.foe:
+		if s.has("dream") and not x.foe and not _resists(x, out):
 			x.dream_t = int(s.dream)
 			out["word"] = "bad dream"
 		if s.has("bare"):
@@ -615,9 +624,9 @@ func _blow(u: Dictionary, x: Dictionary, s: Dictionary) -> Dictionary:
 			x.bare_t = 3
 			out["word"] = "armour broken"
 		if s.has("poison") and rng.randf() < _shrugs_off(x):
-			out["word"] = "resists"
-		elif s.has("poison"):
-			x.poison = mini(x.poison + int(s.poison), int(s.poison) * 3)     # builds up, three times at most
+			out["word"] = "resisted"
+		elif s.has("poison") and not _resists(x, out):
+			x.poison = mini(x.poison + venom(u, s), venom(u, s) * 3)     # builds up, three times at most
 			x.poison_t = 2
 			out["poison"] = true
 		if not x.foe and x.who != null and not doomed and dmg >= x.max_hp * Cfg.HEAVY_HIT and rng.randf() < Cfg.INJURY_CHANCE:
@@ -639,6 +648,7 @@ func _damage(u: Dictionary, x: Dictionary, s: Dictionary, luck: float) -> int:
 		v *= WEAK
 	if u.edge_t > 0:
 		v *= EDGE
+	v *= u.lift * (SOAKED if x.soak > 0 else 1.0)
 	if u.beat > 0 and living(true).any(func(x): return Skills.FOES[x.id].get("drums", false)):
 		v *= 1.0 + BEAT * u.beat
 	if not s.get("pierce", false):
@@ -646,6 +656,8 @@ func _damage(u: Dictionary, x: Dictionary, s: Dictionary, luck: float) -> int:
 	v -= x.ward
 	if x.defend:
 		v *= DEFEND_SHIELD if x.shield else DEFEND
+	if x.stun:
+		v *= OPEN
 	if x.guard:
 		v *= GUARD_TAKEN * (0.75 if x.shield else 1.0)
 	return maxi(1, int(round(v)))
@@ -656,7 +668,7 @@ func _after(u: Dictionary, x: Dictionary, s: Dictionary, crit: bool, out: Dictio
 	var sharp: bool = u.id in Skills.SHARP if u.foe else deals(u, s) in ["cut", "pierce"]
 	var fire: float = s.get("burn", Skills.FIERY.get(u.id if u.foe else u.cls, 0.0) if s.is_empty() else 0.0)
 	for e in [["cut", 1.0 if crit and sharp else float(s.get("bleed", 0.0)), "bleeding"], ["burn", 1.0 if crit and fire > 0.0 else fire, "burning"]]:
-		if rng.randf() >= e[1] or (e[0] == "cut" and body(x) in ["armour", "slime"]):
+		if rng.randf() >= e[1] or (e[0] == "cut" and body(x) in ["armour", "slime"]) or _resists(x, out):
 			continue
 		x[e[0]] = maxi(x[e[0]], maxi(2, int(round(u.atk * Skills.AFTER[e[0]].part))))
 		x[e[0] + "_t"] = Skills.AFTER[e[0]].turns
@@ -673,6 +685,55 @@ func _after(u: Dictionary, x: Dictionary, s: Dictionary, crit: bool, out: Dictio
 		x.weak_t = maxi(x.weak_t, Skills.SAP)
 		if not out.has("word"):
 			out["word"] = "weakened"
+
+
+# Will against a bad effect.
+func _resists(x: Dictionary, out: Dictionary) -> bool:
+	if rng.randf() >= x.resist:
+		return false
+	if not out.has("word"):
+		out["word"] = "resisted"
+	return true
+
+
+func stun_chance(u: Dictionary, s: Dictionary) -> float:
+	return minf(0.95, float(s.stun) + STUN_SKILL * u.skill) if float(s.get("stun", 0.0)) > 0.0 else 0.0
+
+
+func venom(u: Dictionary, s: Dictionary) -> int:
+	return maxi(1, roundi((int(s.poison) + VENOM * u.skill) * u.grow))
+
+
+# What a skill does in this person's hands, in numbers, for its card.
+func numbers(u: Dictionary, s: Dictionary) -> String:
+	var out: Array = []
+	if s.kind in ["heal", "healall"]:
+		out.append("Heals %d" % roundi(s.power * u.mends * u.grow))
+	if s.kind in ["hit", "row", "all"]:
+		out.append("Damage %d%s" % [roundi(u.atk * s.power), " x%d" % s.hits if s.has("hits") else ""])
+	if s.kind in ["ward", "wardall"]:
+		out.append("Shield %d" % roundi(s.power * u.firm * u.grow))
+	if s.has("mends"):
+		out.append("Heals %d" % roundi(s.mends * u.mends * u.grow))
+	if s.kind == "calm" or s.has("calms"):
+		out.append("Calm +%d" % roundi(s.get("calms", s.power if s.kind == "calm" else 0) * u.firm))
+	if s.has("stun"):
+		out.append("Stun %d%%" % roundi(stun_chance(u, s) * 100.0))
+	if s.has("poison"):
+		out.append("Poison %d" % venom(u, s))
+	if s.has("burn"):
+		out.append("Burn %d%%" % roundi(s.burn * 100.0))
+	if s.has("bleed"):
+		out.append("Bleed %d%%" % roundi(s.bleed * 100.0))
+	if s.has("counter"):
+		out.append("Hits back for %d" % roundi(u.atk * s.counter))
+	if s.has("lifts"):
+		out.append("Damage +%d%%" % roundi((s.lifts - 1.0) * 100.0))
+	if s.get("soaks", false):
+		out.append("Soaked +%d%%" % roundi((SOAKED - 1.0) * 100.0))
+	if s.has("weak"):
+		out.append("Weaken %d%%" % roundi(s.weak * 100.0))
+	return ", ".join(out)
 
 
 # Tideborn may shrug poison off.
@@ -736,10 +797,22 @@ func choose_foe(u: Dictionary) -> Dictionary:
 		return u.mark
 	var list := targets(u, "attack")
 	if doomed:
-		u.atk += float(Skills.FOES[u.id].grows) * (4.0 if round_no > 7 else 1.0)     # a long duel ends quickly
+		u.atk += float(Skills.FOES[u.id].grows) * (4.0 * (round_no - 6) if round_no > 6 else 1.0)     # a long duel ends quickly
 		return list.filter(func(x): return _leads(x))[0]
 	list.sort_custom(func(a, b): return a.hp < b.hp)
 	return list[0] if rng.randf() < 0.3 else list[rng.randi() % list.size()]
+
+
+# What a stun, poison or weakness is worth, counted in harm like the blow itself.
+func _worth(u: Dictionary, y: Dictionary, s: Dictionary) -> float:
+	var v := 0.0
+	if not y.stun:
+		v += stun_chance(u, s) * y.atk
+	if y.weak_t == 0:
+		v += float(s.get("weak", 0.0)) * y.atk * (1.0 - WEAK) * 2.0
+	if s.has("poison"):
+		v += minf(venom(u, s) * 2.0, y.hp)
+	return v * (1.0 - y.resist)
 
 
 # A sensible choice for a hero. Used by the tests to play whole battles.
@@ -781,7 +854,7 @@ func choose_hero(u: Dictionary) -> Array:
 				var v := 0.0
 				for y in living(true).filter(func(y): return s.kind == "all" or is_same(x, y) or (s.kind == "row" and y.row == x.row)):
 					var p := preview(u, y, s)
-					v += minf(p.dmg, y.hp) * p.hit
+					v += (minf(p.dmg, y.hp) + (_worth(u, y, s) if p.dmg < y.hp else 0.0)) * p.hit
 				if v > most:
 					most = v
 					best = {"use": i, "on": null if s.kind == "all" else x}

@@ -19,10 +19,18 @@ const GRADE_TINT := Color(0.99, 0.99, 1.0)
 
 # Six attributes (GDD 3.2). Every character starts at ATTR_BASE in each, then adds their
 # class's main attributes, their race's bonuses and (Lowlanders) one free point.
-const ATTRS := ["str", "vit", "agi", "int", "wil", "lck"]
-const ATTR_NAMES := {"str": "Strength", "vit": "Vitality", "agi": "Agility", "int": "Intellect",
+const ATTRS := ["str", "end", "dex", "int", "wil", "lck"]
+const ATTR_NAMES := {"str": "Strength", "end": "Endurance", "dex": "Dexterity", "int": "Intellect",
 	"wil": "Will", "lck": "Luck"}
+# What a point does, for the player.
+const ATTR_WORDS := {"str": "More harm with swords, hammers, spears and fists.", "end": "More Health, Stamina and Qi.",
+	"dex": "More harm with bows, slings and knives. Hits and opens locks more often.", "int": "Stronger magic and healing. More Mana and Faith.",
+	"wil": "More Calm, stronger shields. Resists more.", "lck": "More critical hits, dodging and loot."}
 const ATTR_BASE := 5
+const ATTR_MOST := 15               # points cannot lift an attribute above this (gear can)
+const MIGHT := 0.05                 # each point above ATTR_BASE: this much more damage, healing (Intellect) or shielding and calming (Will)
+const RESIST := 0.03                # each point of Will: chance to resist, and Calm that is not lost ...
+const RESIST_MOST := 0.5            # ... up to this
 const CLASS_MAIN_BONUS := 2         # added to each of the class's two main attributes
 const FREE_POINT := 1               # Lowlanders: +1 to any one attribute, chosen at creation
 
@@ -35,16 +43,16 @@ const RACES := {
 	"lowlander": {"name": "Lowlander", "bonus": {}, "free": true, "mods": {"bond_rate": 1.5},
 		"text": "Good at a bit of everything.",
 		"classes": ["oathsworn", "arbalister", "alchemist", "dawnpriest"]},
-	"sylvan": {"name": "Sylvan", "bonus": {"int": 2, "wil": 1, "vit": -2}, "mods": {"mind_loss": 0.75},
+	"sylvan": {"name": "Sylvan", "bonus": {"int": 2, "wil": 1, "end": -2}, "mods": {"mind_loss": 0.75},
 		"text": "Stay calm longer, but have less health.",
 		"classes": ["archer", "arcanist", "druid"]},
-	"mountain_dweller": {"name": "Mountain Dweller", "bonus": {"vit": 2, "wil": 1, "agi": -1, "int": -1},
+	"mountain_dweller": {"name": "Mountain Dweller", "bonus": {"end": 2, "wil": 1, "dex": -1, "int": -1},
 		"mods": {"dark_sight": true}, "text": "Tough, but slow.",
 		"classes": ["shieldbearer", "forgepriest", "runesmith"]},
-	"tideborn": {"name": "Tideborn", "bonus": {"str": 2, "vit": 1, "wil": -2}, "mods": {"poison_resist": 0.5, "dark_slow": 2},
+	"tideborn": {"name": "Tideborn", "bonus": {"str": 2, "end": 1, "wil": -2}, "mods": {"poison_resist": 0.5, "dark_slow": 2},
 		"text": "Strong, and hard to poison, but lose calm faster.",
 		"classes": ["tidespear", "tidecaller", "stalker"]},
-	"beastfolk": {"name": "Beastfolk", "bonus": {"agi": 2, "str": 1, "int": -2}, "mods": {"stamina_regen": 1.25, "eat": 1.5},
+	"beastfolk": {"name": "Beastfolk", "bonus": {"str": 1, "end": 1, "int": -1}, "mods": {"stamina_regen": 1.25, "eat": 1.5},
 		"text": "Fast, with quick Stamina, but always hungry.",
 		"classes": ["monk", "ninja", "slinger", "talisman"]},
 }
@@ -56,7 +64,8 @@ const RACE_ORDER := ["lowlander", "sylvan", "mountain_dweller", "tideborn", "bea
 # main    = the two main attributes (+CLASS_MAIN_BONUS each)
 # magic   = the pool its skills spend: "" (Stamina only), "mana", "faith" or "qi"
 # row     = where they stand by default; either_row = at home in both
-# hp      = extra maximum health on top of the Vitality formula (tune)
+# hp      = extra maximum health on top of the Endurance formula (tune)
+# spd     = who acts first; only gear changes it.   pool = extra Mana, Faith or Qi
 # dmg     = weapon damage (tune); armour = the weight they start in, also the heaviest they can wear
 # shield  = can Defend better; two_hand = an arm injury stops the weapon; reach = strikes from the back row
 # height  = sprite height in px without empty space (places labels and markers)
@@ -64,109 +73,108 @@ const RACE_ORDER := ["lowlander", "sylvan", "mountain_dweller", "tideborn", "bea
 # role: what the class is for. One word = the best there is at it; two = good at the first, decent at the second.
 const CLASSES := {
 	# --- Lowlanders
-	"oathsworn": {"role": "Damage / Tank", "name": "Oathsworn", "race": "lowlander", "lineage": "", "main": ["str", "vit"],
-		"magic": "", "row": "front", "either_row": false, "hp": 12, "dmg": 10, "armour": "heavy", "shield": true, "height": {"m": 58, "f": 58},
+	"oathsworn": {"role": "Damage / Tank", "name": "Oathsworn", "race": "lowlander", "lineage": "", "main": ["str", "end"],
+		"magic": "", "row": "front", "either_row": false, "hp": 20, "dmg": 16.0, "spd": 5, "armour": "heavy", "shield": true, "height": {"m": 58, "f": 58},
 		"text": "A soldier who stands in front and protects the others.",
 		"weapon": "Sword and shield", "good": "Protecting friends, steady damage", "weak": "Cannot reach the enemy's back row"},
-	"arbalister": {"role": "Damage", "name": "Arbalister", "race": "lowlander", "lineage": "", "main": ["agi", "str"],
-		"magic": "", "row": "back", "either_row": false, "hp": 6, "dmg": 11, "armour": "medium", "two_hand": true, "reach": true, "height": {"m": 57, "f": 56},
+	"arbalister": {"role": "Damage", "name": "Arbalister", "race": "lowlander", "lineage": "", "main": ["dex", "str"],
+		"magic": "", "row": "back", "either_row": false, "hp": 3, "dmg": 9.3, "spd": 5, "armour": "medium", "two_hand": true, "reach": true, "height": {"m": 57, "f": 56},
 		"text": "A patient shooter. One bolt at a time, and every bolt counts.",
 		"weapon": "Crossbow", "good": "Big single shots, even through armour", "weak": "Only hits one enemy at a time"},
-	"alchemist": {"role": "Damage / Support", "name": "Alchemist", "race": "lowlander", "lineage": "", "main": ["int", "agi"],
-		"magic": "", "row": "back", "either_row": false, "hp": 5, "dmg": 6, "armour": "light", "reach": true, "height": {"m": 61, "f": 57},
+	"alchemist": {"role": "Damage / Support", "name": "Alchemist", "race": "lowlander", "lineage": "", "main": ["int", "dex"],
+		"magic": "", "row": "back", "either_row": false, "hp": 7, "dmg": 10.7, "spd": 5, "armour": "light", "reach": true, "height": {"m": 61, "f": 57},
 		"text": "Throws fire and acid, and carries a healing drink for friends.",
 		"weapon": "Flasks", "good": "Burning groups, melting armour", "weak": "Low health"},
-	"dawnpriest": {"role": "Healer", "name": "Dawnpriest", "race": "lowlander", "lineage": "", "main": ["wil", "int"],
-		"magic": "faith", "row": "back", "either_row": false, "hp": 9, "dmg": 4, "armour": "light", "reach": true, "height": {"m": 59, "f": 56},
+	"dawnpriest": {"role": "Healer", "name": "Dawnpriest", "race": "lowlander", "lineage": "", "main": ["int", "wil"],
+		"magic": "faith", "row": "back", "either_row": false, "hp": 15, "dmg": 13.8, "spd": 5, "armour": "light", "reach": true, "height": {"m": 59, "f": 56},
 		"text": "A priest of the dawn, and the best healer there is.",
 		"weapon": "Sun staff", "good": "Healing, shielding and calming everyone", "weak": "Does little damage"},
 	# --- Sylvans
-	"archer": {"role": "Damage", "name": "Archer", "race": "sylvan", "lineage": "", "main": ["agi", "str"],
-		"magic": "", "row": "back", "either_row": false, "hp": 4, "dmg": 9, "armour": "medium", "two_hand": true, "reach": true, "height": {"m": 59, "f": 58},
+	"archer": {"role": "Damage", "name": "Archer", "race": "sylvan", "lineage": "", "main": ["dex", "lck"],
+		"magic": "", "row": "back", "either_row": false, "hp": 6, "dmg": 10.7, "spd": 7, "armour": "medium", "two_hand": true, "reach": true, "height": {"m": 59, "f": 58},
 		"text": "A forest hunter who shoots fast and often.",
 		"weapon": "Longbow", "good": "Many arrows, hitting a whole row", "weak": "Low health"},
 	"arcanist": {"role": "Control", "name": "Arcanist", "race": "sylvan", "lineage": "", "main": ["int", "wil"],
-		"magic": "mana", "row": "back", "either_row": false, "hp": 7, "dmg": 6, "armour": "light", "reach": true, "height": {"m": 60, "f": 59},
+		"magic": "mana", "row": "back", "either_row": false, "hp": 5, "dmg": 10.0, "spd": 5, "armour": "light", "reach": true, "height": {"m": 60, "f": 59},
 		"text": "A singer of old magic, whose songs tie enemies up.",
 		"weapon": "Spellbook", "good": "Making enemies lose their turn", "weak": "Low health"},
-	"druid": {"role": "Support / Tank", "name": "Druid", "race": "sylvan", "lineage": "", "main": ["wil", "vit"],
-		"magic": "faith", "row": "front", "either_row": true, "hp": 8, "dmg": 3, "armour": "medium", "reach": true, "height": {"m": 61, "f": 59},
+	"druid": {"role": "Support / Tank", "name": "Druid", "race": "sylvan", "lineage": "", "main": ["int", "end"],
+		"magic": "faith", "row": "front", "either_row": true, "hp": 13, "dmg": 10.1, "spd": 5, "armour": "medium", "reach": true, "height": {"m": 61, "f": 59},
 		"text": "A forest priest in living bark, whose wounds slowly close.",
 		"weapon": "Wooden staff", "good": "Healing the whole party, taking blows", "weak": "Does little damage"},
 	# --- Mountain Dwellers
-	"shieldbearer": {"role": "Tank", "name": "Shieldbearer", "race": "mountain_dweller", "lineage": "", "main": ["vit", "str"],
-		"magic": "", "row": "front", "either_row": false, "hp": 30, "dmg": 6, "armour": "heavy", "shield": true, "height": {"m": 51, "f": 53},
+	"shieldbearer": {"role": "Tank", "name": "Shieldbearer", "race": "mountain_dweller", "lineage": "", "main": ["str", "end"],
+		"magic": "", "row": "front", "either_row": false, "hp": 39, "dmg": 15.1, "spd": 4, "armour": "heavy", "shield": true, "height": {"m": 51, "f": 53},
 		"text": "The wall. Nobody can take more blows.",
 		"weapon": "Tower shield", "good": "Protecting everyone, stunning", "weak": "Does little damage"},
-	"forgepriest": {"role": "Support", "name": "Forge Priest", "race": "mountain_dweller", "lineage": "", "main": ["wil", "vit"],
-		"magic": "faith", "row": "back", "either_row": false, "hp": 9, "dmg": 4, "armour": "light", "reach": true, "height": {"m": 55, "f": 55},
+	"forgepriest": {"role": "Support", "name": "Forge Priest", "race": "mountain_dweller", "lineage": "", "main": ["int", "end"],
+		"magic": "faith", "row": "back", "either_row": false, "hp": 11, "dmg": 13.7, "spd": 4, "pool": 10, "armour": "light", "reach": true, "height": {"m": 55, "f": 55},
 		"text": "A priest of the forge. Makes the whole party tougher.",
 		"weapon": "Hammer staff", "good": "Healing, stopping bleeding, stronger weapons", "weak": "Does little damage"},
 	"runesmith": {"role": "Damage / Control", "name": "Runesmith", "race": "mountain_dweller", "lineage": "", "main": ["str", "wil"],
-		"magic": "faith", "row": "front", "either_row": false, "hp": 6, "dmg": 8, "armour": "heavy", "two_hand": true, "height": {"m": 48, "f": 50},
+		"magic": "faith", "row": "front", "either_row": false, "hp": 7, "dmg": 11.4, "spd": 4, "pool": 20, "armour": "heavy", "two_hand": true, "height": {"m": 48, "f": 50},
 		"text": "A smith who went to war with a giant hammer.",
 		"weapon": "Great hammer", "good": "Huge blows, breaking armour", "weak": "Skills cost a lot"},
 	# --- Tideborn
-	"tidespear": {"role": "Tank / Control", "name": "Tidespear", "race": "tideborn", "lineage": "Turtle", "main": ["str", "vit"],
-		"magic": "", "row": "front", "either_row": false, "hp": 8, "dmg": 4, "armour": "heavy", "two_hand": true, "reach": true, "height": {"m": 62, "f": 63},
+	"tidespear": {"role": "Tank / Control", "name": "Tidespear", "race": "tideborn", "lineage": "Turtle", "main": ["str", "end"],
+		"magic": "", "row": "front", "either_row": false, "hp": 7, "dmg": 5.8, "spd": 5, "armour": "heavy", "two_hand": true, "reach": true, "height": {"m": 62, "f": 63},
 		"text": "A calm turtle with a hard shell and a very long spear.",
 		"weapon": "Long spear", "good": "Protecting friends, hitting a whole row", "weak": "Weak damage to one enemy"},
 	"tidecaller": {"role": "Damage / Control", "name": "Tidecaller", "race": "tideborn", "lineage": "Frog", "main": ["int", "wil"],
-		"magic": "mana", "row": "back", "either_row": false, "hp": 4, "dmg": 5, "armour": "light", "two_hand": true, "reach": true, "height": {"m": 62, "f": 62},
+		"magic": "mana", "row": "back", "either_row": false, "hp": 7, "dmg": 11.6, "spd": 5, "armour": "light", "two_hand": true, "reach": true, "height": {"m": 62, "f": 62},
 		"text": "A frog who dances, and the water follows.",
 		"weapon": "Paddle staff", "good": "Hitting many enemies at once", "weak": "Low health, easily shaken"},
-	"stalker": {"role": "Damage / Control", "name": "Stalker", "race": "tideborn", "lineage": "Gecko", "main": ["agi", "lck"],
-		"magic": "", "row": "front", "either_row": true, "hp": 11, "dmg": 10, "armour": "light", "height": {"m": 51, "f": 51},
+	"stalker": {"role": "Damage / Control", "name": "Stalker", "race": "tideborn", "lineage": "Gecko", "main": ["dex", "lck"],
+		"magic": "", "row": "front", "either_row": true, "hp": 7, "dmg": 9.2, "spd": 7, "armour": "light", "height": {"m": 51, "f": 51},
 		"text": "A quiet gecko with a poisoned knife.",
 		"weapon": "Poisoned knife", "good": "Poison, opening locks", "weak": "Weak against slimes"},
 	# --- Beastfolk
-	"monk": {"role": "Tank / Damage", "name": "Monk", "race": "beastfolk", "lineage": "Ox", "main": ["str", "vit"],
-		"magic": "", "row": "front", "either_row": false, "hp": 16, "dmg": 3, "armour": "medium", "height": {"m": 72, "f": 71},
+	"monk": {"role": "Tank / Damage", "name": "Monk", "race": "beastfolk", "lineage": "Ox", "main": ["str", "end"],
+		"magic": "", "row": "front", "either_row": false, "hp": 34, "dmg": 11.0, "spd": 5, "armour": "medium", "height": {"m": 72, "f": 71},
 		"text": "A huge ox who fights with bare fists.",
 		"weapon": "Fists", "good": "Taking blows and hitting back", "weak": "Weak against beasts with thick hide"},
-	"ninja": {"role": "Damage / Control", "name": "Ninja", "race": "beastfolk", "lineage": "Rabbit", "main": ["agi", "lck"],
-		"magic": "", "row": "front", "either_row": true, "hp": 11, "dmg": 9, "armour": "light", "height": {"m": 60, "f": 60},
+	"ninja": {"role": "Damage / Control", "name": "Ninja", "race": "beastfolk", "lineage": "Rabbit", "main": ["dex", "lck"],
+		"magic": "", "row": "front", "either_row": true, "hp": 6, "dmg": 7.5, "spd": 9, "armour": "light", "height": {"m": 60, "f": 60},
 		"text": "A masked rabbit. Strikes fast, from where nobody looks.",
 		"weapon": "Two knives", "good": "Reaching the back row, opening locks", "weak": "Goes down fast when caught"},
-	"slinger": {"role": "Damage / Control", "name": "Slinger", "race": "beastfolk", "lineage": "Goat", "main": ["agi", "str"],
-		"magic": "", "row": "back", "either_row": false, "hp": 5, "dmg": 7, "armour": "light", "reach": true, "height": {"m": 75, "f": 75},
+	"slinger": {"role": "Damage / Control", "name": "Slinger", "race": "beastfolk", "lineage": "Goat", "main": ["dex", "str"],
+		"magic": "", "row": "back", "either_row": false, "hp": 5, "dmg": 9.8, "spd": 7, "armour": "light", "reach": true, "height": {"m": 75, "f": 75},
 		"text": "A goat herder who never runs out of stones.",
 		"weapon": "Sling", "good": "Stunning enemies, hitting a whole row", "weak": "Weak against armour"},
-	"talisman": {"role": "Control / Support", "name": "Talisman", "race": "beastfolk", "lineage": "Deer", "main": ["wil", "agi"],
-		"magic": "qi", "row": "back", "either_row": false, "hp": 4, "dmg": 4, "armour": "light", "reach": true, "height": {"m": 60, "f": 59},
+	"talisman": {"role": "Control / Support", "name": "Talisman", "race": "beastfolk", "lineage": "Deer", "main": ["int", "wil"],
+		"magic": "qi", "row": "back", "either_row": false, "hp": 7, "dmg": 11.7, "spd": 7, "armour": "light", "reach": true, "height": {"m": 60, "f": 59},
 		"text": "A deer who paints paper charms that burn and bind.",
 		"weapon": "Brush and paper charms", "good": "Fire on every enemy, calming friends", "weak": "Low health"},
 }
 
 # Armour weights (GDD A.2): never seen on the sprite. soak = damage taken off each hit (tune).
 const ARMOUR := {
-	"light": {"name": "Light", "soak": 1},
-	"medium": {"name": "Medium", "soak": 2},
-	"heavy": {"name": "Heavy", "soak": 3},
+	"light": {"name": "Light", "soak": 1, "eva": 8.0},
+	"medium": {"name": "Medium", "soak": 2, "eva": 5.0},
+	"heavy": {"name": "Heavy", "soak": 3, "eva": 2.0},
 }
 
 ############################### Derived Numbers (GDD 4.2) ####################################
 
 # Maximums from attributes (tune). a = attribute value.
-#   health   HP_BASE + Vitality x HP_PER_VIT + class hp
-#   stamina  STAMINA_BASE + (Vitality + Agility) x STAMINA_PER
+#   health   HP_BASE + Endurance x HP_PER_END + class hp
+#   stamina  STAMINA_BASE + Endurance x STAMINA_PER
 #   mana     Intellect x MANA_PER        (classes that use Mana)
 #   faith    Will x FAITH_PER            (classes that use Faith)
-#   qi       (Vitality + Will) x QI_PER  (classes that use Qi)
+#   qi       Endurance x QI_PER  (classes that use Qi)
 #   mind     MIND_BASE + Will x MIND_PER
 const HP_BASE := 20
-const HP_PER_VIT := 4
+const HP_PER_END := 4
 const STAMINA_BASE := 20
-const STAMINA_PER := 2
+const STAMINA_PER := 4
 const MANA_PER := 5
 const FAITH_PER := 5
-const QI_PER := 3
+const QI_PER := 6
 const MIND_BASE := 40
 const MIND_PER := 4
 # Battle numbers (used by the battle in Phase 2): accuracy %, evasion %, crit %.
 const ACCURACY_BASE := 70
-const ACCURACY_PER_AGI := 2
-const EVASION_PER_AGI := 1.0
+const ACCURACY_PER_DEX := 2
 const EVASION_PER_LCK := 0.5
 const CRIT_PER_LCK := 1.0
 const CARRY_BASE := 4               # inventory slots (a body takes CORPSE_SLOTS)

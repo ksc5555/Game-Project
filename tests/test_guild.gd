@@ -42,7 +42,7 @@ func _play(id: String, cls: String, size: int, level: int) -> bool:
 	var co = _company(cls, size, level)
 	var r = Rules.new()
 	r.begin(co.party, q.foes, [q.guest] if q.has("guest") else [], Skills.MAP_EASE * Growth.toughness(level) * (float(OS.get_environment("DW_FIERCE")) if OS.has_environment("DW_FIERCE") else float(q.get("fierce", 1.0))), q.get("solo", false))
-	r.hold = q.hold
+	r.hold = int(q.get("hold", 0))
 	for u in r.living(true):
 		u.max_hp = int(u.max_hp * float(q.get("tough", 1.0)))
 		u.hp = u.max_hp
@@ -118,36 +118,27 @@ func _screens() -> void:
 	co.flags.merge({"stage": "act1", "queen": true, "met": [], "map_won": []}, true)
 	main.company = co
 	var guild: int = main.CityS.City.GUILD
-	_at("brigid")
-	ok(not main.screen.people.has("brigid"), "Brigid comes later")
-	_at("dawit")
-	ok(not main.screen.people.has("dawit"), "Dawit comes later")
+	for id in ["bailian", "hiraya", "brigid", "dawit"]:
+		ok(not main.CityS.City.PEOPLE.has(id), id + " is not for sale")
 	_at("tomas")
 	main.screen.speak("tomas")
 	ok(main.screen.talk.options.size() == 2, "Tekle asks from the first day")
 	main.screen.talk.auto_answer(1)
-	_at("bailian")
-	main.screen.speak("bailian")
+	_at("maren")
+	main.screen.speak("maren")
 	main.screen.talk.auto_answer(0)
-	ok(co.party.find("bailian") != null and co.gold == 40 and co.party.members.size() == 5, "hired: %d gold left" % co.gold)
+	ok(co.party.find("maren") != null and co.gold == 100 and co.party.members.size() == 5, "Aisling joins, and asks for nothing")
 	await create_timer(0.1).timeout
 	main.screen.talk.auto_answer(0)
-	_at("hiraya")
-	main.screen.speak("hiraya")
-	main.screen.talk.auto_answer(0)
-	ok(co.party.find("hiraya") == null and co.gold == 40, "not without the gold")
-	main.screen.talk.auto_answer(1)
-	_at("bailian")
-	co.gold = 500
-	for i in 2:                             # asking again straight away must not hire them twice
-		main.screen._recruit("bailian", main.screen.people.values()[0], "x", false)
+	_at("maren")
+	for i in 2:                             # asking again straight away must not add them twice
+		main.screen._recruit("maren", main.screen.people.values()[0], "x", false)
 		main.screen.talk.auto_answer(0)
-	ok(co.gold == 500 and not co.add_candidate("bailian"), "nobody is hired twice")
-	co.gold = 90
-	_at("hiraya")
-	main.screen.speak("hiraya")
+	ok(co.party.members.size() == 5 and not co.add_candidate("maren"), "nobody joins twice")
+	_at("oona")
+	main.screen.speak("oona")
 	main.screen.talk.auto_answer(0)
-	ok(co.party.reserve.size() == 1 and co.gold == 0, "the sixth waits at the guild")
+	ok(co.party.reserve.size() == 1 and co.gold == 100, "the sixth waits at the guild")
 	main.screen.talk.auto_answer(0)
 	# --- Hale's list: one stays, one comes
 	main._streets(guild, 1)
@@ -159,35 +150,36 @@ func _screens() -> void:
 	ok(co.party.members.size() == 4 and co.party.reserve.size() == 2, "one stays behind")
 	main.screen.talk.auto_answer(0)
 	main.screen.talk.auto_answer(0)
-	ok(co.party.members.size() == 5 and co.party.reserve.size() == 1 and co.party.find("hiraya") in co.party.members, "and Hiraya comes along")
+	ok(co.party.members.size() == 5 and co.party.reserve.size() == 1 and co.party.find("oona") in co.party.members, "and Amihan comes along")
 	main.screen.talk.auto_answer(1)
 	# --- both quests
 	co.flags.map_won = ["bridge", "fort"]
 	for id in ["yue", "tomas"]:
-		for who in ["brigid", "dawit", id]:
+		for who in [id]:
 			_at(who)
 			ok(main.screen.people.has(who), who + " is there")
 		var hp: int = co.party.leader().hp
-		if id == "tomas":                   # nothing happens at the bridge before he has our word
-			co.flags.merge({"map_at": "bridge", "map_from": "city"}, true)
+		var where: String = Guild.QUESTS[id].get("at", "")
+		if where != "":                     # nothing happens at the bridge before he has our word
+			co.flags.merge({"map_at": where, "map_from": "city"}, true)
 			main._map()
-			main.screen.choose("bridge")
-			ok(main.screen.action() != "quest", "the bridge is quiet before we accept")
+			main.screen.choose(where)
+			ok(main.screen.action() != "quest", where + " is quiet before we accept")
 			_at(id)
 		main.screen.speak(id)
 		main.screen.talk.auto_answer(0)
-		if id == "tomas":
+		if where != "":
 			ok(main.screen.talk.talking and main.screen.get("rules") == null, "he goes ahead, and we are still in the guild")
 			main.screen.talk.auto_answer(0)
 			_at(id)
 			ok(not main.screen.people.has(id), "he is not in the guild now")
 			main._map()
-			main.screen.choose("bridge")
-			ok(main.screen.action() == "quest", "he waits at the bridge")
+			main.screen.choose(where)
+			ok(main.screen.action() == "quest", id + " waits there")
 			main.screen.act()
 		ok(await _on(func(): return main.screen != null and main.screen.get("rules") != null), id + ": the fight begins")
 		var b = main.screen
-		ok(b.rules.hold == Guild.QUESTS[id].hold and b.rules.living(false).size() == (1 if id == "yue" else 6), "%s: the right people fight" % id)
+		ok(b.rules.hold == int(Guild.QUESTS[id].get("hold", 0)) and b.rules.living(false).size() == (1 if id == "yue" else 6), "%s: the right people fight" % id)
 		ok(not b.rules.mortal, id + ": nobody dies for it")
 		if id == "yue":                     # a lost duel leads back to the guild, and hurts nobody
 			for u in b.rules.living(false):
@@ -215,8 +207,8 @@ func _screens() -> void:
 			u.max_hp = 900
 			u.hp = 900
 		ok(await _on(func(): return Guild.done(co, id)), id + ": done")
-		ok(b == null or not is_instance_valid(b) or b.rules.round_no == b.rules.hold or b.rules.living(true).is_empty(), id + ": it ended in time")
-		if id == "tomas":
+		ok(b == null or not is_instance_valid(b) or b.rules.hold == 0 or b.rules.round_no == b.rules.hold or b.rules.living(true).is_empty(), id + ": it ended in time")
+		if where != "":
 			ok(await _on(func(): return main.screen != null and main.screen.get("pick") != null and main.screen.get("marks") != null), "back on the map")
 			_at(id)
 			main.screen.speak(id)

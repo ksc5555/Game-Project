@@ -169,8 +169,8 @@ func _locks() -> void:
 	quick.attrs.lck += 2
 	var lucky: float = L.pick_chance(quick, 0)
 	quick.attrs.lck -= 2
-	quick.attrs.agi += 2
-	ok(L.pick_chance(quick, 0) > lucky and lucky > plain, "Agility helps more than Luck, and Luck helps")
+	quick.attrs.dex += 2
+	ok(L.pick_chance(quick, 0) > lucky and lucky > plain, "Dexterity helps more than Luck, and Luck helps")
 	print("locks: ", by.keys().map(func(c): return "%s %d%%" % [c, roundi(by[c] * 100)]))
 	var party = CompanyS.found({"name": "T", "cls": "oathsworn", "sex": "m"})
 	for id in ["anselm", "isolde", "jun"]:

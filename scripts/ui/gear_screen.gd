@@ -157,7 +157,7 @@ func act() -> void:
 
 func spend(k: String) -> void:
 	if Growth.spend(hero(), k):
-		line = "%s: %s is now %d." % [hero().name, Cfg.ATTR_NAMES[k], hero().attr(k)]
+		line = "%s: %s is now %d. %s" % [hero().name, Cfg.ATTR_NAMES[k], hero().attr(k), Cfg.ATTR_WORDS[k]]
 		company.save()
 		fill()
 
@@ -236,6 +236,7 @@ func _paint_who() -> void:
 	UI.draw_text(sheet, c.name, p + Vector2(10, 60), 12, UI.GOLD)
 	UI.draw_text(sheet, "%s %s" % [c.race_name(), c.class_title()], p + Vector2(10, 73), 8, UI.DIM)
 	UI.draw_text(sheet, "Can wear: %s" % {"light": "light armour", "medium": "light and medium armour", "heavy": "any armour"}[c.armour], p + Vector2(10, 85), 8, UI.DIM)
+	UI.draw_text(sheet, "Speed %d" % c.speed(), p + Vector2(10, 85), 8, UI.PARCHMENT, 176, 2)
 	for i in Gear.SLOTS.size():
 		var s: String = Gear.SLOTS[i]
 		var r := Rect2(p + Vector2(8, 94 + i * 40), Vector2(180, 37))
@@ -261,7 +262,7 @@ func _paint_who() -> void:
 	for i in Cfg.ATTRS.size():
 		var k: String = Cfg.ATTRS[i]
 		var r := Rect2(p + Vector2(8 + (i % 3) * 61, 270 + (i / 3) * 17), Vector2(58, 15))
-		if c.points > 0:
+		if c.points > 0 and c.attrs[k] < Growth.most(c):
 			sheet.draw_rect(r, UI.GOLD)
 			sheet.draw_rect(r.grow(-1), Color(0.19, 0.135, 0.095))
 			_hot.append({"rect": r, "call": spend.bind(k)})

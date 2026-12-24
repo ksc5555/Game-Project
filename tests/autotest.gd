@@ -151,7 +151,7 @@ func _process(dt: float) -> void:
 					if OS.has_environment("DW_FROM"):      # start part-way: warning, raid, black, again, trek, city
 						for id in ([] if OS.has_environment("DW_ALONE") else ["anselm", "isolde", "jun"]):
 							main.company.add_candidate(id)
-						main.company.flags.merge({"stage": OS.get_environment("DW_FROM"), "met": [], "beaten": ["forest_deep", "forest_dead"] + (["trek_pass"] if OS.get_environment("DW_FROM") in ["city", "act1"] else []), "niamh_here": OS.get_environment("DW_FROM") != "act1", "prep": int(OS.get_environment("DW_CHOICE"))})
+						main.company.flags.merge({"stage": OS.get_environment("DW_FROM"), "met": [], "beaten": ["forest_deep", "forest_dead"] + (["trek_pass"] if OS.get_environment("DW_FROM") in ["city", "act1"] else []), "niamh_here": OS.get_environment("DW_FROM") != "act1", "prep": int(OS.get_environment("DW_CHOICE"))}, true)      # a new game already says "village"
 						gate_used = true
 						if OS.get_environment("DW_FROM") == "laby":      # only the Labyrinth: from its gate, down, and back up
 							main.company.flags.merge({"stage": "act1", "queen": true, "contracts_done": ["chapel"], "niamh_here": false}, true)

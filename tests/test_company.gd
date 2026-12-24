@@ -48,16 +48,20 @@ func _races_and_classes() -> void:
 				ok(str(Cfg.CLASSES[c][f]) != "", "%s card has %s" % [c, f])
 			for sx in Cfg.SEXES:
 				var ch = CharS.make("t", "T", c, sx)
-				ok(ch.race == r and ch.max_hp() > 0 and ch.max_mind() > 0 and ch.attack() > 0 and ch.defence() > 0, "%s works" % c)
+				ok(ch.race == r and ch.max_hp() > 0 and ch.max_mind() > 0 and ch.power() > 0 and ch.defence() > 0, "%s works" % c)
 				ok(ResourceLoader.exists(Cfg.anim_def(ch.sheet()).file), "%s %s has a sprite" % [c, sx])
 				ok((ch.magic_pool() == "") == (ch.max_magic() == 0), "%s magic pool" % c)
 	ok(seen.size() == 17 and Cfg.CLASSES.size() == 17, "seventeen classes")
 	# Lowlanders get one free point; nobody else does.
 	var o = CharS.make("t", "T", "oathsworn", "m", "str")
 	ok(o.attrs.str == Cfg.ATTR_BASE + Cfg.CLASS_MAIN_BONUS + Cfg.FREE_POINT, "the free point adds to Strength")
-	var a = CharS.make("t", "T", "archer", "f", "agi")
-	ok(a.gift == "" and a.attrs.agi == Cfg.ATTR_BASE + Cfg.CLASS_MAIN_BONUS, "Sylvans get no free point")
-	ok(a.attrs.vit == Cfg.ATTR_BASE - 2, "Sylvan Vitality -2")
+	var old: Dictionary = o.to_dict()          # a save from before the seven attributes
+	old.merge({"attrs": {"str": 9.0, "vit": 9.0, "agi": 6.0, "int": 5.0, "wil": 5.0, "lck": 5.0}, "gift": "str", "level": 6.0, "points": 1.0, "hp": 999.0}, true)
+	var now = CharS.from_dict(old)
+	ok(now.attrs == CharS.start_attrs("oathsworn", "str") and now.points == 10 and now.hp == now.max_hp(), "an old save gets every point back")
+	var a = CharS.make("t", "T", "archer", "f", "dex")
+	ok(a.gift == "" and a.attrs.dex == Cfg.ATTR_BASE + Cfg.CLASS_MAIN_BONUS, "Sylvans get no free point")
+	ok(a.attrs.end == Cfg.ATTR_BASE - 2, "Sylvan Endurance -2")
 	# Magic (GDD 3.2): no Mana for Mountain Dwellers, only Qi for Beastfolk.
 	for c in {"arcanist": "mana", "tidecaller": "mana", "dawnpriest": "faith", "druid": "faith", "forgepriest": "faith",
 			"runesmith": "faith", "talisman": "qi", "oathsworn": "", "monk": ""}.keys():
@@ -78,7 +82,7 @@ func _injuries() -> void:
 	c.mend()
 	ok(c.max_hp() == full, "cathedral mends")
 	c.injure("arm")
-	ok(c.has_flag("no_shield") and c.attack() < CharS.make("u", "U", "oathsworn", "m").attack(), "arm wound: no shield, weaker")
+	ok(c.has_flag("no_shield") and c.power() < CharS.make("u", "U", "oathsworn", "m").power(), "arm wound: no shield, weaker")
 	ok(not c.injure("meridian"), "Lowlanders have no meridians")
 	var b = CharS.make("t", "T", "talisman", "m")
 	var qi: int = b.max_magic()
@@ -218,7 +222,7 @@ func _roster() -> void:
 
 func _save_round_trip() -> void:
 	var path := "user://test_save.json"
-	var co = CompanyS.found({"name": "Wren", "cls": "archer", "sex": "f", "gift": "agi"})
+	var co = CompanyS.found({"name": "Wren", "cls": "archer", "sex": "f", "gift": "dex"})
 	co.add_candidate("maren")
 	co.party.find("maren").injure("arm")
 	co.party.road()

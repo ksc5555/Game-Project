@@ -14,7 +14,8 @@ extends RefCounted
 #         stun (chance to lose the next turn), poison (damage each turn, two turns),
 #         mends (ward, edge: and mends this much),
 #         weak (chance: strikes more softly for two turns), bare (armour lost for three turns, and what is more than that is extra harm),
-#         counter (answers blows), calms (edgeall: and eases this much stress),
+#         counter (answers blows, x normal damage),
+#         lifts (wardall: x harm while hardened), soaks (the next blow does Rules.SOAKED harm), calms (edgeall: and eases this much stress),
 #         guards (ward: and takes the blows meant for the others)
 #         deals = what kind of blow, if not the class's own (DEALS)
 #         bleed, burn = chance to leave an open cut or to set them on fire (AFTER), seals (heal: closes cuts too)
@@ -29,7 +30,7 @@ const DEALS_WORD := {"cut": "cuts", "pierce": "pierces", "blunt": "crushes", "st
 # What goes on hurting after the blow, every turn, as a part of the striker's strength. Any critical hit
 # with something sharp leaves a cut. Armour and slime do not bleed; fire goes through armour.
 #   bleeding ends with medicine or Forge-fire; fire ends with water, medicine or by defending.
-const AFTER := {"cut": {"part": 0.2, "turns": 2}, "burn": {"part": 0.5, "turns": 1}}
+const AFTER := {"cut": {"part": 0.25, "turns": 2}, "burn": {"part": 0.5, "turns": 1}}
 # What a critical blow does besides (the party's only): iron cracks under something heavy, magic saps the arm.
 const CRACK := {"bare": 4, "turns": 1}
 const SAP := 1
@@ -47,22 +48,22 @@ const SKILLS := {
 	"oathsworn": [
 		{"name": "Sworn Shield", "cost": 8, "kind": "guard", "icon": "shield", "text": "Take every blow meant for the others."},
 		{"name": "Shield bash", "deals": "blunt", "cost": 7, "kind": "hit", "icon": "stun", "power": 0.7, "stun": 0.5, "text": "A blow with the shield. It may stun."},
-		{"name": "Rally", "cost": 12, "kind": "edgeall", "icon": "sun", "calms": 8, "text": "Everyone grows calmer and strikes harder."},
+		{"name": "Rally", "cost": 12, "kind": "edgeall", "icon": "sun", "calms": 11, "text": "Everyone grows calmer and strikes harder."},
 	],
 	"arbalister": [
 		{"name": "Piercing bolt", "cost": 11, "kind": "hit", "icon": "crossbow", "power": 1.8, "pierce": true, "text": "One heavy bolt, straight through armour."},
 		{"name": "Sure aim", "cost": 9, "kind": "hit", "icon": "arrows", "power": 1.25, "sure": true, "text": "Slow and careful. Never misses."},
-		{"name": "Pinning shot", "cost": 8, "kind": "hit", "icon": "bone", "power": 0.9, "weak": 1.0, "stun": 0.3, "text": "A bolt in the arm: weaker blows, or none at all."},
+		{"name": "Pinning shot", "cost": 8, "kind": "hit", "icon": "bone", "power": 0.9, "weak": 0.75, "stun": 0.25, "text": "A bolt in the arm: weaker blows, or none at all."},
 	],
 	"alchemist": [
 		{"name": "Fire flask", "deals": "fire", "cost": 12, "kind": "all", "icon": "fire", "power": 0.7, "burn": 0.5, "text": "Burns every enemy, and may set them on fire."},
 		{"name": "Acid flask", "cost": 9, "kind": "hit", "icon": "poison", "power": 1.0, "bare": 6, "text": "Eats armour. Everyone hits that enemy harder."},
-		{"name": "Healing draught", "cost": 9, "kind": "heal", "icon": "medicine", "power": 17, "text": "Bitter, but it mends one ally."},
+		{"name": "Healing draught", "cost": 9, "kind": "heal", "icon": "medicine", "power": 20, "text": "Bitter, but it mends one ally."},
 	],
 	"dawnpriest": [
-		{"name": "Dawnlight", "cost": 9, "kind": "heal", "icon": "heart", "power": 17, "text": "Mends one ally."},
-		{"name": "Morning ward", "cost": 9, "kind": "wardall", "icon": "shield", "power": 4, "text": "Morning light softens the blows on everyone."},
-		{"name": "Steady hearts", "cost": 9, "kind": "calm", "icon": "sun", "power": 14, "text": "A prayer. Everyone's stress eases."},
+		{"name": "Dawnlight", "cost": 9, "kind": "heal", "icon": "heart", "power": 27, "text": "Mends one ally."},
+		{"name": "Morning ward", "cost": 9, "kind": "wardall", "icon": "shield", "power": 6, "text": "Morning light softens the blows on everyone."},
+		{"name": "Steady hearts", "cost": 9, "kind": "calm", "icon": "sun", "power": 16, "text": "A prayer. Everyone's stress eases."},
 	],
 	"archer": [
 		{"name": "Twin Thorns", "cost": 10, "kind": "hit", "icon": "arrows", "power": 0.9, "hits": 2, "text": "Two shots at one enemy."},
@@ -70,23 +71,23 @@ const SKILLS := {
 		{"name": "Hand shot", "cost": 8, "kind": "hit", "icon": "bone", "power": 0.8, "weak": 0.9, "text": "Hits the hand that holds the weapon."},
 	],
 	"arcanist": [
-		{"name": "Binding Song", "cost": 8, "kind": "hit", "icon": "book", "power": 0.8, "stun": 0.8, "text": "A low song ties an enemy up: it may lose its turn."},
+		{"name": "Binding Song", "cost": 8, "kind": "hit", "icon": "book", "power": 0.8, "stun": 0.65, "text": "A low song ties an enemy up: it may lose its turn."},
 		{"name": "Cutting Verse", "cost": 13, "kind": "hit", "icon": "sword", "power": 1.6, "pierce": true, "text": "One sharp verse, and the threads cut through armour."},
-		{"name": "Snaring Chorus", "cost": 14, "kind": "row", "icon": "stun", "power": 0.5, "stun": 0.35, "text": "The song's threads trip a whole enemy row."},
+		{"name": "Snaring Chorus", "cost": 14, "kind": "row", "icon": "stun", "power": 0.5, "stun": 0.3, "text": "The song's threads trip a whole enemy row."},
 	],
 	"druid": [
-		{"name": "Spring", "cost": 12, "kind": "healall", "icon": "leaf", "power": 8, "text": "Mends the whole party a little."},
-		{"name": "Summer", "cost": 8, "kind": "edge", "icon": "sun", "mends": 6, "text": "Mends one ally, who then strikes harder."},
-		{"name": "Winter", "cost": 11, "kind": "ward", "icon": "stone", "power": 4, "mends": 5, "guards": true, "text": "Bark mends one ally, and you take the blows for all."},
+		{"name": "Spring", "cost": 12, "kind": "healall", "icon": "leaf", "power": 12, "text": "Mends the whole party a little."},
+		{"name": "Summer", "cost": 8, "kind": "edge", "icon": "sun", "mends": 11, "text": "Mends one ally, who then strikes harder."},
+		{"name": "Winter", "cost": 11, "kind": "ward", "icon": "stone", "power": 4, "mends": 11, "guards": true, "text": "Bark mends one ally, and you take the blows for all."},
 	],
 	"shieldbearer": [
-		{"name": "Mountain Wall", "cost": 7, "kind": "guard", "icon": "shield", "text": "Take every blow meant for the others."},
+		{"name": "Mountain Wall", "cost": 7, "kind": "guard", "icon": "shield", "counter": 0.5, "text": "Take every blow meant for the others, and hit back."},
 		{"name": "Rockslide", "cost": 7, "kind": "hit", "icon": "stun", "power": 1.0, "stun": 0.5, "text": "The whole shield, at once. It may stun."},
 		{"name": "Dig in", "cost": 7, "kind": "ward", "icon": "stone", "power": 9, "self": true, "text": "Heels down. Blows hardly land."},
 	],
 	"forgepriest": [
-		{"name": "Stoneskin", "cost": 11, "kind": "wardall", "icon": "stone", "power": 4, "text": "Everyone's skin turns hard as stone."},
-		{"name": "Forge-fire", "cost": 10, "kind": "heal", "icon": "fire", "power": 14, "seals": true, "text": "Seals the wounds of one ally, and stops bleeding."},
+		{"name": "Stoneskin", "cost": 11, "kind": "wardall", "icon": "stone", "power": 6, "lifts": 1.1, "text": "Everyone's skin turns hard as stone, and they hit harder."},
+		{"name": "Forge-fire", "cost": 10, "kind": "heal", "icon": "fire", "power": 24, "seals": true, "text": "Seals the wounds of one ally, and stops bleeding."},
 		{"name": "Hot iron", "cost": 11, "kind": "edgeall", "icon": "hammer", "text": "Blesses every weapon: the whole party strikes harder."},
 	],
 	"runesmith": [
@@ -100,24 +101,24 @@ const SKILLS := {
 		{"name": "Hook", "cost": 9, "kind": "hit", "icon": "glaive", "power": 1.1, "anyrow": true, "weak": 0.9, "bleed": 0.5, "text": "Reaches past the front row and wounds."},
 	],
 	"tidecaller": [
-		{"name": "Dance of the Wave", "cost": 12, "kind": "row", "icon": "wave", "power": 1.0, "text": "A turning step, and water crashes over an enemy row."},
+		{"name": "Dance of the Wave", "cost": 12, "kind": "row", "icon": "wave", "power": 1.0, "soaks": true, "text": "Water crashes over an enemy row. The next blow hurts them more."},
 		{"name": "Dance of the Undertow", "cost": 10, "kind": "hit", "icon": "wave", "power": 0.9, "stun": 0.6, "text": "A pulling step drags one enemy off its feet."},
-		{"name": "Dance of Dusk Rain", "cost": 14, "kind": "all", "icon": "water", "power": 0.65, "text": "A slow dance. Cold rain falls on every enemy."},
+		{"name": "Dance of Dusk Rain", "cost": 14, "kind": "all", "icon": "water", "power": 0.65, "soaks": true, "text": "Cold rain falls on every enemy. The next blow hurts them more."},
 	],
 	"stalker": [
 		{"name": "Frog poison", "deals": "cut", "cost": 8, "kind": "hit", "icon": "poison", "power": 0.9, "poison": 5, "text": "A small cut. The poison does the rest."},
 		{"name": "From the wall", "cost": 11, "kind": "hit", "icon": "daggers", "power": 1.4, "anyrow": true, "text": "Drops behind the front row."},
-		{"name": "Dust in the eyes", "deals": "magic", "cost": 9, "kind": "row", "icon": "stun", "power": 0.3, "weak": 0.8, "text": "A whole row strikes more softly."},
+		{"name": "Dust in the eyes", "deals": "magic", "cost": 9, "kind": "row", "icon": "stun", "power": 0.3, "weak": 0.65, "text": "A whole row strikes more softly."},
 	],
 	"monk": [
-		{"name": "Iron body", "cost": 9, "kind": "guard", "icon": "stone", "counter": true, "text": "Take the blows for others, and answer."},
+		{"name": "Iron body", "cost": 9, "kind": "guard", "icon": "stone", "counter": 0.85, "text": "Take the blows for others, and hit back."},
 		{"name": "Ox charge", "cost": 11, "kind": "hit", "icon": "fist", "power": 1.5, "text": "Head down, and through."},
-		{"name": "Ox Breath", "cost": 8, "kind": "ward", "icon": "moon", "power": 5, "self": true, "mends": 14, "text": "Breathe. Your wounds close, and blows land softer."},
+		{"name": "Ox Breath", "cost": 8, "kind": "ward", "icon": "moon", "power": 5, "self": true, "mends": 20, "text": "Breathe. Your wounds close, and blows land softer."},
 	],
 	"ninja": [
 		{"name": "Silent cut", "cost": 11, "kind": "hit", "icon": "daggers", "power": 1.6, "anyrow": true, "text": "Slip past the front row, strike hard."},
 		{"name": "Twin knives", "cost": 9, "kind": "hit", "icon": "sword", "power": 0.8, "hits": 2, "bleed": 0.3, "text": "Two quick cuts at one enemy. It may bleed."},
-		{"name": "Smoke Veil", "deals": "magic", "cost": 10, "kind": "all", "icon": "dread", "power": 0.25, "weak": 0.7, "text": "Every enemy strikes more softly."},
+		{"name": "Smoke Veil", "deals": "magic", "cost": 10, "kind": "all", "icon": "dread", "power": 0.25, "weak": 0.55, "text": "Every enemy strikes more softly."},
 	],
 	"slinger": [
 		{"name": "Ram's Knock", "cost": 9, "kind": "hit", "icon": "stun", "power": 1.0, "stun": 0.5, "text": "A stone to the head. The enemy may lose its next turn."},
@@ -126,17 +127,17 @@ const SKILLS := {
 	],
 	"talisman": [
 		{"name": "Sealing charm", "cost": 9, "kind": "hit", "icon": "charm", "power": 1.0, "stun": 0.5, "burn": 0.5, "text": "A paper charm that burns and binds."},
-		{"name": "Burning charms", "cost": 13, "kind": "all", "icon": "fire", "power": 0.65, "burn": 0.4, "text": "One for every enemy. They may catch fire."},
-		{"name": "Quiet charm", "cost": 8, "kind": "calm", "icon": "moon", "power": 12, "text": "Everyone's stress eases."},
+		{"name": "Burning charms", "cost": 13, "kind": "all", "icon": "fire", "power": 0.65, "burn": 0.3, "text": "One for every enemy. They may catch fire."},
+		{"name": "Quiet charm", "cost": 8, "kind": "calm", "icon": "moon", "power": 15, "text": "Everyone's stress eases."},
 	],
 	"saintess": [
 		{"name": "Dawnstrike", "deals": "magic", "cost": 10, "kind": "row", "icon": "sun", "power": 1.0, "text": "A blade of sunlight cuts through an enemy row."},
-		{"name": "Hail the Dawn", "cost": 12, "kind": "healall", "icon": "sun", "power": 7, "text": "Her light mends the whole party."},
+		{"name": "Hail the Dawn", "cost": 12, "kind": "healall", "icon": "sun", "power": 10, "text": "Her light mends the whole party."},
 		{"name": "Hold the line", "cost": 8, "kind": "guard", "icon": "shield", "text": "Take every blow meant for the others."},
 	],
 	"niamh": [
 		{"name": "Thorn sweep", "cost": 10, "kind": "row", "icon": "glaive", "power": 0.9, "bleed": 0.25, "text": "The glaive sweeps an enemy row. They may bleed."},
-		{"name": "Bloom", "cost": 12, "kind": "healall", "icon": "leaf", "power": 5, "text": "Mends the whole party a little."},
+		{"name": "Bloom", "cost": 12, "kind": "healall", "icon": "leaf", "power": 8, "text": "Mends the whole party a little."},
 		{"name": "Leaf guard", "cost": 8, "kind": "guard", "icon": "shield", "text": "Take every blow meant for the others."},
 	],
 }
@@ -154,7 +155,10 @@ const ITEMS := {
 }
 
 # stam = attack uses Strength; these fight with Intellect or Will instead
-const SPELL := {"arcanist": "int", "tidecaller": "int", "alchemist": "int", "dawnpriest": "wil", "druid": "wil", "forgepriest": "wil", "talisman": "wil"}
+const STRIKES_WITH := {"oathsworn": "str", "shieldbearer": "str", "runesmith": "str", "tidespear": "str", "monk": "str",
+	"arbalister": "dex", "archer": "dex", "stalker": "dex", "ninja": "dex", "slinger": "dex"}      # all others: Intellect
+# Chance of a foe to shake off a stun, poison, fire, a cut or weakness: strong bodies, and those who lead.
+const STURDY := {"orc": 0.1, "cleaver": 0.1, "ironclad": 0.1, "twinblade": 0.1, "ogre": 0.1, "ironogre": 0.1, "captain": 0.4, "mother": 0.4, "unremembered": 0.4, "knight": 0.4}
 # colour of what flies through the air when someone strikes from afar
 const BOLT := {"arbalister": Color(0.75, 0.7, 0.62), "archer": Color(0.8, 0.72, 0.55), "slinger": Color(0.62, 0.6, 0.56),
 	"alchemist": Color(0.55, 0.8, 0.3), "dawnpriest": Color(1.0, 0.85, 0.5), "druid": Color(0.6, 0.72, 0.4),
@@ -205,7 +209,7 @@ const FOES := {
 	"ironogre": {"name": "Armoured ogre", "body": "armour", "terror": true, "file": "war_ogre_iron", "hp": 88, "atk": 16, "def": 7, "acc": 76, "eva": 0, "spd": 2, "row": "front", "reach": false, "fear": 4, "moves": {"slam": [2, 3]}},
 	# Cannot be beaten in the prologue: he goes for the leader and hits harder every round.
 	"knight": {"name": "Black Knight", "body": "armour", "terror": true, "file": "nameless_knight", "hp": 900, "atk": 20, "def": 10, "acc": 100, "eva": 12, "spd": 9, "row": "front", "reach": true, "melee": true, "grows": 13, "fixed": true, "moves": {"dread": [2, 4], "sweep": [4, 4]}},
-	"captain": {"name": "Raid Captain", "body": "armour", "terror": true, "file": "raid_captain", "hp": 150, "atk": 18, "def": 7, "acc": 84, "eva": 4, "spd": 6, "row": "front", "reach": false, "fear": 4, "moves": {"banner": [2, 5], "execute": [4, 5]}},
+	"captain": {"name": "Raid Captain", "body": "armour", "terror": true, "file": "raid_captain", "hp": 150, "atk": 18, "def": 7, "acc": 84, "eva": 4, "spd": 7, "row": "front", "reach": false, "fear": 4, "moves": {"banner": [2, 5], "execute": [4, 5]}},
 	# An orc in iron with two cleavers.
 	"twinblade": {"name": "Twin-blade orc", "body": "armour", "file": "raid_captain_b", "hp": 56, "atk": 14, "def": 6, "acc": 82, "eva": 2, "spd": 5, "row": "front", "reach": false, "fear": 2, "moves": {"war_cry": [2, 4]}},
 	# The Labyrinth, floor 1: what leaks up from the Dreamer's sleep, and a rat that has gone wrong.
@@ -243,7 +247,7 @@ static func looks(ids: Array, place: String) -> Array:
 const SCALE := {1: 0.45, 2: 0.95, 3: 1.5, 4: 1.8, 5: 2.05}
 
 # On the war map nobody like Niamh stands beside them, so the demons there are weaker by this much.
-const MAP_EASE := 0.74              # a place of level 1; growth.gd toughness() adds the rest
+const MAP_EASE := 0.8              # a place of level 1; growth.gd toughness() adds the rest
 # The prologue: the first fights anybody plays, one wave after another without a real rest.
 const PROLOGUE_EASE := 0.85
 

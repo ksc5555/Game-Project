@@ -157,15 +157,11 @@ const PEOPLE := {
 	# --- Inside the guild
 	"master": {"name": "Guildmaster Hale", "part": GUILD, "x": 176.0, "left": false, "file": FOLK + "guildmaster.png", "does": "master",
 		"first": ["I'm Edric Hale, and I run this guild. You're the ones from the village, so I don't need to warn you about danger.", "The work is on the board. Take one job, and up to three bounties. A bounty tells you what to kill and what it's worth, and I'm the one who pays."],
-		"again": ["First go to the board, then to the city gate, then come back to me. It's not complicated.", "If you need more people, walk through the city. The good ones don't sit in here. Ask at the forge, the cathedral, the well and Delvers' Row."]},
+		"again": ["First go to the board, then to the city gate, then come back to me. It's not complicated.", "If you need more people, walk through the city. Some of the good ones drink at the Last Lantern, and one of them trains out in the street."]},
 	"quests": {"name": "The quest board", "part": GUILD, "at": Vector2(345, 306), "tall": 84.0, "does": "board"},
 	"maren": {"part": GUILD, "x": 432.0, "left": true},
 	"tomas": {"part": GUILD, "x": 512.0, "left": true},
 	"yue": {"part": 3, "x": 236.0, "left": false},             # by the training dummies
-	"bailian": {"part": CATHEDRAL, "x": 164.0, "left": false}, # for hire (scripts/data/guild.gd): charms for the dead
-	"hiraya": {"part": 5, "x": 536.0, "left": true},           # guards the delvers' row
-	"brigid": {"part": 1, "x": 566.0, "left": true, "after": "bridge"},      # at the well
-	"dawit": {"part": 2, "x": 450.0, "left": true, "after": "fort"},         # at the forge
 	# --- Inside the cathedral
 	"altar": {"name": "The altar", "part": CATHEDRAL, "at": Vector2(306, 306), "tall": 90.0,
 		"look": ["The stone is worn smooth in the middle, in the shape of a person. How many have been lying here?"],

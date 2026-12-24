@@ -1,10 +1,34 @@
 # Changelog
 
+## 24 December 2026: new attributes
+
+- Strength, Endurance, Dexterity, Intellect, Will and Luck, and a Speed that only decides who acts first (class and gear set it).
+  Vitality and Agility are gone. Bows, slings and knives now hit harder with Dexterity.
+- Every point above 5 is 5% more damage; Intellect also heals 5% more, Will shields and calms 5% more. Poison and the chance
+  to stun grow with the attribute a class strikes with. A stunned enemy takes 25% more damage.
+- Will resists stuns, poison, fire, cuts, weakness and fear: 3% a point, half at most. Strong demons and bosses resist too.
+- Two points a level, up to 15 in one attribute. Old saves get every point back to spend again.
+- Dodging comes from armour: light dodges best, heavy takes less harm.
+- Skill cards show their real numbers: damage, healing, shields and chances.
+- Gear gives one or two points at most. Classes, demons and gear were balanced again: all 17 classes now win about equally often.
+
+## 24 December 2026: growth by role
+
+- Every level now brings Health and damage by role: tanks gain most Health, damage classes most damage.
+- Healing, shields and poison grow 6% with every level.
+- The rules are ready for level 50 (one point a level after level 10, up to 20 in one attribute); the game still stops at 10.
+- Taking the blows for others protects better. Mountain Wall hits back, Iron body hits back harder, Stoneskin adds 10% damage,
+  and the Tidecaller soaks enemies, so the next blow does 10% more. The strongest stuns and weakening were toned down.
+- The auto-battle knows what a stun, poison or weakness is worth.
+- Nobody is hired for gold any more: Bai Lian, Hiraya, Brigid and Dawit have left the capital for now. The ranks before the Raid Captain are slightly weaker.
+- The Raid Captain acts sooner (Speed 7). The violet glow is back in the crack of the Abyss gate.
+- All 17 classes were measured again in three different parties, and demons were strengthened to match.
+
 ## 24 December 2026: saves, simpler class cards and locked chests
 
 - Three save slots, a backup of every save, a small "Saved" note, and saving in the village.
 - The class cards on the creation screen are short and plain: role, weapon, what they are good at and their weak spot.
-- Every chest in the Abyss is locked. Anybody may try, two tries for each chest: Agility makes the chance, Luck multiplies it, and
+- Every chest in the Abyss is locked. Anybody may try, two tries for each chest: Dexterity makes the chance, Luck multiplies it, and
   Ninjas and Stalkers know locks best.
 
 ## 24 December 2026: sound, music, armour and one tone for everyone

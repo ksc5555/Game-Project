@@ -461,7 +461,7 @@ func _skills(at: int) -> void:
 	var list: Array = []
 	for s in rules.skills(actor):
 		var c: int = rules.cost(actor, s)
-		list.append({"icon": UI.icon(s.icon), "title": s.name, "sub": "%d %s" % [c, actor.pool_name], "sub_col": _pool_col(actor).lightened(0.35), "text": s.text, "ok": actor.pool >= c})
+		list.append({"icon": UI.icon(s.icon), "title": s.name, "sub": "%d %s" % [c, actor.pool_name], "sub_col": _pool_col(actor).lightened(0.35), "text": rules.numbers(actor, s) if rules.numbers(actor, s) != "" else s.text, "about": s.text, "ok": actor.pool >= c})
 	_deal(list + [_back_card()], at)
 
 
@@ -601,8 +601,8 @@ func _process(dt: float) -> void:
 			if nodes.get(i) != null and (u.burn_t > 0 or u.cut_t > 0 or u.poison_t > 0 or nodes[i].has_meta("sick") or nodes[i].has_meta("alight") or nodes[i].has_meta("cut")):
 				effects.linger(nodes[i], 1.0 if u.hp > 0 and u.burn_t > 0 else 0.0, u.hp > 0 and u.cut_t > 0, u.hp > 0 and u.poison_t > 0)
 	hud.position = stage.position + Vector2(0, lift)
-	var now := [side_now(), headline, called, cards.visible, rules.round_no, rules.order.size(), "" if actor.is_empty() else actor.name,
-		rules.units.map(func(u): return [u.hp, u.pool, u.mind, u.poison_t, u.weak_t, u.edge_t, u.ward_t, u.bare_t, u.cut_t, u.burn_t, u.dream_t, u.mute_t, u.wounds.size()])].hash()
+	var now := [side_now(), headline, called, cards.visible, state, cards.pick, rules.round_no, rules.order.size(), "" if actor.is_empty() else actor.name,
+		rules.units.map(func(u): return [u.hp, u.pool, u.mind, u.poison_t, u.weak_t, u.edge_t, u.ward_t, u.bare_t, u.cut_t, u.burn_t, u.dream_t, u.mute_t, u.soak, u.wounds.size()])].hash()
 	if now != _drawn:                   # the panel is drawn again only when something on it changed
 		_drawn = now
 		hud.queue_redraw()
@@ -623,10 +623,11 @@ func _draw_hud() -> void:
 	hud.draw_rect(Rect2(-side, -100, VIEW.x + side * 2.0, 100), Color(UI.TRAY, 0.75))      # above it on a taller screen
 	UI.draw_tray(hud, PANEL_Y, -side, VIEW.x + side)
 	_draw_order()
-	if headline != "" and not cards.visible:
-		var w := UI.text_w(headline, 9) + 20.0
+	var words := headline if not cards.visible else (str(cards.list[cards.pick].get("about", "")) if state == "skills" and cards.pick < cards.list.size() else "")
+	if words != "":                     # what happens, or what the picked skill is about
+		var w := UI.text_w(words, 9) + 20.0
 		hud.draw_rect(Rect2(320 - w / 2.0, PANEL_Y - 17, w, 14), Color(0.03, 0.025, 0.025, 0.55))
-		UI.draw_text(hud, headline, Vector2(0, PANEL_Y - 6), 9, UI.PARCHMENT, 640, 1)
+		UI.draw_text(hud, words, Vector2(0, PANEL_Y - 6), 9, UI.PARCHMENT, 640, 1)
 	if not called.is_empty():
 		var w := maxf(UI.text_w(called.name, 12), UI.text_w(called.who, 8)) + 30.0
 		UI.draw_panel(hud, Rect2(320 - w / 2.0, 42, w, 29), HURT_COL.darkened(0.45) if called.foe else UI.GOLD.darkened(0.45))
@@ -687,7 +688,7 @@ func _marks_of(u: Dictionary) -> String:
 	var w: Array = []
 	for loc in u.wounds:
 		w.append("%s wound" % Cfg.INJURY_NAMES[loc])
-	for e in [["mute_t", "Silenced"], ["poison_t", "Poisoned"], ["cut_t", "Bleeding"], ["burn_t", "Burning"], ["dream_t", "Bad dream"], ["weak_t", "Weakened"], ["edge_t", "Strengthened"], ["ward_t", "Hardened"], ["bare_t", "Armour cracked"]]:
+	for e in [["mute_t", "Silenced"], ["poison_t", "Poisoned"], ["cut_t", "Bleeding"], ["burn_t", "Burning"], ["dream_t", "Bad dream"], ["weak_t", "Weakened"], ["edge_t", "Strengthened"], ["ward_t", "Hardened"], ["bare_t", "Armour cracked"], ["soak", "Soaked"]]:
 		if u[e[0]] > 0:
 			w.append(e[1])
 	return ", ".join(w.slice(0, 2))

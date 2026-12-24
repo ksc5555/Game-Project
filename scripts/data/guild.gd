@@ -1,9 +1,10 @@
 extends RefCounted
-# People of the Adventurers' Guild: who can be hired for gold, and who asks for something first.
+# People of the Adventurers' Guild: who asks for something before they join.
 # They stand where they work, all over the city (scripts/data/city.gd, PEOPLE); names, classes and first words are in
 # Cfg.CANDIDATES (same id). Run by city_scene.gd (talk) and main.gd (_errand).
 #
-# HIRES   id -> gold, paid once
+# Nobody is hired for gold. Bai Lian, Hiraya, Brigid and Dawit stay in Cfg.CANDIDATES, for later.
+#
 # QUESTS  id -> xp (for the whole company, beside the fight),
 #         at (where it happens: once accepted they wait there on the war map, and nothing
 #         happens before the company travels to them; without it, it starts at once),
@@ -15,7 +16,6 @@ extends RefCounted
 const DIR := "res://assets/sprites/characters/"
 const MIN_LEVEL := 2                # the demons at the bridge are never weaker than this
 
-const HIRES := {"bailian": 60, "hiraya": 90, "brigid": 120, "dawit": 150}
 
 const QUESTS := {
 	"tomas": {"xp": 100, "after": "", "at": "bridge", "card": "Stand with Tekle", "note": "Tekle waits at the stone bridge",

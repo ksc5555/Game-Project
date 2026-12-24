@@ -1,24 +1,31 @@
 extends RefCounted
 # Levels. Won fights on the war map and in the Labyrinth teach everybody who is still standing.
-# Every level gives a little Health, Attack and Stamina (or magic) by itself, and one point for an
-# attribute that the player chooses on the equipment screen (G). The look never changes.
+# Every level gives Health and Attack by role (ROLES), a little Stamina (or magic), stronger healing,
+# shields and poison (SKILL), and points for attributes that the player chooses on the equipment
+# screen (G). The look never changes. The rules are made to reach level 50; MAX is how far the game goes now.
 #
 #   XP          what one demon teaches; a stronger place teaches more, a place far below us little
 #   NEED        experience from one level to the next
 #   toughness() how strong the demons of a place are, by its level (missions.gd NODES.level)
 
+const Cfg = preload("res://scripts/core/cfg.gd")
 const MAX := 10
 const NEED := [30, 50, 75, 105, 140, 180, 225, 275, 330]
-const HP := 3                       # each level, besides the point
-const ATK := 0.5
+# [Health, Attack] each level, besides the points. Somebody with two roles gets the middle of both.
+const ROLES := {"Tank": [6.5, 0.55], "Damage": [2.5, 0.7], "Healer": [3.0, 0.4], "Support": [3.0, 0.4], "Control": [3.0, 0.5]}
+const SKILL := 0.06                 # healing, shields and poison: this much stronger with every level
 const POOL := 1
-const TOUGH := 0.14                 # demons: this much stronger with every level of the place
+const POINTS := 2                   # to spend, each level up to EARLY; one a level after that
+const EARLY := 10
+const MOST_LATE := 20               # after EARLY an attribute may go this high (before: Cfg.ATTR_MOST)
+const TOUGH := 0.195               # demons: this much stronger with every level of the place
+const LATE := 0.1                   # and this much after EARLY, when people grow more slowly too
 const XP := {"imp": 4, "hound": 5, "thrall": 5, "goblin": 6, "orc": 12, "cleaver": 14, "ironclad": 16, "drummer": 12, "ogre": 22, "ironogre": 28, "captain": 80, "twinblade": 16,
 	"dreg": 4, "rat": 4, "snuffer": 6, "moth": 4, "face": 12, "weeper": 14, "hollow": 16, "mother": 60, "unremembered": 90}
 
 
 static func toughness(place_level: int) -> float:
-	return 1.0 + TOUGH * (place_level - 1)
+	return 1.0 + TOUGH * (mini(place_level, EARLY) - 1) + LATE * maxi(0, place_level - EARLY)
 
 
 static func company_level(company) -> int:       # the middle of those who are alive, rounded down
@@ -27,6 +34,27 @@ static func company_level(company) -> int:       # the middle of those who are a
 	for c in all:
 		sum += c.level
 	return maxi(1, sum / maxi(1, all.size()))
+
+
+# What one level brings by role: 0 = Health, 1 = Attack.
+static func each(c, i: int) -> float:
+	var r: PackedStringArray = c.class_def().role.split(" / ")
+	var sum := 0.0
+	for k in r:
+		sum += ROLES[k][i]
+	return sum / r.size()
+
+
+static func skill(level: int) -> float:
+	return 1.0 + SKILL * (level - 1)
+
+
+static func points_at(level: int) -> int:
+	return POINTS if level <= EARLY else 1
+
+
+static func most(c) -> int:
+	return Cfg.ATTR_MOST if c.level <= EARLY else MOST_LATE
 
 
 # What these foes teach somebody of this level.
@@ -62,7 +90,7 @@ static func _teach(company, how_much: Callable) -> Array:
 		out.append("Everyone reaches level %d! Press G to spend the points." % up[0].level)
 	else:
 		for c in up:
-			out.append("%s reaches level %d! Press G to spend the point." % [c.name, c.level])
+			out.append("%s reaches level %d! Press G to spend the points." % [c.name, c.level])
 	return out
 
 
@@ -80,9 +108,10 @@ static func gain(c, n: int) -> bool:
 
 
 static func _raise(c) -> void:
+	var was: int = c.max_hp()
 	c.level += 1
-	c.points += 1
-	c.hp += HP if c.hp > 0 else 0          # learning something does not lift anybody off the ground
+	c.points += points_at(c.level)
+	c.hp += c.max_hp() - was if c.hp > 0 else 0          # learning something does not lift anybody off the ground
 	c.stamina += POOL
 	if c.magic_pool() != "":
 		c.magic += POOL
@@ -90,7 +119,7 @@ static func _raise(c) -> void:
 
 # One point into an attribute. What it adds to Health and the rest is there at once.
 static func spend(c, k: String) -> bool:
-	if c.points <= 0 or not c.attrs.has(k):
+	if c.points <= 0 or not c.attrs.has(k) or c.attrs[k] >= most(c):
 		return false
 	var was := [c.max_hp(), c.max_stamina(), c.max_magic(), c.max_mind()]
 	c.points -= 1
@@ -112,4 +141,10 @@ static func catch_up(c, level: int) -> void:
 # A sensible way to spend every point (tests, and anybody who does not want to choose).
 static func auto(c) -> void:
 	while c.points > 0:
-		spend(c, ([c.class_def().main[0], "vit", c.class_def().main[1]])[(c.level - c.points) % 3])
+		var wish: Array = [c.class_def().main[0], "end", c.class_def().main[1], c.class_def().main[0]]
+		var k: String = wish[c.points % 4]
+		for q in [k, c.class_def().main[0], "end", c.class_def().main[1], "wil", "lck", "dex", "str", "int"]:
+			if spend(c, q):
+				break
+		if c.attrs.values().min() >= most(c):      # nothing left to learn
+			return

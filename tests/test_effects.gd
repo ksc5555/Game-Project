@@ -105,6 +105,10 @@ func _one(i: int, l: Array, shots: String, show: bool) -> void:
 	var tries := 0
 	while (b.cards == null or not b.cards.visible) and tries < 900:
 		tries += 1
+		if b.rules != null:                 # whoever is faster than we are must not knock anybody down first
+			for x in b.rules.units:
+				x.hp = maxi(x.hp, x.max_hp)
+				x.stun = false
 		await process_frame
 	b.cards.visible = false
 	var u: Dictionary

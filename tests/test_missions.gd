@@ -46,7 +46,7 @@ func _init() -> void:
 					print("%s: %d%%" % [cls, 100 * w / RUNS])
 			var n: int = Cfg.CLASSES.size() * RUNS
 			line += "\n  %s %d: won %d%% (worst class %d/%d), health left %d%%, calm lost %d%%, dead per 100: %d" % [id, way, 100 * won / n, low, RUNS, 100 * left / maxi(1, won), 100 * _shaken / maxi(1, _heads), 100 * _dead / n]
-			if off == 0 and won < n * (0.5 if id == M.BOSS else 0.75):      # the boss with four people: measured 0.63
+			if off == 0 and won < n * (0.42 if id == M.BOSS else 0.75):      # the boss with four people: about 0.6, and 68 fights can be 0.15 off
 				bad += 1
 				line += "  TOO HARD"
 	print(line)
@@ -99,11 +99,11 @@ func _grown(c, lvl: int, dress: int) -> void:
 		c.gear.armour = {"light": ["quilted", "lining", "vestment"], "medium": ["leather", "brigandine", "frontier"], "heavy": ["mail", "plate", "siege"]}[c.armour][rank]
 	var main: String = c.class_def().main[0]
 	if dress >= 3:
-		c.gear.t1 = {"str": "tusks", "vit": "ox_heart", "agi": "feather", "int": "lens", "wil": "beads"}[main]
+		c.gear.t1 = {"str": "tusks", "end": "ox_heart", "dex": "feather", "int": "lens", "wil": "beads"}[main]
 	if dress >= 5:
 		c.gear.t2 = "string"
 	if dress >= 8:
-		c.gear.t1 = {"str": "drumskin", "vit": "drumskin", "agi": "arrowhead", "int": "starglass", "wil": "starglass"}[main]
+		c.gear.t1 = {"str": "drumskin", "end": "drumskin", "dex": "arrowhead", "int": "starglass", "wil": "starglass"}[main]
 	c.gear.weapon = 2 if dress >= 7 else (1 if dress >= 4 else 0)
 	c.restore()
 

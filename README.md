@@ -22,7 +22,7 @@ to finish. What changed and when is in [CHANGELOG.md](CHANGELOG.md).
   the road and night camps, up to the Raid Captain. Later places need levels, gear and rest.
 - **The Abyss:** two floors on a map of squares, with torches, wanderers, chests, other delvers,
   a rescue and two bosses. What you find is yours only once you climb back out.
-- **The company:** up to five in the party. Others join in the village, by quest or for gold.
+- **The company:** up to five in the party. Others join in the village, in the capital or by quest.
 - **Growing stronger:** levels 1 to 10, weapon improvements, armour, two trinkets each, bounties.
 - **Staying alive:** hunger, thirst, tiredness, stress and wounds. The dead can be called back in
   the cathedral, but not always.

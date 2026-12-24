@@ -135,23 +135,23 @@ func attr(k: String) -> int:
 
 
 func max_hp() -> int:
-	var v := Cfg.HP_BASE + attr("vit") * Cfg.HP_PER_VIT + int(Cfg.CLASSES[cls].hp) + int(Gear.plus(self, "hp")) + (level - 1) * Growth.HP
+	var v := Cfg.HP_BASE + attr("end") * Cfg.HP_PER_END + int(Cfg.CLASSES[cls].hp) + int(Gear.plus(self, "hp")) + int((level - 1) * Growth.each(self, 0))
 	return maxi(1, int(v * mult("max_hp")))
 
 
 func max_stamina() -> int:
-	return maxi(1, Cfg.STAMINA_BASE + (attr("vit") + attr("agi")) * Cfg.STAMINA_PER + int(Gear.plus(self, "stamina")) + (level - 1) * Growth.POOL)
+	return maxi(1, Cfg.STAMINA_BASE + attr("end") * Cfg.STAMINA_PER + int(Gear.plus(self, "stamina")) + (level - 1) * Growth.POOL)
 
 
 # Size of the magic pool the class uses (0 for Stamina-only classes).
 func max_magic() -> int:
 	match magic_pool():
 		"mana":
-			return int((attr("int") * Cfg.MANA_PER + Gear.plus(self, "magic") + (level - 1) * Growth.POOL) * mult("max_mana"))
+			return int((attr("int") * Cfg.MANA_PER + int(class_def().get("pool", 0)) + Gear.plus(self, "magic") + (level - 1) * Growth.POOL) * mult("max_mana"))
 		"faith":
-			return attr("wil") * Cfg.FAITH_PER + int(Gear.plus(self, "magic")) + (level - 1) * Growth.POOL
+			return attr("int") * Cfg.FAITH_PER + int(class_def().get("pool", 0)) + int(Gear.plus(self, "magic")) + (level - 1) * Growth.POOL
 		"qi":
-			return int(((attr("vit") + attr("wil")) * Cfg.QI_PER + Gear.plus(self, "magic") + (level - 1) * Growth.POOL) * mult("max_qi"))
+			return int((attr("end") * Cfg.QI_PER + int(class_def().get("pool", 0)) + Gear.plus(self, "magic") + (level - 1) * Growth.POOL) * mult("max_qi"))
 	return 0
 
 
@@ -164,30 +164,30 @@ func carry_slots() -> int:
 
 
 func accuracy() -> float:
-	return (Cfg.ACCURACY_BASE + attr("agi") * Cfg.ACCURACY_PER_AGI + Gear.plus(self, "acc")) * mult("accuracy")
+	return (Cfg.ACCURACY_BASE + attr("dex") * Cfg.ACCURACY_PER_DEX + Gear.plus(self, "acc")) * mult("accuracy")
 
 
 func evasion() -> float:
-	return (attr("agi") * Cfg.EVASION_PER_AGI + attr("lck") * Cfg.EVASION_PER_LCK + Gear.plus(self, "eva")) * mult("evasion")
+	return (float(Cfg.ARMOUR[Gear.weight(self)].eva) + attr("lck") * Cfg.EVASION_PER_LCK + Gear.plus(self, "eva")) * mult("evasion")
 
 
 func speed() -> float:
-	return maxf(1.0, attr("agi") + Gear.plus(self, "spd")) * mult("speed")
+	return maxf(1.0, float(class_def().spd) + Gear.plus(self, "spd")) * mult("speed")
 
 
-func attack() -> float:
-	return (attr("str") / 2.0 + int(class_def().dmg) + Gear.plus(self, "atk") + (level - 1) * Growth.ATK) * mult("phys_dmg")
+# Points above the usual in the attribute that this class strikes with.
+func skill() -> int:
+	return attr(Skills.STRIKES_WITH.get(cls, "int")) - Cfg.ATTR_BASE
 
 
 func defence() -> float:
-	return Gear.soak(self) + attr("vit") / 4.0
+	return Gear.soak(self) + attr("end") / 4.0
 
 
 # What a blow or a spell of this class strikes with.
 func power() -> float:
-	if Skills.SPELL.has(cls):
-		return attr(Skills.SPELL[cls]) * 0.9 + int(class_def().dmg) + Gear.plus(self, "atk") + (level - 1) * Growth.ATK
-	return attack()
+	var v: float = float(class_def().dmg) + Gear.plus(self, "atk") + (level - 1) * Growth.each(self, 1)
+	return v * (1.0 + Cfg.MIGHT * skill()) * (1.0 if Skills.STRIKES_WITH.get(cls, "int") == "int" else mult("phys_dmg"))
 
 
 func crit() -> float:
@@ -313,7 +313,17 @@ static func from_dict(d: Dictionary):
 	# JSON turns every number into a float: make the counted values whole again.
 	for k in c.attrs:
 		c.attrs[k] = int(c.attrs[k])
+	var old: bool = c.attrs.has("vit")
+	if old:                   # a save from before Endurance, Dexterity and Will: every point is given back
+		c.gift = str(c.class_def().main[0]) if c.gift != "" else ""
+		c.attrs = start_attrs(c.cls, c.gift)
+		c.points = (int(c.level) - 1) * Growth.POINTS
 	c.gear.weapon = int(c.gear.get("weapon", 0))
 	for k in ["hp", "stamina", "magic", "mind", "corruption", "level", "points", "xp", "kills", "debts"]:
 		c.set(k, int(c.get(k)))
+	if old:
+		c.hp = mini(c.hp, c.max_hp())
+		c.stamina = mini(c.stamina, c.max_stamina())
+		c.magic = mini(c.magic, c.max_magic())
+		c.mind = mini(c.mind, c.max_mind())
 	return c

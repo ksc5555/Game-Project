@@ -237,7 +237,7 @@ func _is_here(id: String) -> bool:
 	return super(id) and not id in Guild.open_(company)
 
 
-# Ask someone along. A hired hand is paid once; with a full party they wait at the guild.
+# Ask someone along. With a full party they wait at the guild.
 func _recruit(id: String, f, title: String, first: bool) -> void:
 	var c := _candidate(id)
 	var member = company.party.find(id)
@@ -248,15 +248,11 @@ func _recruit(id: String, f, title: String, first: bool) -> void:
 				company.party.to_reserve(member)
 				company.save())
 		return
-	var cost := int(Guild.HIRES.get(id, 0))
 	var wait := not _room()
-	var words := "Come with me." if cost == 0 else "You are hired. (%d gold)" % cost
-	if wait:
-		words = "Wait for us at the guild." + ("" if cost == 0 else " (%d gold)" % cost)
-	talk.open(f, title, (c.lines if not Guild.QUESTS.get(id, {}).has("at") else Guild.QUESTS[id].won + [c.lines[-1]]) if first else [c.lines[-1]], [{"text": words, "ok": company.gold >= cost}, {"text": "Not now."}], func(i):
-		if i != 0 or company.gold < cost or not company.add_candidate(id, wait):
+	var words := "Wait for us at the guild." if wait else "Come with me."
+	talk.open(f, title, (c.lines if not Guild.QUESTS.get(id, {}).has("at") else Guild.QUESTS[id].won + [c.lines[-1]]) if first else [c.lines[-1]], _texts([words, "Not now."]), func(i):
+		if i != 0 or not company.add_candidate(id, wait):
 			return
-		company.gold -= cost
 		company.save()
 		talk.open(f, title, ["I'll be at the guild. Ask Hale for me when you have room." if wait else Village.JOINED], [], Callable()))
 

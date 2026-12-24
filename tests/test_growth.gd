@@ -23,18 +23,30 @@ func _init() -> void:
 		var c = co.party.leader()
 		var before := [c.max_hp(), c.power(), c.max_stamina()]
 		ok(c.level == 1 and c.points == 0, "starts at 1 " + cls)
-		ok(not Growth.gain(c, Growth.NEED[0] - 1) and Growth.gain(c, 1) and c.level == 2 and c.xp == 0 and c.points == 1, "second level " + cls)
-		ok(c.max_hp() == before[0] + Growth.HP and c.hp == c.max_hp() and c.power() > before[1] and c.max_stamina() > before[2], "a level helps " + cls)
+		ok(not Growth.gain(c, Growth.NEED[0] - 1) and Growth.gain(c, 1) and c.level == 2 and c.xp == 0 and c.points == Growth.POINTS, "second level " + cls)
+		ok(c.max_hp() == before[0] + int(Growth.each(c, 0)) and c.hp == c.max_hp() and c.power() > before[1] and c.max_stamina() > before[2], "a level helps " + cls)
 		ok(c.max_magic() == c.magic and c.stamina == c.max_stamina(), "full stays full " + cls)
-		var vit: int = c.attrs.vit
-		ok(Growth.spend(c, "vit") and not Growth.spend(c, "vit") and c.attrs.vit == vit + 1 and c.hp == c.max_hp(), "one point, once " + cls)
-		ok(Growth.gain(c, 99999) and c.level == Growth.MAX and c.xp == 0 and c.points == Growth.MAX - 2, "the last level " + cls)
+		var end: int = c.attrs.end
+		c.points = 1
+		ok(Growth.spend(c, "end") and not Growth.spend(c, "end") and c.attrs.end == end + 1 and c.hp == c.max_hp(), "one point, once " + cls)
+		ok(Growth.gain(c, 99999) and c.level == Growth.MAX and c.xp == 0 and c.points == (Growth.MAX - 2) * Growth.POINTS, "the last level " + cls)
 		ok(not Growth.gain(c, 500), "nothing after the last " + cls)
 		Growth.auto(c)
-		ok(c.points == 0, "all spent " + cls)
+		ok(c.points == 0 and c.attrs.values().max() <= Cfg.ATTR_MOST, "all spent " + cls)
 		co.save("user://growth_test.json")
 		var back = CompanyS.load_saved("user://growth_test.json").party.leader()
 		ok(back.level == c.level and back.points == 0 and back.attrs == c.attrs and back.max_hp() == c.max_hp(), "saved " + cls)
+	# the rules hold to level 50, though the game stops earlier: roles stay different and nobody can have everything
+	var far := {}
+	for cls in Cfg.CLASSES:
+		var c = CompanyS.CharS.make("x", "X", cls, "m")
+		while c.level < 50:
+			Growth._raise(c)
+		ok(c.points == 58, "points at level 50 " + cls)
+		Growth.auto(c)
+		ok(c.points == 0 and c.attrs.values().max() <= Growth.MOST_LATE and c.attrs.values().min() < Growth.MOST_LATE, "something left to want " + cls)
+		far[cls] = c
+	ok(far.shieldbearer.max_hp() > far.archer.max_hp() * 1.4 and far.archer.power() > far.shieldbearer.power(), "a wall is a wall, a bow is a bow")
 	# the dead learn nothing, newcomers are one level behind, weak foes teach little
 	var co = CompanyS.found({"name": "T", "cls": "monk", "sex": "m"})
 	co.add_candidate("anselm")
@@ -43,7 +55,7 @@ func _init() -> void:
 	ok(co.party.members[0].level > 1 and co.party.members[1].level == 1 and co.party.members[1].xp == 0, "the dead learn nothing")
 	Growth.gain(co.party.leader(), 300)
 	co.add_candidate("jun")
-	ok(co.party.members[2].level == co.party.leader().level - 1 and co.party.members[2].points == co.party.members[2].level - 1, "newcomers catch up")
+	ok(co.party.members[2].level == co.party.leader().level - 1 and co.party.members[2].points == (co.party.members[2].level - 1) * Growth.POINTS, "newcomers catch up")
 	ok(Growth.worth(["orc"], 5, 5) > Growth.worth(["orc"], 1, 1) and Growth.worth(["goblin"], 1, 6) <= 1, "strong places teach more")
 	# places: no road leads to a weaker place in the east, and the War clan takes over
 	for id in M.NODES:
