@@ -1,5 +1,12 @@
 # Changelog
 
+## 25 December 2026: Everybody keeps 85% of their own colour
+
+- One standard for every character: classes, villagers, city people, demons and the creatures of the Abyss all keep
+  the same 85% of the colour they were painted with. The limit from before took the most from the most colourful
+  ones (the Arcanist, the Dawnpriest) and is gone. The game itself no longer mutes anybody.
+- The two tunnellers have their own body back, with a smaller head.
+
 ## 25 December 2026: Colour back, by one rule for everybody
 
 - The last muting took too much. Every character is made again from the picture before any muting, in one step and
