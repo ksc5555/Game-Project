@@ -33,7 +33,7 @@ const VIOLET := ["dreg", "swallower", "gnaw_", "snuffer", "lamp_moth", "borrowed
 const THIN := 3                     # anything narrower than about twice this is a weapon, not a body
 const BARE := ["gnaw_", "horned_hound", "lamp_moth", "thrall", "imp", "war_goblin"]      # nothing big held out: all of it is body
 # big things held in front of the body, as parts of the drawing: from the left, from the top, wide, tall
-const HELD := {"shieldbearer": [0.56, 0.28, 0.44, 0.72], "oathsworn": [0.0, 0.28, 0.34, 0.45], "war_cleaver": [0.45, 0.62, 0.55, 0.28],
+const HELD := {"shieldbearer": [0.56, 0.28, 0.44, 0.72], "oathsworn": [0.53, 0.24, 0.28, 0.52], "war_cleaver": [0.45, 0.62, 0.55, 0.28],
 	"war_drummer": [0.47, 0.48, 0.53, 0.5], "nameless_knight": [0.5, 0.0, 0.5, 0.46],
 	"horned_hound": [0.6, 0.0, 0.4, 0.52], "gnaw_": [0.62, 0.0, 0.38, 0.6]}      # these two: the head, which hangs low
 const SOFT := 0.5                   # how strongly effects light people up
@@ -267,7 +267,7 @@ static func body_mask(file: String) -> Texture2D:
 				if m.get_bit(x, y):
 					from = mini(from, x)
 					to = maxi(to, x)
-		var free: bool = BARE.any(func(n): return file.get_file().begins_with(n))
+		var free: bool = to < from or BARE.any(func(n): return file.get_file().begins_with(n))
 		for x in 0 if free else size.x:
 			if x < from - 1 or x > to + 1:
 				m.set_bit_rect(Rect2i(x, 0, 1, size.y), false)

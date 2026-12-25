@@ -91,7 +91,7 @@ const PEOPLE := {
 		"first": ["This is my third time in the queue. The lady with the ladle knows. She just says \"Next!\" very loudly.", "The other bowl isn't for me. There's an old man who can't stand up for long, so I carry his."],
 		"again": ["It's turnip again. Yesterday it was turnip, too, but they called it stew."]},
 	"kid_furhat": {"name": "Perkin", "part": 0, "x": 482.0, "left": false, "file": DIR + "village/kid_furhat.png",
-		"first": ["This is my brother's hat. He said I could wear it until he gets here. It's too big, but I'm not taking it off.", "Do you want to see something? I can whistle like the bird from home. ...It's hard when it's cold."],
+		"first": ["They shaved my head at the gate, because of the lice. My brother won't know me when he gets here, so I look at everybody first.", "Do you want to see something? I can whistle like the bird from home. ...It's hard when it's cold."],
 		"again": ["The girl with the chicken let me hold it. It's heavier than it looks!"]},
 	"dorrim": {"name": "Girma", "part": 0, "x": 534.0, "left": true, "file": FOLK + "dwarf_a.png",
 		"first": ["Everything I own is on my back, and I'm not putting it down. If I put it down here, this becomes my home. I already had a home.", "It was under the mountain. Do not ask me which one."],
@@ -210,7 +210,7 @@ const PEOPLE := {
 
 const CROWD := {
 	"city_refugees": [["guard_a", 74, false], ["rabbit_a", 604, true],
-		["citizens/man_baker", 152, false]],
+		["citizens/man_baker", 143, false]],
 	"city_square": [["guard_b", 60, false], ["man_a", 300, true],
 		["citizens/woman_sister", 124, false]],
 	"city_smiths": [["man_b", 70, false], ["guard_b", 520, false],

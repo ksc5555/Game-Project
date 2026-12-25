@@ -86,7 +86,7 @@ const SCENES := {
 			"leader": {"x": -40.0}, "c0": {"x": -96.0, "back": true}, "c1": {"x": -150.0}, "c2": {"x": -204.0, "back": true}, "c3": {"x": -256.0},
 			"queen": {"file": P.CITY + "queen.png", "name": "The Queen", "x": 400.0, "left": true},
 			"hale": {"file": P.CITY + "guildmaster.png", "name": "Guildmaster Hale", "x": 460.0, "left": true, "back": true},
-			"scribe": {"file": CITIZENS + "man_scholar.png", "name": "Royal scribe", "x": 516.0, "left": true},
+			"scribe": {"file": CITIZENS + "royal_scribe.png", "name": "Royal scribe", "x": 516.0, "left": true},
 			"guard_1": {"file": P.CITY + "bodyguard.png", "name": "Royal guard", "x": 580.0, "left": true, "back": true},
 			"runner": {"file": P.CITY + "rabbit_b.png", "name": "Su Lan", "x": -60.0},
 		},

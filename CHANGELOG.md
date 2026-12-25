@@ -1,5 +1,18 @@
 # Changelog
 
+## 25 December 2026: New looks for the classes and the townspeople
+
+- New looks for nine classes, man and woman: Oathsworn, Dawnpriest, Alchemist, Arbalister, Druid, Archer, Arcanist,
+  Runesmith and Forge Priest. Their portraits and sleeping pictures match.
+- The Sylvan classes follow the seasons: the Druid is summer (bark, moss and gold flowers), the Arcanist autumn (russet,
+  with a woven braid) and the Archer spring (blossom pink). The Archer's skills throw petals.
+- The Runesmith wears a pale robe and apron with an iron shoulder, arm guards and boots. The Forge Priest wears soot black
+  with gold woven bands and carries a golden temple hammer.
+- Better faces for many of the other classes.
+- New or better looks for the royal scribe, the baker, the porter, the scholar, an old Sylvan in the capital, and the
+  children. Tilly has a short bob, and Pip a proper wooden sword.
+- Clean dark outlines around the people who had gaps in theirs.
+
 ## 24 December 2026: The end of Act 1
 
 - Act 1 has an ending. The survivors come home, bury their dead and ring the chapel bell, and you choose what is mended

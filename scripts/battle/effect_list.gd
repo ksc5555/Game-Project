@@ -17,7 +17,8 @@ const PIECES := {
 	"rise_violet_back": [20, Vector2(42, 92), 16.0], "rise_demon_front": [20, Vector2(42, 92), 16.0], "rise_demon_back": [20, Vector2(42, 92), 16.0],
 	"rise_acid_front": [20, Vector2(42, 92), 16.0], "rise_acid_back": [20, Vector2(42, 92), 16.0], 
 	"rise_leaf_front": [20, Vector2(42, 92), 16.0], "rise_leaf_back": [20, Vector2(42, 92), 16.0], "rise_petal_front": [20, Vector2(42, 92), 16.0],
-	"rise_petal_back": [20, Vector2(42, 92), 16.0], "shell_gold_front": [20, Vector2(46, 89), 16.0], "shell_gold_back": [20, Vector2(46, 89), 16.0],
+	"rise_petal_back": [20, Vector2(42, 92), 16.0], "rise_blossom_front": [20, Vector2(42, 92), 16.0],
+	"rise_blossom_back": [20, Vector2(42, 92), 16.0], "burst_blossom": [9, Vector2(46, 40), 18.0], "shell_gold_front": [20, Vector2(46, 89), 16.0], "shell_gold_back": [20, Vector2(46, 89), 16.0],
 	"shell_stone_front": [20, Vector2(46, 89), 16.0], "shell_stone_back": [20, Vector2(46, 89), 16.0], "shell_leaf_front": [20, Vector2(46, 89), 16.0],
 	"shell_leaf_back": [20, Vector2(46, 89), 16.0], "shell_water_front": [20, Vector2(46, 89), 16.0], "shell_water_back": [20, Vector2(46, 89), 16.0],
 	"shell_steel_front": [20, Vector2(46, 89), 16.0], "shell_steel_back": [20, Vector2(46, 89), 16.0], "ring_dust": [12, Vector2(88, 22), 18.0],
@@ -59,7 +60,8 @@ const PIECES := {
 # the light each colour throws on people and ground
 const LIGHT := {"steel": Color(0.8, 0.78, 0.7), "demon": Color(0.9, 0.35, 0.22), "violet": Color(0.62, 0.45, 0.85), "gold": Color(1.0, 0.8, 0.45),
 	"water": Color(0.5, 0.74, 0.8), "leaf": Color(0.62, 0.72, 0.38), "forge": Color(1.0, 0.58, 0.28), "dust": Color(0.66, 0.58, 0.5),
-	"stone": Color(0.6, 0.56, 0.52), "acid": Color(0.6, 0.72, 0.3), "ink": Color(0.4, 0.38, 0.42), "petal": Color(0.95, 0.68, 0.6)}
+	"stone": Color(0.6, 0.56, 0.52), "acid": Color(0.6, 0.72, 0.3), "ink": Color(0.4, 0.38, 0.42), "petal": Color(0.95, 0.68, 0.6),
+	"blossom": Color(0.95, 0.66, 0.7)}
 
 
 ######################################### Looks ##############################################
@@ -165,9 +167,9 @@ const SKILLS := {
 	"Morning ward": {"col": "gold", "move": "cast", "own": [["ring_gold", "ground", 0.2]], "hit": [["shell_gold", "feet", 0.0]], "dim": 0.6, "rest": 1.0},
 	"Steady hearts": {"col": "gold", "move": "cast", "own": [["ring_gold", "ground", 0.1]], "hit": [["rise_gold", "feet", 0.0]], "dim": 0.75, "rest": 1.0},
 	# --- Sylvans
-	"Twin Thorns": {"col": "leaf", "move": "cast", "fly": ["arrow", 8.0, 0.2], "times": 2, "hit": [HIT, ["burst_leaf", "chest", 0.12]], "dim": 0.75},
-	"Falling Leaves": {"col": "leaf", "move": "cast", "area": [["arrowfall", "feet", 0.0], ["rise_leaf", "feet", 0.3]], "hit": [HIT], "lag": 0.32, "dim": 0.6, "rest": 0.9},
-	"Hand shot": {"col": "leaf", "move": "cast", "fly": ["arrow", 4.0, 0.18], "hit": [HIT, ["burst_steel", "chest", 0.03]], "dim": 0.8},
+	"Twin Thorns": {"col": "blossom", "move": "cast", "fly": ["arrow", 8.0, 0.2], "times": 2, "hit": [HIT, ["burst_blossom", "chest", 0.12]], "dim": 0.75},
+	"Falling Leaves": {"col": "blossom", "move": "cast", "area": [["arrowfall", "feet", 0.0], ["rise_blossom", "feet", 0.3]], "hit": [HIT], "lag": 0.32, "dim": 0.6, "rest": 0.9},
+	"Hand shot": {"col": "blossom", "move": "cast", "fly": ["arrow", 4.0, 0.18], "hit": [HIT, ["burst_blossom", "chest", 0.03]], "dim": 0.8},
 	"Cutting Verse": {"col": "gold", "move": "cast", "fly": ["verse", 6.0, 0.28], "swing": [["slash_gold", "chest", 0.0]], "hit": [HIT, ["split_gold", "chest", 0.1]], "dim": 0.55, "shake": 5.0},
 	"Snaring Chorus": {"col": "gold", "move": "cast", "swing": [["song", "feet", 0.0]], "hit": [["split_gold", "chest", 0.0]], "lag": 0.6, "dim": 0.6, "rest": 0.7},
 	"Spring": {"col": "leaf", "move": "cast", "own": [["ring_water", "ground", 0.1]], "hit": [["rise_leaf", "feet", 0.0]], "dim": 0.75, "rest": 1.0},
