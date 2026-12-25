@@ -113,7 +113,7 @@ const CLASSES := {
 	"tidecaller": {"role": "Damage / Control", "name": "Tidecaller", "race": "tideborn", "lineage": "Frog", "main": ["int", "wil"],
 		"magic": "mana", "row": "back", "either_row": false, "hp": 7, "dmg": 11.6, "spd": 5, "armour": "light", "two_hand": true, "reach": true,
 		"text": "A frog who dances, and the water follows.",
-		"weapon": "Paddle staff", "good": "Hitting many enemies at once", "weak": "Low health, easily shaken"},
+		"weapon": "Charm staff", "good": "Hitting many enemies at once", "weak": "Low health, easily shaken"},
 	"stalker": {"role": "Damage / Control", "name": "Stalker", "race": "tideborn", "lineage": "Gecko", "main": ["dex", "lck"],
 		"magic": "", "row": "front", "either_row": true, "hp": 7, "dmg": 9.2, "spd": 7, "armour": "light",
 		"text": "A quiet gecko with a poisoned knife.",

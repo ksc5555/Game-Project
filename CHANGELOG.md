@@ -1,5 +1,13 @@
 # Changelog
 
+## 25 December 2026: New looks for the Stalker and the Tidecaller
+
+- The Stalker prowls low to the ground in a charcoal hood, tunic and skirt, with poisoned blades and a gourd of poison at the
+  hip. The man is blue-grey and the woman is sand.
+- The Tidecaller has a heavy frog's body, a blue belt and cloth, two small storm scrolls and a crooked staff hung with charms.
+  The man is blue-green with a big throat; the woman is leaf green, a little bigger, with a small throat and a fuller belly.
+- Their portraits and sleeping pictures match. The Tidecaller's weapon is now called the Charm staff.
+
 ## 25 December 2026: New looks for the Beastfolk, and cleaner faces
 
 - The Ninja crouches low, with a red mask, scarf and sash and two curved daggers.
