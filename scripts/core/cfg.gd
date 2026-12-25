@@ -341,7 +341,8 @@ const MUTED := ["/roster/", "/village/", "niamh", "saintess"]      # who it is f
 static var FOE_EARTH := 0.6          # how much of the place is in the grey of the demons (0 = as painted)
 static var FOE_ASH := Color(1.07, 0.985, 0.92)      # the colour of their skin: ash grey with a little warmth (user: not brown)
 static var DREAM_MUTE := 0.35        # the creatures of the Abyss, as muted as the heroes; the violet still shows
-const OF_DREAMS := ["dreg", "swallower", "gnaw", "lamp", "snuffer", "borrowed", "hollow", "weeper", "unremembered"]      # creatures of the Abyss: muted, never brown
+const OF_DREAMS := ["dreg", "swallower", "gnaw", "lamp", "snuffer", "borrowed", "hollow", "weeper", "unremembered",
+	"mirror_kin", "weeping_eye", "lullaby_crawler", "choir_of_hands", "moth_choir", "sleepwalker", "unfinished", "keymouth"]      # creatures of the Abyss: muted, never brown
 const BATTLE_HERO_X := [272.0, 214.0, 156.0, 100.0, 46.0]
 const BATTLE_HERO_X6 := [286.0, 240.0, 192.0, 144.0, 94.0, 42.0]      # closer together when a story character joins a full party
 const BATTLE_FOE_X := [372.0, 440.0, 510.0, 584.0]

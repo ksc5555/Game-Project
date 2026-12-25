@@ -1,5 +1,12 @@
 # Changelog
 
+## 25 December 2026: One colour strength for everybody
+
+- No character is stronger in colour than the middle of the cast any more; the Heroes may be a little stronger.
+  41 people and creatures of the game are a little calmer, with their portraits and sleeping pictures.
+- 12 creatures of later floors and acts already have the same muted colours: violet stays violet, and glowing red
+  is now a dark blood red.
+
 ## 25 December 2026: Old art and repeated code taken out
 
 - 202 files that nothing loads any more are gone from the game: the sheets of the first real-time version, the first
