@@ -14,10 +14,10 @@ const HEADS := {
 	"arcanist_f": [44, 45, 22, 21], "arcanist_m": [44, 44, 23, 20], "archer_f": [46, 46, 18, 18], "archer_m": [46, 43, 21, 20],
 	"dawnpriest_f": [47, 48, 19, 17], "dawnpriest_m": [51, 45, 15, 19], "druid_f": [43, 45, 24, 22], "druid_m": [42, 44, 25, 22],
 	"forgepriest_f": [45, 54, 21, 19], "forgepriest_m": [48, 56, 19, 20], "monk_f": [51, 34, 28, 25], "monk_m": [51, 33, 31, 29],
-	"ninja_f": [48, 45, 23, 18], "ninja_m": [48, 45, 23, 18], "oathsworn_f": [42, 41, 17, 19], "oathsworn_m": [43, 40, 17, 20],
+	"ninja_f": [51, 43, 27, 28], "ninja_m": [51, 43, 27, 28], "oathsworn_f": [42, 41, 17, 19], "oathsworn_m": [43, 40, 17, 20],
 	"runesmith_f": [48, 56, 19, 20], "runesmith_m": [51, 56, 18, 20], "shieldbearer_f": [48, 52, 19, 20], "shieldbearer_m": [50, 54, 17, 21],
 	"slinger_f": [50, 40, 35, 27], "slinger_m": [48, 40, 37, 27], "stalker_f": [55, 54, 19, 18], "stalker_m": [55, 53, 19, 19],
-	"talisman_f": [51, 45, 19, 22], "talisman_m": [48, 44, 23, 23], "tidecaller_f": [50, 58, 22, 17], "tidecaller_m": [42, 62, 31, 15],
+	"talisman_f": [48, 45, 21, 21], "talisman_m": [44, 43, 25, 22], "tidecaller_f": [50, 58, 22, 17], "tidecaller_m": [42, 62, 31, 15],
 	"lamplighter_m": [45, 43, 31, 20],
 	"tidespear_f": [63, 41, 22, 16], "tidespear_m": [56, 42, 24, 16],
 }

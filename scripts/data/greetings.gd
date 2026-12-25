@@ -44,7 +44,6 @@ const FIRST := {
 	"agnes": {"lowlander": ["Dawn find you! Or not. You won't see much of it down there."]},
 	"gao": {"beastfolk": ["Hah! Fist and palm, Junior {sib}! Which sect? Never mind. Around here, whoever has the fullest bag is the senior."]},
 	"rolf": {"mountain_dweller": ["A Mountain Dweller! One of your people carried me home once, bad knee and all. I still owe him a beer."]},
-	"ragna": {"sylvan": ["Still in leaf! Which season were you born in? Don't tell me. My crew takes bets on it."]},
 	"feldor": {"tideborn": ["Dusk find you, river-kin. Nobody says that in the Abyss. It is always dusk down there."]},
 	# --- the guild, the cathedral and the tavern
 	"maren": {"sylvan": ["Still in leaf. ...I said that without thinking. It is good to have somebody here who knows the answer."]},

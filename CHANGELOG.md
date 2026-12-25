@@ -1,5 +1,16 @@
 # Changelog
 
+## 25 December 2026: New looks for the Beastfolk, and cleaner faces
+
+- The Ninja crouches low, with a red mask, scarf and sash and two curved daggers.
+- The Talisman lunges in an ink-blue robe with wide sleeves, holding a fan of paper charms and an ink brush.
+- The Monk has no arm guards any more: wrapped hands, a scarf and sash of one cloth, and deeper shadows.
+- The Shieldbearer has a better shield. The Archer has wine-dark hair and one brown for leather and skirt, and the woman
+  wears her hair in a low bun.
+- Slimmer jaws for the Sylvan men, and a clean dark jaw line on many class faces.
+- The Unbound Tome has a broader face and beard. The Sylvan elder in the capital has a new look.
+- Captain Orla is gone from the capital. Ciara, down in the Abyss, is now Captain Ciara of the Copper Lantern.
+
 ## 25 December 2026: New looks for the classes and the townspeople
 
 - New looks for nine classes, man and woman: Oathsworn, Dawnpriest, Alchemist, Arbalister, Druid, Archer, Arcanist,

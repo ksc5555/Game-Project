@@ -156,9 +156,6 @@ const PEOPLE := {
 	"rolf": {"name": "Rolf Carter", "part": 6, "x": 356.0, "left": true, "file": FOLK + "adv_mercenary_c.png",
 		"first": ["Twenty years as a soldier, and all I got was a bad knee. One month of delving, and I bought a house. I should have started sooner.", "Who built the place? Couldn't tell you. Somebody who liked stairs."],
 		"again": ["We found a door yesterday that nobody has opened before. I couldn't sleep all night. I felt like a boy again!"]},
-	"ragna": {"name": "Captain Orla", "part": 6, "x": 248.0, "left": false, "file": FOLK + "adv_duellist_a.png",
-		"first": ["We're the third crew of the Copper Lantern. We go down, fill the bags, come up and sell. It's a job, like fishing, only you never know what you'll catch.", "The halls move when you're not looking. Why? Ask a scholar. I just draw a new map and charge people for it."],
-		"again": ["Down when the bell rings, and up by supper. There's a hall on the left that wasn't there last week, and I want to be the first one in."]},
 	"feldor": {"name": "Anurak", "part": 6, "x": 566.0, "left": true, "file": FOLK + "adv_scout_a.png",      # his quest: guild.gd
 		"first": ["Do you see those giant stone hands? Everybody asks me what they are. I tell them that they are hands.", "I only want to know if one of them wears a ring. A ring that size! I would never have to work again."],
 		"again": ["No ring on the left hand. I checked. Now I'm saving up for a longer rope, so I can look at the right one."]},
