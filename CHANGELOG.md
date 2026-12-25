@@ -1,5 +1,14 @@
 # Changelog
 
+## 25 December 2026: Muted colours for everyone, and a new Royal scribe
+
+- The colours of 13 classes and 10 people are muted to the level of the people in the capital, so everybody fits together.
+- The brightest spots of 26 characters and monsters are calmer: lamp moths, slimes, staff lights, paper charms, poison.
+  The Dawnlit Staff still shines a little more than the others.
+- The extra muting of the heroes while the game runs went from 0.35 to 0.18, because their pictures are muted themselves.
+- The Royal scribe has a new look: a brown robe, a charcoal coat, a tan scarf and a closed book.
+- Guildmaster Hale no longer has a grey streak on her face.
+
 ## 25 December 2026: New looks for the Stalker and the Tidecaller
 
 - The Stalker prowls low to the ground in a charcoal hood, tunic and skirt, with poisoned blades and a gourd of poison at the
