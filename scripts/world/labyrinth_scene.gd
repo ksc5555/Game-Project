@@ -9,7 +9,7 @@ extends "res://scripts/world/forest_scene.gd"
 
 signal stepped(cell: int, side: int, at: float)
 signal out                          # up the stair, with the bag
-signal lifted                       # the Archmage's short way up
+signal lifted                       # the Unbound Tome's short way up
 
 const L = preload("res://scripts/data/labyrinth.gd")
 const MapS = preload("res://scripts/ui/laby_map.gd")
@@ -291,10 +291,7 @@ func _pass(dir: String) -> void:
 		Passage.into(self, leader, Vector2(arch_x(), 230.0) + stage.position, func(): stepped.emit(next, -1, 320.0))
 	else:
 		var to := 492.0 if L.letter(next) == "n" else 320.0
-		var dark := ColorRect.new()
-		dark.color = Color(0, 0, 0, 0)
-		dark.set_anchors_preset(Control.PRESET_FULL_RECT)
-		add_child(dark)
+		var dark := UI.veil(self, Color(0, 0, 0, 0))
 		var tw := create_tween()
 		tw.tween_property(leader, "position:y", leader.position.y + 26.0, 0.5)
 		tw.parallel().tween_method(leader.step, 0.0, 6.0, 0.5)
@@ -441,11 +438,7 @@ func _rest(l: Dictionary, first: bool) -> void:
 				c.magic = c.max_magic()
 			company.save()
 			needs.say(["Everyone eats and recovers half of their lost health."])
-			var dark := ColorRect.new()
-			dark.color = Color(0, 0, 0, 0)
-			dark.set_anchors_preset(Control.PRESET_FULL_RECT)
-			dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			add_child(dark)
+			var dark := UI.veil(self, Color(0, 0, 0, 0))
 			var tw := create_tween()
 			tw.tween_property(dark, "color:a", 1.0, 0.5)
 			tw.tween_interval(0.4)

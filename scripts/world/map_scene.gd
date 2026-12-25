@@ -64,13 +64,9 @@ func open(co, words := []) -> void:
 	layer = 2
 	company = co
 	Sound.place("map")
-	var fill := ColorRect.new()
-	fill.color = Color.BLACK
-	fill.set_anchors_preset(Control.PRESET_FULL_RECT)
-	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(fill)
+	UI.veil(self, Color.BLACK)
 	_root = Node2D.new()
-	_root.position = ((get_viewport().get_visible_rect().size - VIEW) / 2.0).round()
+	_root.position = UI.centred(self, VIEW)
 	add_child(_root)
 	_map = Sprite2D.new()
 	_map.texture = load("res://assets/sprites/warmap/borderlands.png")

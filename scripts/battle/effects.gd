@@ -4,6 +4,7 @@ extends Node2D
 # Fine things (embers, smoke, drops, dust, motes) are Godot particles, listed in BITS.
 # battle.gd asks play(); the blow lands when the effect says so. Lives beside the fighters.
 
+const UI = preload("res://scripts/ui/ui_theme.gd")
 const L := preload("res://scripts/battle/effect_list.gd")      # what everything else looks like
 const DIR := "res://assets/sprites/vfx/skills/"
 const LOOK := preload("res://assets/shaders/effect.gdshader")
@@ -561,16 +562,8 @@ func _light(f, col: Color, amount := 0.6, secs := 0.7) -> void:
 
 # A soft pool of light on the ground and in the air.
 func _pool(pos: Vector2, col: Color, wide: float, secs := 0.8, amount := 0.4, flat := 0.58) -> void:
-	var g := Gradient.new()
-	g.colors = PackedColorArray([Color(col, 1.0), Color(col, 0.35), Color(col, 0.0)])
-	g.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
-	var t := GradientTexture2D.new()
-	t.gradient = g
-	t.fill = GradientTexture2D.FILL_RADIAL
-	t.fill_from = Vector2(0.5, 0.5)
-	t.fill_to = Vector2(1.0, 0.5)
 	var s := Sprite2D.new()
-	s.texture = t
+	s.texture = UI.round_light([Color(col, 1.0), Color(col, 0.35), Color(col, 0.0)], 64)
 	s.scale = Vector2(wide / 64.0, wide * flat / 64.0)
 	s.position = pos
 	s.z_index = -1

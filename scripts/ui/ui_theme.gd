@@ -101,6 +101,37 @@ static func divider(width: float) -> TextureRect:
 	return t
 
 
+########################################### Sheets #############################################
+# One colour over the whole screen, added to `on`. It never catches the mouse.
+static func veil(on: Node, col: Color) -> ColorRect:
+	var r := ColorRect.new()
+	r.color = col
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	on.add_child(r)
+	return r
+
+
+# Where a sheet of `size` starts, so that it stands in the middle of the screen.
+static func centred(on: Node, size: Vector2) -> Vector2:
+	return ((on.get_viewport().get_visible_rect().size - size) / 2.0).round()
+
+
+# A soft round light: two or three colours from the middle to the edge.
+static func round_light(colors: Array, size := 128) -> GradientTexture2D:
+	var g := Gradient.new()
+	g.colors = PackedColorArray(colors)
+	g.offsets = PackedFloat32Array([0.0, 1.0] if colors.size() == 2 else [0.0, 0.45, 1.0])
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(1.0, 0.5)
+	t.width = size
+	t.height = size
+	return t
+
+
 ####################################### Small Pictures #########################################
 const STRESS_COL := Color(0.62, 0.3, 0.2)
 const GOOD_COL := Color(0.62, 0.8, 0.42)

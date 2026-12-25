@@ -77,11 +77,7 @@ func open(co, part_: int, side: int) -> void:
 	add_child(needs)
 	talk = DialogueS.new()
 	add_child(talk)
-	var fade := ColorRect.new()
-	fade.color = Color.BLACK
-	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(fade)
+	var fade := UI.veil(self, Color.BLACK)
 	fade.visible = not quiet
 	create_tween().tween_property(fade, "color:a", 0.0, 0.35)
 	if world() == Village and part == Village.PEOPLE[Village.NIAMH].part and met(Village.ELDER) and not met(Village.NIAMH):

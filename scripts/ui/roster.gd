@@ -62,17 +62,8 @@ func setup(company_) -> void:
 
 # A soft round light on the ground.
 func _make_pool() -> void:
-	var g := Gradient.new()
-	g.colors = PackedColorArray([Color(0.84, 0.72, 0.48, 0.34), Color(0.84, 0.72, 0.48, 0.0)])
-	var gt := GradientTexture2D.new()
-	gt.gradient = g
-	gt.fill = GradientTexture2D.FILL_RADIAL
-	gt.fill_from = Vector2(0.5, 0.5)
-	gt.fill_to = Vector2(1.0, 0.5)
-	gt.width = 64
-	gt.height = 64
 	pool = Sprite2D.new()
-	pool.texture = gt
+	pool.texture = UI.round_light([Color(0.84, 0.72, 0.48, 0.34), Color(0.84, 0.72, 0.48, 0.0)], 64)
 	pool.scale = Vector2(1.9, 0.42)
 	dark.ground.add_child(pool)
 	dark.ground.move_child(pool, 1)      # over the ground picture, under everybody

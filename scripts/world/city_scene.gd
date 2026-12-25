@@ -472,7 +472,7 @@ func _bounties(from := 0, words := "") -> void:
 			_bounties(from + 2 if from + 2 < list.size() else 0, words))
 
 
-# Down the stair between the hands. The Archmage lets nobody down who has done no work yet.
+# Down the stair between the hands. The Unbound Tome lets nobody down who has done no work yet.
 func _descend() -> void:
 	if not Laby.ready(company):
 		aloud("The Unbound Tome shakes his head. First we must finish a contract from the guild's board. Then we may go down.")

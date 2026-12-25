@@ -44,14 +44,10 @@ func open(co, smithy_ := false) -> void:
 	company = co
 	smithy = smithy_
 	tab = "buy" if smithy else "wear"
-	var dark := ColorRect.new()
-	dark.color = Color(0.02, 0.015, 0.015, 0.95)
-	dark.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(dark)
+	UI.veil(self, Color(0.02, 0.015, 0.015, 0.95))
 	sheet = Node2D.new()
 	add_child(sheet)
-	sheet.position = ((get_viewport().get_visible_rect().size - VIEW) / 2.0).round()
+	sheet.position = UI.centred(self, VIEW)
 	sheet.draw.connect(_paint)
 	fill()
 	get_tree().paused = true

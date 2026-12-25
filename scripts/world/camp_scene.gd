@@ -54,13 +54,9 @@ func open(co, place: String, kit_: bool, safe_: bool) -> void:
 		f.face(s[2])
 		f.mat.set_shader_parameter("light_side", 1.0)          # the picture is turned, so the fire is always ahead
 		people.append({"who": members[i], "node": f})
-	veil = ColorRect.new()
-	veil.color = Color(0, 0, 0, 1)
-	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
-	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(veil)
+	veil = UI.veil(self, Color(0, 0, 0, 1))
 	_panel = Node2D.new()
-	_panel.position = ((get_viewport().get_visible_rect().size - VIEW) / 2.0).round()
+	_panel.position = UI.centred(self, VIEW)
 	_panel.draw.connect(_paint)
 	add_child(_panel)
 	needs = NeedsS.new()

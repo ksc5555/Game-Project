@@ -31,14 +31,10 @@ func open(co, can_camp_: bool) -> void:
 	company = co
 	party = co.party
 	can_camp = can_camp_
-	var dark := ColorRect.new()
-	dark.color = Color(0.02, 0.015, 0.015, 0.94)
-	dark.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(dark)
+	UI.veil(self, Color(0.02, 0.015, 0.015, 0.94))
 	sheet = Node2D.new()
 	add_child(sheet)
-	sheet.position = ((get_viewport().get_visible_rect().size - VIEW) / 2.0).round()
+	sheet.position = UI.centred(self, VIEW)
 	sheet.draw.connect(_paint)
 	needs = NeedsS.new()
 	needs.party = party

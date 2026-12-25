@@ -16,11 +16,7 @@ var _on: Node2D
 func open(act: String, title: String, tally: Array, next: String, next_title: String) -> void:
 	layer = 2
 	Sound.place("title")
-	var fill := ColorRect.new()
-	fill.color = Color.BLACK
-	fill.set_anchors_preset(Control.PRESET_FULL_RECT)
-	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(fill)
+	UI.veil(self, Color.BLACK)
 	lines = [[act, 10, UI.DIM, 66.0], [title, 22, UI.GOLD, 96.0]]
 	var y := 134.0
 	for t in tally:
@@ -30,7 +26,7 @@ func open(act: String, title: String, tally: Array, next: String, next_title: St
 	lines.append([next, 10, UI.DIM, 272.0])
 	lines.append([next_title, 16, UI.GOLD, 296.0])
 	_on = Node2D.new()
-	_on.position = ((get_viewport().get_visible_rect().size - VIEW) / 2.0).round()
+	_on.position = UI.centred(self, VIEW)
 	_on.draw.connect(_draw_lines)
 	add_child(_on)
 

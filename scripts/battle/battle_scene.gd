@@ -54,11 +54,7 @@ func setup(place: String, hero_list: Array, foe_list: Array) -> void:
 	var shut := place.ends_with("_shut")      # the same place after its portal has closed
 	scene = Cfg.BATTLE_SCENES[place.trim_suffix("_shut")]
 	place = place.trim_suffix("_shut")
-	var fill := ColorRect.new()
-	fill.color = Color.BLACK
-	fill.set_anchors_preset(Control.PRESET_FULL_RECT)
-	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(fill)
+	UI.veil(self, Color.BLACK)
 	stage = Node2D.new()
 	add_child(stage)
 	var dir: String = Cfg.BATTLE_LAYER_DIR + scene.get("layers", place) + "/"
@@ -196,13 +192,13 @@ func _portal(at: Vector2, kind := "horn", lit := true) -> void:
 	layers.append({"node": n, "depth": 0.42 if kind == "horn" else 0.5, "size": ART})
 	if kind == "bone":                  # its weight on the ground
 		var dark := Sprite2D.new()
-		dark.texture = _round_light([Color(0.05, 0.02, 0.03, 0.85), Color(0.05, 0.02, 0.03, 0.5), Color(0.05, 0.02, 0.03, 0.0)])
+		dark.texture = UI.round_light([Color(0.05, 0.02, 0.03, 0.85), Color(0.05, 0.02, 0.03, 0.5), Color(0.05, 0.02, 0.03, 0.0)])
 		dark.position = at + Vector2(6, -2)
 		dark.scale = Vector2(1.95, 0.24)
 		n.add_child(dark)
 	if lit:
 		_glow = Sprite2D.new()
-		_glow.texture = _round_light([Color(0.75, 0.2, 0.09, 0.5), Color(0.5, 0.1, 0.05, 0.2), Color(0.3, 0.04, 0.02, 0.0)])
+		_glow.texture = UI.round_light([Color(0.75, 0.2, 0.09, 0.5), Color(0.5, 0.1, 0.05, 0.2), Color(0.3, 0.04, 0.02, 0.0)])
 		_glow.position = at + d.hole_at + Vector2(0, -5)
 		_glow.scale = Vector2(4.2, 3.4) * d.glow
 		var add := CanvasItemMaterial.new()
@@ -226,20 +222,6 @@ func _portal(at: Vector2, kind := "horn", lit := true) -> void:
 	if not lit:
 		gate.modulate = Color(0.66, 0.62, 0.66)
 	n.add_child(gate)
-
-
-func _round_light(colors: Array) -> GradientTexture2D:
-	var g := Gradient.new()
-	g.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
-	g.colors = PackedColorArray(colors)
-	var t := GradientTexture2D.new()
-	t.gradient = g
-	t.fill = GradientTexture2D.FILL_RADIAL
-	t.fill_from = Vector2(0.5, 0.5)
-	t.fill_to = Vector2(1.0, 0.5)
-	t.width = 128
-	t.height = 128
-	return t
 
 
 func _fighter(file: String, foe: bool, back: bool, x: float, row: Node, shadows: Node):

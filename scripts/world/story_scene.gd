@@ -79,11 +79,7 @@ func play(co, id: String) -> void:
 	row.add_child(effects)
 	talk = DialogueS.new()
 	add_child(talk)
-	fade = ColorRect.new()
-	fade.color = Color.BLACK
-	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(fade)
+	fade = UI.veil(self, Color.BLACK)
 	create_tween().tween_property(fade, "color:a", 0.0, 0.5)
 	_run(d.steps)
 

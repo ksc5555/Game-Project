@@ -47,11 +47,7 @@ var _blink := 0.0
 func _ready() -> void:
 	layer = 5
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	var bg := ColorRect.new()
-	bg.color = Color(0.05, 0.04, 0.045)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(bg)
+	UI.veil(self, Color(0.05, 0.04, 0.045))
 	var title := UI.label("Create your Character", 18, GOLD, true)
 	title.position = Vector2(0, 6)
 	title.size = Vector2(640, 22)

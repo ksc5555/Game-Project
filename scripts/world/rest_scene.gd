@@ -48,11 +48,7 @@ func sleep(party) -> void:
 		room.add_child(s)
 		sleepers.append(s)
 		_zzz(room, s.position + Vector2(12, -20), sleepers.size() * 0.37)
-	var veil := ColorRect.new()          # night, then the first light
-	veil.color = Color(0.03, 0.04, 0.1, 1.0)
-	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
-	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(veil)
+	var veil := UI.veil(self, Color(0.03, 0.04, 0.1, 1.0))          # night, then the first light
 	var tw := create_tween()
 	tw.tween_property(veil, "color", Color(0.03, 0.04, 0.1, 0.22), 0.8)
 	tw.tween_interval(NIGHT - 2.2)

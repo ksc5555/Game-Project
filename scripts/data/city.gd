@@ -58,7 +58,7 @@ const GOODS := {
 	],
 }
 
-const MINE_NEWS := 25                # what the Archmage pays for the news from the old mine
+const MINE_NEWS := 25                # what the Unbound Tome pays for the news from the old mine
 const MINE_XP := 70
 
 # Papers on the guild's board. The place itself is on the war map (scripts/data/missions.gd, "paper").

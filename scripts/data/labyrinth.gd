@@ -12,7 +12,7 @@ extends RefCounted
 # company.flags.lab     this descent: {on, cell, torch, bag, gear, since, done, opened}
 # company.flags         lab_seen (squares on the map), lab_bars (doors unbarred, by the square south
 #                       of them), lab_mother / lab_two (the bosses are gone), lab_mulu (she is safe),
-#                       lab_gate (floor 2 is open), lab_done / lab_done2 (the Archmage has paid)
+#                       lab_gate (floor 2 is open), lab_done / lab_done2 (the Unbound Tome has paid)
 # Monsters and chests come back with every descent; the map, the bars and the bosses do not.
 
 const Cfg = preload("res://scripts/core/cfg.gd")
@@ -235,7 +235,7 @@ const MAGE_DEEP_AGAIN := ["No, not yet. I am still thinking, and the light is st
 const MAGE_FILE := "res://assets/sprites/characters/city/archmage.png"
 const Gear = preload("res://scripts/data/gear.gd")
 const PRIZES := {42: "tooth", 73: "ring"}      # what the bosses leave
-const PAID := {35: ["lab_done", 40, 90], 74: ["lab_done2", 120, 180]}      # what the Archmage pays for the news, once: gold, experience
+const PAID := {35: ["lab_done", 40, 90], 74: ["lab_done2", 120, 180]}      # what the Unbound Tome pays for the news, once: gold, experience
 const RESCUE := 80                  # experience for bringing Mulu out of the last cell
 
 

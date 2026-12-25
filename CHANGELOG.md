@@ -1,5 +1,14 @@
 # Changelog
 
+## 25 December 2026: Old art and repeated code taken out
+
+- 202 files that nothing loads any more are gone from the game: the sheets of the first real-time version, the first
+  class looks, painted flames, old effects, old map marks, and the first paintings of Act 1 and the city.
+  Pictures for later acts, the Generals and the deep Abyss stay.
+- Three things that were written again in many files now stand once in `ui_theme.gd`: a colour over the whole screen
+  (`veil`), a sheet in the middle of the screen (`centred`) and a soft round light (`round_light`).
+- Comments in the code use today's names.
+
 ## 25 December 2026: Muted colours for everyone, and a new Royal scribe
 
 - The colours of 13 classes and 10 people are muted to the level of the people in the capital, so everybody fits together.
