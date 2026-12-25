@@ -1,5 +1,12 @@
 # Changelog
 
+## 25 December 2026: Colour back, by one rule for everybody
+
+- The last muting took too much. Every character is made again from the picture before any muting, in one step and
+  with one limit. Gold, red, violet and green lose the least, so everybody keeps their own colours.
+- The game no longer mutes heroes and villagers a second time, and the creatures of the Abyss less than before.
+- Old Hesper the weaver and the two tunnellers are slimmer.
+
 ## 25 December 2026: One colour strength for everybody
 
 - No character is stronger in colour than the middle of the cast any more; the Heroes may be a little stronger.
