@@ -16,6 +16,7 @@ extends CanvasLayer
 
 const Sound = preload("res://scripts/core/sound.gd")
 const UI = preload("res://scripts/ui/ui_theme.gd")
+const Settings = preload("res://scripts/core/settings.gd")
 const CPS := 60.0               # characters typed per second
 const TALK := 46.0              # the same while somebody speaks
 const SIZE := 10
@@ -168,17 +169,18 @@ func _process(dt: float) -> void:
 		return
 	_t += dt
 	_since += dt
-	_hold -= dt
+	var quick := Settings.text_speed()
+	_hold -= dt * quick
 	var text := _page_text()
 	if _owed >= 0 and _since >= _beat[0]:
 		_murmur(text, _owed)
 	if plain:
-		typed = minf(float(text.length()), typed + CPS * dt)
+		typed = minf(float(text.length()), typed + CPS * quick * dt)
 	elif _hold <= 0.0:
 		var from := int(typed)
-		typed = minf(float(text.length()), typed + _beat[1] * dt)
+		typed = minf(float(text.length()), typed + _beat[1] * quick * dt)
 		for i in range(from, int(typed)):
-			if _speak(text, i):
+			if _speak(text, i) and quick < 100.0:
 				typed = float(i + 1)
 				break
 	if can_choose():

@@ -7,7 +7,7 @@ extends SceneTree
 const Cfg = preload("res://scripts/core/cfg.gd")
 const CompanyS = preload("res://scripts/data/company.gd")
 const Growth = preload("res://scripts/data/growth.gd")
-const KEYS := [KEY_E, KEY_E, KEY_E, KEY_ENTER, KEY_ENTER, KEY_SPACE, KEY_SPACE, KEY_1, KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_A, KEY_D, KEY_W, KEY_S, KEY_I, KEY_G, KEY_C, KEY_H, KEY_M, KEY_L, KEY_R, KEY_T, KEY_TAB, KEY_ESCAPE, KEY_BACKSPACE]
+const KEYS := [KEY_E, KEY_E, KEY_E, KEY_ENTER, KEY_ENTER, KEY_SPACE, KEY_SPACE, KEY_1, KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_A, KEY_D, KEY_W, KEY_S, KEY_I, KEY_F, KEY_Q, KEY_G, KEY_C, KEY_H, KEY_M, KEY_L, KEY_R, KEY_T, KEY_TAB, KEY_ESCAPE, KEY_BACKSPACE]
 const STAGES := ["forest", "warning", "raid", "stand", "black", "again", "trek", "city", "act1", "act1", "act1", "map", "map", "laby", "laby", "laby2"]
 
 var main

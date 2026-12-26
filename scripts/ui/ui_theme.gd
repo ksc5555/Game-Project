@@ -211,6 +211,13 @@ static func arrow() -> Node2D:
 	return n
 
 
+# A small arrow pointing up, 7 wide and 8 high; at = the middle of its tip.
+static func draw_arrow_up(on: CanvasItem, at: Vector2, col: Color) -> void:
+	for i in 4:
+		on.draw_rect(Rect2(at + Vector2(-i, i), Vector2(i * 2 + 1, 1)), col)
+	on.draw_rect(Rect2(at + Vector2(-1, 4), Vector2(3, 4)), col)
+
+
 # y = the baseline. align: 0 left, 1 centre, 2 right (needs w).
 static func draw_text(on: CanvasItem, text: String, at: Vector2, size: int, col: Color, w := -1.0, align := 0) -> void:
 	var f := body()

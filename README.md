@@ -43,14 +43,16 @@ animations, the phone layout.
 |---|---|
 | Arrows or WASD | Walk; choose a place, a card or an answer |
 | E or Enter | Talk, look, enter, set out, confirm |
-| 1 to 6 | Pick a card or an answer directly |
-| Esc | Back |
+| 1 to 6 | Pick a card or an answer directly (5 in battle: Retreat) |
+| Esc | Back; where there is nothing to go back from, the settings |
 | I | The pack: eat, drink, treat wounds, make camp |
+| L | Level up: spend the points of a new level |
+| Q | The quest page: what to do next, how far it is, what it pays |
 | G | Gear, levels and attribute points |
 | C, then R | The company screen; R moves someone to the front or back row |
 | H | Hunt demons at a place that is already won (war map) |
 | M, T | The large map; light a torch (Abyss) |
-| O | Sound |
+| O or Esc, or the cog at the top | Settings: sound, brightness, full screen, text and battle speed, save, all keys, quit |
 | F11, or Cmd + F (Ctrl + F) | Full screen on or off |
 
 ## Code

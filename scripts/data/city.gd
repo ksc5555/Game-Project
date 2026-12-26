@@ -38,9 +38,9 @@ const BED := 5                      # gold for a night at the tavern (the first 
 
 const MEND := 4                     # gold for each wounded person at the cathedral (the first visit is free)
 const REVIVAL := {                  # what Bishop Aldith says at the altar (%s = the name)
-	"warn": ["Hear me out first. The grave has already given %s back once. The more often I ask, the more likely it is to refuse.", "If it refuses, nothing will be left but ash, and then nobody can help. Do you want me to try?"],
+	"warn": ["Hear me out first. The grave has already given %s back once. The more often I ask, the more likely it is to refuse.", "If it refuses, nothing will be left but ash, and then nobody can help. I take no gold for that. Do you want me to try?"],
 	"back": ["Breathe, %s. Slowly. You are safe, and your friends are here.", "Let them rest tonight. And please be careful, because the next time will be harder."],
-	"ash": ["I called, and I called again. Nobody answered.", "%s is gone. I am so sorry. I have put their things together for you."],
+	"ash": ["I called, and I called again. Nobody answered.", "%s is gone. I am so sorry. I have put their things together for you. Keep your gold."],
 }
 
 # What is sold, by whom: [supply, how many, gold, words]
@@ -55,6 +55,13 @@ const GOODS := {
 		["camp_kits", 1, 6, "1 camp kit"],
 		["torches", 5, 2, "5 torches, tied"],
 		["medicine", 1, 4, "1 bottle of medicine"],
+		["antidote", 1, 2, "1 antidote"],
+	],
+	"ottla": [
+		["antidote", 1, 2, "1 antidote, for poison"],
+		["bandages", 2, 1, "2 bandages, for bleeding"],
+		["salts", 1, 2, "1 bag of salts, for stun and silence"],
+		["tea", 1, 2, "1 bundle of herbs, for weakness and bad dreams"],
 	],
 }
 
@@ -137,9 +144,9 @@ const PEOPLE := {
 	"hob": {"name": "Hob", "does": "shop", "part": 5, "x": 372.0, "left": true, "file": FOLK + "man_c.png",
 		"first": ["Rope, lanterns, chalk! Everything you need for a good day's delving. I've sold to three crews this morning.", "Tie a knot in the rope every ten paces. People laugh at the knots until they have to count them in the dark. Then they come back and buy more rope."],
 		"again": ["Put your chalk marks on the left wall. Then they'll be on your right on the way home, when your pockets are full."]},
-	"ottla": {"name": "Dalisay", "part": 5, "x": 150.0, "left": false, "file": FOLK + "frog_b.png",
-		"first": ["Sit down, I'll be quick. They come up with cuts, burns and a bag of silver, and all they ask me is how soon they can go down again.", "I used to tell them that it was dangerous. Now I just ask them to pay before they leave."],
-		"again": ["Yesterday I sewed up a man who was counting his coins the whole time. He never even said ouch."]},
+	"ottla": {"name": "Dalisay", "does": "shop", "part": 5, "x": 150.0, "left": false, "file": FOLK + "frog_b.png",
+		"first": ["Sit down, I'll be quick. They come up with cuts, burns and a bag of silver, and all they ask me is how soon they can go down again.", "I used to tell them that it was dangerous. Now I just ask them to pay before they leave.", "There is a cure for everything that crawls down there. Take some with you, and I will see less of you."],
+		"again": ["Yesterday I sewed up a man who was counting his coins the whole time. He never even said ouch. What do you need?"]},
 	"waystone": {"name": "The waystone", "part": 5, "at": Vector2(640, 330), "tall": 84.0,
 		"look": ["A maze is carved into the stone. Everyone who goes down touches it, so the middle is worn smooth."],
 		"by": {"anselm": "That is only a superstition. ...Did you touch it? Good. So did I.", "jun": "After forty steps and a left turn, the carving is wrong. I think they did that on purpose."}},
@@ -164,15 +171,15 @@ const PEOPLE := {
 		"again": ["His candle is still burning. He'll be filling his pockets, the greedy thing. Supper is getting cold."]},
 	# --- The Abyss gate
 	"archmage": {"name": "The Unbound Tome", "part": 7, "x": 236.0, "left": false, "file": FOLK + "archmage.png", "needs": "queen",
-		"first": ["Mind the chains. The people who forged them knew exactly what they were locking in. Nobody has known since then, but soon I will.", "Wait, stand still. How curious. Everybody else looks at those hands and shivers. You look at them as if you had seen something worse."],
+		"first": ["Mind the chains. They are very old. People keep asking me what they are for, and I keep telling them that I am still reading.", "Wait, stand still. How curious. Everybody else looks at those hands and shivers. You look at them as if you had seen something worse."],
 		"options": ["You are mistaken.", "What do you mean?"],
 		"replies": ["I am many things, but I am never mistaken. Keep it to yourself, then. I do enjoy having something to look forward to.", "I don't know yet. Do you understand how rare that is for me? Tell me about it when you are ready."],
-		"mine": ["A tunnel, going west? And two stone hands drawn beside it? Say that again, slowly. I am writing it down.", "Then this war is not about land, and it is not about the crown. They want to open the Abyss from below, where nobody is watching.",
-			"Demons do not think of such things by themselves. Somebody has told them what is asleep down there. Take this, and go on being useful."],
+		"mine": ["A tunnel, going west? And two stone hands drawn beside it? Say that again, slowly. I am writing it down.", "So they want to get into the Abyss from below, where nobody is watching. Well. There is a great deal of silver down there. That will be the reason.",
+			"You do not look as if you believe me. Good, that is a useful habit. But tell nobody else about this. Take this for your trouble."],
 		"again": ["You cannot go down today. The Abyss kills those who are not ready. Do some work for the guild and grow stronger, and then I will hold the door for you.", "I am going down at first light. I shall write everything down, and I do mean everything."]},
 	"labyrinth": {"name": "The Abyss", "part": 7, "does": "laby", "at": Vector2(350, 318), "tall": 110.0,
 		"look": ["Two stone hands are holding a door shut. They have been holding it for a very long time, but the door has cracked anyway.", "The stairs go down, and the light at the bottom is the wrong colour."],
-		"by": {"anselm": "Do not listen to it for too long. It listens back.", "isolde": "People go down there for money. They do it on purpose!", "bertram": "Those hands aren't there to keep us out. Look at the fingers. They're keeping something in."}},
+		"by": {"anselm": "Do not listen to it for too long. It listens back.", "isolde": "People go down there for money. They do it on purpose!", "bertram": "Somebody carved every single fingernail. That's a lot of work for the door of a silver mine."}},
 	# --- Inside the guild
 	"master": {"name": "Guildmaster Hale", "part": GUILD, "x": 176.0, "left": false, "file": FOLK + "guildmaster.png", "does": "master",
 		"first": ["I'm Edric Hale, and I run this guild. I don't know your faces, so you must be new. Everybody is new once.", "The work is on the board. Take one job, and up to three bounties. A bounty tells you what to kill and what it's worth, and I'm the one who pays."],

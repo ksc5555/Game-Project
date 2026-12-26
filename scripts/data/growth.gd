@@ -1,8 +1,8 @@
 extends RefCounted
 # Levels. Won fights on the war map and in the Abyss teach everybody who is still standing.
 # Every level gives Health and Attack by role (ROLES), a little Stamina (or magic), stronger healing,
-# shields and poison (SKILL), and points for attributes that the player chooses on the equipment
-# screen (G). The look never changes. The rules are made to reach level 50; MAX is how far the game goes now.
+# shields and poison (SKILL), and points for attributes that the player chooses on the level-up
+# screen (scripts/ui/level_up.gd, key L) or the equipment screen (G). The look never changes. The rules are made to reach level 50; MAX is how far the game goes now.
 #
 #   XP          what one demon teaches; a stronger place teaches more, a place far below us little
 #   NEED        experience from one level to the next
@@ -77,20 +77,42 @@ static func reward(company, xp: int) -> Array:
 	return _teach(company, func(c): return xp if c.level < MAX else 0) if xp > 0 else []
 
 
+# Who will reach a new level by this fight, and which: the battle shows it at the moment of the win.
+static func rising(company, foes: Array, place_level: int) -> Dictionary:
+	var up := {}
+	for c in company.party.living():
+		var lvl := level_with(c, worth(foes, place_level, c.level))
+		if lvl > c.level:
+			up[c] = lvl
+	return up
+
+
+# The level somebody stands at once they have learned n more.
+static func level_with(c, n: int) -> int:
+	var lvl: int = c.level
+	var xp: int = c.xp + n
+	while lvl < MAX and xp >= NEED[lvl - 1]:
+		xp -= NEED[lvl - 1]
+		lvl += 1
+	return lvl
+
+
 static func _teach(company, how_much: Callable) -> Array:
 	var up: Array = []
 	var most := 0
 	for c in company.party.living():
 		var n: int = how_much.call(c)
 		most = maxi(most, n)
+		var before: int = c.level
 		if gain(c, n):
+			company.risen[c.id] = mini(before, company.risen.get(c.id, before))
 			up.append(c)
 	var out: Array = ["Experience: %d." % most] if most > 0 else []
 	if up.size() == company.party.living().size() and up.size() > 1 and up.all(func(c): return c.level == up[0].level):
-		out.append("Everyone reaches level %d! Press G to spend the points." % up[0].level)
+		out.append("Everyone reaches level %d! Press L to spend the points." % up[0].level)
 	else:
 		for c in up:
-			out.append("%s reaches level %d! Press G to spend the points." % [c.name, c.level])
+			out.append("%s reaches level %d! Press L to spend the points." % [c.name, c.level])
 	return out
 
 

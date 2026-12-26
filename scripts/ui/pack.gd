@@ -127,7 +127,9 @@ func _paint() -> void:
 			UI.draw_text(sheet, "No wounds" if w.is_empty() else w[k], p + Vector2(478, 23 if w.size() < 2 else 14 + k * 10), 8, UI.DIM if w.is_empty() else UI.BAD_COL.lightened(0.2))
 		y += h
 	UI.draw_text(sheet, line, Vector2(8, 265), 9, UI.PARCHMENT, 624, 1)
-	UI.draw_text(sheet, "1-4  choose      I  close", Vector2(0, 352), 8, UI.DIM, 640, 1)
+	var cures: Array = Cfg.CURES.map(func(k): return "%s %d" % [Cfg.SUPPLY_NAMES[k], int(party.supplies[k])])
+	UI.draw_text(sheet, "For fights:  " + ",  ".join(cures), Vector2(8, 352), 8, UI.DIM)
+	UI.draw_text(sheet, "1-4  choose      I  close", Vector2(0, 352), 8, UI.DIM, 632, 2)
 
 
 func _meter(p: Vector2, word: String, v: int, top: int, col: Color) -> void:

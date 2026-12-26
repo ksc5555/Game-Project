@@ -15,7 +15,7 @@ const ATTR_NAMES := {"str": "Strength", "end": "Endurance", "dex": "Dexterity", 
 	"wil": "Will", "lck": "Luck"}
 # What a point does, for the player.
 const ATTR_WORDS := {"str": "More harm with swords, hammers, spears and fists.", "end": "More Health, Stamina and Qi.",
-	"dex": "More harm with bows, slings and knives. Hits and opens locks more often.", "int": "Stronger magic and healing. More Mana and Faith.",
+	"dex": "More harm with bows, slings and knives. More Accuracy. Opens locks.", "int": "Stronger magic and healing. More Mana and Faith.",
 	"wil": "More Calm, stronger shields. Resists more.", "lck": "More critical hits, dodging and loot."}
 const ATTR_BASE := 5
 const ATTR_MOST := 15               # points cannot lift an attribute above this (gear can)
@@ -23,7 +23,8 @@ const MIGHT := 0.05                 # each point above ATTR_BASE: this much more
 const RESIST := 0.03                # each point of Will: chance to resist, and Calm that is not lost ...
 const RESIST_MOST := 0.5            # ... up to this
 const CLASS_MAIN_BONUS := 2         # added to each of the class's two main attributes
-const FREE_POINT := 1               # Lowlanders: +1 to any one attribute, chosen at creation
+const START_POINTS := 2             # the player's own hero: points to spend at creation, as many as a level gives
+const FREE_POINT := 1               # and one more for a Lowlander
 
 # bonus   = attribute changes          free = gets the FREE_POINT
 # classes = the race's own classes (CLASSES below); no class belongs to two races
@@ -32,7 +33,7 @@ const FREE_POINT := 1               # Lowlanders: +1 to any one attribute, chose
 #   stamina_regen: x Stamina recovered
 const RACES := {
 	"lowlander": {"name": "Lowlander", "bonus": {}, "free": true, "mods": {},
-		"text": "Good at a bit of everything.",
+		"text": "Good at a bit of everything. One more point to spend.",
 		"classes": ["oathsworn", "arbalister", "alchemist", "dawnpriest"]},
 	"sylvan": {"name": "Sylvan", "bonus": {"int": 2, "wil": 1, "end": -2}, "mods": {"mind_loss": 0.75},
 		"text": "Stay calm longer, but have less health.",
@@ -236,8 +237,9 @@ const PARTY_MAX := 5                # leader + up to 4 (GDD 2.1)
 const STORY_SPOT := 1               # one more place in a fight, only ever for a story character; no menu shows it
 const RESERVE_MAX := 20             # who can wait at the guild
 const START_GOLD := 20
-const START_SUPPLIES := {"rations": 12, "water": 5, "medicine": 2, "camp_kits": 1, "torches": 4}
-const SUPPLY_NAMES := {"rations": "Rations", "water": "Water", "medicine": "Medicine", "camp_kits": "Camp kits", "torches": "Torches"}
+const START_SUPPLIES := {"rations": 12, "water": 5, "medicine": 2, "camp_kits": 1, "torches": 4, "antidote": 1, "bandages": 2, "salts": 0, "tea": 0}
+const SUPPLY_NAMES := {"rations": "Rations", "water": "Water", "medicine": "Medicine", "camp_kits": "Camp kits", "torches": "Torches", "antidote": "Antidote", "bandages": "Bandages", "salts": "Salts", "tea": "Herbs"}
+const CURES := ["antidote", "bandages", "salts", "tea"]      # one for each kind of ailment (Skills.ITEMS)
 const SAVE_PATH := "user://save.json"        # slot 1; the others are save_2.json, save_3.json
 const SAVE_SLOTS := 3
 const SAVE_VERSION := 3               # 3: race + class of its own (no kits or colour presets)
@@ -336,11 +338,11 @@ const BATTLE_LAYER_DIR := "res://assets/sprites/scenes/layers/"
 const BATTLE_FOE_DIR := "res://assets/sprites/characters/demons/"
 const BATTLE_SPRITE_SCALE := 1.5    # fighters are shown half as big again as drawn (3 screen px at 1280x720)
 # Spots on the path, screen x, front to back; the row decides how deep they stand.
-static var HERO_MUTE := 0.0          # extra muting of the heroes while the game runs (0 = as painted; every picture already keeps the same 65% of its colour)
+static var HERO_MUTE := 0.0          # extra muting of the heroes while the game runs (0 = as painted; every picture already keeps the same 60% of its colour)
 const MUTED := ["/roster/", "/village/", "niamh", "saintess"]      # who it is for; city people are painted that way
 static var FOE_EARTH := 0.6          # how much of the place is in the grey of the demons (0 = as painted)
 static var FOE_ASH := Color(1.07, 0.985, 0.92)      # the colour of their skin: ash grey with a little warmth (user: not brown)
-static var DREAM_MUTE := 0.0         # extra muting of the creatures of the Abyss (0 = as painted; every picture already keeps the same 65% of its colour)
+static var DREAM_MUTE := 0.0         # extra muting of the creatures of the Abyss (0 = as painted; every picture already keeps the same 60% of its colour)
 const OF_DREAMS := ["dreg", "swallower", "gnaw", "lamp", "snuffer", "borrowed", "hollow", "weeper", "unremembered",
 	"mirror_kin", "weeping_eye", "lullaby_crawler", "choir_of_hands", "moth_choir", "sleepwalker", "unfinished", "keymouth"]      # creatures of the Abyss: muted, never brown
 const BATTLE_HERO_X := [272.0, 214.0, 156.0, 100.0, 46.0]

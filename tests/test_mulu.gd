@@ -25,6 +25,7 @@ func _init() -> void:
 	_go()
 
 
+var levels := 0
 func _until(what: Callable, pick := 0) -> bool:
 	var t := Time.get_ticks_msec()
 	while not what.call() and Time.get_ticks_msec() - t < 25000:
@@ -38,6 +39,9 @@ func _until(what: Callable, pick := 0) -> bool:
 					RenderingServer.force_draw(false)
 					root.get_texture().get_image().save_png(out + "mulu_%02d.png" % said.size())
 			s.talk.auto_answer(pick)
+		if main.screen != null and is_instance_valid(main.screen.get("pack")) and main.screen.pack.has_method("for_me"):      # a new level: close it, as a player would
+			levels += 1
+			main.screen.pack.close()
 		await process_frame
 	return what.call()
 
@@ -93,12 +97,35 @@ func _go() -> void:
 	await _boss(L.PRISON)
 	ok(co.flags.get("lab_two", false) and co.flags.get("lab_mulu", false) and co.party.find("mulu") in co.party.members, "Mulu comes out of the last cell")
 	ok(L.MULU[0] in said and L.MULU_JOINS[0] in said, "and says so: %s" % [said])
-	ok(co.party.find("mulu") != null and co.party.find("mulu").level >= co.party.leader().level - 1, "as strong as the others")
+	ok(co.party.find("mulu") != null and co.party.find("mulu").level == 1, "she starts at level 1, like everybody")
 	_start(["anselm", "isolde", "jun", "bertram"], {"lab_mother": true, "lab_gate": true})
 	await _boss(L.PRISON)
 	ok(L.MULU_WAITS in said and main.company.party.find("mulu") == null and main.company.flags.get("lab_mulu", false), "a full party: she waits in the tavern")
+	ok(L.MULU_OFFER in said, "she offers it herself")
+	for with_her in [false, true]:           # Ulric afterwards, once
+		if with_her:
+			_start(["anselm", "mulu"], {"lab_mulu": true, "queen": true, "stage": "act1"})
+		said.clear()
+		ok(L.stands(main.company, L.ULRIC) == false, "he has left his old place")
+		main._below(L.START, -1, 320.0)
+		ok(await _until(func(): return main.screen.get_script() == main.LabyS), "through his scene")
+		ok(said.any(func(t): return "sorry" in t) and said.any(func(t): return "Why did you run away" in t) == with_her, "he says that he is sorry")
+		said.clear()
+		main._below(L.START, -1, 320.0)
+		ok(main.screen.get_script() == main.LabyS, "only once")
+	for way in ["lifted", "out"]:            # not past his square: he is met on the way out, by the short way too
+		_start(["anselm", "mulu"], {"lab_mulu": true, "lab_two": true, "queen": true, "stage": "act1"})
+		for again in [false, true]:
+			said.clear()
+			main._below(L.DEEP_GATE if way == "lifted" else 32, -1, 320.0)
+			await create_timer(0.3).timeout
+			main.screen.emit_signal(way)
+			ok(await _until(func(): return main.screen.get_script() == main.CityS), "%s: up to the city" % way)
+			ok(said.any(func(t): return "Why did you run away" in t) != again, "%s: past Ulric, once" % way)
+			ok(not main.company.flags.lab.on, "%s: and really out" % way)
 	_start(["anselm", "mulu"], {"lab_mother": true, "lab_gate": true, "lab_mulu": true})
 	await _boss(L.PRISON)
 	ok(not L.MULU[0] in said and main.company.party.members.filter(func(c): return c.id == "mulu").size() == 1, "old save: only one Mulu")
+	ok(levels > 0, "the level-up screen opened by itself")
 	print("ALL PASSED (%d checks)" % n if bad == 0 else "FAILED: %d" % bad)
 	quit()

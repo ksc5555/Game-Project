@@ -105,7 +105,7 @@ func setup(place: String, hero_list: Array, foe_list: Array) -> void:
 		front.get_child(0).texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	var foot := UI.label(_hint(), 8, UI.PARCHMENT)
 	foot.position = Vector2(0, 346)
-	foot.size = Vector2(640, 12)
+	foot.ready.connect(func(): foot.size = Vector2(640, 12))      # only now does it know its own font
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	foot.modulate.a = 0.85
 	var under := Control.new()          # the ground goes dark behind the words

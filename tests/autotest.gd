@@ -121,9 +121,25 @@ func _slow_for_boss() -> void:
 		_fast = 0.0
 
 
+# Somebody rose: spend the points on the level-up screen, person after person, until it closes. True = it was open.
+func _level_up() -> bool:
+	var p = main.screen.get("pack") if main.screen != null and is_instance_valid(main.screen) else null
+	if p == null or not is_instance_valid(p) or not p.has_method("for_me"):
+		return false
+	_shot("level_up")
+	for i in 12:
+		if not is_instance_valid(p) or p.is_queued_for_deletion() or main.screen.get("pack") != p:
+			break
+		p.for_me()
+		p.next()
+	return true
+
+
 func _process(dt: float) -> void:
 	t += dt
 	_watch()
+	if _level_up():
+		return
 	if show:
 		_slow_for_boss()
 	match step:
@@ -434,7 +450,7 @@ func _forest(dt: float) -> void:
 			return
 		if v.part == v.City.GUILD and fl.get("contract_won", false):
 			if fl.contract == "":
-				paid = paid or main.company.gold == gold0 + v.City.CONTRACTS[fl.contracts_done[0]].gold
+				paid = paid or main.company.gold >= gold0 + v.City.CONTRACTS[fl.contracts_done[0]].gold
 				print("contract %s: %d gold before, %d after, party %s" % [fl.contracts_done, gold0, main.company.gold, main.company.party.members.map(func(c): return c.id)])
 				for k in [["rations", 40], ["water", 6], ["torches", 3]]:      # the rest of the act needs a full pack
 					main.company.party.supplies[k[0]] += k[1]
@@ -697,6 +713,9 @@ func _laby(dt: float) -> void:
 	v_t += dt
 	var v = main.screen
 	if v == null or not is_instance_valid(v):
+		return
+	if v.get("cast") != null:            # Ulric at the stair, on the way out
+		_story(dt)
 		return
 	if v.get("rules") != null:
 		if v.rules.snuffed and not drowned:

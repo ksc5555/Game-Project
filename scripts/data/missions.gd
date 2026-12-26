@@ -162,7 +162,7 @@ const TALES := {
 		"ranks": [["orc", "goblin", "hound"], ["ogre", "goblin"]],
 		"after": [["say", "leader", ["That was the last of them. Hold the light up here. Look at the wall.", "They weren't digging for iron. This tunnel goes west, straight towards the city, and somebody has drawn two stone hands beside it."]],
 			["with", "bertram", "bertram", ["Those are the hands over the Abyss. I would know them anywhere."]],
-			["say", "leader", ["So it isn't the city they want. It's what lies underneath it. The Unbound Tome has to hear about this."]]]},
+			["say", "leader", ["So they want to get into the Abyss. But what do demons want with silver? The Unbound Tome has to hear about this."]]]},
 	"depot": {
 		"cast": {},
 		"before": [["say", "leader", ["The sacks are piled up to the roof. That one has Edda's mark on it. Those are our turnips!"]], ["with", "bertram", "bertram", ["They took our hinges, too. Why would they take the hinges?"]]],

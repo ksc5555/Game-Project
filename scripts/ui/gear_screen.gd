@@ -262,8 +262,7 @@ func _paint_who() -> void:
 			sheet.draw_rect(r, UI.GOLD)
 			sheet.draw_rect(r.grow(-1), Color(0.19, 0.135, 0.095))
 			_hot.append({"rect": r, "call": spend.bind(k)})
-		var main: bool = k in c.class_def().main
-		UI.draw_text(sheet, "%s%s %d" % ["%d  " % ((i + 5) % 10) if c.points > 0 else "", "Luck" if k == "lck" else str(Cfg.ATTR_NAMES[k]).substr(0, 3), c.attr(k)], r.position + Vector2(0, 11), 9, UI.GOLD if main else UI.PARCHMENT, 58, 1)
+		UI.draw_text(sheet, "%s%s %d" % ["%d  " % ((i + 5) % 10) if c.points > 0 else "", "Luck" if k == "lck" else str(Cfg.ATTR_NAMES[k]).substr(0, 3), c.attr(k)], r.position + Vector2(0, 11), 9, UI.PARCHMENT, 58, 1)
 
 
 func _paint_list() -> void:
@@ -278,6 +277,7 @@ func _paint_list() -> void:
 			UI.draw_text(sheet, l, p + Vector2(10, y), 8, UI.DIM)
 			y += 11.0
 		return
+	from = clampi(from, 0, maxi(0, list.size() - SHOWN))      # the list may have become shorter
 	for k in mini(SHOWN, list.size()):
 		var i := from + k
 		var t: Dictionary = list[i]

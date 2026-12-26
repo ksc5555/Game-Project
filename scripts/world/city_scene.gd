@@ -195,18 +195,14 @@ func speak(id: String) -> void:
 		_bishop(f, d.first if first else (d.again if company.party.the_dead().is_empty() else d.mourn))
 	elif does == "rest":
 		_rest(f, d.first if first else d.again)
-	elif does == "master" and _contract() != "" and company.flags.contract_won:
-		_paid(f)
-	elif does == "master" and not Bounties.ready(company).is_empty():
-		var names := "; ".join(Bounties.ready(company).map(func(b): return Bounties.LIST[b.id].name.trim_prefix("Abyss: ").trim_prefix("Kill ").trim_prefix("kill ")))
-		var learnt: Array = Growth.reward(company, Bounties.lesson(company))
-		var got: int = Bounties.pay(company)
-		company.save()
-		talk.open(f, name_of(id), ["Let me see: %s. Good, that is what the paper says." % names, "Here is your %d gold. You have %d now. There are always more papers on the board." % [got, company.gold]], [], func(_i): lesson(learnt))
+	elif does == "master" and _to_hand_in():
+		_hand_in(f, d.first if first else [])
 	elif does == "master" and not first and (not company.party.reserve.is_empty() or _can_wait().size() > 0):
 		_bench(f, d.again)
 	elif Guild.QUESTS.has(id) and not Guild.done(company, id):
 		_asks(id, f, first)
+	elif Guild.QUESTS.has(id):              # they offered to come along, and we said no
+		_recruit(id, f, name_of(id), first)
 	elif first and d.has("options"):
 		talk.open(f, name_of(id), d.first, _texts(d.options), func(i):
 			talk.open(f, name_of(id), [d.replies[maxi(i, 0)]], [], Callable()))
@@ -259,7 +255,7 @@ func _recruit(id: String, f, title: String, first: bool) -> void:
 		return
 	var wait := not _room()
 	var words := "Wait for us at the guild." if wait else "Come with me."
-	talk.open(f, title, (c.lines if not Guild.QUESTS.get(id, {}).has("at") else Guild.QUESTS[id].won + [c.lines[-1]]) if first else [c.lines[-1]], _texts([words, "Not now."]), func(i):
+	talk.open(f, title, c.lines if first else [c.lines[-1]], _texts([words, "Not now."]), func(i):
 		if i != 0 or not company.add_candidate(id, wait):
 			return
 		company.save()
@@ -279,7 +275,7 @@ func _bench(f, lines: Array) -> void:
 				company.call_in(c)
 				_moved(f, "%s is ready to go." % c.name))
 		elif i == 2 and not _can_wait().is_empty():
-			_pick(f, "Who should stay? They keep their things, and they can train in the yard.", _can_wait(), 0, func(c):
+			_pick(f, "Who should stay? They keep their things and their level.", _can_wait(), 0, func(c):
 				company.party.to_reserve(c)
 				_moved(f, "There is a bed for %s here." % c.name)))
 
@@ -478,7 +474,7 @@ func _descend() -> void:
 		aloud("The Unbound Tome shakes his head. First we must finish a contract from the guild's board. Then we may go down.")
 		return
 	var t := int(company.party.supplies.torches)
-	talk.read(leader, "The Abyss", ([] if company.flags.get("lab_mulu", false) else [Laby.MISSING]) + ["So we are going down there. We carry %d %s and %d rations." % [t, "torch" if t == 1 else "torches", int(company.party.supplies.rations)] + " The monsters on the first floor are level %d, and we are level %d." % [Laby.LEVEL[0], Growth.company_level(company)]], _texts(["Go down.", "Not yet."]), func(i):
+	talk.read(leader, "The Abyss", ["So we are going down there. We carry %d %s and %d rations." % [t, "torch" if t == 1 else "torches", int(company.party.supplies.rations)] + " The monsters on the first floor are level %d. Current level: %d." % [Laby.LEVEL[0], Growth.company_level(company)]], _texts(["Go down.", "Not yet."]), func(i):
 		if i == 0:
 			_through(City.PEOPLE.labyrinth.at - (ART - VIEW) / 2.0 - Vector2(0, 60), func(): below.emit()))
 
@@ -501,14 +497,37 @@ func lesson(words: Array, then := Callable()) -> void:
 	talk.read(leader, "Quest complete", [" ".join(words)], [], func(_i): if then.is_valid(): then.call())
 
 
-func _paid(f) -> void:
-	var c: Dictionary = City.CONTRACTS[_contract()]
-	company.gold += int(c.gold)
-	company.flags["contracts_done"] = company.flags.get("contracts_done", []) + [_contract()]
-	company.flags["contract"] = ""
-	var learnt: Array = Growth.reward(company, c.xp)
+func _to_hand_in() -> bool:
+	return (_contract() != "" and company.flags.contract_won) or not Bounties.ready(company).is_empty() or not Guild.owed(company).is_empty()
+
+
+# Everything that is Hale's to pay goes over his table at once: his own job, the bounties and the crown's work.
+# Whoever else asked for something thanks us on the spot (guild.gd, thanks).
+func _hand_in(f, hello: Array) -> void:
+	var names: Array = []
+	var gold := 0
+	var xp := 0
+	if _contract() != "" and company.flags.contract_won:
+		var c: Dictionary = City.CONTRACTS[_contract()]
+		names.append(c.name)
+		gold += int(c.gold)
+		xp += int(c.xp)
+		company.flags["contracts_done"] = company.flags.get("contracts_done", []) + [_contract()]
+		company.flags["contract"] = ""
+	for o in Guild.owed(company):
+		names.append(o.name)
+		gold += int(o.gold)
+		xp += int(o.xp)
+	company.flags.erase("owed")
+	names += Bounties.ready(company).map(func(b): return Bounties.LIST[b.id].name.trim_prefix("Abyss: "))
+	xp += Bounties.lesson(company)
+	company.gold += gold
+	gold += Bounties.pay(company)
+	var learnt: Array = Growth.reward(company, xp)
 	company.save()
-	talk.open(f, name_of("master"), ["You've all come back, and on your own feet. Good.", "Here is your %d gold, as promised. You have %d now. There is always more work on that board." % [c.gold, company.gold]], [], func(_i): lesson(learnt))
+	var said := "; ".join(names.slice(0, 4)) + ("; and %d more" % (names.size() - 4) if names.size() > 4 else "")
+	talk.open(f, name_of("master"), hello + ["Let me see. %s. You did all of that, and you came back on your own feet. Good." % said,
+		("Here is your %d gold. You have %d now. " % [gold, company.gold] if gold > 0 else "") + "There is always more work on that board."], [], func(_i): lesson(learnt))
 
 
 # A night at the tavern: everybody healed, fed and rested.
@@ -542,7 +561,7 @@ func _may_camp() -> bool:
 
 
 func _hint() -> String:
-	return "%s      Arrows  walk      E  talk, look, enter      I  pack      G  gear      C  company      O  sound" % City.PARTS[part].name
+	return "%s      Arrows  walk      E  talk, look, enter      I  pack      Q  quests      G  gear      C  company      O  settings" % City.PARTS[part].name
 
 
 func _unhandled_input(event: InputEvent) -> void:

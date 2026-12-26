@@ -190,11 +190,15 @@ func _rite() -> void:
 	ok(co.party.living().size() == 1 and co.rite_odds(b) == 100, "the first time is sure")
 	ok(co.rite(b, 99.9) and b.alive() and b.hp > 0 and b.hp < b.max_hp() and b.injuries.is_empty(), "called back, whole but weak")
 	ok(co.gold == 200 - Cfg.RITE_GOLD and co.rite_cost(b) == Cfg.RITE_GOLD + Cfg.RITE_MORE and co.rite_odds(b) == Cfg.RITE_ODDS[1], "dearer and riskier now")
+	co.rite(b, 0.0)
+	ok(co.gold == 200 - Cfg.RITE_GOLD and b.debts == 1, "the living are not called back again")
 	b.die()
 	var again = CompanyS.from_dict(JSON.parse_string(JSON.stringify(co.to_dict())))
 	ok(again.party.the_dead().size() == 1 and again.party.find("bertram").debts == 1, "the dead and their debts are saved")
 	b.gear.t1 = Gear.ITEMS.keys()[-1]
+	var purse: int = co.gold
 	ok(not co.rite(b, 99.9) and co.party.find("bertram") == null and co.is_ash("bertram") and co.stash.size() == 1, "ash: gone, only their things are left")
+	ok(co.gold == purse, "nothing is paid when the grave refuses")
 
 
 func _roster() -> void:
@@ -213,9 +217,9 @@ func _roster() -> void:
 	co.party.leader().level = 6
 	var saved = CompanyS.from_dict(JSON.parse_string(JSON.stringify(co.to_dict())))
 	ok(saved.party.reserve.size() == 2 and saved.party.find("bertram").gear.weapon == 2, "who waits is saved with their things")
-	ok(co.add_candidate("yue", true) and co.party.reserve.size() == 3 and co.party.find("yue").level == 5, "hired with a full party: waits at the guild")
+	ok(co.add_candidate("yue", true) and co.party.reserve.size() == 3 and co.party.find("yue").level == 1, "joins with a full party: waits at the guild, at level 1")
 	ok(not co.party.remove(co.party.leader()), "the leader can never be dismissed")
-	ok(co.call_in(a) and a.level == 5 and a.gear.weapon == 2, "back from the guild, trained, with their things")
+	ok(co.call_in(a) and a.level == 1 and a.gear.weapon == 2, "back from the guild, no stronger, with their things")
 
 
 func _save_round_trip() -> void:

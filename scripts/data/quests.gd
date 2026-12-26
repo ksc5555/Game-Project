@@ -1,0 +1,192 @@
+extends RefCounted
+# Everything the company has to do, for the quest page (scripts/ui/quest_log.gd). Nothing is kept here:
+# each quest is read from what has happened (company.flags), so it can never disagree with the game.
+#
+# all(company) -> [{group, name, about, steps [[words, done?, place on the war map or ""]], got, need, pay, face, icon}]
+#   group   main | quest | bounty | open (nobody has said yes to it) | done
+#   steps   only what is behind us and what comes next: later steps would give the story away
+#   got / need   how far it is, for the bar
+
+const Cfg = preload("res://scripts/core/cfg.gd")
+const M = preload("res://scripts/data/missions.gd")
+const City = preload("res://scripts/data/city.gd")
+const Guild = preload("res://scripts/data/guild.gd")
+const Bounties = preload("res://scripts/data/bounties.gd")
+const Skills = preload("res://scripts/data/skills.gd")
+const Laby = preload("res://scripts/data/labyrinth.gd")
+const Village = preload("res://scripts/data/village.gd")
+
+const GROUPS := ["main", "quest", "bounty", "open", "done"]
+const HALE := "Guildmaster Hale pays us at the guild."
+
+# ---- Act 1, place by place: [name, about, icon, opens after, [[words, places (one of them is enough)]]] ----
+const HOME := ["Take back our home", "The Raid Captain burned our village. The portal he came through still stands behind him.", "sword", "", [
+	["Hear what the queen has to say in the castle court.", []],
+	["Hear how the war is going in the queen's fields. The city gate leads out.", ["meadow"]],
+	["Help the soldiers at the border camp.", ["camp"]],
+	["Go to the old stone bridge.", ["bridge"]],
+	["Open a road to the east: the raider depot or the northern forest.", ["depot", "forest"]],
+	["Free our village.", ["village"]],
+	["Free the prisoners in the Dead Wood.", ["deadwood"]],
+	["Defeat the Raid Captain.", ["captain"]]]]
+const SIDE := [
+	["The army's march", "The queen's army wants to join the Dawnlit Staff at the frontier. If she can hold her fort, the Raid Captain gets no help from there.", "shield", "bridge", [
+		["Clear the old mine. Bring a torch.", ["mine"]],
+		["Stand with the army on the Long Field.", ["field"]],
+		["Help the Dawnlit Staff hold the frontier fort.", ["fort"]]]],
+	["News from the mine", "The Unbound Tome will want to hear what the demons did down there.", "book", "mine", [
+		["Tell the Unbound Tome at the Abyss gate.", []]]],
+	["The raiders' stores", "Everything the demons stole is in one place. Without it, the Raid Captain has fewer fighters.", "torch", "bridge", [
+		["Burn the raider depot.", ["depot"]]]],
+	["The lost patrol", "A patrol went into the northern forest and never came out.", "torch", "bridge", [
+		["Find the patrol in the northern forest. Bring a torch.", ["forest"]]]],
+]
+
+
+static func all(company) -> Array:
+	var f: Dictionary = company.flags
+	var out: Array = _early(company)
+	if f.get("stage", "") != "act1":
+		return out
+	var won: Array = M.won(company)
+	out.append(_places(HOME, won, "main", [f.get("queen", false)]))
+	for s in SIDE:
+		if s[3] in won:
+			out.append(_places(s, won, "quest", [f.get("mine_told", false)]))
+	_contracts(company, out)
+	for id in Guild.QUESTS:
+		_asker(company, id, out)
+	if f.get("ulric", false) or f.get("lab_mulu", false):
+		out.append(_abyss(company))
+	var crown: Array = Guild.owed(company).filter(func(o): return M.NODES.has(o.id))
+	if not crown.is_empty():
+		out.append(_quest("quest", "The crown's pay", "The queen pays through the guild. We have finished: %s." % ", ".join(crown.map(func(o): return o.name)), [
+			[HALE, false, ""]], {"pay": "%d gold" % crown.reduce(func(n, o): return n + int(o.gold), 0), "icon": "coin"}))
+	for b in Bounties.taken(company):
+		out.append(_bounty(company, b))
+	var sorted: Array = []
+	for g in GROUPS:
+		sorted += out.filter(func(q): return q.group == g)
+	return sorted
+
+
+# The step to do now ([] = finished).
+static func now(q: Dictionary) -> Array:
+	for s in q.steps:
+		if not s[1]:
+			return s
+	return []
+
+
+######################################### One by One #########################################
+
+# list = [[words, done?, place]]; what comes after the next step is cut off.
+static func _quest(group: String, name: String, about: String, list: Array, more := {}) -> Dictionary:
+	var got: int = list.filter(func(s): return s[1]).size()
+	var steps: Array = list.filter(func(s): return s[1])
+	for s in list:
+		if not s[1]:
+			steps.append(s)
+			break
+	var q := {"group": "done" if got == list.size() else group, "name": name, "about": about, "steps": steps, "got": got, "need": list.size(), "pay": "", "face": "", "icon": "book"}
+	q.merge(more, true)
+	return q
+
+
+# told = what is done for the steps that have no place on the map, in order.
+static func _places(d: Array, won: Array, group: String, told: Array) -> Dictionary:
+	var list: Array = []
+	var k := 0
+	for s in d[4]:
+		if s[1].is_empty():
+			list.append([s[0], bool(told[k]), ""])
+			k += 1
+		else:
+			list.append([s[0], s[1].any(func(p): return p in won), s[1][0]])
+	return _quest(group, d[0], d[1], list, {"icon": d[2]})
+
+
+static func _early(company) -> Array:
+	var f: Dictionary = company.flags
+	match f.get("stage", ""):
+		"village", "forest":
+			return [_quest("main", "The noise beyond the forest", "For three nights the village has heard something break beyond the trees.", [
+				["Speak with the elder at the longhouse.", Village.ELDER in f.get("met", []) or f.stage == "forest", ""],
+				["Ask who will come with you, then leave by the east gate.", f.stage == "forest", ""],
+				["Follow the forest path and find out what it is.", false, ""]])]
+		"trek", "city":
+			return [_quest("main", "The road to Morrowgard", "The village is gone. The capital still stands.", [["Follow the road to Morrowgard.", false, ""]])]
+	return []
+
+
+static func _contracts(company, out: Array) -> void:
+	var f: Dictionary = company.flags
+	for id in City.CONTRACTS:
+		var c: Dictionary = City.CONTRACTS[id]
+		var paid: bool = id in f.get("contracts_done", [])
+		var mine: bool = f.get("contract", "") == id
+		var beaten: bool = paid or (mine and f.get("contract_won", false))
+		out.append(_quest("quest" if mine else "open", c.name, M.NODES[id].goal, [
+			["Take the paper from the guild's quest board.", mine or paid, ""],
+			["Win at the %s." % M.NODES[id].name.to_lower(), beaten, id],
+			[HALE, paid, ""]], {"pay": "%d gold, %d XP" % [c.gold, c.xp], "icon": "sword"}))
+
+
+static func who(id: String) -> Dictionary:
+	return Cfg.CANDIDATES.filter(func(c): return c.id == id)[0]
+
+
+# Somebody in the city who wants something done first. Shown once they have been met.
+static func _asker(company, id: String, out: Array) -> void:
+	var q: Dictionary = Guild.QUESTS[id]
+	var won: bool = Guild.done(company, id)
+	if not won and not id in company.flags.get("met", []) and not id in Guild.open_(company):
+		return
+	var them := who(id)
+	var on: bool = won or id in Guild.open_(company)
+	var l: Dictionary = LOG[id]
+	var list: Array = []
+	if not won and not Guild.ready(company, id):
+		list.append(["Finish a contract from the guild's board first.", false, ""])
+	list.append([l.ask, on, ""])
+	if l.do != "":
+		list.append([l.do, won, "" if q.at == "abyss" else q.at])
+	out.append(_quest("quest" if on else "open", l.name, l.about, list, {"pay": "%d XP, and %s may join us" % [q.xp, them.name], "face": Cfg.look(them.cls, them.sex)}))
+
+
+const LOG := {
+	"tomas": {"name": "The Last Wall", "about": "Forty people are walking to the city over the old stone bridge. Tekle wants to hold it until the last cart is across.",
+		"ask": "Tell Tekle that we will help. He is at the guild.", "do": "Hold the old stone bridge with Tekle for five rounds."},
+	"yue": {"name": "Beat Me First", "about": "Shi Yue only listens to people who can stand against her.",
+		"ask": "Last four rounds against Shi Yue, alone. She trains on Guild street.", "do": ""},
+	"feldor": {"name": "The Other Arm", "about": "A slime swallowed Anurak's arm, and his silver ring was on it.",
+		"ask": "Tell Anurak that we will help. He is at the expedition camp.", "do": "Meet him on the first stair of the Abyss and follow the wet marks to the west."},
+}
+
+
+static func _abyss(company) -> Dictionary:
+	var f: Dictionary = company.flags
+	return _quest("quest", "The lost expedition", Laby.MISSING, [
+		["Tell Ulric Stone that we will look for her. He waits near the nest on floor 1.", true, ""],
+		["Get past the big rat in the nest.", f.get("lab_mother", false), ""],
+		["Go through the gate behind the nest.", f.get("lab_gate", false), ""],
+		["Look for Mulu in the cells on floor 2.", f.get("lab_mulu", false), ""]], {"icon": "hammer", "pay": "%d XP" % Laby.RESCUE})
+
+
+static func _bounty(company, b: Dictionary) -> Dictionary:
+	var d: Dictionary = Bounties.LIST[b.id]
+	var got := 0
+	var need := 0
+	var list: Array = []
+	for foe in d.kill:
+		var n: int = d.kill[foe]
+		var have := mini(int(b.got.get(foe, 0)), n)
+		got += have
+		need += n
+		list.append(["%s: %d of %d" % [Skills.FOES[foe].name, have, n], have >= n, ""])
+	var where := "Look for them in the Abyss." if d.name.begins_with("Abyss") else "Look for them on the war map: on the roads, in battles, or by hunting at a place we won."
+	var q := _quest("bounty", d.name, where, list + [[HALE, false, ""]], {"pay": Bounties.offer(company, b.id).trim_prefix(d.name + ", "), "icon": "coin"})
+	q.steps = list + ([[HALE, false, ""]] if got >= need else [])      # everything to be killed, not only the next one
+	q.got = got
+	q.need = need
+	return q

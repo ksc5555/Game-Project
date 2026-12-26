@@ -103,9 +103,9 @@ const ARM_FIGHT := ["The rest of it doesn't look friendly. Get ready!"]
 const ARM_WON := ["There you are. Come here, my beauty. No, not you. The ring."]
 const ARM_KEEP := "Don't you want the arm?"
 const ARM_NO := ["Keep it. I have two.", "Most crews would have told me to buy another ring. So here is my offer: I carry your light, and you never pay me for it."]
-const ARM_ASK := ["Come with us, Anurak.", "Wait for us at the guild."]
+const ARM_ASK := ["Come with us, Anurak.", "Not now, Anurak."]
 const ARM_JOINS := ["Good. Walk where I shine, and you will only bump into large things."]
-const ARM_WAITS := "Then I will be at the guild. Ask Hale for me when it gets dark."
+const ARM_WAITS := "Then I will go back to the camp and look at the hands. You know where to find me."
 const LAMP := 4                     # squares longer that a torch burns while the lamplighter looks after it
 const AFTER := {42: ["rat", "rat", "rat"], 73: ["hollow", "weeper", "snuffer"]}      # who moves in once the boss is gone
 const WANDERERS := [
@@ -160,7 +160,7 @@ const LOOKS := {
 	"1b": ["There are eyes behind the grating. No, they are gone now.", "Something has dug its way through here, and it did not use a shovel."],
 	"2b": ["Even the roots have stopped growing here. They all turn round and go back up."],
 	"c": ["There are five bedrolls but only four packs. The pot is still full.", "There are names on the wall. The first ones are neat. The last ones are all the same name, and it is spelled worse each time."],
-	"1c": ["This camp is only a few days old. There are four bedrolls and one big hammer-shaped dent in the ground.", "These are the people the guild is looking for. They left in good order, so nothing chased them out of here."],
+	"1c": ["This camp is only a few days old. There are four bedrolls and one big hammer-shaped dent in the ground.", "This is the camp of the lost expedition. They left in good order, so nothing chased them out of here."],
 	"2c": ["Somebody lived here for a long time. The blankets are folded, and the cup is clean.", "The cell door behind it is locked. They locked it from the inside."],
 	"n": ["There are boots, straps and half a breastplate. All of it has been licked clean."],
 	"g": ["The door is as thick as my arm is long, and it stands open. The hinges are bent outwards.", "It is dark in the gap, but cold air is coming through."],
@@ -181,6 +181,7 @@ const MARKS := {
 }
 # Other adventurers. They stand on squares where nothing else waits.
 const FOLK := "res://assets/sprites/characters/city/"
+const ULRIC := 47                   # the quiet square before the big rat's nest
 const ADVENTURERS := {
 	32: {"id": "dawit", "name": "Bekele", "file": FOLK + "adv_tunneller_a.png",
 		"first": ["Good evening! Or good morning. It is always the same time down here. I am Bekele, and I dig for a living.", "Here is some free advice. One torch lasts for sixteen rooms, so count them. When it goes out, everything down here knows where you are.",
@@ -194,11 +195,15 @@ const ADVENTURERS := {
 		"first": ["Hrm. You are walking towards the steps. I am walking away from them, and I am not ashamed of it.", "The rats downstairs are organised. Rats should not be organised! Do not ask me why they are. I only came for the silver.",
 			"There is a barred door by the steps. Lift the bar from the inside, and your next trip will be much shorter."],
 		"again": ["Lift the bar by the steps. Your legs will thank you."]},
-	47: {"id": "ulric", "name": "Ulric Stone", "file": FOLK + "adv_mercenary_a.png",
-		"first": ["Keep your voice down. I am Ulric Stone. There were five of us. We went past the heap on tiptoe, while the big rat was asleep, and our smith opened the gate behind it.", "In the last room down there something knew our names. It said Harrow, and Harrow was gone. Then it said Ann. I did not wait for mine. I ran, all the way up here.",
-			"The rat is awake now, and as big as a horse. When she rears up, do not attack. Raise your shield and wait. And our smith was still alive when I ran. I cannot make my feet go back for her."],
-		"again": ["When she rears up, defend. And in the last room down below, please look for Mulu."],
-		"saved": ["You found her? And you killed the thing with the names? Then I can tell their families. Thank you."]},
+	ULRIC: {"id": "ulric", "name": "Ulric Stone", "file": FOLK + "adv_mercenary_a.png",      # he asks us to find Mulu
+		"first": ["Keep your voice down. The big rat is in the next room. I am Ulric Stone. There were five of us. We went past her on tiptoe while she was asleep, and our smith opened the gate behind her nest.",
+			"In the last room on the second floor, something knew our names. It said Harrow, and Harrow was gone. Then it said Ann. I did not wait for mine. I ran, all the way up here.",
+			"Our smith was still alive when I ran. Her name is Mulu. I cannot go back for her, and I cannot go home without her. Will you look for her?"],
+		"again": ["Will you look for Mulu? She is in the cells on the second floor, if she is still alive."],
+		"ask": ["We will find her.", "Not now."],
+		"yes": ["Thank you. She marks her way with chalk: an M and a little hammer. Follow the marks.", "The rat is awake now, and as big as a horse. When she rears up, do not attack. Defend, and wait."],
+		"no": ["I understand. I ran, too."],
+		"wait": ["Follow the chalk marks: an M and a little hammer. And when the rat rears up, defend."]},
 	60: {"id": "isagani", "name": "Isagani", "file": FOLK + "adv_scout_b.png",
 		"first": ["Hello, warm ones. I am Isagani, and I draw maps for people who like to come back.", "West of here is a side door with a bar across it. It leads almost straight from the nest to these steps. Open it before you do anything brave.",
 			"There is a camp in that direction too. Rest there if you are hurt. It is safe for an hour, but only once."],
@@ -214,12 +219,14 @@ const ADVENTURERS := {
 		"again": ["It begins with an R. Or a B. Have we met?"],
 		"saved": ["The hammer has stopped. I liked the hammer. It was the only thing down here that kept time."]},
 }
-const MISSING := "The guild is looking for a lost expedition: four fighters and a smith named Mulu. They went down five days ago."
+const MISSING := "Ulric Stone went into the Abyss with four others and came back alone. Their smith, Mulu, was still alive when he ran."
 # What the leader says when the Gnaw-mother is dead and the way down is free.
 const NEST_EMPTY := ["The heap was lying against a gate, and the gate is open. There are runes on the lock, and beside them a little hammer in chalk.", "So the lost expedition got past this thing, and they went down. Let's find them."]
 const GATE_SHUT := ["The gate is open by the width of a hand, but bones and rags are piled up against it. On the lock there is a little hammer in fresh chalk.", "We can't clear this away while the thing that built the heap is still alive."]
+const KNOCK := "(Somebody is knocking on the wall. Three times.)"
 const MULU := ["Wait! Before you come any closer, say your name. Out loud, please! ...Good. You still have one.", "I am Mulu, daughter of Tesfaye. There were five of us, and we got all the way to this room. Then that thing said Harrow's name, and Harrow walked into it. After him Little Ann, and then Osric.",
-	"I locked myself into the cell next door. For five days I have hit the wall every hour and said my own name, so that it could not have that one, too.", "Ulric ran, and I am glad that he did. You have ended it, so now they can rest. I owe you my life, and I pay my debts."]
+	"I locked myself into the cell next door. For five days I have hit the wall every hour and said my own name, so that it could not have that one, too.", "Ulric ran away. I shouted after him, and he did not turn round. Why did he leave me here?", "You have ended it, so now the others can rest. I owe you my life."]
+const MULU_OFFER := "I do not want to be part of Ulric's crew anymore. I can open locks, and I can mend what you break. Do you have a place for a smith?"
 const MULU_ASK := ["Come with us, Mulu.", "Go up and rest first."]
 const MULU_JOINS := ["Good. I have five days of hitting a wall to work off."]
 const MULU_WAITS := "Then I will go up to the Last Lantern and sleep in a bed. Look for me there when you need a hammer."
@@ -263,6 +270,11 @@ static func letter(cell: int) -> String:
 
 
 # The picture and the name of a room.
+# Whether somebody stands here. Ulric leaves his place when Mulu is found: he waits at the stair up (main.gd, _ulric_scene).
+static func stands(company, cell: int) -> bool:
+	return ADVENTURERS.has(cell) and not (cell == ULRIC and company.flags.get("lab_mulu", false))
+
+
 static func room(cell: int) -> Array:
 	var k := letter(cell)
 	if not ROOMS.has(k):
@@ -476,8 +488,8 @@ static func open_chest(company, cell: int, rng: RandomNumberGenerator) -> Array:
 		l.gear.append(id)
 		got.append(Gear.ITEMS[id].name)
 	for i in 1 if id != "" else 2:
-		var k: String = ["torches", "medicine", "rations", "water"][rng.randi() % 4]
-		var n: int = {"torches": 2, "medicine": 1, "rations": 4, "water": 2}[k]
+		var k: String = ["torches", "medicine", "rations", "water", "antidote", "bandages"][rng.randi() % 6]
+		var n: int = {"torches": 2, "medicine": 1, "rations": 4, "water": 2, "antidote": 1, "bandages": 2}[k]
 		company.party.supplies[k] = int(company.party.supplies[k]) + n
 		got.append("%d %s" % [n, str(Cfg.SUPPLY_NAMES[k]).to_lower()])
 	return got

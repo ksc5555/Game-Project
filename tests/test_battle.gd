@@ -277,6 +277,72 @@ func _after() -> void:
 		r.party.supplies[w[0]] = 1
 		r.act(hero, "item", hero)
 		ok(hero.cut_t == w[1] and hero.burn_t == w[2], w[0] + " cures the right things")
+	_cures()
+	_retreat()
+
+
+# Every ailment has a cure; it ends it, and keeps it away for the rest of the fight.
+func _retreat() -> void:
+	var r = Rules.new()
+	r.begin(_company("oathsworn", ["bertram"]).party, ["orc", "goblin"], [])
+	var first: float = r.run_chance()
+	ok(first >= 0.2 and first <= 0.95, "a fair chance to run: %.2f" % first)
+	for u in r.living(false):
+		u.spd += 4
+	ok(r.run_chance() > first, "faster people get away more easily")
+	for u in r.living(false):
+		u.spd -= 4
+	r.run()
+	ok(r.run_chance() > first, "and the second try is easier")
+	r.living(false)[0].hp = 3
+	var was: Array = r.living(false).map(func(u): return u.hp)
+	r.parting_blow()
+	ok(r.living(false).size() == was.size() and r.living(false)[0].hp == 1 and r.living(false)[1].hp < was[1], "running hurts, but nobody falls to it")
+	var away := 0
+	for i in 2000:
+		r.tries = 0
+		away += int(r.run())
+	ok(absf(away / 2000.0 - first) < 0.05, "the card tells the truth: %.2f, %.2f" % [away / 2000.0, first])
+
+
+func _cures() -> void:
+	var r = Rules.new()
+	r.begin(_company("oathsworn", ["bertram"]).party, ["rat", "goblin"], [])
+	var rat: Dictionary = r.living(true)[0]
+	var h: Dictionary = r.living(false)[0]
+	h.merge({"resist": 0.0, "hp": 900, "max_hp": 900}, true)
+	var give := func(k: String) -> void:
+		h.item = k
+		r.party.supplies[k] = 1
+		r.act(h, "item", h)
+	r._blow(rat, h, {"sure": true, "poison": 2})
+	var bites: Array = []
+	for i in 7:
+		bites.append(r.start_turn(h).poison)
+	ok(bites == [2, 3, 4, 5, 6, 6, 6] and h.poison_t > 0, "poison stays in us and gets worse: %s" % [bites])
+	give.call("medicine")
+	ok(h.poison == 3 and h.poison_t > 0, "medicine only slows poison")
+	var all: Array = []
+	for k in Cfg.CURES:
+		all += Skills.ITEMS[k].ends
+		for e in Skills.ITEMS[k].ends:
+			if e == "stun":
+				h.stun = true
+			else:
+				h[e + "_t"] = 2
+		give.call(k)
+		for e in Skills.ITEMS[k].ends:
+			ok(not h.stun if e == "stun" else h[e + "_t"] == 0, "%s ends %s" % [k, e])
+		ok(int(r.party.supplies[k]) == 0, k + " is used up")
+	for e in ["poison", "cut", "stun", "mute", "weak", "dream"]:
+		ok(e in all, "no cure for " + e)
+	for i in 40:
+		r._blow(rat, h, {"sure": true, "poison": 2, "stun": 1.0, "weak": 1.0, "dream": 3, "cut": 3, "bleed": 1.0})
+	ok(h.poison_t + h.cut_t + h.weak_t + h.dream_t == 0 and not h.stun, "and keeps it away in this fight")
+	h.poison = 5
+	h.poison_t = 2
+	r._cure(h, Skills.SKILLS.alchemist.filter(func(x): return x.name == "Healing draught")[0].cures)
+	ok(h.poison == 0, "the draught ends poison")
 
 
 # Swords for flesh, hammers for iron, points for hide, magic and heavy blows for slime (Skills.DEALS, BODY).

@@ -175,10 +175,10 @@ func _go() -> void:
 	root.add_child(o)
 	await process_frame
 	o.toggle()
-	ok(paused and o.visible, "the game waits")
-	o.change(-0.1)
+	ok(paused and o.sheet.visible, "the game waits")
+	o.change(-1)
 	ok(absf(Sound.volume("Music") - (was - 0.1)) < 0.01, "softer")
-	o.change(0.1)
+	o.change(1)
 	o.toggle()
 	ok(not paused, "and goes on")
 	print("ALL PASSED (%d checks)" % checks if fails == 0 else "%d FAILED" % fails)

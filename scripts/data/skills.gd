@@ -28,7 +28,8 @@ const DEALS := {"oathsworn": "cut", "ninja": "cut", "niamh": "cut", "arbalister"
 	"forgepriest": "fire", "talisman": "fire"}      # everyone else: magic
 # What goes on hurting after the blow, every turn, as a part of the striker's strength. Any critical hit
 # with something sharp leaves a cut. Armour and slime do not bleed; fire goes through armour.
-#   bleeding ends with medicine or Forge-fire; fire ends with water, medicine or by defending.
+#   bleeding ends with medicine, a bandage or Forge-fire; fire ends with water, medicine or by defending.
+#   poison in our own people stays until it is cured (rules.gd FESTER); in monsters it lasts two turns.
 const AFTER := {"cut": {"part": 0.25, "turns": 2}, "burn": {"part": 0.5, "turns": 1}}
 # What a critical blow does besides (the party's only): iron cracks under something heavy, magic saps the arm.
 const CRACK := {"bare": 4, "turns": 1}
@@ -62,7 +63,7 @@ const SKILLS := {
 	"alchemist": [
 		{"name": "Fire flask", "deals": "fire", "cost": 12, "kind": "all", "icon": "fire", "power": 0.7, "burn": 0.5, "text": "Burns every enemy, and may set them on fire."},
 		{"name": "Acid flask", "cost": 9, "kind": "hit", "icon": "poison", "power": 1.0, "bare": 6, "text": "Eats armour. Everyone hits that enemy harder."},
-		{"name": "Healing draught", "cost": 9, "kind": "heal", "icon": "medicine", "power": 20, "text": "Bitter, but it mends one ally."},
+		{"name": "Healing draught", "cost": 9, "kind": "heal", "icon": "medicine", "power": 20, "cures": ["poison"], "text": "Bitter, but it mends one ally and ends poison."},
 	],
 	"dawnpriest": [
 		{"name": "Dawnlight", "cost": 9, "kind": "heal", "icon": "heart", "power": 27, "text": "Mends one ally."},
@@ -152,10 +153,17 @@ const ATTACK_ICON := {"arbalister": "crossbow", "alchemist": "satchel", "dawnpri
 	"monk": "fist", "ninja": "daggers", "slinger": "stone", "talisman": "charm", "niamh": "glaive", "saintess": "sun", "lamplighter": "torch"}
 
 # From the pack in the middle of a fight (one each): health, stamina or magic, points off a need.
+#   ends   the ailments it stops: poison, cut, burn, stun, mute (silenced), weak, dream
+#   keeps  they cannot get those again in this fight       calms  calm given back
+# Every ailment has its own cure; medicine mends, but it only slows poison.
 const ITEMS := {
-	"medicine": {"name": "Medicine", "icon": "medicine", "heal": 25, "text": "Mends 25 health, stops poison, bleeding and fire, lifts the fallen."},
-	"rations":  {"name": "Ration", "icon": "bread", "heal": 10, "need": "hunger", "eases": 0.5, "text": "Mends 10 health. Hunger eases a little."},
-	"water":    {"name": "Water", "icon": "water", "pool": 14, "need": "thirst", "eases": 1.0, "text": "Gives back 14 strength. Thirst eases. Puts out fire."},
+	"medicine": {"name": "Medicine", "icon": "medicine", "heal": 25, "ends": ["cut", "burn"], "text": "Heals 25. Gets the fallen up again."},
+	"antidote": {"name": "Antidote", "icon": "antidote", "ends": ["poison"], "keeps": true, "text": "Cures poison, and keeps it away."},
+	"bandages": {"name": "Bandage", "icon": "bandage", "heal": 6, "ends": ["cut"], "keeps": true, "text": "Stops bleeding and heals 6."},
+	"salts":    {"name": "Salts", "icon": "salts", "ends": ["stun", "mute"], "keeps": true, "text": "Wakes the stunned and the silenced."},
+	"tea":      {"name": "Herbs", "icon": "herbs", "ends": ["weak", "dream"], "keeps": true, "calms": 8, "text": "Ends weakness and bad dreams."},
+	"rations":  {"name": "Ration", "icon": "bread", "heal": 10, "need": "hunger", "eases": 0.5, "text": "Heals 10. Eases hunger a little."},
+	"water":    {"name": "Water", "icon": "water", "pool": 14, "ends": ["burn"], "need": "thirst", "eases": 1.0, "text": "Gives 14 strength. Puts out fire."},
 }
 
 # stam = attack uses Strength; these fight with Intellect or Will instead
@@ -222,7 +230,7 @@ const FOES := {
 	"face":   {"name": "Borrowed face", "body": "slime", "file": "borrowed_face", "looks": ["borrowed_face", "borrowed_face_b", "borrowed_face_c"], "hp": 46, "atk": 13, "def": 1, "acc": 84, "eva": 5, "spd": 6, "row": "front", "reach": true, "borrows": true, "fear": 2},
 	"unremembered": {"name": "The Unremembered", "body": "slime", "terror": true, "file": "unremembered", "hp": 160, "atk": 19, "def": 1, "acc": 84, "eva": 0, "spd": 4, "row": "front", "reach": false, "murmurs": true, "fear": 3, "moves": {"forget": [2, 3]}},
 	# heavy = she rears up for one turn and comes down on the next.
-	"mother": {"name": "The Gnaw-mother", "body": "hide", "terror": true, "file": "gnaw_mother", "hp": 135, "atk": 16, "def": 1, "acc": 86, "eva": 4, "spd": 7, "row": "front", "reach": false, "heavy": 1.9, "rears": "The Gnaw-mother rears up. Defend, or stun her!", "moves": {"brood": [1, 1]}},
+	"mother": {"name": "The Gnaw-mother", "filthy": 0.25, "body": "hide", "terror": true, "file": "gnaw_mother", "hp": 135, "atk": 16, "def": 1, "acc": 86, "eva": 4, "spd": 7, "row": "front", "reach": false, "heavy": 1.9, "rears": "The Gnaw-mother rears up. Defend, or stun her!", "moves": {"brood": [1, 1]}},
 	# Floor 2: the same sleep, deeper down.
 	"weeper": {"name": "Weeper", "body": "slime", "file": "weeper", "hp": 52, "atk": 11, "def": 1, "acc": 84, "eva": 0, "spd": 3, "row": "front", "reach": false, "murmurs": true, "fear": 2},
 	"hollow": {"name": "Hollow face", "body": "slime", "file": "hollow_face", "looks": ["hollow_face", "hollow_face_b"], "hp": 58, "atk": 15, "def": 1, "acc": 86, "eva": 8, "spd": 8, "row": "front", "reach": true, "borrows": true, "fear": 3},

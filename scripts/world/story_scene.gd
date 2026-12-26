@@ -23,6 +23,7 @@ var felled: Array = []              # fell in the fight before this scene, and s
 var talk
 var effects                         # the blows look as they do in a fight
 var fade: ColorRect
+var _learnt: Array = []
 
 
 ######################################### Setup ##############################################
@@ -147,6 +148,19 @@ func _run(steps: Array) -> void:
 			"reply":
 				var r: Array = s[2][int(company.flags[s[1]])]
 				await _say(r[0], [r[1]])
+			"thanks":                       # a quest is done: worked out before anybody joins, and shown at the end ("complete")
+				_learnt = Guild.thanks(company, s[1])
+			"complete":
+				talk.read(cast["leader"], "Quest complete", [" ".join(_learnt)], [], func(_i): _spoken.emit.call_deferred(0))
+				await _spoken
+			"offer":                        # [who, words, [yes, no], if yes, if no, where they walk off to (0 = they stay)]
+				var room: bool = company.party.can_add()
+				talk.open(cast[s[1]], names[s[1]], s[2], [{"text": s[3][0], "ok": room}, {"text": s[3][1]}], func(i): _spoken.emit.call_deferred(i))
+				var along: bool = await _spoken == 0 and room and company.add_candidate(s[1])
+				await _say(s[1], s[4] if along else s[5])
+				if not along and s[6] > 0.0:
+					cast[s[1]].face(false)
+					await _walk(cast[s[1]], s[6], 2.4)
 			"wait":
 				await get_tree().create_timer(s[1], false).timeout
 			"sound":

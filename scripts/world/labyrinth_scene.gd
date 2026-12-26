@@ -11,6 +11,7 @@ signal stepped(cell: int, side: int, at: float)
 signal out                          # up the stair, with the bag
 signal lifted                       # the Unbound Tome's short way up
 
+const Guild = preload("res://scripts/data/guild.gd")
 const L = preload("res://scripts/data/labyrinth.gd")
 const MapS = preload("res://scripts/ui/laby_map.gd")
 const Growth = preload("res://scripts/data/growth.gd")
@@ -115,7 +116,7 @@ func _people_in() -> void:
 		return
 	if (part == L.GATE and company.flags.get("lab_gate", false)) or (part == L.DEEP_GATE and company.flags.get("lab_two", false)):
 		_stand("mage", "The Unbound Tome", L.MAGE_FILE)
-	if L.ADVENTURERS.has(part):
+	if L.stands(company, part):
 		_stand("adv", L.ADVENTURERS[part].name, L.ADVENTURERS[part].file)
 
 
@@ -142,6 +143,8 @@ func _make_veil() -> void:
 	_shine()
 
 
+var _lift := 0.0                    # a lantern held up high: 0 to 1
+
 func _shine() -> void:
 	var left := clampf(float(L.run(company).torch) / 5.0, 0.0, 1.0)      # it only sinks in the last five squares
 	var full := get_viewport().get_visible_rect().size if is_inside_tree() else VIEW
@@ -149,7 +152,7 @@ func _shine() -> void:
 	_veil.position = -stage.position
 	var m: ShaderMaterial = _veil.material
 	m.set_shader_parameter("area", full)
-	m.set_shader_parameter("amount", lerpf(DIM_NONE, DIM_FULL, left))
+	m.set_shader_parameter("amount", lerpf(DIM_NONE, DIM_FULL, left) * (1.0 - 0.75 * _lift))
 	m.set_shader_parameter("reach", 128.0 * lerpf(3.0, 5.6, left) * (1.0 + 0.012 * sin(_t * 9.0) + 0.008 * sin(_t * 23.0)))
 	m.set_shader_parameter("torch", Vector2(_x(leader) + ground.position.x + (ART.x - VIEW.x) / 2.0, 250.0) + stage.position)
 
@@ -190,7 +193,7 @@ func _may_camp() -> bool:
 
 
 func _hint() -> String:
-	return "%s      Arrows  walk      E  look      M  map      T  torch      I  pack      G  gear      O  sound" % rooms.PARTS[part].name
+	return "%s      Arrows  walk      E  look      M  map      T  torch      I  pack      Q  quests      G  gear      O  settings" % rooms.PARTS[part].name
 
 
 ######################################### Walking ############################################
@@ -334,7 +337,7 @@ func speak(id: String) -> void:
 			_steps(L.steps(company, part, false))
 		"down" when L.steps(company, part, true) >= 0:
 			if part == L.GATE and not (L.STOREY * 2 + 31) in L.seen(company):      # the first time
-				talk.read(leader, "The gate below", ["The runes on the lock are dark, and the gate swings open without a sound.", "The monsters below are much stronger (level %d). We are level %d." % [L.LEVEL[2], Growth.company_level(company)]], _texts(["Go down to floor 2.", "Not yet."]), func(i):
+				talk.read(leader, "The gate below", ["The runes on the lock are dark, and the gate swings open without a sound.", "The monsters below are much stronger (level %d). Current level: %d." % [L.LEVEL[2], Growth.company_level(company)]], _texts(["Go down to floor 2.", "Not yet."]), func(i):
 					if i == 0:
 						_steps(L.steps(company, part, true)))
 			else:
@@ -343,6 +346,9 @@ func speak(id: String) -> void:
 			_aloud(L.mark(company, part)[1], L.mark(company, part)[0])
 		"adv":
 			var a: Dictionary = L.ADVENTURERS[part]
+			if part == L.ULRIC:
+				_ulric(people["adv"], a, first)
+				return
 			var saved: bool = a.has("saved") and company.flags.get("lab_mulu", false)
 			talk.open(people["adv"], a.name, a.saved if saved else (a.first if first else a.again), [], Callable())
 		"up":
@@ -450,35 +456,91 @@ func _rest(l: Dictionary, first: bool) -> void:
 		ask.call(0)
 
 
+# Ulric Stone ran, and his smith is still down there.
+func _ulric(f, a: Dictionary, first: bool) -> void:
+	if company.flags.get("ulric", false):
+		talk.open(f, a.name, a.wait, [], Callable())
+		return
+	talk.open(f, a.name, a.first if first else a.again, _texts(a.ask), func(i):
+		if i == 0:
+			company.flags["ulric"] = true
+			company.save()
+		talk.open(f, a.name, a.yes if i == 0 else a.no, [], Callable()))
+
+
 # The Gnaw-mother is dead: behind her heap is the way down.
 func empty_nest() -> void:
 	talk.open(leader, company.party.leader().name, L.NEST_EMPTY, [], Callable())
 
 
-# The Unremembered is gone, and somebody comes out of the cell next door.
-func rescue() -> void:
+# Somebody walks to x, with their steps; the player waits.
+func _go(f, x: float, secs: float) -> Tween:
+	leaving = true
+	var from: float = f.position.x
+	f.face(x < from)
+	var tw := create_tween()
+	tw.tween_method(func(k: float):
+		f.position.x = lerpf(from, x, k)
+		f.step(k * secs * 9.0), 0.0, 1.0, secs)
+	tw.tween_callback(func(): f.step(0.0))
+	return tw
+
+
+# Out of the room on their own feet, past whoever stands there.
+func _go_out(f, dir: float, then: Callable) -> void:
+	var x: float = ground.position.x * -1.0 + (VIEW.x + 60.0 if dir > 0.0 else -60.0)
+	var tw := _go(f, x, clampf(absf(x - f.position.x) / 130.0, 0.8, 3.4))
+	tw.tween_callback(func():
+		f.visible = false
+		f.shadow.visible = false
+		leaving = false
+		then.call())
+
+
+# The Unremembered is gone. Three knocks in the dark, a cell door, and somebody steps into the light.
+func rescue(thanks: Array) -> void:
 	var f = _fighter(_recruit_file("mulu"), false, true, 520.0, _row, _shadows)
 	f.face(true)
-	f.modulate.a = 0.0
+	f.modulate = Color(0, 0, 0, 0)
 	leaving = true
+	var at: float = f.position.x
+	var dir := -1.0 if _x(leader) < VIEW.x / 2.0 else 1.0
 	var tw := create_tween()
-	tw.tween_interval(0.5)
-	tw.tween_property(f, "modulate:a", 1.0, 0.4)
-	tw.parallel().tween_property(f, "position:x", f.position.x - 62.0, 1.1)
-	tw.parallel().tween_method(f.step, 0.0, 9.0, 1.1)
+	tw.tween_interval(0.9)
+	for i in 3:
+		tw.tween_callback(func():
+			Sound.play("stone", at, 2.0, 0.8)
+			shake = 1.5)
+		tw.tween_interval(0.6)
 	tw.tween_callback(func():
 		leaving = false
-		f.home = f.position
-		var room: bool = company.party.can_add()
-		talk.open(f, "Mulu", L.MULU if room else L.MULU + [L.MULU_WAITS], _texts(L.MULU_ASK) if room else [], func(i):
-			if room and i == 0 and company.add_candidate("mulu"):
-				company.flags.met.append("mulu")
-				company.save()
-				talk.open(f, "Mulu", L.MULU_JOINS, [], func(_i):
-					f.queue_free()                  # from here on she walks with the others
-					needs.say(["Mulu the Runesmith joins the company."]))
-			elif room:
-				talk.open(f, "Mulu", [L.MULU_WAITS], [], Callable())))
+		talk.open(leader, company.party.leader().name, [L.KNOCK], [], func(_k):
+			Sound.play("door", at, 2.0, 0.75)
+			f.modulate = Color(0, 0, 0, 1)      # only a shape at first
+			var out := _go(f, at - 62.0, 1.7)
+			out.parallel().tween_property(f, "modulate", Color.WHITE, 1.2)
+			out.tween_callback(func():
+				f.modulate = Color.WHITE
+				f.home = f.position
+				leaving = false
+				talk.open(f, "Mulu", L.MULU, [], func(_t):
+					var room: bool = company.party.can_add()
+					talk.open(f, "Mulu", [L.MULU_OFFER], [{"text": L.MULU_ASK[0], "ok": room}, {"text": L.MULU_ASK[1]}], func(i):
+						var along: bool = room and i == 0 and company.add_candidate("mulu")
+						if along:
+							company.flags.met.append("mulu")
+						company.save()
+						talk.open(f, "Mulu", L.MULU_JOINS if along else [L.MULU_WAITS], [], func(_i):
+							if along:                   # from here on she walks with the others
+								walkers.append({"f": f, "id": "mulu", "name": "Mulu", "phase": 0.0})
+								_complete(thanks, "Mulu the Runesmith joins the company.")
+							else:
+								_go_out(f, dir, func(): _complete(thanks, "Mulu goes up to the Last Lantern."))))))))
+
+
+# The last thing of every quest.
+func _complete(words: Array, said: String) -> void:
+	talk.read(leader, "Quest complete", [" ".join(words)], [], func(_i): needs.say([said]))
 
 
 # Anurak walks in front of the others, where the light is needed and where he can be seen.
@@ -524,7 +586,7 @@ func _wave() -> void:
 
 
 # The slime is gone. What it leaves: an arm, a ring, and a friend.
-func other_arm(learn: Callable) -> void:
+func other_arm() -> void:
 	var walker: Dictionary = walkers.filter(func(w): return w.id == "feldor")[0]
 	var f = walker.f
 	var arm := Sprite2D.new()
@@ -536,20 +598,78 @@ func other_arm(learn: Callable) -> void:
 	_row.add_child(arm)
 	var me: String = company.party.leader().name
 	talk.open(f, "Anurak", L.ARM_WON, [], func(_i):
-		talk.open(leader, me, [L.ARM_KEEP], [], func(_j):
-			var room: bool = company.party.can_add()
-			talk.open(f, "Anurak", L.ARM_NO, [{"text": L.ARM_ASK[0], "ok": room}, {"text": L.ARM_ASK[1]}], func(i):
-				company.flags["guild"] = company.flags.get("guild", []) + ["feldor"]
-				var along: bool = room and i == 0
-				company.add_candidate("feldor", not along)
-				var words: Array = learn.call()
-				company.save()
-				talk.open(f, "Anurak", L.ARM_JOINS if along else [L.ARM_WAITS], [], func(_k):
-					walker.erase("ahead")
-					if not along:
-						walkers.erase(walker)
-						f.create_tween().tween_property(f, "modulate:a", 0.0, 0.8)
-					needs.say(["Anurak the Lamplighter joins the company." if along else "Anurak goes ahead to the guild."] + words)))))
+		var to := _go(f, arm.position.x - dir * 24.0, 0.9)      # he bows down for the ring
+		to.tween_property(f, "rotation", dir * 0.24, 0.3)
+		to.tween_interval(0.35)
+		to.tween_callback(func():
+			Sound.play("coins", arm.position.x)
+			_glint(arm.position + Vector2(0, -4), f))
+		to.tween_property(f, "rotation", 0.0, 0.35)
+		to.tween_interval(0.3)
+		to.tween_callback(func():
+			f.face(dir > 0.0)
+			leaving = false
+			talk.open(leader, me, [L.ARM_KEEP], [], func(_j):
+				var words: Array = Guild.thanks(company, "feldor")      # before he joins: he starts at level 1
+				var room: bool = company.party.can_add()
+				talk.open(f, "Anurak", L.ARM_NO, [{"text": L.ARM_ASK[0], "ok": room}, {"text": L.ARM_ASK[1]}], func(i):
+					var along: bool = room and i == 0 and company.add_candidate("feldor")
+					company.save()
+					talk.open(f, "Anurak", L.ARM_JOINS if along else [L.ARM_WAITS], [], func(_k):
+						if not along:
+							walker.erase("ahead")
+							walkers.erase(walker)
+							_go_out(f, -dir, func(): _complete(words, "Anurak goes back to the expedition camp."))
+							return
+						leaving = true
+						Sound.play("torch")
+						f.face(dir < 0.0)
+						_lantern_light(f, dir)
+						var up := create_tween()        # the lantern goes up, and the whole room can be seen
+						up.tween_property(self, "_lift", 1.0, 0.8).set_trans(Tween.TRANS_SINE)
+						up.tween_interval(1.3)
+						up.tween_callback(func():
+							leaving = false
+							walker.erase("ahead")
+							_complete(words, "Anurak the Lamplighter joins the company."))
+						up.tween_property(self, "_lift", 0.0, 2.5))))))
+
+
+# The lantern held up: warm light all around him, which grows and sinks again.
+func _lantern_light(f, dir: float) -> void:
+	var g := Gradient.new()
+	g.colors = PackedColorArray([Color(1.0, 0.72, 0.38, 0.5), Color(1.0, 0.6, 0.28, 0.0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	var s := Sprite2D.new()
+	s.texture = tex
+	s.scale = Vector2(8.0, 2.7)
+	s.position = f.position + Vector2(dir * 14.0, -46.0)
+	s.modulate.a = 0.0
+	s.material = CanvasItemMaterial.new()
+	s.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_row.add_child(s)
+	var tw := create_tween()
+	tw.tween_property(s, "modulate:a", 1.0, 0.8).set_trans(Tween.TRANS_SINE)
+	tw.tween_interval(1.0)
+	tw.tween_property(s, "modulate:a", 0.0, 2.5)
+	tw.tween_callback(s.queue_free)
+
+
+# The ring: a small gold light from the floor into his hand.
+func _glint(at: Vector2, f) -> void:
+	var g := ColorRect.new()
+	g.color = UI.GOLD.lightened(0.3)
+	g.size = Vector2(2, 2)
+	g.position = at
+	_row.add_child(g)
+	var tw := create_tween()
+	tw.tween_property(g, "position", Vector2(f.position.x, f.position.y - 30.0), 0.6).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(g, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(g.queue_free)
 
 
 # What the boss says as it comes apart.

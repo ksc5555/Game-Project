@@ -92,7 +92,7 @@ const ACTS := {
 	"Swallow": ["", "slime_big"], "Wave": ["voice_slime", ""], "attack:swallower": ["", "slime_big"],
 	"Dawnstrike": ["", "holy_blade"], "Hail the Dawn": ["holy_dawn", ""], "Hold the line": ["holy_wall", ""],
 	"Thorn sweep": ["", "thorns"], "Bloom": ["bloom", ""], "Leaf guard": ["leaf_guard", ""],
-	"rations": ["eat", ""], "water": ["drink", ""], "medicine": ["bandage", ""],
+	"rations": ["eat", ""], "water": ["drink", ""], "medicine": ["bandage", ""], "antidote": ["drink", ""], "bandages": ["bandage", ""], "salts": ["bandage", ""], "tea": ["eat", ""],
 	"attack:arbalister": ["crossbow", "bolt_in"], "attack:alchemist": ["sling", "glass_acid"], "attack:dawnpriest": ["holy_spark", ""],
 	"attack:arcanist": ["string", ""], "attack:druid": ["leaf_arrow", "leaf_hit"], "attack:tidecaller": ["", "water"],
 	"attack:forgepriest": ["", "fire"], "attack:talisman": ["paper", "fire"], "attack:slinger": ["sling", "stone"], "attack:runesmith": ["", "hammer"],
@@ -517,6 +517,10 @@ static func drummer() -> void:
 
 
 func _process(dt: float) -> void:
+	# Godot 4.7 can crash when a fading sound's old volume is thrown away while it is still being mixed (godot issue
+	# 124217). Waiting here for the mixer once a frame keeps the two apart. Can go when the engine is fixed.
+	AudioServer.lock()
+	AudioServer.unlock()
 	var soft := move_toward(_soft, -5.0 if talking else 0.0, dt * 9.0)
 	var awed := move_toward(_awed, -11.0 if talking and awe else 0.0, dt * 14.0)
 	if soft != _soft or awed != _awed:

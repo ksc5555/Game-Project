@@ -205,9 +205,24 @@ func _screens() -> void:
 		if where != "":
 			ok(await _on(func(): return main.screen != null and main.screen.get("pick") != null and main.screen.get("marks") != null), "back on the map")
 			_at(id)
-			main.screen.speak(id)
+		else:
+			ok(await _on(func(): return main.screen != null and main.screen.get("people") != null), "back on the street")
+		ok(co.party.find(id) == null and main.screen.people.has(id), id + " offered, but the party was full: back in their own place")
+		main.screen.speak(id)
 		ok(await _on(func(): return co.party.find(id) != null), id + " joins")
 		ends += 1
 		ok(co.party.find(id) in co.party.reserve, id + " waits, because the party is full")
 	ok(ends == 2, "both quests were played to the end")
+	# --- the scene itself, with room: yes and no
+	for id in ["yue", "tomas"]:
+		for yes in [true, false]:
+			var c2 = _company("oathsworn", 2, 3)
+			c2.flags.merge({"stage": "act1", "queen": true, "met": [id], "map_won": ["camp"], "guild_on": ["tomas"]}, true)
+			main.company = c2
+			var before: int = c2.party.leader().level * 1000 + c2.party.leader().xp
+			var over := [false]
+			main._story("q_%s_after" % id, func(): over[0] = true)
+			ok(await _on(func(): return over[0], 0 if yes else 1), id + ": the scene ends")
+			ok((c2.party.find(id) in c2.party.members) == yes and Guild.done(c2, id), "%s: %s" % [id, "comes along" if yes else "goes back"])
+			ok(c2.party.leader().level * 1000 + c2.party.leader().xp > before, id + " has taught us something")
 	Engine.time_scale = 1.0

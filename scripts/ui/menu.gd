@@ -87,7 +87,7 @@ func _refresh() -> void:
 	if options.is_empty():
 		foot_l.text = "Enter to continue"
 	else:
-		foot_l.text = "Press a number to choose"
+		foot_l.text = "Press a number to choose      O  settings"
 
 
 ############################################ Input #############################################

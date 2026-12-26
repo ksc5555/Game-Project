@@ -30,6 +30,8 @@ const NeedsS = preload("res://scripts/ui/needs_bar.gd")
 const CardsS = preload("res://scripts/ui/cards.gd")
 const GearS = preload("res://scripts/ui/gear_screen.gd")
 const PackS = preload("res://scripts/ui/pack.gd")
+const QuestLogS = preload("res://scripts/ui/quest_log.gd")
+const LevelS = preload("res://scripts/ui/level_up.gd")
 const CampS = preload("res://scripts/world/camp_scene.gd")
 const VIEW := Vector2(640, 360)
 const ART := Vector2(688, 384)
@@ -124,6 +126,8 @@ func _process(dt: float) -> void:
 	_map.position = _map.position.lerp(_pan(), minf(1.0, dt * 4.0))
 	needs.gold = company.gold
 	marks.queue_redraw()
+	if _t > 0.9 and not going and not company.risen.is_empty():
+		open_levels()
 
 
 ######################################### Travel #############################################
@@ -364,7 +368,7 @@ func _draw_hud() -> void:
 	for b in Bounties.taken(company):      # the papers in the pocket
 		UI.draw_text(hud, Bounties.line(b), Vector2(0, y), 8, DONE if Bounties.done(b) else UI.PARCHMENT, 634, 2)
 		y += 10.0
-	UI.draw_text(hud, "Arrows  choose      Enter  go      I  pack      G  gear      C  company      O  sound", Vector2(0, PANEL_Y - 9), 8, UI.PARCHMENT, 640, 1)
+	UI.draw_text(hud, "Arrows  choose      Enter  go      I  pack      Q  quests      G  gear      C  company      O  settings", Vector2(0, PANEL_Y - 9), 8, UI.PARCHMENT, 640, 1)
 	UI.draw_tray(hud, PANEL_Y)
 	var pic: Texture2D = _picture(n.place)
 	hud.draw_rect(Rect2(8, PANEL_Y + 2, 122, 70), UI.EDGE)
@@ -383,7 +387,7 @@ func _draw_hud() -> void:
 		return
 	var we := Growth.company_level(company)
 	if n.has("foes"):
-		UI.draw_text(hud, "Demons: level %d      We are level %d" % [M.level(pick), we], Vector2(0, PANEL_Y + 14), 8, UI.BAD_COL if M.level(pick) > we + 1 else (UI.GOLD if M.level(pick) > we else DONE), 452, 2)
+		UI.draw_text(hud, "Demons: level %d      Current level: %d" % [M.level(pick), we], Vector2(0, PANEL_Y + 14), 8, UI.BAD_COL if M.level(pick) > we + 1 else (UI.GOLD if M.level(pick) > we else DONE), 452, 2)
 	if done:
 		if M.hunting(company, pick):
 			var here: bool = pick == at()
@@ -403,7 +407,7 @@ func _draw_hud() -> void:
 		var face := UI.portrait(Cfg.BATTLE_FOE_DIR + Skills.FOES[n.foes[i]].file + ".png")
 		if face != null:
 			hud.draw_texture_rect_region(face, r.grow(-1), Rect2(4, 1, 24, 24))
-	var pay := "%d gold" % n.gold if int(n.get("gold", 0)) > 0 else ("paid by the guild" if n.has("paper") else "for ourselves")
+	var pay := "%d gold at the guild" % n.gold if int(n.get("gold", 0)) > 0 else ("paid by the guild" if n.has("paper") else "for ourselves")
 	UI.draw_text(hud, pay + ("      dark: 1 torch" if n.get("dark", false) else ""), Vector2(x + n.foes.size() * 30.0 + 6, PANEL_Y + 61), 8, UI.GOLD)
 
 
@@ -445,6 +449,22 @@ func open_gear() -> void:
 	pack.closed.connect(_fill)
 
 
+func open_levels() -> void:
+	if LevelS.waiting(company).is_empty():
+		company.risen = {}
+		return
+	pack = LevelS.new()
+	add_child(pack)
+	pack.open(company)
+	pack.closed.connect(_fill)
+
+
+func open_quests() -> void:
+	pack = QuestLogS.new()
+	add_child(pack)
+	pack.open(company)
+
+
 func open_pack() -> void:
 	if going:
 		return
@@ -478,6 +498,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				open_pack()
 			KEY_G:
 				open_gear()
+			KEY_Q:
+				open_quests()
+			KEY_L:
+				open_levels()
 			KEY_C:
 				company.save()
 				company_wanted.emit()
@@ -489,6 +513,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _tap(p: Vector2) -> void:
+	if needs.rise().has_point(p):
+		open_levels()
+		return
+	if needs.book().has_point(p):
+		open_quests()
+		return
 	if needs.rect().has_point(p):
 		open_pack()
 		return

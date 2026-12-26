@@ -6,7 +6,7 @@ extends "res://scripts/battle/battle_scene.gd"
 #   1-5, Left / Right + Enter, or tap    choose a card (or tap the one to hit)      Esc  back
 # Cards: Attack, Skills (three), Pack (medicine, ration, water), Defend; then whom, with the
 # chance to hit and the harm. Top: the party's needs, and who is next (demons framed in red).
-# ended("won" / "lost") comes when it is over; only a win is written back to the party.
+# ended("won" / "lost" / "fled") comes when it is over; a win or a retreat is written back to the party.
 
 signal ended(result: String)
 
@@ -14,6 +14,8 @@ const Effects = preload("res://scripts/battle/effects.gd")
 const Rules = preload("res://scripts/battle/rules.gd")
 const Skills = preload("res://scripts/data/skills.gd")
 const CardsS = preload("res://scripts/ui/cards.gd")
+const Settings = preload("res://scripts/core/settings.gd")
+const RiseS = preload("res://scripts/battle/rise_light.gd")
 const NeedsS = preload("res://scripts/ui/needs_bar.gd")
 const PANEL_Y := 282.0              # the panel lies from here to the bottom
 const LIFT := 58.0                  # the scene moves up this far, so the feet stay in view
@@ -33,6 +35,7 @@ var state := "wait"                 # wait | menu | skills | items | target | ov
 var came_from := "menu"             # where Esc leads from the choice of a target
 var actor := {}
 var command := ""
+var cures := false                  # the pack is open at the cures
 var choices: Array = []             # who can be aimed at, in the order of the cards
 var red := 1.0                      # how strongly the struck flash
 var _linger := 0.0
@@ -170,6 +173,15 @@ func _loop() -> void:
 		else:
 			what = await _ask()
 		cards.visible = false
+		if what[0] == "retreat":
+			if await _run_away():
+				rules.cheer = 0
+				rules.finish()
+				ended.emit("fled")
+				return
+			rules.end_turn(u)
+			actor = {}
+			continue
 		await _show_act(u, what[0], what[1])
 		rules.end_turn(u)
 		actor = {}
@@ -180,6 +192,7 @@ func _loop() -> void:
 	if rules.result() == "won":
 		await _help_up()
 		rules.finish(more)
+		await _show_risen()
 	ended.emit(rules.result())
 
 
@@ -422,6 +435,55 @@ func _help_up() -> void:
 	await _pause(1.6)
 
 
+# Retreat, where there is somewhere to go (main.gd says so). The wounded and the dead are carried.
+var may_run := false
+
+func _run_away() -> bool:
+	headline = "Everyone, run!"
+	Sound.play("guard")
+	await _pause(0.9)
+	if not rules.run():
+		headline = "They cut off the way. We can't get out!"
+		await _pause(1.5)
+		return false
+	state = "over"
+	headline = "We got away, but they struck at our backs."
+	for e in rules.parting_blow():
+		if e[1] > 0:
+			_number(e[0], str(e[1]), HURT_COL)
+			node_of(e[0]).struck(0.6)
+	Sound.landed(200.0)
+	await _pause(0.7)
+	for u in rules.units:
+		var f = node_of(u)
+		if u.foe or f == null:
+			continue
+		if u.hp <= 0 and not u.dead:
+			f.rise()
+		f.face(true)
+		create_tween().tween_property(f, "position:x", f.position.x - 420.0, 1.5)
+	await _pause(1.4)
+	return true
+
+
+# A new level shows at once, over the heads of those who reached it.
+var rising := Callable()            # who they are (main.gd knows what this fight teaches)
+var risen := {}                     # who -> the new level, for the strip below
+var shown: Array = []               # their names, once it was shown
+
+func _show_risen() -> void:
+	risen = rising.call() if rising.is_valid() else {}
+	var them: Array = rules.living(false).filter(func(u): return u.who != null and risen.has(u.who))
+	shown = them.map(func(u): return u.name)
+	if them.is_empty():
+		return
+	Sound.play("holy_dawn")
+	for u in them:
+		RiseS.on(node_of(u))
+	hud.queue_redraw()
+	await _pause(RiseS.LONG)
+
+
 # A word or number that rises off someone.
 func _number(u: Dictionary, text: String, col: Color, lift := 0.0) -> void:
 	text = UI.cap(text)
@@ -449,18 +511,23 @@ func _ask() -> Array:
 	return await _answered
 
 
-# The four commands.
+# The four commands, and the way out if there is one.
 func _menu(at: int) -> void:
 	state = "menu"
-	var bag := 0
-	for k in Skills.ITEMS:
-		bag += int(rules.party.supplies[k])
+	var bag := _left(Skills.ITEMS.keys())
+	cures = false
 	_deal([
 		{"icon": UI.icon(Skills.ATTACK_ICON.get(actor.cls, "sword")), "title": "Attack", "sub": "free", "text": "Strike one enemy."},
 		{"icon": UI.icon("book"), "title": "Skills", "sub": "%s %d" % [actor.pool_name, actor.pool], "sub_col": _pool_col(actor).lightened(0.35), "text": "What only %s can do." % _short(actor.name).replace("The ", "the ")},
-		{"icon": UI.icon("satchel"), "title": "Pack", "sub": "%d left" % bag, "text": "Medicine, food, water.", "ok": bag > 0},
+		{"icon": UI.icon("satchel"), "title": "Pack", "sub": "%d left" % bag, "text": "Medicine, cures, food, water.", "ok": bag > 0},
 		{"icon": UI.icon("shield"), "title": "Defend", "sub": "rests", "text": "Take less harm, get strength back."},
-	], at)
+	] + ([{"icon": UI.icon("g_feather"), "title": "Retreat", "sub": "%d%%" % roundi(rules.run_chance() * 100.0), "text": "Leave this fight."}] if may_run else []), at)
+
+
+# Asked once more: nobody should run by accident.
+func _sure() -> void:
+	state = "retreat"
+	_deal([{"icon": UI.icon("g_feather"), "title": "Run", "sub": "%d%% to get away" % roundi(rules.run_chance() * 100.0), "text": "They strike as we run. We drop things and lose calm."}, _back_card()], 0)
 
 
 func _skills(at: int) -> void:
@@ -475,10 +542,21 @@ func _skills(at: int) -> void:
 func _items(at: int) -> void:
 	state = "items"
 	var list: Array = []
-	for k in Skills.ITEMS:
-		var n := int(rules.party.supplies[k])
-		list.append({"icon": UI.icon(Skills.ITEMS[k].icon), "title": Skills.ITEMS[k].name, "sub": "%d left" % n, "text": Skills.ITEMS[k].text, "ok": n > 0})
+	for k in _packed():
+		if k == "cures":
+			list.append({"icon": UI.icon("leaf"), "title": "Cures", "sub": "%d left" % _left(Cfg.CURES), "text": "One for each ailment."})
+			continue
+		list.append({"icon": UI.icon(Skills.ITEMS[k].icon), "title": Skills.ITEMS[k].name, "sub": "%d left" % int(rules.party.supplies[k]), "text": Skills.ITEMS[k].text})
 	_deal(list + [_back_card()], at)
+
+
+# What is really in the pack: things we have run out of get no card.
+func _packed() -> Array:
+	return (Cfg.CURES if cures else ["medicine", "cures", "rations", "water"]).filter(func(k): return _left(Cfg.CURES if k == "cures" else [k]) > 0)
+
+
+func _left(kinds: Array) -> int:
+	return kinds.reduce(func(n, k): return n + int(rules.party.supplies[k]), 0)
 
 
 func _back_card() -> Dictionary:
@@ -509,10 +587,18 @@ func _aim(what: String) -> void:
 				c["mark"] = "strong" if p.suits > 1.0 else "weak"
 		else:
 			c["text"] = Cfg.STRESS_STAGES[rules.stress_stage(x)] if x.hp > 0 else ("Bleeding" if rules.bleeds(x) else "Downed")
-			if float(x.hp) / x.max_hp < float(choices[at].hp) / choices[at].max_hp:      # start on whoever is hurt worst
+			var cure: bool = what == "item" and actor.item in Cfg.CURES
+			if cure and _marks_of(x) != "":      # a cure: what is wrong with them
+				c["text"] = _marks_of(x)
+			if _needs(x) > _needs(choices[at]) if cure else float(x.hp) / x.max_hp < float(choices[at].hp) / choices[at].max_hp:      # start on whoever is hurt worst
 				at = i
 		list.append(c)
 	_deal(list, at)
+
+
+# How many of the things this cure ends does somebody have?
+func _needs(x: Dictionary) -> int:
+	return Skills.ITEMS[actor.item].ends.filter(func(e): return x.stun if e == "stun" else x[e + "_t"] > 0).size()
 
 
 func _deal(list: Array, at: int) -> void:
@@ -539,6 +625,14 @@ func _choose(i: int) -> void:
 				3:
 					command = "defend"
 					_answer(null)
+				4:
+					_sure()
+		"retreat":
+			if i == 1:
+				_back()
+			else:
+				command = "retreat"
+				_answer(null)
 		"skills":
 			if i == cards.list.size() - 1:
 				_back()
@@ -549,7 +643,11 @@ func _choose(i: int) -> void:
 			if i == cards.list.size() - 1:
 				_back()
 			else:
-				actor.item = Skills.ITEMS.keys()[i]
+				if _packed()[i] == "cures":
+					cures = true
+					_items(0)
+					return
+				actor.item = _packed()[i]
 				_aim("item")
 		"target":
 			_answer(choices[i])
@@ -561,7 +659,12 @@ func _answer(target) -> void:
 	_answered.emit([command, target])
 
 
+func _enter_tree() -> void:
+	Settings.battle(true)
+
+
 func _exit_tree() -> void:
+	Settings.battle(false)
 	Sound.fight(self, false)
 	Sound.done()
 
@@ -573,13 +676,19 @@ func _back() -> void:
 				"skills":
 					_skills(actor.use)
 				"items":
-					_items(Skills.ITEMS.keys().find(actor.item))
+					_items(_packed().find(actor.item))
 				_:
 					_menu(0)
+		"retreat":
+			_menu(4)
 		"skills":
 			_menu(1)
 		"items":
-			_menu(2)
+			if cures:
+				cures = false
+				_items(_packed().find("cures"))
+			else:
+				_menu(2)
 
 
 func _short(n: String) -> String:
@@ -681,7 +790,8 @@ func _draw_party() -> void:
 		var p := Vector2(10 + w * i, PANEL_Y + 8)
 		var down: bool = u.hp <= 0
 		var on: bool = not actor.is_empty() and is_same(u, actor)
-		UI.draw_panel(hud, Rect2(p, Vector2(36, 36)), UI.GOLD if on else UI.EDGE, Color(0.17, 0.145, 0.135))
+		var up: bool = not down and risen.has(u.who)
+		UI.draw_panel(hud, Rect2(p, Vector2(36, 36)), UI.GOLD if on or up else UI.EDGE, Color(0.17, 0.145, 0.135))
 		var face := UI.portrait(node_of(u).file)
 		if face != null:
 			hud.draw_texture(face, p + Vector2(2, 2), Color(0.4, 0.36, 0.36) if down else Color.WHITE)
@@ -693,6 +803,10 @@ func _draw_party() -> void:
 		var note := ("Dead" if u.dead else ("Bleeding: %d" % u.bleed if rules.bleeds(u) else "Downed")) if down else "%d / %d" % [u.hp, u.max_hp]
 		if not down and rules.stress_stage(u) > 0:
 			note += "   " + Cfg.STRESS_STAGES[rules.stress_stage(u)]
+		if up:
+			UI.draw_arrow_up(hud, p + Vector2(4, 42), UI.GOLD)
+			UI.draw_text(hud, "Level %d" % risen[u.who], p + Vector2(12, 50), 9, UI.GOLD)
+			continue
 		UI.draw_text(hud, note, p + Vector2(0, 50), 8, UI.DIM)
 		var marks := _marks_of(u)
 		if marks != "":
@@ -704,6 +818,8 @@ func _marks_of(u: Dictionary) -> String:
 	var w: Array = []
 	for loc in u.wounds:
 		w.append("%s wound" % Cfg.INJURY_NAMES[loc])
+	if u.stun:
+		w.append("Stunned")
 	for e in [["mute_t", "Silenced"], ["poison_t", "Poisoned"], ["cut_t", "Bleeding"], ["burn_t", "Burning"], ["dream_t", "Bad dream"], ["weak_t", "Weakened"], ["edge_t", "Strengthened"], ["ward_t", "Hardened"], ["bare_t", "Armour cracked"], ["soak", "Soaked"], ["shown_t", "Lit up"], ["regrow_t", "Growing back"]]:
 		if u[e[0]] > 0:
 			w.append(e[1])
@@ -775,7 +891,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_choose(k - KEY_1)
 		elif k in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E]:
 			_choose(cards.pick)
-		elif k in [KEY_ESCAPE, KEY_BACKSPACE]:
+		elif k in [KEY_ESCAPE, KEY_BACKSPACE] and state != "menu":      # there, Esc opens the settings
 			_back()
 		else:
 			return

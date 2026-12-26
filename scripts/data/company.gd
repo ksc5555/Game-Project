@@ -22,6 +22,7 @@ var iron := 0                       # demon iron, for the smithy
 var stash: Array = []               # equipment nobody wears (item ids, scripts/data/gear.gd)
 var flags := {}
 var fallen: Array = []
+var risen := {}                     # who just reached a new level: id -> the level before (the level-up screen opens; not saved)
 
 
 func _init() -> void:
@@ -30,18 +31,29 @@ func _init() -> void:
 
 ######################################## Founding ############################################
 
+# How many points the player's own hero starts with.
+static func start_points(cls: String) -> int:
+	return Cfg.START_POINTS + (Cfg.FREE_POINT if Cfg.RACES[Cfg.CLASSES[cls].race].get("free", false) else 0)
+
+
 # A new company around the leader from character creation.
-#   hero = {name, cls, sex, gift}
+#   hero = {name, cls, sex, gift} or, from the creation screen, {name, cls, sex, put {attribute: points}}
 static func found(hero: Dictionary):
 	var co = load("res://scripts/data/company.gd").new()
 	var c = CharS.make("leader", hero.name, hero.cls, hero.sex, hero.get("gift", ""))
 	c.is_leader = true
 	c.origin = "Villager"
+	if hero.has("put"):                  # what is not spent can be spent later, with L
+		c.points = start_points(hero.cls)
+		for k in hero.put:
+			for i in int(hero.put[k]):
+				Growth.spend(c, k)
 	co.party.add(c)
 	return co
 
 
 # A founding companion from Cfg.CANDIDATES joins the party (the prologue's chosen villagers).
+# Everybody starts at level 1, whenever they join.
 # wait = true: they join, but stay at the guild until somebody makes room.
 func add_candidate(id: String, wait := false) -> bool:
 	if party.find(id) != null or party.the_dead().any(func(c): return c.id == id):      # nobody joins twice
@@ -50,8 +62,6 @@ func add_candidate(id: String, wait := false) -> bool:
 		if d.id == id:
 			var c = CharS.make(d.id, d.name, d.cls, d.sex)
 			c.origin = d.origin
-			if party.leader() != null:
-				Growth.catch_up(c, party.leader().level - 1)
 			if wait:
 				party.reserve.append(c)
 				return true
@@ -59,13 +69,9 @@ func add_candidate(id: String, wait := false) -> bool:
 	return false
 
 
-# From the guild into the party. While they waited they trained in the yard, so they are never
-# more than one level behind the leader.
+# From the guild into the party. Nobody learns while waiting: only fights and quests teach.
 func call_in(c) -> bool:
-	if not party.from_reserve(c):
-		return false
-	Growth.catch_up(c, party.leader().level - 1)
-	return true
+	return party.from_reserve(c)
 
 
 ################################### The Cathedral's Rite #####################################
@@ -79,10 +85,13 @@ func rite_odds(c) -> int:
 	return Cfg.RITE_ODDS[mini(c.debts, Cfg.RITE_ODDS.size() - 1)]
 
 
-# roll: 0 to 100. True = they are back. False = ash: gone for good, only their things are left.
+# roll: 0 to 100. True = they are back, and it is paid. False = ash: gone for good, only their things are
+# left, and the cathedral takes nothing.
 func rite(c, roll: float) -> bool:
-	gold -= rite_cost(c)
+	if c.state != "dead":
+		return true
 	if roll < rite_odds(c):
+		gold -= rite_cost(c)
 		c.call_back()
 		return true
 	c.state = "ash"

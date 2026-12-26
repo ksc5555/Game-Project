@@ -93,7 +93,7 @@ func _build_ui() -> void:
 	ui.add_child(details)
 	var foot := UI.label("Left / Right  choose      R  change row      G  equipment      Enter  back to the city      L  places", 8, UI.DIM)
 	foot.position = Vector2(0, 347)
-	foot.size = Vector2(640, 12)
+	foot.ready.connect(func(): foot.size = Vector2(640, 12))      # only now does it know its own font
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ui.add_child(foot)
 
@@ -132,6 +132,11 @@ func _figure(c, x: float, back: bool) -> void:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.add_theme_constant_override("line_spacing", -2)
 	dark.ground.add_child(l)
+	if c.alive() and c.points > 0:      # points to spend: a golden arrow beside the name
+		var up := Node2D.new()
+		up.position = Vector2(35 - roundf(UI.text_w(l.text.get_slice("\n", 0), 8) / 2.0) - 8, 3)
+		up.draw.connect(func(): UI.draw_arrow_up(up, Vector2.ZERO, UI.GOLD))
+		l.add_child(up)
 	figures.append({"c": c, "f": f, "label": l})
 
 
@@ -153,7 +158,7 @@ func _refresh() -> void:
 	for n in Cfg.NEED_ORDER:
 		needs.append(p.stage_name(n))
 	var sup: Array = []
-	for k in Cfg.START_SUPPLIES:
+	for k in Cfg.START_SUPPLIES.keys().filter(func(q): return not q in Cfg.CURES):
 		sup.append("%s %d" % [Cfg.SUPPLY_NAMES[k], int(p.supplies[k])])
 	status_l.text = "Gold %d\n%s\n%s" % [
 		company.gold, ",  ".join(sup.slice(0, 2)) + "\n" + ",  ".join(sup.slice(2)),

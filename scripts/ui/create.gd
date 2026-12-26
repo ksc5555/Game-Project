@@ -1,16 +1,21 @@
 extends CanvasLayer
 # Character creation (GDD 2.3): pick a race, then one of its own classes, and that class's
-# card appears; then man or woman, and a name. The Lowlander's free point goes to the class's first main attribute.
+# card appears; then man or woman, and a name. "Next" turns to the second page: the hero's numbers, and
+# the points to put into attributes (it never says which one suits a class).
 #   Race, Class   tabs along the top; only the picked race's classes are shown
 #   Left panel    the man and the woman of the class, the chosen one lit
 #   Right panel   the class card (words from Cfg.CLASSES, numbers from data/character_data.gd)
-# Up/Down pick a row, Left/Right change it, Enter begins. Everything can also be clicked or tapped.
-# Emits done({name, cls, sex, gift}); the class decides the race.
+#   Second page   the chosen figure and every number on the left, the six attributes on the right
+# Up/Down pick a row, Left/Right change it, Enter goes on, Esc back. Everything can also be clicked or tapped.
+# Emits done({name, cls, sex, put}); the class decides the race.
 
 signal done(hero: Dictionary)
 
 const Cfg = preload("res://scripts/core/cfg.gd")
 const CharS = preload("res://scripts/data/character_data.gd")
+const CompanyS = preload("res://scripts/data/company.gd")
+const Gear = preload("res://scripts/data/gear.gd")
+const Growth = preload("res://scripts/data/growth.gd")
 const Sound = preload("res://scripts/core/sound.gd")
 const UI = preload("res://scripts/ui/ui_theme.gd")
 const SCALE := 2.0
@@ -35,6 +40,11 @@ var race_i := 0
 var cls_i := 0
 var sex_i := 0
 var hero_name := ""
+var stats := false                  # the second page is open
+var pick := 0                       # which attribute, there
+var put := {}                       # attribute -> points put in
+var title: Label
+var foot: Label
 var tabs: Control                   # rebuilt on every change: race, class and bottom rows
 var card: Control                   # rebuilt on every change: the class card
 var hits: Array = []                # [{rect, act}] what a click does
@@ -48,7 +58,7 @@ func _ready() -> void:
 	layer = 5
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	UI.veil(self, Color(0.05, 0.04, 0.045))
-	var title := UI.label("Create your Character", 18, GOLD, true)
+	title = UI.label("Create your Character", 18, GOLD, true)
 	title.position = Vector2(0, 6)
 	title.size = Vector2(640, 22)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -73,9 +83,9 @@ func _ready() -> void:
 		figures[sx] = s
 	tabs = _layer()
 	card = _layer()
-	var foot := UI.label("Up / Down  choose      Left / Right  change      type your name      Enter  begin      O  sound", 8, DIM)
+	foot = UI.label("", 8, DIM)
 	foot.position = Vector2(0, 343)
-	foot.size = Vector2(640, 12)
+	foot.ready.connect(func(): foot.size = Vector2(640, 12))      # only now does it know its own font
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(foot)
 	get_tree().paused = true
@@ -112,13 +122,9 @@ func _sex() -> String:
 	return Cfg.SEXES.keys()[sex_i]
 
 
-func _gift() -> String:
-	return str(Cfg.CLASSES[_cls()].main[0]) if Cfg.RACES[_race()].get("free", false) else ""
-
-
 func _hero() -> Dictionary:
 	var n := hero_name.strip_edges()
-	return {"name": n if n != "" else Cfg.DEFAULT_NAMES[Cfg.RACE_ORDER[race_i]][_sex()], "cls": _cls(), "sex": _sex(), "gift": _gift()}
+	return {"name": n if n != "" else Cfg.DEFAULT_NAMES[Cfg.RACE_ORDER[race_i]][_sex()], "cls": _cls(), "sex": _sex(), "put": put.duplicate()}
 
 
 func pick_race(i: int) -> void:
@@ -127,12 +133,51 @@ func pick_race(i: int) -> void:
 
 
 func pick_class(i: int) -> void:
+	put = {}
 	cls_i = posmod(i, Cfg.RACES[_race()].classes.size())
 	_refresh()
 
 
 func pick_sex(i: int) -> void:
 	sex_i = posmod(i, Cfg.SEXES.size())
+	_refresh()
+
+
+# The hero as they would start now.
+func _made():
+	return CompanyS.found(_hero()).party.leader()
+
+
+func turn(to_stats: bool) -> void:
+	stats = to_stats
+	Sound.ui("ui_pick")
+	_refresh()
+
+
+func add(k: String) -> void:
+	var c = _made()
+	if c.points > 0 and c.attrs[k] < Growth.most(c):
+		put[k] = int(put.get(k, 0)) + 1
+		Sound.ui("ui_pick")
+	_refresh()
+
+
+func take(k: String) -> void:
+	if int(put.get(k, 0)) > 0:
+		put[k] -= 1
+		Sound.ui("ui_pick")
+	_refresh()
+
+
+func for_me() -> void:
+	put = {}
+	var c = _made()
+	var was: Dictionary = c.attrs.duplicate()
+	Growth.auto(c)
+	for k in Cfg.ATTRS:
+		if c.attrs[k] > was[k]:
+			put[k] = c.attrs[k] - was[k]
+	Sound.ui("ui_pick")
 	_refresh()
 
 
@@ -151,6 +196,12 @@ func _refresh() -> void:
 			box.remove_child(n)
 			n.queue_free()
 	hits.clear()
+	title.text = "Your stats" if stats else "Create your Character"
+	foot.text = "Up / Down  choose      Right  add      Left  take back      F  choose for me      Enter  begin      Esc  back" if stats \
+		else "Up / Down  choose      Left / Right  change      type your name      Enter  next      O  settings"
+	if stats:
+		_stats_page()
+		return
 	_tab_rows()
 	_bottom_row()
 	_figures()
@@ -188,7 +239,7 @@ func _bottom_row() -> void:
 	_button(Rect2(150, y, 170, 20), "Name:  " + shown, false, row == ROW_NAME, func():
 		row = ROW_NAME
 		_refresh())
-	_button(Rect2(526, y, 100, 20), "Begin", true, false, _begin)
+	_button(Rect2(526, y, 100, 20), "Next", true, false, turn.bind(true))
 
 
 # One clickable box. picked = the current choice; focus = the keyboard is on this row.
@@ -218,6 +269,7 @@ func _button(r: Rect2, t: String, picked: bool, focus: bool, act: Callable) -> v
 func _figures() -> void:
 	for sx in figures:
 		var s: Sprite2D = figures[sx]
+		s.visible = true
 		s.texture = load(Cfg.look(_cls(), sx))
 		var used: Rect2i = s.texture.get_image().get_used_rect()
 		s.position = Vector2(FIGURE_X[sx] - roundf(used.position.x + used.size.x / 2.0) * SCALE, FLOOR_Y - (Cfg.ROSTER_FEET + 1) * SCALE)
@@ -227,10 +279,79 @@ func _figures() -> void:
 		hits.append({"rect": Rect2(FIGURE_X[sx] - FIGURE_W / 2.0, LEFT.position.y, FIGURE_W, LEFT.size.y), "act": pick_sex.bind(i)})
 
 
+# The second page: who they are and every number, and the points to spend.
+func _stats_page() -> void:
+	_figures()
+	hits.clear()
+	for sx in figures:
+		figures[sx].visible = sx == _sex()
+	var s: Sprite2D = figures[_sex()]
+	s.position.x += FIGURE_X.m - FIGURE_X[_sex()]
+	var c = _made()
+	_text("%s, %s %s" % [c.name, c.race_name(), c.class_title()], Vector2(20, 54), 600, GOLD, 10).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var now: Dictionary = Gear.sheet(c)
+	var mine := put
+	put = {}
+	var was: Dictionary = Gear.sheet(_made())
+	put = mine
+	var y := LEFT.position.y + 14
+	for k in now:
+		var a := snappedf(was[k], 0.1)
+		var b := snappedf(now[k], 0.1)
+		_text(k, Vector2(172, y), 60, TEXT if a != b else DIM, 9)
+		_text(_short(b), Vector2(222, y), 36, UI.GOOD_COL if b > a else TEXT, 9).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		if a != b:
+			_text("+" + _short(snappedf(b - a, 0.1)), Vector2(258, y), 38, UI.GOOD_COL, 9).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		y += 19.0
+	var head := "%d point%s to spend" % [c.points, "" if c.points == 1 else "s"] if c.points > 0 else "All points are spent"
+	_text(head, Vector2(CARD.position.x, CARD.position.y + 5), CARD.size.x, GOLD if c.points > 0 else DIM, 11).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	for i in Cfg.ATTRS.size():
+		var k: String = Cfg.ATTRS[i]
+		var r := Rect2(CARD.position + Vector2(7, 25 + i * 30), Vector2(CARD.size.x - 14, 28))
+		_box(r, GOLD if i == pick else UI.BRONZE.darkened(0.55), Color(0.19, 0.135, 0.095) if i == pick else Color(0.1, 0.082, 0.077))
+		_text(Cfg.ATTR_NAMES[k], r.position + Vector2(7, 5), 60, GOLD if i == pick else TEXT, 10)
+		var words := _text(Cfg.ATTR_WORDS[k], r.position + Vector2(66, 0), 158, DIM)
+		words.position.y = r.position.y + roundf((r.size.y - _height(words)) / 2.0) - 1
+		var minus := Rect2(r.position + Vector2(229, 5), Vector2(17, 17))
+		var plus := Rect2(r.position + Vector2(276, 5), Vector2(17, 17))
+		_sign(minus, false, int(put.get(k, 0)) > 0)
+		_sign(plus, true, c.points > 0 and c.attrs[k] < Growth.most(c))
+		_text(str(c.attrs[k]), Vector2(minus.end.x, r.position.y + 3), 30, UI.GOOD_COL if int(put.get(k, 0)) > 0 else TEXT, 12).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hits.append({"rect": minus, "act": func(): pick = i; take(k)})
+		hits.append({"rect": plus, "act": func(): pick = i; add(k)})
+		hits.append({"rect": r, "act": func(): pick = i; _refresh()})
+	_button(Rect2(14, 308, 100, 20), "Back", false, false, turn.bind(false))
+	_button(Rect2(312, 308, 110, 20), "Choose for me", false, false, for_me)
+	_button(Rect2(526, 308, 100, 20), "Begin", true, false, _begin)
+
+
+func _short(v: float) -> String:
+	return str(int(v)) if v == floorf(v) else "%.1f" % v
+
+
+func _box(r: Rect2, edge: Color, fill: Color) -> void:
+	for b in [[r, edge], [r.grow(-1), fill]]:
+		var q := ColorRect.new()
+		q.position = b[0].position
+		q.size = b[0].size
+		q.color = b[1]
+		q.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(q)
+
+
+# A plus or a minus, drawn: a letter never sits in the middle.
+func _sign(r: Rect2, plus: bool, ok: bool) -> void:
+	_box(r, GOLD if ok else UI.BRONZE.darkened(0.55), Color(0.24, 0.17, 0.11) if ok else Color(0.08, 0.066, 0.062))
+	var col: Color = GOLD if ok else UI.BRONZE.darkened(0.3)
+	_box(Rect2(r.position + Vector2(5, 8), Vector2(7, 1)), col, col)
+	if plus:
+		_box(Rect2(r.position + Vector2(8, 5), Vector2(1, 7)), col, col)
+
+
 func _class_card() -> void:
 	var k: Dictionary = Cfg.CLASSES[_cls()]
 	var r: Dictionary = Cfg.RACES[_race()]
-	var c = CharS.make("leader", "", _cls(), _sex(), _gift())
+	var c = CharS.make("leader", "", _cls(), _sex())
 	var x := CARD.position.x + 14
 	var w := CARD.size.x - 28
 	var y := CARD.position.y + 9
@@ -286,6 +407,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed:
 		return
 	var k: int = event.physical_keycode
+	if stats:
+		if _stats_key(k, event.echo):
+			get_viewport().set_input_as_handled()
+		return
 	if row == ROW_NAME and _type_name(event, k):
 		get_viewport().set_input_as_handled()
 		_refresh()
@@ -305,11 +430,35 @@ func _unhandled_input(event: InputEvent) -> void:
 			_change(1)
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
 			get_viewport().set_input_as_handled()
-			_begin()
+			turn(true)
 			return
 		_:
 			return
 	get_viewport().set_input_as_handled()
+
+
+# The second page. True if the key was used.
+func _stats_key(k: int, echo: bool) -> bool:
+	match k:
+		KEY_UP, KEY_W, KEY_DOWN, KEY_S:
+			pick = posmod(pick + (-1 if k in [KEY_UP, KEY_W] else 1), Cfg.ATTRS.size())
+			_refresh()
+		KEY_RIGHT, KEY_D, KEY_EQUAL, KEY_KP_ADD:
+			add(Cfg.ATTRS[pick])
+		KEY_LEFT, KEY_A, KEY_MINUS, KEY_KP_SUBTRACT:
+			take(Cfg.ATTRS[pick])
+		KEY_F:
+			for_me()
+		KEY_ESCAPE, KEY_BACKSPACE:
+			turn(false)
+		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+			if not echo:                    # the key that turned the page must not begin the game
+				get_viewport().set_input_as_handled()
+				_begin()
+			return false
+		_:
+			return false
+	return true
 
 
 # Letters, space, apostrophe and hyphen go into the name. True if the key was used.

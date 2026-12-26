@@ -2,7 +2,8 @@ extends Node2D
 # The strip at the top left: hunger, thirst, tiredness and the worst stress in the party, each
 # an icon, its stage in words and a bar that empties. The mark on a bar is where the next stage
 # begins. On the road and in the city the supplies and the purse stand at the right.
-# A change of stage is said once, in a line below. Tapping the strip opens the pack.
+# A change of stage is said once, in a line below. Tapping the strip opens the pack,
+# tapping the book beside it the quest page, tapping the cog the settings.
 
 const Sound = preload("res://scripts/core/sound.gd")
 const UI = preload("res://scripts/ui/ui_theme.gd")
@@ -40,7 +41,7 @@ func _process(dt: float) -> void:
 			Sound.play("coins")
 		_purse = gold
 	# Draw again only when a number changed, or something moves (a pulse, a fading line).
-	var now := [party.needs, party.supplies, gold, snappedf(stress if stress >= 0.0 else party.stress(), 0.01)].hash()
+	var now := [_points(), party.needs, party.supplies, gold, snappedf(stress if stress >= 0.0 else party.stress(), 0.01)].hash()
 	if now != _drawn or _said_t > 0.0 or _worst:
 		_drawn = now
 		queue_redraw()
@@ -52,6 +53,31 @@ func _exit_tree() -> void:
 
 func rect() -> Rect2:
 	return Rect2(4, 4, CELL * 4 + 4, 22)
+
+
+# The book beside the needs: a tap opens the quest page. Not in battles.
+func book() -> Rect2:
+	return Rect2(CELL * 4 + 12, 2, 26, 26) if gold >= 0 else Rect2()
+
+
+# The cog: a tap opens the settings, in battles too (there it stands where the book would be).
+func cog() -> Rect2:
+	return Rect2(CELL * 4 + (38 if gold >= 0 else 12), 2, 26, 26)
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and is_visible_in_tree() and cog().has_point(event.position - global_position):
+		get_viewport().set_input_as_handled()
+		get_tree().call_group("settings", "toggle")
+
+
+# Somebody has points to spend: a tap on the words opens the level-up screen.
+func rise() -> Rect2:
+	return Rect2(CELL * 4 + 66, 6, 88, 17) if gold >= 0 and _points() > 0 else Rect2()
+
+
+func _points() -> int:
+	return party.living().reduce(func(n, c): return n + c.points, 0)
 
 
 func _draw() -> void:
@@ -68,7 +94,18 @@ func _draw() -> void:
 	var s: float = party.stress() if stress < 0.0 else stress
 	var k: int = party.stress_stage(s)
 	_cell(i, "dread", Cfg.STRESS_STAGES[k], 1.0 - s, 1.0 - Cfg.STRESS_AT[1], k)
+	draw_texture(UI.icon("cog", true), cog().position + Vector2(5, 5))
 	if gold >= 0:
+		draw_texture(UI.icon("book", true), book().position + Vector2(5, 5))
+		if _points() > 0:
+			_worst = true                    # keeps it glowing
+			var r := rise()                  # a button: an arrow that moves, the words, the points left
+			var gold_now := UI.GOLD.lightened(0.15 + 0.15 * sin(_t * 4.0))
+			draw_rect(r, Color(0.09, 0.06, 0.04, 0.9))
+			draw_rect(r.grow(-0.5), gold_now, false, 1.0)
+			UI.draw_arrow_up(self, r.position + Vector2(9, 5 + roundf(sin(_t * 4.0))), gold_now)
+			UI.draw_text(self, "L  Level up", r.position + Vector2(18, 12), 9, gold_now)
+			UI.draw_text(self, str(_points()), r.position + Vector2(0, 12), 9, UI.PARCHMENT, r.size.x - 5, 2)
 		var x := 634.0
 		for e in [["coin", gold]] + SUPPLY_ICONS.keys().map(func(q): return [SUPPLY_ICONS[q], int(party.supplies[q])]):
 			var word := str(e[1])

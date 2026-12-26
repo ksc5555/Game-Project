@@ -177,11 +177,11 @@ func _screens(along: bool) -> void:
 	ok(await _until(func(): return main.screen.get_instance_id() != fight_id and main.screen.get("talk") != null and main.screen.talk.talking), "the slime is beaten")
 	ok(not Guild.done(co, "feldor"), "first the ring")
 	var xp: int = co.party.leader().xp + co.party.leader().level * 1000
-	ok(await _talk_until(func(): return Guild.done(co, "feldor"), 0 if along else 1), "he joins")
-	var him = co.party.find("feldor")
-	ok(him != null and him.cls == "lamplighter" and him.name == "Anurak" and (him in co.party.members) == along, "he walks with us: %s" % along)
+	ok(await _talk_until(func(): return Guild.done(co, "feldor"), 0 if along else 1), "he has his ring")
 	ok(co.party.leader().xp + co.party.leader().level * 1000 > xp, "and we have learnt something")
-	await _talk_until(func(): return not main.screen.talk.talking)
+	await _talk_until(func(): return not main.screen.talk.talking, 0 if along else 1)
+	var him = co.party.find("feldor")
+	ok(him != null and him.cls == "lamplighter" and him.name == "Anurak" and him in co.party.members if along else him == null, "he walks with us: %s" % along)
 	ok(main.screen.walkers.any(func(w): return w.id == "feldor") == along, "seen walking: %s" % along)
 	ok(L.waiting(co, L.ARM).is_empty() and L.guests(co, 31).is_empty(), "the square is quiet from now on")
 	main._below(8, -1)
@@ -189,7 +189,10 @@ func _screens(along: bool) -> void:
 	L.begin(co)
 	ok(L.run(co).torch == L.TORCH + (L.LAMP if along else 0), "longer light only when he is with us")
 	main._streets(camp, 1, 500.0)
-	ok(not main.screen.people.has("feldor"), "not in the camp any more")
+	ok(main.screen.people.has("feldor") != along, "in the camp only when we said no")
+	if not along:                           # and there he can still be asked
+		main.screen.speak("feldor")
+		ok(main.screen.talk.options.size() == 2, "he can be asked in the camp")
 	if along:                               # everywhere else he has to be drawn
 		var again = CompanyS.from_dict(JSON.parse_string(JSON.stringify(co.to_dict())))
 		ok(again.party.find("feldor").cls == "lamplighter", "saved and loaded")

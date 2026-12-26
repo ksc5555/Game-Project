@@ -1,5 +1,79 @@
 # Changelog
 
+## 25 December 2026: Version 0.6.2
+
+- New downloads for Windows and Mac with everything below: quests, choosing your own stats, settings, retreat, cures, the new scenes and calmer colours.
+
+## 25 December 2026: Ulric asks for help
+
+- Ulric Stone, near the nest on floor 1, asks us to look for Mulu. The quest begins with him, no longer at the Abyss gate.
+- Mulu does not want to be part of Ulric's crew anymore. After the rescue Ulric waits at the stairs up, whichever way we go out: she is furious with him, and he knows that he was wrong. If she did not come along, he tells us himself.
+- The queen now tells the city that there has been a surge of monsters in the Abyss, and that the crown pays well for more delvers. Nobody says in public that something is kept down there.
+
+## 25 December 2026: A crash in the sound
+
+- Very rarely the whole game could crash while the music was fading. It is a fault in Godot 4.7 itself; the game now works around it.
+
+## 25 December 2026: Your stats
+
+- Creating a character has a second page with all the hero's numbers. Everybody has 2 points to put into the attributes they like, and a Lowlander has 3. What is not spent can be spent later, with L.
+
+## 25 December 2026: Handing in
+
+- When a quest is done, whoever asked for it thanks and rewards us on the spot, in a new scene, and then offers to come along: Tekle on the bridge, Shi Yue after the duel, Anurak and Mulu in the Abyss. If we say no, or if the party is full, they go back to their own place: the guild, Guild street, the expedition camp and the Last Lantern. "Quest complete" is the last thing on the screen.
+- Anurak bends down for his ring and holds his lantern up when he joins. Mulu knocks on the wall before we see her. Whoever does not come along walks out of the room.
+- Guildmaster Hale pays for what the guild asked for: his jobs, the bounties and the crown's work on the war map, because the queen pays through the guild. One talk pays for all of it. The quest page shows what waits there.
+
+## 25 December 2026: New companions
+
+- Whoever joins starts at level 1, and nobody grows while waiting at the guild.
+
+## 25 December 2026: The rite
+
+- The cathedral only takes gold for the rite when it works. When the grave refuses, nothing is paid.
+
+## 25 December 2026: The settings
+
+- A settings menu (O, Esc or the cog at the top, in battles too): music, sounds, voices, brightness, full screen, text speed, battle speed, a list of all keys, credits, saving the game, and quitting it (it saves first where it can).
+- Losing a fight costs more than running from it: everybody is left with a third of their health and shaken; on the map four rations and some gold are lost and the demons are warned.
+
+## 25 December 2026: Retreat
+
+- A fifth card in battle, "Retreat", with the chance written on it. If it works, everybody gets away, with the wounded carried along; if not, the turn is lost and the next try is easier.
+- On the war map we go back to where we came from, in the Abyss to the last safe room, with the bag. The demons stay, and there is no experience.
+- It has a price: they strike at our backs (15% of everybody's health) and everybody loses calm. On the map we drop two rations and the demons are warned; in the Abyss a third of the gold in the bag is lost.
+- The fights of the first night have no way out.
+- "We are level 3" is now "Current level: 3" everywhere.
+- Fixed: the equipment screen could stop drawing its list after the list became shorter.
+
+## 25 December 2026: Calmer colours
+
+- Every character keeps 60% of the colour they were painted with (it was 65%), the same share for everybody.
+
+## 25 December 2026: The level-up screen
+
+- A new level is shown now: after the fight a screen says who rose, from which level to which, and what it brought.
+- The player chooses where the points go, one by one, and sees every number change. A point can be taken back until the screen is closed, and "Choose for me" does it sensibly.
+- The moment the fight is won, a warm light opens under everybody who rises, and the strip below says "Level 3". The company screen marks everybody who has points left with a golden arrow.
+- A golden "Level up" button at the top shows how many points are left. The equipment screen (G) can still spend them too.
+
+## 25 December 2026: A cure for every ailment
+
+- Four new things for the pack: **Antidote** (poison), **Bandages** (bleeding), **Salts** (stun and silence) and **Herbs** (weakness and bad dreams). Water still puts out fire. A cure ends the ailment and keeps it away from that person for the rest of the fight.
+- Poison is a real danger now: in our own people it stays until it is cured, and it gets worse every turn, up to 6. In monsters it still lasts two turns. The Gnaw-mother's claws can poison too.
+- Medicine still heals, stops bleeding and fire and lifts the fallen, but it only slows poison. The Alchemist's Healing draught ends it.
+- Dalisay in Delvers' row sells all four, Hob sells antidotes, and chests in the Abyss sometimes hold antidotes or bandages.
+- In a fight, choosing who gets a cure shows what is wrong with everybody.
+
+## 25 December 2026: The quest page
+
+- Q (or a tap on the book at the top) opens a page with everything there is to do, in the city, on the war map and in
+  the Abyss: main quest, quests, bounties, what nobody has said yes to yet, and what is finished.
+- Each quest shows how far it is, what comes next, how strong the demons are there and what it pays. It only shows
+  the next step, so it gives nothing of the story away.
+- `scripts/data/quests.gd` reads it all from what has happened; old saves work. `tests/test_quests.gd` checks it.
+- Fixed: the line with the keys at the bottom stood too far to the right.
+
 ## 25 December 2026: Version 0.6.1, calmer colours
 
 - Every character keeps 65% of the colour they were painted with (it was 85%): one share for everybody, so they sit

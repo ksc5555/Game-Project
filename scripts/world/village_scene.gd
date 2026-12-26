@@ -18,6 +18,8 @@ const CampS = preload("res://scripts/world/camp_scene.gd")
 const GearS = preload("res://scripts/ui/gear_screen.gd")
 const Gear = preload("res://scripts/data/gear.gd")
 const PackS = preload("res://scripts/ui/pack.gd")
+const QuestLogS = preload("res://scripts/ui/quest_log.gd")
+const LevelS = preload("res://scripts/ui/level_up.gd")
 const CUE := preload("res://assets/sprites/ui/bubble_cue.png")
 const EDGE := 26.0                  # how close to the screen edge the leader can walk
 
@@ -131,7 +133,7 @@ func _hint() -> String:
 	var todo := "Speak with the elder at the longhouse"
 	if met(Village.ELDER):
 		todo = "Ask who will come with you, then leave by the east gate"
-	return "%s      Arrows  walk      E  talk      I  pack      O  sound" % todo
+	return "%s      Arrows  walk      E  talk      I  pack      Q  quests      O  settings" % todo
 
 
 # What stands under an arrow.
@@ -194,6 +196,10 @@ func _process(dt: float) -> void:
 	for a in _arrows:
 		a.node.position = a.at + a.way * 2.0 * sin(_t * 3.0)
 	var free: bool = not talk.talking and not leaving and not arriving
+	_calm = _calm + dt if free else 0.0
+	if _calm > 0.9 and not company.risen.is_empty():      # a new level: show it as soon as nobody is talking
+		open_levels()
+		return
 	var move := 0.0
 	if free:
 		move = float(Input.is_physical_key_pressed(KEY_RIGHT) or Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_LEFT) or Input.is_physical_key_pressed(KEY_A))
@@ -393,6 +399,26 @@ func open_gear(smithy := false) -> void:
 	pack.closed.connect(func(): needs.gold = company.gold)
 
 
+var _calm := 0.0                    # how long nothing has been going on
+func open_levels() -> void:
+	company.risen = company.risen if not LevelS.waiting(company).is_empty() else {}
+	if talk.talking or leaving or arriving or LevelS.waiting(company).is_empty():
+		return
+	_forget_goal()
+	pack = LevelS.new()
+	add_child(pack)
+	pack.open(company)
+
+
+func open_quests() -> void:
+	if talk.talking or leaving or arriving:
+		return
+	_forget_goal()
+	pack = QuestLogS.new()
+	add_child(pack)
+	pack.open(company)
+
+
 func open_pack() -> void:
 	if talk.talking or leaving or arriving:
 		return
@@ -437,6 +463,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			open_pack()
 		elif k == KEY_G:
 			open_gear()
+		elif k == KEY_Q:
+			open_quests()
+		elif k == KEY_L:
+			open_levels()
 		elif k >= KEY_1 and k <= KEY_9:
 			talk.choose(k - KEY_1)
 		else:
@@ -451,6 +481,12 @@ func _tap(at: Vector2) -> void:
 		talk.tap(at)
 		return
 	if arriving or leaving:
+		return
+	if needs.rise().has_point(at - needs.position):
+		open_levels()
+		return
+	if needs.book().has_point(at - needs.position):
+		open_quests()
 		return
 	if needs.rect().grow(3).has_point(at - needs.position):
 		open_pack()

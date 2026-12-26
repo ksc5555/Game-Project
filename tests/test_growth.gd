@@ -55,7 +55,7 @@ func _init() -> void:
 	ok(co.party.members[0].level > 1 and co.party.members[1].level == 1 and co.party.members[1].xp == 0, "the dead learn nothing")
 	Growth.gain(co.party.leader(), 300)
 	co.add_candidate("jun")
-	ok(co.party.members[2].level == co.party.leader().level - 1 and co.party.members[2].points == (co.party.members[2].level - 1) * Growth.POINTS, "newcomers catch up")
+	ok(co.party.members[2].level == 1 and co.party.members[2].points == 0 and co.party.leader().level > 1, "newcomers start at level 1")
 	ok(Growth.worth(["orc"], 5, 5) > Growth.worth(["orc"], 1, 1) and Growth.worth(["goblin"], 1, 6) <= 1, "strong places teach more")
 	# places: no road leads to a weaker place in the east, and the War clan takes over
 	for id in M.NODES:

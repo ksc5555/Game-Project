@@ -14,7 +14,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	note = UI.label("", 8, UI.DIM)
 	note.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	note.position = Vector2(290, 6)
+	note.position = Vector2(290, 30)
 	note.size = Vector2(140, 12)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	note.modulate.a = 0.0

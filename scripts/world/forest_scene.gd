@@ -117,7 +117,7 @@ func _may_camp() -> bool:
 
 
 func _hint() -> String:
-	return "%s      Arrows  walk      E  look      I  pack" % world().PARTS[part].name
+	return "%s      Arrows  walk      E  look      I  pack      Q  quests" % world().PARTS[part].name
 
 
 ######################################### Walking ############################################
