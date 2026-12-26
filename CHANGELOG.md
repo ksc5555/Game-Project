@@ -1,5 +1,9 @@
 # Changelog
 
+## 25 December 2026: Version 0.6.3
+
+- New downloads for Windows and Mac with the new hometown below.
+
 ## 25 December 2026: A new hometown
 
 - The village is repainted and has a fourth screen: the houses, between the chapel green and the forge. Old Hesper lives there

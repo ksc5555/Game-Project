@@ -10,12 +10,11 @@ Keyboard: arrows to walk, E to talk, Enter to choose, Q for quests, O for settin
 
 **New in this version**
 
-- A quest page (Q) that shows what there is to do and how far it is.
-- You choose your own stats, when you create your hero and at every new level.
-- A settings menu: sound, brightness, full screen, text and battle speed, and saving.
-- Retreat from a battle, at a price.
-- A cure for every ailment: Antidote, Bandages, Salts and Herbs.
-- New scenes: whoever asks for help thanks you on the spot, and can join you. Ulric Stone has lost his crew in the Abyss.
-- Calmer colours for every character, and a rare crash in the sound worked around.
+- Your hometown is repainted, and it has a fourth screen: the houses.
+- The whole raid now takes place at the burning longhouse, on both nights.
+- The village has no bell any more: you warn people from door to door.
+- A new scene when the survivors come home.
+- The demons' war camp in the forest has its own backdrop.
+- Autumn leaves on the trees, and a bare oak in the ruined village.
 
-Saved games from 0.6 and 0.6.1 still work.
+Saved games from 0.6, 0.6.1 and 0.6.2 still work.

@@ -16,7 +16,7 @@ to finish. What changed and when is in [CHANGELOG.md](CHANGELOG.md).
 ## What can be played
 - **Your leader:** five peoples, seventeen classes, a man or a woman of each, a name and one free
   attribute point. Every class belongs to one people and has a role and three skills.
-- **The prologue:** your village, the forest, the portal, the raid, and what happens after you die.
+- **The prologue:** your village, the forest, the demons' war camp, the raid, and what happens after you die.
 - **Morrowgard, the capital:** eight streets with a guild, a tavern, a smithy, shops and a cathedral.
 - **The war map of Act 1:** thirteen places with missions, contracts, hunts, ambushes, people met on
   the road and night camps, up to the Raid Captain. Later places need levels, gear and rest.
