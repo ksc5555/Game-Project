@@ -51,8 +51,8 @@ const Sound = preload("res://scripts/core/sound.gd")
 func setup(place: String, hero_list: Array, foe_list: Array) -> void:
 	layer = 2
 	Sound.place(place)
-	var shut := place.ends_with("_shut")      # the same place after its portal has closed
-	scene = Cfg.BATTLE_SCENES[place.trim_suffix("_shut")]
+	var shut := place.ends_with("_shut")      # the same place after its summoning stones have gone dark
+	scene = Cfg.BATTLE_SCENES[place] if Cfg.BATTLE_SCENES.has(place) else Cfg.BATTLE_SCENES[place.trim_suffix("_shut")]
 	place = place.trim_suffix("_shut")
 	UI.veil(self, Color.BLACK)
 	stage = Node2D.new()

@@ -201,7 +201,7 @@ func _fill() -> void:
 		_walk(P, main.ForestS, i, ["The forest edge", "The deep forest", "The dead forest", "The red light"][i], 200.0)
 	_battle(P, "Battle: the deep forest", "forest_deep", ["hound", "imp"])
 	_battle(P, "Battle: the dead forest", "forest_dead", ["goblin", "hound", "thrall"])
-	_tale(P, "overheard", "What was overheard at the portal")
+	_tale(P, "overheard", "What was overheard at the war camp")
 	_tale(P, "warning", "The warning")
 	var fights: Dictionary = Prologue.FIGHTS
 	for x in [["raid", "The raid begins", "raid_1", "Battle: the first wave"], ["second_wave", "More of them", "raid_2", "Battle: the second wave"], ["third_wave", "The ogre", "raid_ogre", "Battle: the third wave"], ["knight_comes", "The black knight comes", "knight", "Battle: the black knight"]]:

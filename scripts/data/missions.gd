@@ -46,9 +46,9 @@ const NODES := {
 	"village": {"name": "Our village", "level": 6, "at": Vector2(587, 218), "place": "village_ruins", "kind": "Liberate", "gold": 0, "rest": true, "after": ["bridge"],
 		"goal": "This is home, or what is left of it.", "foes": ["cleaver", "twinblade", "drummer"]},
 	"deadwood": {"name": "The Dead Wood", "level": 7, "at": Vector2(604, 152), "place": "forest_dead", "kind": "Free the prisoners", "gold": 30, "rest": true, "after": ["village"],
-		"goal": "Nothing has grown here since the portal opened. The demons keep their prisoners between the stones.", "foes": ["ogre", "cleaver", "ironclad", "drummer"]},
+		"goal": "Nothing has grown here since the summoning stones woke up. The demons keep their prisoners between the stones.", "foes": ["ogre", "cleaver", "ironclad", "drummer"]},
 	"captain": {"name": "The Raid Captain", "level": 8, "at": Vector2(599, 94), "place": "captains_camp", "kind": "Last battle of the act", "gold": 60, "after": ["deadwood"],
-		"goal": "He burned our home. The portal stands behind him.", "foes": ["goblin", "orc", "drummer", "captain"]},
+		"goal": "He burned our home. His summoning stones bring more demons every night.", "foes": ["goblin", "orc", "drummer", "captain"]},
 }
 
 const ROADS := [
@@ -199,14 +199,15 @@ const TALES := {
 	"captain": {
 		"cast": {"captain": {"file": DIR + "demons/raid_captain.png", "name": "Raid Captain", "x": 470.0, "foe": true}},
 		"before": [["say", "captain", ["I know your face. I saw the knight put his sword through you!"]], ["say", "leader", ["You're mistaken. That never happened."]],
-			["say", "captain", ["He left me here to guard a door, and then he rode on. He said that nobody would come. HE LIED!"]]],
+			["say", "captain", ["He left me here to guard the summoning stones, and then he rode on. He said that nobody would come. HE LIED!"]]],
 		"ask": "This is the one who burned our home.", "ways": [
 			{"text": "This is for Osric, for Garrick, and for all of them.", "foes": [], "say": "This is for every name on that wall."},
 			{"text": "Say nothing, and draw your weapon.", "foes": [], "say": "..."}],
 		"after_cast": {"captain": {"file": DIR + "demons/raid_captain.png", "name": "Raid Captain", "x": 470.0, "foe": true, "down": true}, "niamh": {"file": DIR + "story/niamh_prologue.png", "name": "Niamh", "x": 316.0}},
-		"after": [["say", "leader", ["He is dead, and the portal knows it. Look, its light is going out."]], ["shake", 4.0], ["wait", 0.8],
-			["say", "niamh", ["It is closed. Do you hear that? The forest is quiet."]],
-			["say", "leader", ["There are orders in his tent. Somebody called Rhazul is gathering his packs in the Sect Lands, and the Black Knight has gone ahead of us.", "But not tonight. Tonight, we go home."]]]},
+		"after": [["say", "leader", ["He is dead."]], ["shake", 4.0], ["wait", 0.8],
+			["say", "leader", ["Look at the stones. The red marks have gone out."]],
+			["say", "niamh", ["No more demons will come through them. The red is gone from the sky, and I can feel the sun."]],
+			["say", "leader", ["He was carrying orders. Somebody called Rhazul is gathering his packs in the Sect Lands, and the Black Knight has gone ahead of us.", "But not tonight. Tonight, we go home."]]]},
 }
 
 # Where the company stands in every scene.
@@ -324,7 +325,7 @@ static func between(id: String, left: int) -> String:
 # What happens before each rank of the Raid Captain comes on (and deeper in the mine): who runs in, and what is said.
 const RANKS := {
 	"raiders": {"come": {"war_goblin": 420.0, "horned_hound": 466.0, "war_goblin_b": 512.0}, "back": 590.0,
-		"say": [["captain", "Raiders! Bring me their heads, and I'll hang them on the portal!"]], "then": [["leader", "He's hiding behind his ranks. We'll have to cut our way to him."]]},
+		"say": [["captain", "Raiders! Bring me their heads, and I'll hang them on my banner!"]], "then": [["leader", "He's hiding behind his ranks. We'll have to cut our way to him."]]},
 	"guard": {"come": {"raid_captain_b": 424.0, "war_orc_b": 500.0, "war_drummer": 640.0}, "back": 570.0,
 		"say": [["niamh", "The first rank is broken. Catch your breath, because he has more."], ["captain", "You got past my dogs. Good for you! Now meet my guard."]], "then": [["leader", "Stay together! One more rank, and then it's him."]]},
 	"last": {"come": {"war_ogre_iron": 545.0}, "back": 440.0,

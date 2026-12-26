@@ -26,7 +26,7 @@ const MENDS := [
 
 const SCENES := {
 	"e_home": {
-		"place": "village_ruins",
+		"place": "village_ruins_sun",
 		"cast": {
 			"leader": {"x": 262.0}, "c0": {"x": 206.0, "back": true}, "c1": {"x": 150.0}, "c2": {"x": 94.0, "back": true}, "c3": {"x": 40.0},
 			"niamh": {"file": P.NIAMH, "name": "Niamh", "x": 318.0, "back": true},
@@ -39,7 +39,7 @@ const SCENES := {
 			["wait", 1.0],
 			["think", "leader", ["I lay by the longhouse when the sword came down. There isn't even a mark."]],
 			["run", {"edda": 420.0, "girl": 470.0, "boy": 510.0, "guard": 566.0}, 3.0],
-			["say", "edda", ["The sergeant told us that the portal is closed. I said that I wouldn't believe it until I saw your face.", "There are fourteen of us, so we brought fourteen spades."]],
+			["say", "edda", ["The sergeant told us that the summoning stones are dark. I said that I wouldn't believe it until I saw your face.", "There are fourteen of us, so we brought fourteen spades."]],
 			["say", "leader", ["Then let's start with Osric."]],
 			["dark", 1.6],
 			["wait", 1.2],
@@ -90,7 +90,7 @@ const SCENES := {
 		},
 		"steps": [
 			["run", {"leader": 300.0, "c0": 246.0, "c1": 192.0, "c2": 138.0, "c3": 84.0}, 3.0],
-			["say", "queen", ["So you are the ones who closed the portal. I expected more of you."]],
+			["say", "queen", ["So you are the ones who put out the summoning stones. I expected more of you."]],
 			["say", "leader", ["There were more of us."]],
 			["wait", 0.7],
 			["say", "queen", ["...Yes. Forgive me. I want to thank you, and I don't even know whom I am thanking. Scribe, write it down. Which lord do they serve?"]],
@@ -98,7 +98,7 @@ const SCENES := {
 			["say", "hale", ["In my books they only have a number."]],
 			["say", "queen", ["Then write exactly that. The Unclaimed.", "Keep the name, if you like it. Everybody else in this hall was given theirs."]],
 			["think", "leader", ["The Unclaimed. Even death didn't want to write me down."]],
-			["say", "queen", ["Now, tell me what you found in his tent."]],
+			["say", "queen", ["Now, tell me about the orders that the Raid Captain was carrying."]],
 			["say", "leader", ["Orders from somebody called Rhazul. His packs are gathering in the Sect Lands, and the Black Knight has gone there, too.", "And they were digging towards this city. We found their tunnel in the old mine. What are they looking for?"]],
 			["say", "queen", ["...There is nothing under this city but an old ruin."]],
 			["think", "leader", ["She said that too quickly."]],

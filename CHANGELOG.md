@@ -1,5 +1,24 @@
 # Changelog
 
+## 25 December 2026: The city in one set of colours
+
+- Guild street and Smiths' street have the same wine-brown walls, roofs and paving as the rest of the city. The guild has dark red
+  banners.
+- Queen's fields: the capital on the horizon is far away and soft. The castle and the Abyss gate stand among its houses, behind the
+  city wall, and the gate is on its right side, past the castle.
+- Queen's fields lie in the golden evening sun of the last hill. The bright green of the grass is gone.
+- The last hill: the same soft city as in the Queen's fields. The Abyss gate stands inside the wall, past the castle.
+- The castle and the expedition camp are closer to those colours too, and the far walls of the castle lie in a light haze.
+- The Abyss gate has no purple light any more. Candles and lanterns light its first steps, and the stairs go down into the dark.
+- Close to the eye, a clothesline hangs over the city streets, and leaves in each forest's own colours hang over the forest paths.
+- The roadside chapel has a whole bell tower, cold grey stone, one straight fence and clear graves.
+- The rooms of the Abyss's second floor share one cold, dark look.
+- The last fight of Act 1 takes place in the same war camp as in the prologue. There is no portal any more: the ring of
+  summoning stones brings the demons, and it goes dark when the Raid Captain dies.
+  Then every red light is gone, and the camp lies in the same warm sun as the peaceful village.
+  The ruined village has this light too when the company comes home at the end of Act 1.
+
+
 ## 25 December 2026: Version 0.6.3
 
 - New downloads for Windows and Mac with the new hometown below.

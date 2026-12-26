@@ -504,7 +504,7 @@ func _sixth() -> void:
 		r.begin(co.party, ["orc"], ["niamh"])
 		var n = r.living(false).filter(func(u): return u.id == "niamh")[0]
 		ok(absi(n.max_hp - (48 + 6 * (level - 1))) <= 1, "Niamh at level %d: %d" % [level, n.max_hp])
-	ok(not Cfg.BATTLE_SCENES.forest_portal.has("portal") and Cfg.BATTLE_SCENES.captains_camp.has("portal"), "the portal is only seen at the Raid Captain's camp")
+	ok(not Cfg.BATTLE_SCENES.forest_portal.has("portal") and not Cfg.BATTLE_SCENES.captains_camp.has("portal"), "the war camp has summoning stones, no portal")
 	for g in Skills.GUESTS:
 		var r = Rules.new()
 		r.begin(_company("oathsworn", ["bertram", "anselm", "isolde", "jun"]).party, ["orc", "goblin"], [g])

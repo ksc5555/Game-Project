@@ -20,7 +20,7 @@ const GROUPS := ["main", "quest", "bounty", "open", "done"]
 const HALE := "Guildmaster Hale pays us at the guild."
 
 # ---- Act 1, place by place: [name, about, icon, opens after, [[words, places (one of them is enough)]]] ----
-const HOME := ["Take back our home", "The Raid Captain burned our village. The portal he came through still stands behind him.", "sword", "", [
+const HOME := ["Take back our home", "The Raid Captain burned our village. His summoning stones bring more demons every night.", "sword", "", [
 	["Hear what the queen has to say in the castle court.", []],
 	["Hear how the war is going in the queen's fields. The city gate leads out.", ["meadow"]],
 	["Help the soldiers at the border camp.", ["camp"]],

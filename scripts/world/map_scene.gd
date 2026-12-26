@@ -37,7 +37,7 @@ const VIEW := Vector2(640, 360)
 const ART := Vector2(688, 384)
 const PANEL_Y := 284.0
 const HUNT := Rect2(138, PANEL_Y + 44, 314, 24)       # the hunt button
-const GATE := Vector2(599, 78)       # the portal in the painting
+const MARKS := [Vector2(586, 78), Vector2(586, 79), Vector2(586, 80), Vector2(587, 80), Vector2(588, 80), Vector2(596, 77), Vector2(596, 90), Vector2(596, 91), Vector2(597, 80), Vector2(597, 88), Vector2(597, 89), Vector2(597, 90), Vector2(597, 91), Vector2(598, 78), Vector2(598, 89), Vector2(599, 82), Vector2(600, 73), Vector2(600, 74), Vector2(600, 75), Vector2(600, 77), Vector2(607, 80), Vector2(607, 81), Vector2(608, 78), Vector2(608, 79), Vector2(608, 80), Vector2(608, 81), Vector2(609, 79)]      # the red marks of the summoning stones in the painting
 const PASS := Vector2(393, 264)      # the road into the southern mountains, where Act 2 begins
 const SPEED := 70.0                 # px of road per second
 const OPEN := Color(0.94, 0.78, 0.45)
@@ -316,8 +316,9 @@ func _draw_marks() -> void:
 				marks.draw_rect(Rect2(p - Vector2(1, 1), Vector2(2, 2)), col)
 				rest += 7.0
 			rest -= len_
-	if company.flags.get("act1_won", false):      # the portal is out, and the snow lies on the pass
-		marks.draw_circle(GATE, 9.0, Color(0.07, 0.055, 0.055))
+	if company.flags.get("act1_won", false):      # the summoning stones are dark, and the snow lies on the pass
+		for m in MARKS:
+			marks.draw_rect(Rect2(m, Vector2.ONE), Color(0.17, 0.14, 0.13))
 		_diamond(PASS, 8.0, Color(0.05, 0.04, 0.04, 0.95))
 		_diamond(PASS, 6.0, Color(0.74, 0.8, 0.88))
 		var sign_ := "To the Sect Lands: snowed shut"

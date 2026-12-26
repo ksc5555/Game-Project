@@ -398,7 +398,7 @@ const BATTLE_SCENES := {
 		"rim_color": Color8(250, 216, 156), "rim_amount": 0.5, "light_side": -1,
 		"shade_color": Color8(26, 24, 22), "shade_amount": 0.34,
 		"shadow_amount": 0.62, "shadow_length": 0.3, "shadow_lean": 0.95,
-		"mist": Color8(150, 156, 140), "haze": 0.2, "dust": Color8(236, 226, 180), "front": "front_leaves",
+		"mist": Color8(150, 156, 140), "haze": 0.2, "dust": Color8(236, 226, 180), "front": "front_leaves_olive",
 	},
 	"forest_road": {
 		"name": "Forest road",
@@ -406,7 +406,7 @@ const BATTLE_SCENES := {
 		"rim_color": Color8(240, 206, 156), "rim_amount": 0.46, "light_side": -1,
 		"shade_color": Color8(22, 22, 22), "shade_amount": 0.36,
 		"shadow_amount": 0.62, "shadow_length": 0.3, "shadow_lean": 0.95,
-		"mist": Color8(140, 148, 138), "haze": 0.24, "dust": Color8(220, 214, 180), "front": "front_leaves",
+		"mist": Color8(140, 148, 138), "haze": 0.24, "dust": Color8(220, 214, 180), "front": "front_leaves_olive",
 	},
 	"forest_deep": {
 		"name": "Deep forest",
@@ -414,7 +414,7 @@ const BATTLE_SCENES := {
 		"rim_color": Color8(196, 214, 190), "rim_amount": 0.42, "light_side": -1,
 		"shade_color": Color8(16, 20, 20), "shade_amount": 0.4,
 		"shadow_amount": 0.62, "shadow_length": 0.3, "shadow_lean": 0.95,
-		"mist": Color8(112, 126, 116), "haze": 0.24, "dust": Color8(190, 206, 180), "front": "front_leaves",
+		"mist": Color8(112, 126, 116), "haze": 0.24, "dust": Color8(190, 206, 180), "front": "front_leaves_deep",
 	},
 	"forest_dead": {
 		"name": "Dead forest",
@@ -426,7 +426,7 @@ const BATTLE_SCENES := {
 		"ash": true,
 	},
 	"forest_portal": {
-		"name": "War camp in the forest",      # the portal stands farther in, out of sight
+		"name": "War camp in the forest",      # the ring of stones summons the demons
 		"tint": Color8(156, 96, 84), "tint_amount": 0.4, "brightness": 0.86, "ink": Color8(24, 14, 16),
 		"rim_color": Color8(255, 92, 54), "rim_amount": 0.6, "light_side": 0,
 		"shade_color": Color8(20, 10, 14), "shade_amount": 0.3,
@@ -456,7 +456,7 @@ const BATTLE_SCENES := {
 		"rim_color": Color8(240, 140, 84), "rim_amount": 0.45, "light_side": -1,
 		"shade_color": Color8(12, 14, 22), "shade_amount": 0.38,
 		"shadow_amount": 0.55, "shadow_length": 0.3, "shadow_lean": 0.9,
-		"mist": Color8(66, 76, 94), "haze": 0.26, "dust": Color8(240, 150, 90), "front": "front_leaves",
+		"mist": Color8(66, 76, 94), "haze": 0.26, "dust": Color8(240, 150, 90), "front": "front_leaves_night",
 	},
 	"mountain_pass": {
 		"name": "The mountain pass",
@@ -507,6 +507,14 @@ const BATTLE_SCENES := {
 		"shadow_amount": 0.86, "shadow_length": 0.3, "shadow_lean": 0.1,
 		"mist": Color8(96, 38, 26), "haze": 0.26, "dust": Color8(255, 130, 60), "front": "front_branches",
 	},
+	"village_ruins_sun": {      # the homecoming after the last fight: the light of the peaceful village
+		"name": "Hometown in ruins, in the sun",
+		"tint": Color8(196, 160, 134), "tint_amount": 0.3, "brightness": 0.97, "ink": Color8(38, 27, 27),
+		"rim_color": Color8(255, 214, 150), "rim_amount": 0.55, "light_side": -1,
+		"shade_color": Color8(34, 22, 26), "shade_amount": 0.3,
+		"shadow_amount": 0.66, "shadow_length": 0.3, "shadow_lean": 0.95,
+		"mist": Color8(176, 148, 132), "haze": 0.3, "dust": Color8(255, 224, 160), "front": "front_branches",
+	},
 	"village_ruins": {
 		"name": "Hometown in ruins",
 		"tint": Color8(158, 154, 150), "tint_amount": 0.34, "brightness": 0.92, "ink": Color8(28, 26, 27),
@@ -530,7 +538,7 @@ const BATTLE_SCENES := {
 		"rim_color": Color8(244, 210, 164), "rim_amount": 0.46, "light_side": -1,
 		"shade_color": Color8(24, 20, 25), "shade_amount": 0.34,
 		"shadow_amount": 0.62, "shadow_length": 0.3, "shadow_lean": 0.95,
-		"mist": Color8(122, 112, 104), "haze": 0.24, "dust": Color8(230, 206, 170), "front": "",
+		"mist": Color8(122, 112, 104), "haze": 0.24, "dust": Color8(230, 206, 170), "front": "front_city",
 	},
 	"city_refugees": {
 		"feet": Vector2(12, 6),
@@ -539,7 +547,7 @@ const BATTLE_SCENES := {
 		"rim_color": Color8(244, 210, 164), "rim_amount": 0.46, "light_side": -1,
 		"shade_color": Color8(24, 20, 25), "shade_amount": 0.34,
 		"shadow_amount": 0.62, "shadow_length": 0.3, "shadow_lean": 0.95,
-		"mist": Color8(122, 112, 104), "haze": 0.24, "dust": Color8(230, 206, 170), "front": "",
+		"mist": Color8(122, 112, 104), "haze": 0.24, "dust": Color8(230, 206, 170), "front": "front_city",
 	},
 	"city_smiths": {
 		"feet": Vector2(14, 7),
@@ -548,7 +556,7 @@ const BATTLE_SCENES := {
 		"rim_color": Color8(244, 210, 164), "rim_amount": 0.46, "light_side": -1,
 		"shade_color": Color8(24, 20, 25), "shade_amount": 0.34,
 		"shadow_amount": 0.62, "shadow_length": 0.3, "shadow_lean": 0.95,
-		"mist": Color8(122, 112, 104), "haze": 0.24, "dust": Color8(230, 206, 170), "front": "",
+		"mist": Color8(122, 112, 104), "haze": 0.24, "dust": Color8(230, 206, 170), "front": "front_city",
 	},
 	"city_guild": {
 		"feet": Vector2(12, 6),
@@ -557,7 +565,7 @@ const BATTLE_SCENES := {
 		"rim_color": Color8(244, 210, 164), "rim_amount": 0.46, "light_side": -1,
 		"shade_color": Color8(24, 20, 25), "shade_amount": 0.34,
 		"shadow_amount": 0.62, "shadow_length": 0.3, "shadow_lean": 0.95,
-		"mist": Color8(122, 112, 104), "haze": 0.24, "dust": Color8(230, 206, 170), "front": "",
+		"mist": Color8(122, 112, 104), "haze": 0.24, "dust": Color8(230, 206, 170), "front": "front_city",
 	},
 	"city_castle": {
 		"feet": Vector2(22, 9),
@@ -584,7 +592,7 @@ const BATTLE_SCENES := {
 		"rim_color": Color8(244, 210, 164), "rim_amount": 0.46, "light_side": -1,
 		"shade_color": Color8(24, 20, 25), "shade_amount": 0.34,
 		"shadow_amount": 0.62, "shadow_length": 0.3, "shadow_lean": 0.95,
-		"mist": Color8(122, 112, 104), "haze": 0.24, "dust": Color8(230, 206, 170), "front": "",
+		"mist": Color8(122, 112, 104), "haze": 0.24, "dust": Color8(230, 206, 170), "front": "front_city",
 	},	"city_camp": {
 		"feet": Vector2(14, 7),
 		"name": "The expedition camp",
@@ -873,6 +881,15 @@ const BATTLE_SCENES := {
 		"shadow_amount": 0.7, "shadow_length": 0.3, "shadow_lean": 0.95,
 		"mist": Color8(70, 66, 62), "haze": 0.18, "dust": Color8(170, 180, 184), "front": "",
 	},
+	"captains_camp_shut": {      # the summoning stones are dark: the light of the peaceful village
+		"name": "The war camp, after the fight",
+		"layers": "forest_portal_shut",
+		"tint": Color8(196, 160, 134), "tint_amount": 0.3, "brightness": 0.97, "ink": Color8(38, 27, 27),
+		"rim_color": Color8(255, 214, 150), "rim_amount": 0.55, "light_side": -1,
+		"shade_color": Color8(34, 22, 26), "shade_amount": 0.3,
+		"shadow_amount": 0.66, "shadow_length": 0.3, "shadow_lean": 0.95,
+		"mist": Color8(176, 148, 132), "haze": 0.3, "dust": Color8(255, 224, 160), "front": "front_branches",
+	},
 	"captains_camp": {
 		"name": "Raid Captain's camp",
 		"tint": Color8(156, 92, 78), "tint_amount": 0.4, "brightness": 0.84, "ink": Color8(22, 13, 15),
@@ -880,7 +897,7 @@ const BATTLE_SCENES := {
 		"shade_color": Color8(16, 9, 12), "shade_amount": 0.3,
 		"shadow_amount": 0.78, "shadow_length": 0.3, "shadow_lean": 0.1,
 		"mist": Color8(88, 48, 42), "haze": 0.28, "dust": Color8(255, 100, 60), "front": "front_branches",
-		"portal": Vector2(352, 324), "gate": "bone",
+		"layers": "forest_portal",      # the same war camp as in the prologue, with the summoning stones
 	},
 }
 # Every place of Act 1, in story order (Left / Right in the look test).

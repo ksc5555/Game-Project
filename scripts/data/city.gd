@@ -178,7 +178,7 @@ const PEOPLE := {
 			"You do not look as if you believe me. Good, that is a useful habit. But tell nobody else about this. Take this for your trouble."],
 		"again": ["You cannot go down today. The Abyss kills those who are not ready. Do some work for the guild and grow stronger, and then I will hold the door for you.", "I am going down at first light. I shall write everything down, and I do mean everything."]},
 	"labyrinth": {"name": "The Abyss", "part": 7, "does": "laby", "at": Vector2(350, 318), "tall": 110.0,
-		"look": ["Two stone hands are holding a door shut. They have been holding it for a very long time, but the door has cracked anyway.", "The stairs go down, and the light at the bottom is the wrong colour."],
+		"look": ["Two stone hands are holding a door shut. They have been holding it for a very long time, but the door has cracked anyway.", "The stairs go down. The candles light the first steps, and after that there is nothing but the dark."],
 		"by": {"anselm": "Do not listen to it for too long. It listens back.", "isolde": "People go down there for money. They do it on purpose!", "bertram": "Somebody carved every single fingernail. That's a lot of work for the door of a silver mine."}},
 	# --- Inside the guild
 	"master": {"name": "Guildmaster Hale", "part": GUILD, "x": 176.0, "left": false, "file": FOLK + "guildmaster.png", "does": "master",

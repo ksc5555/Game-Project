@@ -350,7 +350,7 @@ func _village(dt: float) -> void:
 	v_t = 0.0
 
 
-# The forest: look at everything on each screen, and walk on into the demons and to the portal.
+# The forest: look at everything on each screen, and walk on into the demons and to the war camp.
 func _forest(dt: float) -> void:
 	Engine.time_scale = 1.8 * pace if show else 3.0
 	v_t += dt
@@ -464,7 +464,7 @@ func _forest(dt: float) -> void:
 			gate_out = true
 			return
 	if v.part == v.world().PARTS.size() - 1 and not v._arrows[-1].dir == 1:
-		v._tap(v.stage.position + Vector2(330, 340))      # towards the portal
+		v._tap(v.stage.position + Vector2(330, 340))      # towards the war camp
 	else:
 		v._tap(v._arrows[-1].node.global_position)
 	v_t = 0.0
