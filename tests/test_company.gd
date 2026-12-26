@@ -44,7 +44,7 @@ func _races_and_classes() -> void:
 			ok(not seen.has(c), "%s belongs to one race" % c)
 			seen[c] = true
 			ok(Cfg.CLASSES[c].race == r, "%s knows its race" % c)
-			for f in ["text", "weapon", "good", "weak"]:
+			for f in ["text", "fight", "weapon", "weak"]:
 				ok(str(Cfg.CLASSES[c][f]) != "", "%s card has %s" % [c, f])
 			for sx in Cfg.SEXES:
 				var ch = CharS.make("t", "T", c, sx)

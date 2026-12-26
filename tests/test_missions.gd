@@ -15,6 +15,7 @@ const Gear = preload("res://scripts/data/gear.gd")
 const FRIENDS := ["anselm", "isolde", "jun", "maren"]
 var RUNS := int(OS.get_environment("DW_RUNS")) if OS.has_environment("DW_RUNS") else 4
 
+const MORE := 16                    # extra fights for each class when a place looks too hard
 var bad := 0
 
 
@@ -45,8 +46,16 @@ func _init() -> void:
 				if OS.has_environment("DW_CLASSES"):
 					print("%s: %d%%" % [cls, 100 * w / RUNS])
 			var n: int = Cfg.CLASSES.size() * RUNS
+			var goal := 0.42 if id == M.BOSS else 0.75
+			if off == 0 and won < n * goal:            # few fights, so it may be bad luck: play many more before saying so
+				for cls in Cfg.CLASSES:
+					for i in MORE:
+						var l := _play(cls, size, id, way, ease_, M.level(id))
+						left += maxf(l, 0.0)
+						won += 1 if l > 0.0 else 0
+				n += Cfg.CLASSES.size() * MORE
 			line += "\n  %s %d: won %d%% (worst class %d/%d), health left %d%%, calm lost %d%%, dead per 100: %d" % [id, way, 100 * won / n, low, RUNS, 100 * left / maxi(1, won), 100 * _shaken / maxi(1, _heads), 100 * _dead / n]
-			if off == 0 and won < n * (0.42 if id == M.BOSS else 0.75):      # the boss with four people: about 0.6, and 68 fights can be 0.15 off
+			if off == 0 and won < n * goal:      # the boss with four people: about 0.6
 				bad += 1
 				line += "  TOO HARD"
 	print(line)

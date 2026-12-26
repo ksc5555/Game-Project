@@ -362,7 +362,7 @@ func _class_card() -> void:
 	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	y += 27
 	y += _height(_text(k.text, Vector2(x, y), w, TEXT, 10)) + 10
-	for line in [["Role", k.role.replace(" / ", " and ")], ["Weapon", k.weapon], ["Good at", k.good], ["Weak spot", k.weak], ["You are", Village.LIVES.get(Village.role(_cls()), Village.RESTS)]]:
+	for line in [["In battle", k.fight], ["Weak spot", k.weak], ["You are", Village.LIVES.get(Village.role(_cls()), Village.RESTS)]]:
 		_text(line[0], Vector2(x, y), 58, GOLD, 10)
 		y += _height(_text(line[1], Vector2(x + 64, y), w - 64, TEXT, 10)) + 5
 	var pools := "Health %d      Stamina %d" % [c.max_hp(), c.max_stamina()]

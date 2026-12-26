@@ -10,6 +10,8 @@
 - Whoever dies stops breathing at once and drops to the ground.
 - Every line of text was read again, and the mistakes in grammar were corrected.
 - Bekele the tunneller has left the game.
+- The loud way into our village is a little easier: the demons there start slightly hurt, as they do on the quiet way.
+- The class cards say in plain sentences what you do in a battle, instead of "Role" and "Good at".
 - Skin colours match inside each people: the Dawnpriests, the Dawnlit Staff, Tilly, the sister, Brunna, the three
   travellers and the Arcanists no longer look grey, pink or yellow beside the others.
 - "Fall back" after a lost fight is gone. Running away from a fight works as before.

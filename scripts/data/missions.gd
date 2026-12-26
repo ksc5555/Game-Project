@@ -183,7 +183,7 @@ const TALES := {
 		"before": [["wait", 0.8], ["say", "leader", ["There is the oak. It's still standing.", "And there is the chapel door, hanging from one hinge."]], ["with", "bertram", "bertram", ["I kept that hinge oiled for eleven years."]], ["say", "orc", ["There are more of them? I thought we had burned this village already."]]],
 		"ask": "They are sleeping in OUR chapel. How do we go in?", "ways": [
 			{"text": "Take the back lanes. We know every one of them.", "foes": ["cleaver", "orc", "drummer", "goblin"], "hurt": 0.2, "say": "We'll go behind the weaver's house and over the wall. Stay close to me."},
-			{"text": "Walk up the middle of the street. (Loud)", "foes": ["cleaver", "twinblade", "drummer", "goblin"], "loud": true, "say": "No, we'll go in by the front. This is our street."}],
+			{"text": "Walk up the middle of the street. (Loud)", "foes": ["cleaver", "twinblade", "drummer", "goblin"], "loud": true, "hurt": 0.2, "say": "No, we'll go in by the front. This is our street."}],
 		"after": [["wait", 0.6], ["say", "leader", ["It's so quiet. It was never quiet here.", "We'll bury them all properly, with their names. Then we'll go into the forest and finish this."]], ["with", "anselm", "anselm", ["I have their names. I wrote them on the wall in the city, and I know them by heart now."]]]},
 	"deadwood": {
 		"cast": {"woman": {"file": DIR + "city/woman_c.png", "name": "Prisoner", "x": 372.0, "back": true}, "sold": {"file": DIR + "city/guard_d.png", "name": "Captured soldier", "x": 424.0, "left": true, "back": true},
