@@ -906,6 +906,8 @@ func _worth(u: Dictionary, y: Dictionary, s: Dictionary) -> float:
 
 
 # A sensible choice for a hero. Used by the tests to play whole battles.
+const LEAD_CARE := 0.65             # below this much health the leader is mended first
+const LEAD_LOW := 0.35              # and below this with whatever is at hand
 func choose_hero(u: Dictionary) -> Array:
 	var down := helpable()
 	down.sort_custom(func(a, b): return a.bleed < b.bleed)
@@ -917,8 +919,18 @@ func choose_hero(u: Dictionary) -> Array:
 	if not sick.is_empty() and int(party.supplies.antidote) > 0:
 		u.item = "antidote"
 		return ["item", sick[0]]
-	var hurt := living(false).filter(func(x): return x.hp < x.max_hp * 0.5)
-	hurt.sort_custom(func(a, b): return a.hp < b.hp)
+	# The leader must not fall (result): mended sooner than the others, and before them.
+	var hurt := living(false).filter(func(x): return x.hp < x.max_hp * (LEAD_CARE if _leads(x) else 0.5))
+	hurt.sort_custom(func(a, b): return a.hp < b.hp if _leads(a) == _leads(b) else _leads(a))
+	if not hurt.is_empty() and _leads(hurt[0]) and hurt[0].hp < hurt[0].max_hp * LEAD_LOW:
+		var mends := range(skills(u).size()).any(func(i):
+			u.use = i
+			return can_skill(u) and skill(u).kind in ["heal", "healall"] and (not skill(u).get("self", false) or _leads(u)))
+		if not mends and int(party.supplies.medicine) > 0:
+			u.item = "medicine"
+			return ["item", hurt[0]]
+		if not mends and _leads(u) and living(false).size() > 1:
+			return ["defend", null]
 	var best := {}
 	var most := 0.0
 	var all: Array = range(skills(u).size())

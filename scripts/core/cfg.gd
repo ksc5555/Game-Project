@@ -327,7 +327,7 @@ const DRAWN_AT := {
 	"war_cleaver": 0.94, "war_orc_b": 0.95, "war_ironclad": 0.95, "raid_captain_b": 0.92,
 	"gnaw_rat": 0.85, "gnaw_rat_b": 0.85, "gnaw_rat_c": 0.85, "gnaw_rat_d": 0.85,
 	"frog_a": 0.76, "frog_b": 0.78, "gecko": 0.85, "adv_scout_a": 0.82, "adv_scout_b": 0.82, "brunna": 0.81,
-	"dwarf_a": 0.9, "dwarf_b": 0.9, "adv_tunneller_a": 0.96, "rabbit_a": 0.92, "rabbit_b": 0.91,
+	"dwarf_a": 0.9, "dwarf_b": 0.9, "rabbit_a": 0.92, "rabbit_b": 0.91,
 	"deer_a": 0.92, "deer_b": 0.91, "adv_duellist_b": 0.92, "blacksmith": 0.94,
 	"farmer": 0.95, "weaver": 0.92, "archmage": 0.94, "guildmaster": 0.94, "queen": 0.94, "saintess": 0.94, "bishop": 1.0, "man_a": 0.94,
 	"man_b": 0.94, "man_c": 0.94, "woman_a": 0.94, "woman_b": 0.94, "nell": 0.94, "guard_a": 0.94,

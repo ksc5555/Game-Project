@@ -127,7 +127,7 @@ const TALKERS := {
 	"woman": ["plain_f", 1.0], "man": ["plain_m", 1.0], "guard": ["plain_m", 0.98], "knight_captain": ["plain_m", 0.88], "dawn_": ["plain_m", 0.92],
 	"dwarf": ["rough_m", 1.0], "elf": ["air_m", 0.96], "deer": ["growl_m", 1.1], "rabbit": ["growl_f", 1.18], "frog": ["water_f", 1.0], "gecko": ["water_m", 1.08],
 	"adv_boar": ["growl_m", 0.8], "adv_duellist": ["plain_f", 0.96], "adv_hunter": ["plain_f", 1.02], "adv_mercenary": ["plain_m", 0.92],
-	"adv_scout": ["water_m", 1.0], "adv_tunneller": ["rough_m", 0.95],
+	"adv_scout": ["water_m", 1.0],
 }
 const SPEECH := {"lowlander": "plain", "sylvan": "air", "mountain_dweller": "rough", "tideborn": "water", "beastfolk": "growl"}
 const BUILDS := {"tidespear": 0.88, "monk": 0.86, "ninja": 1.16, "stalker": 1.1, "slinger": 1.05}      # big and small people of the same folk

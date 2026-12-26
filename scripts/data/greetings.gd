@@ -40,7 +40,6 @@ const FIRST := {
 	"makeda": {"mountain_dweller": ["Stone hold you, oath-kin. You got out. Every one of us who got out makes my letters easier to write."]},
 	# --- those who go down into the Abyss
 	"ottla": {"tideborn": ["Dusk find you, river-kin. Which village raised you? Mine had nine boats and one very bad cook."]},
-	"bekele": {"mountain_dweller": ["Stone hold you, oath-kin! How many oaths have you sworn? I have four. One of them is to pay my debts, and it is the hardest."]},
 	"agnes": {"lowlander": ["Dawn find you! Or not. You won't see much of it down there."]},
 	"gao": {"beastfolk": ["Hah! Fist and palm, Junior {sib}! Which sect? Never mind. Around here, whoever has the fullest bag is the senior."]},
 	"rolf": {"mountain_dweller": ["A Mountain Dweller! One of your people carried me home once, bad knee and all. I still owe him a beer."]},

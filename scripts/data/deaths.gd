@@ -53,7 +53,7 @@ const ALONE := [["(It's cold. Is this all?)"], ["(Not here. Not like this.)"], [
 # "me0" to "me4" are ourselves, as we lay there. "foe" is the one that killed us.
 const WEAK := {
 	"armour": "It weareth iron, and a blade slideth off it. Bring a hammer, a staff, the rim of a shield.",
-	"hide": "Its hide is thick, and a club boundeth off it. Bring points, and bring fire.",
+	"hide": "Its hide is thick, and a club reboundeth from it. Bring points, and bring fire.",
 	"slime": "It hath neither bone nor blood. An arrow troubleth it little. Bring magic, or something heavy.",
 	"flesh": "It hath neither armour nor hide. Whatever thou bearest will bite. It liveth only because thou fallest first.",
 }
@@ -64,7 +64,7 @@ const SCENES := {
 		["show", "ledger", 1.2],
 		["say", "ledger", ["Back again, {name}? I had scarce put down my pen.", "Come, I shall read it to thee. \"Here falleth {name}, slain by {foe}.\" {Deaths} times I have written such a line, and {deaths} times the ink hath run off the page."]],
 		["say", "leader", ["It was too strong."]],
-		["say", "ledger", ["So write they all. But I have a page on {foe} as well. Shall I read thee that one?", "{weak}"]],
+		["say", "ledger", ["So say they all. But I have a page on {foe} as well. Shall I read thee that one?", "{weak}"]],
 		["think", "leader", ["Why is he helping me?"]],
 		["say", "ledger", ["I help thee not. I do but spare mine ink."]]]},
 	# The moment before the blow, held still: we may walk round the one that killed us.
@@ -99,7 +99,7 @@ const SCENES := {
 		["ask", "ledger", ["So tell me, as one telleth an innkeeper. Against {foe}: what hast thou never tried?"],
 			["Running away.", "Letting the others help me.", "Sleeping first."], "asked_the_ledger"],
 		["reply", "asked_the_ledger", [
-			["ledger", "Then try it. Many are my books, and none is written in them for that he ran in time."],
+			["ledger", "Then try it. Many are my books, and none is written in them because he ran in time."],
 			["ledger", "They stand beside thee, and thou fightest as if alone. Let one take the blows, and one mend the wounds, and all the rest strike at one foe."],
 			["ledger", "A bed, a meal, a sharper blade. Kings have lost their wars for want of less."]]],
 		["say", "leader", ["What do I owe you?"]],
@@ -116,7 +116,7 @@ const SCENES := {
 		["wait", 1.0],
 		["say", "leader", ["I went round. Through the gate."]],
 		["face", "leader", "left"],
-		["say", "hour", ["Thou wert a clever child. When didst thou forget it?", "{Foe} is a wall. Thou needst not climb it today. Seek thou another way first, and come again taller."]]]},
+		["say", "hour", ["Thou wert a clever child. When didst thou forget it?", "{Foe} is a wall. Thou needest not climb it today. Seek thou another way first, and come again taller."]]]},
 	# A day that went on without us: how they did it.
 	35: {"place": "here", "cast": {"ledger": {"file": LEDGER.file, "name": "???", "veiled": true, "left": true, "hidden": true, "x": 84.0, "back": true}, "me0": {"x": 290.0}, "c0": {"x": 350.0}, "c1": {"x": 232.0, "back": true}, "foe": {"x": 470.0}}, "leader": 156.0, "friends": true, "steps": [
 		["think", "leader", ["That is me, on the ground. And they can't see me."]],
@@ -190,7 +190,7 @@ const BOTH_FIRST := [
 	["face", "leader", "left"],
 	["say", "hour", ["I lent thee one morning. Thou hast worn out {deaths}."]],
 	["say", "leader", ["You said that you would lend it to me."]],
-	["say", "hour", ["And I shall lend it still. But hear what it costeth, for the first time thou didst not listen."]],
+	["say", "hour", ["And I shall lend it still. But hear what it costeth, for thou didst not listen the first time."]],
 	["face", "leader", "right"],
 	["say", "ledger", ["Dying is not free. Each time, a little of thee stayeth lying there, and only the rest of thee standeth up again."]],
 	["face", "leader", "left"],

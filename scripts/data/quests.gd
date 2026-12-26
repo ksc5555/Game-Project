@@ -22,7 +22,7 @@ const HALE := "Guildmaster Hale pays us at the guild."
 # ---- Act 1, place by place: [name, about, icon, opens after, [[words, places (one of them is enough)]]] ----
 const HOME := ["Take back our home", "The Raid Captain burned our village. His summoning stones bring more demons every night.", "sword", "", [
 	["Hear what the queen has to say in the castle court.", []],
-	["Hear how the war is going in the queen's fields. The city gate leads out.", ["meadow"]],
+	["Go to the queen's fields and hear how the war is going. The city gate leads out.", ["meadow"]],
 	["Help the soldiers at the border camp.", ["camp"]],
 	["Go to the old stone bridge.", ["bridge"]],
 	["Open a road to the east: the raider depot or the northern forest.", ["depot", "forest"]],
@@ -158,7 +158,7 @@ const LOG := {
 	"tomas": {"name": "The Last Wall", "about": "Forty people are walking to the city over the old stone bridge. Tekle wants to hold it until the last cart is across.",
 		"ask": "Tell Tekle that we will help. He is at the guild.", "do": "Hold the old stone bridge with Tekle for five rounds."},
 	"yue": {"name": "Beat Me First", "about": "Shi Yue only listens to people who can stand against her.",
-		"ask": "Last four rounds against Shi Yue, alone. She trains on Guild street.", "do": ""},
+		"ask": "Hold out for four rounds against Shi Yue, alone. She trains on Guild street.", "do": ""},
 	"feldor": {"name": "The Other Arm", "about": "A slime swallowed Anurak's arm, and his silver ring was on it.",
 		"ask": "Tell Anurak that we will help. He is at the expedition camp.", "do": "Meet him on the first stair of the Abyss and follow the wet marks to the west."},
 }

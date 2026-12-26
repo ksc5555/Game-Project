@@ -94,7 +94,7 @@ const ARM := 7
 const ARM_FOES := ["swallower", "rat", "dreg", "snuffer"]
 const ARM_MARKS := {
 	30: ["Wet marks", ["Something wide and wet has crept along the wall here. In the middle of the slime there are five small prints, in a row. Fingers."]],
-	22: ["Wet marks", ["More slime, and a handprint in it. It is waving distance from the floor."]],
+	22: ["Wet marks", ["More slime, and a handprint in it. It is as high as an arm would hang, if the arm had somebody to hang from."]],
 	14: ["Scratches", ["Four scratches in the stone, and one thin silver line. A ring did that. It is close."]],
 }
 const ARM_LEADER := ["There's an arm sticking out of that slime. Is it... waving at us?"]
@@ -183,10 +183,6 @@ const MARKS := {
 const FOLK := "res://assets/sprites/characters/city/"
 const ULRIC := 47                   # the quiet square before the big rat's nest
 const ADVENTURERS := {
-	32: {"id": "dawit", "name": "Bekele", "file": FOLK + "adv_tunneller_a.png",
-		"first": ["Good evening! Or good morning. It is always the same time down here. I am Bekele, and I dig for a living.", "Here is some free advice. One torch lasts for sixteen rooms, so count them. When it goes out, everything down here knows where you are.",
-			"And nothing you find is yours until you have carried it up the stairs. I know rich people who are still lying down here."],
-		"again": ["Sixteen rooms, one torch. Count them!"]},
 	22: {"id": "agnes", "name": "Agnes Thorne", "file": FOLK + "adv_hunter_a.png",
 		"first": ["Stop! Is that a torch? Good, then you are people. My name is Agnes Thorne.", "Do you see the wet ones with a mouth like a bell? They will put your torch out. Kill them first, whatever else is standing in the room.",
 			"The moths are nearly as bad. They eat the light a little at a time, and you only notice when it is dark."],
@@ -226,7 +222,7 @@ const GATE_SHUT := ["The gate is open by the width of a hand, but bones and rags
 const KNOCK := "(Somebody is knocking on the wall. Three times.)"
 const MULU := ["Wait! Before you come any closer, say your name. Out loud, please! ...Good. You still have one.", "I am Mulu, daughter of Tesfaye. There were five of us, and we got all the way to this room. Then that thing said Harrow's name, and Harrow walked into it. After him Little Ann, and then Osric.",
 	"I locked myself into the cell next door. For five days I have hit the wall every hour and said my own name, so that it could not have that one, too.", "Ulric ran away. I shouted after him, and he did not turn round. Why did he leave me here?", "You have ended it, so now the others can rest. I owe you my life."]
-const MULU_OFFER := "I do not want to be part of Ulric's crew anymore. I can open locks, and I can mend what you break. Do you have a place for a smith?"
+const MULU_OFFER := "I do not want to be part of Ulric's crew any more. I can open locks, and I can mend what you break. Do you have a place for a smith?"
 const MULU_ASK := ["Come with us, Mulu.", "Go up and rest first."]
 const MULU_JOINS := ["Good. I have five days of hitting a wall to work off."]
 const MULU_WAITS := "Then I will go up to the Last Lantern and sleep in a bed. Look for me there when you need a hammer."

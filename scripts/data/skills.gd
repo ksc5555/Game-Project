@@ -82,7 +82,7 @@ const SKILLS := {
 	],
 	"druid": [
 		{"name": "Rising Roots", "cost": 12, "kind": "all", "icon": "staff", "power": 0.45, "weak": 0.6, "text": "Roots seize every enemy. They strike more softly."},
-		{"name": "Cloak of Leaves", "cost": 9, "kind": "ward", "icon": "shield", "power": 6, "mends": 16, "text": "Leaves wrap one ally: wounds close, and blows land softer."},
+		{"name": "Cloak of Leaves", "cost": 9, "kind": "ward", "icon": "shield", "power": 6, "mends": 16, "text": "Leaves wrap one ally: wounds close, and blows land more softly."},
 		{"name": "Full Bloom", "cost": 13, "kind": "healall", "icon": "heart", "power": 8, "again": 4, "text": "Mends the whole party now, and a little more each turn."},
 	],
 	"shieldbearer": [
@@ -118,10 +118,10 @@ const SKILLS := {
 	"monk": [
 		{"name": "Iron body", "cost": 9, "kind": "guard", "icon": "stone", "counter": 0.85, "text": "Take the blows for others, and hit back."},
 		{"name": "Ox charge", "cost": 11, "kind": "hit", "icon": "fist", "power": 1.5, "text": "Head down, and through."},
-		{"name": "Ox Breath", "cost": 8, "kind": "ward", "icon": "moon", "power": 5, "self": true, "mends": 20, "text": "Breathe. Your wounds close, and blows land softer."},
+		{"name": "Ox Breath", "cost": 8, "kind": "ward", "icon": "moon", "power": 5, "self": true, "mends": 20, "text": "Breathe. Your wounds close, and blows land more softly."},
 	],
 	"ninja": [
-		{"name": "Silent cut", "cost": 11, "kind": "hit", "icon": "daggers", "power": 1.6, "anyrow": true, "text": "Slip past the front row, strike hard."},
+		{"name": "Silent cut", "cost": 11, "kind": "hit", "icon": "daggers", "power": 1.6, "anyrow": true, "text": "Slip past the front row and strike hard."},
 		{"name": "Twin knives", "cost": 9, "kind": "hit", "icon": "sword", "power": 0.8, "hits": 2, "bleed": 0.3, "text": "Two quick cuts at one enemy. It may bleed."},
 		{"name": "Smoke Veil", "deals": "magic", "cost": 10, "kind": "all", "icon": "dread", "power": 0.25, "weak": 0.55, "text": "Every enemy strikes more softly."},
 	],
@@ -142,7 +142,7 @@ const SKILLS := {
 	],
 	"niamh": [
 		{"name": "Frost Sweep", "cost": 10, "kind": "row", "icon": "glaive", "power": 0.9, "weak": 0.5, "brittle": true, "text": "The glaive sweeps an enemy row with frost. Brittle enemies deal less damage."},
-		{"name": "Frostbark", "cost": 10, "kind": "wardall", "icon": "frost", "power": 6, "text": "Frost hardens on everyone like bark. Blows land softer."},
+		{"name": "Frostbark", "cost": 10, "kind": "wardall", "icon": "frost", "power": 6, "text": "Frost hardens on everyone like bark. Blows land more softly."},
 		{"name": "Winter Bloom", "cost": 8, "kind": "guard", "icon": "shield", "text": "Snow and frost bloom around her. She takes every blow meant for the others."},
 	],
 }

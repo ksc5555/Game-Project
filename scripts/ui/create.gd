@@ -59,7 +59,7 @@ func _ready() -> void:
 	layer = 5
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	UI.veil(self, Color(0.05, 0.04, 0.045))
-	title = UI.label("Create your Character", 18, GOLD, true)
+	title = UI.label("Create your character", 18, GOLD, true)
 	title.position = Vector2(0, 6)
 	title.size = Vector2(640, 22)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -197,7 +197,7 @@ func _refresh() -> void:
 			box.remove_child(n)
 			n.queue_free()
 	hits.clear()
-	title.text = "Your stats" if stats else "Create your Character"
+	title.text = "Your stats" if stats else "Create your character"
 	foot.text = "Up / Down  choose      Right  add      Left  take back      F  choose for me      Enter  begin      Esc  back" if stats \
 		else "Up / Down  choose      Left / Right  change      type your name      Enter  next      O  settings"
 	if stats:

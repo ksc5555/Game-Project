@@ -168,7 +168,7 @@ func _night() -> void:
 
 # The people of the city stand as tall as their race should (Cfg.DRAWN_AT), hats and packs aside.
 func _heights() -> void:
-	var tall := {"frog_a": [44, 50], "frog_b": [44, 50], "gecko": [49, 54], "adv_scout_a": [49, 55], "brunna": [47, 53], "adv_tunneller_a": [47, 53],
+	var tall := {"frog_a": [44, 50], "frog_b": [44, 50], "gecko": [49, 54], "adv_scout_a": [49, 55], "brunna": [47, 53],
 		"rabbit_a": [57, 62], "man_a": [57, 62], "queen": [57, 62], "guildmaster": [57, 62], "adv_duellist_b": [59, 64]}
 	for n in tall:
 		var h: float = load("res://assets/sprites/characters/city/%s.png" % n).get_image().get_used_rect().size.y * float(Cfg.DRAWN_AT.get(n, 1.0))

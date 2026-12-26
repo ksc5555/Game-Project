@@ -139,7 +139,7 @@ func act() -> void:
 				line = "%s takes off: %s." % [hero().name, name_] if id == "" else "%s wears: %s." % [hero().name, Gear.ITEMS[id].name]
 		"buy":
 			if Gear.buy(company, id):
-				line = "Sold: %s. It is with your things; Tab, then Wear." % Gear.ITEMS[id].name
+				line = "Sold: %s. It is with your things. Press Tab, then Wear." % Gear.ITEMS[id].name
 		"improve":
 			if Gear.improve(company, hero()):
 				Sound.play("anvil")

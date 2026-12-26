@@ -8,6 +8,10 @@
 - Deaths are counted, also after going back or loading. Every fifth death brings a scene of its own, about how to get
   past whatever killed you. What they tell you about that demon is true.
 - Whoever dies stops breathing at once and drops to the ground.
+- Every line of text was read again, and the mistakes in grammar were corrected.
+- Bekele the tunneller has left the game.
+- Skin colours match inside each people: the Dawnpriests, the Dawnlit Staff, Tilly, the sister, Brunna, the three
+  travellers and the Arcanists no longer look grey, pink or yellow beside the others.
 - "Fall back" after a lost fight is gone. Running away from a fight works as before.
 
 ## 26 December 2026: Who you were at home

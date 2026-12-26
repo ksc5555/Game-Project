@@ -352,7 +352,7 @@ func speak(id: String) -> void:
 			var saved: bool = a.has("saved") and company.flags.get("lab_mulu", false)
 			talk.open(people["adv"], a.name, a.saved if saved else (a.first if first else a.again), [], Callable())
 		"up":
-			talk.read(leader, "The stair to the city", ["Should we go up with %s?" % ("%d gold in the bag%s" % [l.bag, "" if l.gear.is_empty() else " and %d found thing%s" % [l.gear.size(), "" if l.gear.size() == 1 else "s"]] if l.bag > 0 else "nothing to show for it")], _texts(["Climb.", "Not yet."]), func(i):
+			talk.read(leader, "The stair to the city", ["Should we go up with %s?" % ("%d gold in the bag%s" % [l.bag, "" if l.gear.is_empty() else " and %d item%s" % [l.gear.size(), "" if l.gear.size() == 1 else "s"]] if l.bag > 0 else "nothing to show for it")], _texts(["Climb.", "Not yet."]), func(i):
 				if i == 0:
 					leaving = true
 					Passage.into(self, leader, Vector2(320, 200) + stage.position, func(): out.emit()))
