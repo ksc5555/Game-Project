@@ -1,5 +1,10 @@
 # Changelog
 
+## 25 December 2026: Version 0.6.1, calmer colours
+
+- Every character keeps 65% of the colour they were painted with (it was 85%): one share for everybody, so they sit
+  better in the dark scenes. Made in one step from the paintings, portraits and sleeping pictures too.
+
 ## 25 December 2026: Version 0.6, the first download
 
 - The game can be downloaded for Windows and Mac from the project's Releases page; nobody needs Godot to play it.

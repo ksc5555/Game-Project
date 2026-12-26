@@ -336,11 +336,11 @@ const BATTLE_LAYER_DIR := "res://assets/sprites/scenes/layers/"
 const BATTLE_FOE_DIR := "res://assets/sprites/characters/demons/"
 const BATTLE_SPRITE_SCALE := 1.5    # fighters are shown half as big again as drawn (3 screen px at 1280x720)
 # Spots on the path, screen x, front to back; the row decides how deep they stand.
-static var HERO_MUTE := 0.0          # extra muting of the heroes while the game runs (0 = as painted; every picture already keeps the same 85% of its colour)
+static var HERO_MUTE := 0.0          # extra muting of the heroes while the game runs (0 = as painted; every picture already keeps the same 65% of its colour)
 const MUTED := ["/roster/", "/village/", "niamh", "saintess"]      # who it is for; city people are painted that way
 static var FOE_EARTH := 0.6          # how much of the place is in the grey of the demons (0 = as painted)
 static var FOE_ASH := Color(1.07, 0.985, 0.92)      # the colour of their skin: ash grey with a little warmth (user: not brown)
-static var DREAM_MUTE := 0.0         # extra muting of the creatures of the Abyss (0 = as painted; every picture already keeps the same 85% of its colour)
+static var DREAM_MUTE := 0.0         # extra muting of the creatures of the Abyss (0 = as painted; every picture already keeps the same 65% of its colour)
 const OF_DREAMS := ["dreg", "swallower", "gnaw", "lamp", "snuffer", "borrowed", "hollow", "weeper", "unremembered",
 	"mirror_kin", "weeping_eye", "lullaby_crawler", "choir_of_hands", "moth_choir", "sleepwalker", "unfinished", "keymouth"]      # creatures of the Abyss: muted, never brown
 const BATTLE_HERO_X := [272.0, 214.0, 156.0, 100.0, 46.0]

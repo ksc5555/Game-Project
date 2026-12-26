@@ -1,4 +1,4 @@
-The first playable version: the prologue, Act 1 on the war map, and two floors of the Abyss.
+A dark fantasy game that you can play now: the prologue, Act 1 on the war map, and two floors of the Abyss.
 
 **Windows:** download the file that ends in `Windows.zip`, unzip it and open `Unclaimed.exe`. If Windows shows a blue warning, choose "More info", then "Run anyway".
 
