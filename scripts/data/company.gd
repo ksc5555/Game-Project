@@ -13,6 +13,7 @@ const CharS = preload("res://scripts/data/character_data.gd")
 const PartyS = preload("res://scripts/data/party_state.gd")
 const Gear = preload("res://scripts/data/gear.gd")
 const Growth = preload("res://scripts/data/growth.gd")
+const Deaths = preload("res://scripts/data/deaths.gd")
 
 signal saved(good: bool)            # after every save of the game itself
 
@@ -22,6 +23,7 @@ var iron := 0                       # demon iron, for the smithy
 var stash: Array = []               # equipment nobody wears (item ids, scripts/data/gear.gd)
 var flags := {}
 var fallen: Array = []
+var kept := {}                      # the day one can go back to: {when: what it is called, co: the company as it was (to_dict)}
 var risen := {}                     # who just reached a new level: id -> the level before (the level-up screen opens; not saved)
 
 
@@ -43,6 +45,9 @@ static func found(hero: Dictionary):
 	var c = CharS.make("leader", hero.name, hero.cls, hero.sex, hero.get("gift", ""))
 	c.is_leader = true
 	c.origin = "Villager"
+	for d in Cfg.CANDIDATES:             # the same class as somebody in the village: then that is who you are
+		if d.at == "village" and d.cls == hero.cls:
+			c.origin = d.origin
 	if hero.has("put"):                  # what is not spent can be spent later, with L
 		c.points = start_points(hero.cls)
 		for k in hero.put:
@@ -118,6 +123,7 @@ func to_dict() -> Dictionary:
 		"stash": stash.duplicate(),
 		"flags": flags.duplicate(true),
 		"fallen": fallen.duplicate(true),
+		"kept": kept,
 	}
 
 
@@ -129,7 +135,32 @@ static func from_dict(d: Dictionary):
 	co.stash = d.get("stash", [])
 	co.flags = d.get("flags", {})
 	co.fallen = d.get("fallen", [])
+	co.kept = d.get("kept", {})
 	return co
+
+
+# A day that is remembered: from now on, going back in time leads here.
+func keep(when: String) -> void:
+	kept = {}
+	kept = {"when": when, "co": JSON.parse_string(JSON.stringify(to_dict()))}
+
+
+# The company on that day. Nothing since then has happened, but the deaths stay counted.
+func gone_back():
+	var co = from_dict(kept.co.duplicate(true))
+	co.kept = kept
+	co.flags["deaths"] = Deaths.count(self)
+	return co
+
+
+# One more death. It is written into the saved game at once, so that nobody can look away from it.
+func count_death() -> int:
+	flags["deaths"] = Deaths.count(self) + 1
+	var d = _read(slot_path(slot))
+	if d != null:
+		d.flags["deaths"] = flags.deaths
+		_write(slot_path(slot), d)
+	return flags.deaths
 
 
 # Which of the save slots this game is played in, and its file.
@@ -150,11 +181,11 @@ func save(path := "") -> bool:
 	return good
 
 
-func _write(to: String) -> bool:
+func _write(to: String, what := {}) -> bool:
 	var f := FileAccess.open(to + ".new", FileAccess.WRITE)
 	if f == null:
 		return false
-	var whole := f.store_string(JSON.stringify(to_dict(), "  "))
+	var whole := f.store_string(JSON.stringify(to_dict() if what.is_empty() else what, "  "))
 	f.close()
 	if not whole:
 		return false

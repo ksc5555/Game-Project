@@ -55,6 +55,7 @@ var _over: Node2D                   # bars, marks and numbers above everyone
 
 func fight(company, place: String, foe_ids: Array, guests := [], ease := 1.0, solo := false) -> void:
 	rules = Rules.new()
+	duel = solo
 	rules.begin(company.party, foe_ids, guests, ease, solo)
 	var list: Array = []
 	for u in rules.units:
@@ -187,7 +188,7 @@ func _loop() -> void:
 		actor = {}
 	state = "over"
 
-	headline = "" if rules.result() != "won" else ("The field is yours." if rules.living(true).is_empty() else "We are still standing!")
+	headline = ("" if duel else "%s is dead." % rules.units.filter(rules._leads)[0].name) if rules.result() != "won" else ("The field is yours." if rules.living(true).is_empty() else "We are still standing!")
 	await _pause(1.3 if rules.result() == "won" else 0.9)
 	if rules.result() == "won":
 		await _help_up()
@@ -408,7 +409,7 @@ func _down(u: Dictionary) -> void:
 		Sound.hush(-16.0, 1.2)
 	node_of(u).fall()
 	if not u.foe and not rules.doomed:
-		_number(u, "Bleeding" if rules.bleeds(u) else "Downed", HURT_COL, -14.0)
+		_number(u, "Bleeding" if rules.bleeds(u) else ("Dead" if rules._leads(u) and not duel else "Downed"), HURT_COL, -14.0)
 
 
 # Knocked down is not dead: once it is quiet, the others get them back on their feet. Between two
@@ -437,6 +438,7 @@ func _help_up() -> void:
 
 # Retreat, where there is somewhere to go (main.gd says so). The wounded and the dead are carried.
 var may_run := false
+var duel := false                   # a sparring match: whoever falls is only beaten
 
 func _run_away() -> bool:
 	headline = "Everyone, run!"

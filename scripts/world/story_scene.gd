@@ -5,6 +5,8 @@ extends "res://scripts/battle/battle_scene.gd"
 signal done
 
 const Story = preload("res://scripts/data/prologue.gd")
+const Village = preload("res://scripts/data/village.gd")
+const Deaths = preload("res://scripts/data/deaths.gd")
 const Missions = preload("res://scripts/data/missions.gd")
 const Meetings = preload("res://scripts/data/meetings.gd")
 const Guild = preload("res://scripts/data/guild.gd")
@@ -31,7 +33,7 @@ var _learnt: Array = []
 func play(co, id: String) -> void:
 	company = co
 	script_id = id
-	var d: Dictionary = Missions.scene(co, id) if id.begins_with("m_") else (Meetings.scene(co, id.substr(2), Missions.PARTY) if id.begins_with("r_") else (Guild.scene(id, Missions.PARTY) if id.begins_with("q_") else (Ending.SCENES[id] if id.begins_with("e_") else Story.SCENES[id])))
+	var d: Dictionary = Deaths.scene(co, id) if id.begins_with("d_") else Missions.scene(co, id) if id.begins_with("m_") else (Meetings.scene(co, id.substr(2), Missions.PARTY) if id.begins_with("r_") else (Guild.scene(id, Missions.PARTY) if id.begins_with("q_") else (Ending.SCENES[id] if id.begins_with("e_") else Story.SCENES[id])))
 	setup(d.place, [], [])
 	CityS.crowd(self, d.get("crowd", d.place))
 	var shadows := ground.get_child(1)
@@ -52,7 +54,7 @@ func play(co, id: String) -> void:
 			key = friends[i].id
 			names[key] = friends[i].name
 		elif file == "stay":            # someone from the village who was not asked along
-			var home: Array = Cfg.CANDIDATES.filter(func(x): return x.at == "village" and not friends.any(func(f): return f.id == x.id))
+			var home: Array = Cfg.CANDIDATES.filter(func(x): return x.at == "village" and x.cls != company.party.leader().cls and not friends.any(func(f): return f.id == x.id))
 			if home.is_empty():
 				continue
 			file = Story.ROSTER + "%s_%s.png" % [home[0].cls, home[0].sex]
@@ -143,6 +145,8 @@ func _run(steps: Array) -> void:
 			"with":
 				if cast.has(s[1]):
 					await _say(s[2], s[3])
+				elif s.size() < 5 and s[1] == Village.role(company.party.leader().cls):      # that villager is you
+					await _say("leader", s[3])
 			"ask":
 				company.flags[s[4]] = maxi(0, await _say(s[1], s[2], s[3]))
 			"reply":

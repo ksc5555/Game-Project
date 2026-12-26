@@ -176,7 +176,7 @@ func speak(id: String) -> void:
 	leader.face(_x(people[id]) < _x(leader))
 	if not met(id):
 		company.flags.met.append(id)
-	talk.read(leader, name_of(id), d.look, [], func(_i):
+	talk.read(leader, name_of(id), d.look + Village.own_words(d, company.party.leader().cls), [], func(_i):
 		for w in walkers:
 			if d.by.has(w.id):
 				talk.open(w.f, w.name, [d.by[w.id]], [], Callable())

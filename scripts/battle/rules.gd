@@ -131,10 +131,12 @@ func living(foe: bool) -> Array:
 	return units.filter(func(u): return u.foe == foe and u.hp > 0)
 
 
-# "" while it goes on, else "won" or "lost".
+# "" while it goes on, else "won" or "lost". When the leader falls it is over, whoever else still stands.
 func result() -> String:
+	if units.any(func(u): return _leads(u) and u.hp <= 0):
+		return "lost"
 	if doomed:
-		return "lost" if living(false).filter(func(u): return _leads(u)).is_empty() else ""
+		return ""
 	if living(true).is_empty():
 		return "won"
 	if living(false).is_empty():
@@ -148,8 +150,8 @@ func slain() -> Array:
 
 
 # On the war map and in the Abyss a companion on the ground bleeds: medicine gets
-# them up again (weak: a third of what it mends), and nothing else does. But after BLEED new rounds it is too late. The leader and the people
-# of the story never die this way, and nobody does in the prologue.
+# them up again (weak: a third of what it mends), and nothing else does. But after BLEED new rounds it is too late. The leader does not bleed:
+# falling is death (result). The people of the story never die this way, and nobody does in the prologue.
 const BLEED := 3
 const STUN_SKILL := 0.02           # each point of the attribute they strike with: this much more likely to stun
 const OPEN := 1.25                  # x harm to somebody who is stunned

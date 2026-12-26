@@ -162,10 +162,12 @@ func place(at: Vector2) -> void:
 
 
 func _process(dt: float) -> void:
+	shadow.position = position
+	if fallen:                             # the dead do not breathe, and nothing floats beside them
+		return
 	_t += dt
 	mat.set_shader_parameter("breath", 1.0 if fmod(_t, Cfg.BATTLE_BREATH) > Cfg.BATTLE_BREATH * 0.5 else 0.0)
-	shadow.position = position
-	if _hover > 0.0 and not fallen:
+	if _hover > 0.0:
 		sprite.position.y = -roundf(_hover + 4.0 * sin(_t * 3.4))
 	if orb:
 		orb.position.y = roundf(1.6 * sin(_t * 1.9))
@@ -190,16 +192,17 @@ func strike(target: Node2D, landed: Callable) -> Tween:
 	return tw
 
 
-# Down: they topple backwards. Demons crumble away, people stay where they fell.
+# Down: the breath stops, and they drop. Demons crumble away, people stay where they fell.
 func fall() -> Tween:
 	contact.visible = false
 	fallen = true
+	mat.set_shader_parameter("breath", 0.0)
 	var tw := create_tween()
-	tw.tween_interval(0.12)
 	if orb:                                # it goes out when they fall
 		create_tween().tween_property(orb, "modulate:a", 0.0, 0.3)
-	tw.tween_property(self, "rotation", (1.0 if foe else -1.0) * PI * 0.47, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.parallel().tween_property(shadow, "modulate:a", 0.0, 0.4)
+	tw.tween_property(self, "rotation", (1.0 if foe else -1.0) * PI * 0.47, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(shadow, "modulate:a", 0.0, 0.24)
+	tw.parallel().tween_property(sprite, "position:y", 0.0, 0.26)      # whoever hovered comes down
 	if foe:
 		tw.tween_property(self, "modulate:a", 0.0, 0.5)
 	else:

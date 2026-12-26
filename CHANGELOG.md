@@ -1,5 +1,22 @@
 # Changelog
 
+## 26 December 2026: Death
+
+- When your own hero falls in a fight, they are dead and the fight is lost, whoever else still stands.
+- A short scene follows where it happened. Then you fight again, or go back in time to the last day that was kept: the last
+  night you slept, the day you came to the city, or the gate of the Abyss. Going back undoes everything since then.
+- Deaths are counted, also after going back or loading. Every fifth death brings a scene of its own, about how to get
+  past whatever killed you. What they tell you about that demon is true.
+- Whoever dies stops breathing at once and drops to the ground.
+- "Fall back" after a lost fight is gone. Running away from a fight works as before.
+
+## 26 December 2026: Who you were at home
+
+- An Oathsworn, Arbalister, Alchemist or Dawnpriest grew up in the village: you are the gate guard, the hunter, the
+  apprentice or the chapel's acolyte. Bertram, Joss, Isolde or Brother Anselm is then not there, because that is you.
+- The elder and the neighbours know you and your work, and your hero says that person's lines in the story and on the road.
+- All other classes are still travellers who rest in the village. The class card tells you who you are.
+
 ## 26 December 2026: Livelier colours
 
 - Everybody has more colour and light: all classes, story characters, city people, villagers and enemies, with their portraits

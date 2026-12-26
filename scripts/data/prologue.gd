@@ -440,7 +440,7 @@ const SCENES := {
 			["say", "queen", ["We were here before the dark came, and we will be here after it is gone. Go home and bar your doors. Then open them to anyone who has no home."]],
 			["wait", 0.8],
 			["say", "woman", ["The last kingdom... I thought we were safe here. I have to tell my sister."]],
-			["with", "bertram", "bertram", ["Let's try the guild, then. If somebody is paying people to go east, it should be us."]],
+			["with", "bertram", "bertram", ["Let's try the guild, then. If somebody is paying people to go east, it should be us."], "not the leader"],
 			["say", "leader", ["The guild has work for us. We'll take it, and we'll get stronger. Then we'll go home."]],
 			["dark", 1.2],
 		],

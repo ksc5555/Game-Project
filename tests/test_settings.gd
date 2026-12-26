@@ -150,23 +150,14 @@ func _go() -> void:
 	await process_frame
 	ok(int(run.cell) == L.START, "never into a room with monsters")
 	main.company.flags["lab"] = {"on": false}
-	# --- losing costs more than running ---
-	var left := []
-	for lost in [false, true]:
-		_found()
-		var co = main.company
-		co.gold = 100
-		co.flags.merge({"on_map": true, "map_won": ["meadow"], "map_at": "bridge", "map_from": "meadow"}, true)
-		if lost:
-			main._fall_back()
-		else:
-			for m in co.party.living():
-				m.hp = int(m.hp * 0.85)
-			main._run_from(false, Callable())
-		await process_frame
-		left.append([co.party.living().reduce(func(s, m): return s + m.hp, 0), co.party.living().reduce(func(s, m): return s + m.mind, 0), int(co.party.supplies.rations), co.gold])
-		ok(co.flags.map_at == "meadow" and co.flags.alert == 1, "back where we came from, and they are warned")
-	for i in 4:
-		ok(left[1][i] < left[0][i], "losing costs more than running: %s" % [left])
+	# --- running costs calm and rations, and they are warned ---
+	_found()
+	var co = main.company
+	co.flags.merge({"on_map": true, "map_won": ["meadow"], "map_at": "bridge", "map_from": "meadow"}, true)
+	var had := int(co.party.supplies.rations)
+	main._run_from(false, Callable())
+	await process_frame
+	ok(int(co.party.supplies.rations) < had, "running costs rations")
+	ok(co.flags.map_at == "meadow" and co.flags.alert == 1, "back where we came from, and they are warned")
 	print("ALL PASSED (%d checks)" % n if bad == 0 else "%d of %d FAILED" % [bad, n])
 	quit(1 if bad > 0 else 0)

@@ -113,7 +113,7 @@ const AIR := {"lamp_pole": "swing_heavy", "ogre_blow": "swing_heavy", "club": "s
 	"shield_blow": "swing_heavy", "shield_bash": "swing_heavy", "slash": "swing", "glaive": "swing", "ice_cut": "swing", "knife": "swing", "knife_deep": "swing", "knife_dirty": "swing", "knife_poison": "swing", "knives": "swing",
 	"stab": "swing", "hook": "swing", "claws": "swing", "bite": "swing", "fist": "swing", "staff_dawn": "swing", "grab": "swing", "cold_hand": "swing", "slime_big": "swing_heavy", "hit_violet": "swing",
 	"arrow_in": "swing", "bolt_in": "swing", "arrows_in": "swing", "arrow_steel": "swing", "bolt_through": "swing", "thread_cut": "swing", "ram": "swing_heavy"}      # what is left of a blow that misses
-const FALLING := 0.5                # seconds until somebody who goes down hits the ground
+const FALLING := 0.24                # seconds until somebody who goes down hits the ground
 const PER_ACT := 2                  # sounds of one action
 const STEP_GAP := 300               # ms between footsteps, however many people walk
 

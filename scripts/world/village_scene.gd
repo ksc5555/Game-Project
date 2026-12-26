@@ -88,6 +88,8 @@ func open(co, part_: int, side: int) -> void:
 
 # People who only come after a place on the war map has been won ("after").
 func _is_here(id: String) -> bool:
+	if world() == Village and id == Village.role(company.party.leader().cls):      # that is you
+		return false
 	var a: String = world().PEOPLE[id].get("after", "")
 	return a == "" or a in company.flags.get("map_won", [])
 
@@ -332,14 +334,14 @@ func speak(id: String) -> void:
 		_recruit(id, f, title, first)
 	elif id == Village.ELDER and first:
 		var who = company.party.leader()
-		var lines: Array = d["home" if Cfg.CLASSES[who.cls].race == "lowlander" else "stranger"].duplicate()
+		var lines: Array = d.home.get(Village.role(who.cls), d.stranger).duplicate()
 		lines[0] = lines[0] % who.name
 		talk.open(f, title, lines, [], Callable())
 	elif first and d.has("options"):
 		talk.open(f, title, Greetings.first(id, company.party.leader(), d.first), d.options.map(func(t): return {"text": t}), func(i):
 			talk.open(f, name_of(id), [d.replies[maxi(i, 0)]], [], Callable()))
 	else:
-		talk.open(f, title, d.first if first else d.again, [], Callable())
+		talk.open(f, title, Village.first_words(d, company.party.leader().cls) if first else d.again, [], Callable())
 
 
 func _room() -> bool:

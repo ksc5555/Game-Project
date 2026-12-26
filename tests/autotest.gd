@@ -138,7 +138,7 @@ func _level_up() -> bool:
 func _process(dt: float) -> void:
 	t += dt
 	_watch()
-	if _level_up():
+	if _level_up() or _dead():
 		return
 	if show:
 		_slow_for_boss()
@@ -888,27 +888,31 @@ func _towards(v, goal: int) -> String:
 	return ""
 
 
+# The leader died: the same fight again, and after three times (in the Abyss two) back in time.
+func _dead() -> bool:
+	if not main.menu.is_open or main.menu.title_l.text != "You are dead":
+		return false
+	var fl: Dictionary = main.company.flags
+	var below: bool = fl.get("lab", {}).get("on", false)
+	lost += 1
+	tries += 1
+	print("dead (%s): %s, on the map at %s, needs %s, %s" % [fl.get("deaths", 1), "Abyss %d" % fl.lab.cell if below else fl.get("stage", ""), fl.get("map_at", "-"), main.company.party.needs, main.company.party.members.map(func(c): return "%s %d" % [c.cls, c.level])])
+	if (below or fl.get("on_map", false)) and lost > 40 and not show:
+		print("RESULT: FAIL too hard: died %d times" % lost)
+		get_tree().quit(1)
+	var back: bool = main.menu.options.size() > 1 and tries >= (2 if below else 3)
+	if back:
+		tries = 0
+		more = 3                        # hunt before the next try
+	main.menu.choose(1 if back else 0)
+	return true
+
+
+var tries := 0                      # deaths since we last went back
+
 # A real battle: the first turn is played with the keys, then it plays itself, faster.
 func _battle() -> void:
 	var b = main.screen
-	if main.menu.is_open:                # lost: fight again
-		if main.company.flags.get("on_map", false):
-			var pa = main.company.party
-			print("lost on the map at ", main.company.flags.map_at, " needs ", pa.needs, " medicine ", pa.supplies.medicine, " ", pa.members.map(func(c): return "%s %d/%d" % [c.cls, c.hp, c.max_hp()]))
-			more = 3                        # hunt again before the next try
-			main.menu.choose(1)
-			return
-		else:
-			lost += 1
-			if not trip:
-				print("lost another fight: ", b.place if "place" in b else "?", ", stage ", main.company.flags.get("stage"))
-			if main.company.flags.has("lab") and main.company.flags.lab.on:
-				if lost > 15 and not show:
-					print("RESULT: FAIL too hard: lost %d times by square %d, tour %d of %d, dead %d" % [lost, main.company.flags.lab.cell, tour, TOUR.size(), main.company.party.the_dead().size()])
-					get_tree().quit(1)
-				print("lost in the Labyrinth at ", main.company.flags.lab.cell, ", dead: ", main.company.party.the_dead().map(func(c): return c.name))
-		main.menu.choose(1 if trip and lost - _kept[1] >= 2 else 0)      # beaten twice: carried up
-		return
 	if seen != b.get_instance_id():
 		seen = b.get_instance_id()
 		if main.company.flags.get("on_map", false):

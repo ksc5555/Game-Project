@@ -257,6 +257,8 @@ func _camp(kit: bool, safe: bool) -> void:
 	camp = CampS.new()
 	add_child(camp)
 	camp.done.connect(func():
+		company.keep("the morning by the fire")
+		company.save()
 		needs.say(["Morning. Alert: %s." % M.ALERTS[M.alert(company)].to_lower()])
 		_fill())
 	camp.attacked.connect(func(): night_attack.emit(M.roamers(at()).pick_random(), M.NODES[at()].place))

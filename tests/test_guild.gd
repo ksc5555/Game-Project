@@ -185,9 +185,6 @@ func _screens() -> void:
 				u.acc = 999.0
 				u.atk = 999.0
 			b.auto = true
-			ok(await _until(func(): return main.menu.is_open), "knocked down")
-			paused = false
-			main.menu._close([1])
 			ok(await _until(func(): return main.screen.get("people") != null), "back at the guild: menu %s, result %s" % [main.menu.is_open, main.screen.rules.result() if main.screen.get("rules") != null else "-"])
 			ok(not Guild.done(co, id) and co.party.leader().hp == hp, "nothing lost")
 			main.menu.hide()
