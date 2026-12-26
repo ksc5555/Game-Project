@@ -1,5 +1,16 @@
 # Changelog
 
+## 25 December 2026: A new hometown
+
+- The village is repainted and has a fourth screen: the houses, between the chapel green and the forge. Old Hesper lives there
+  now. The burning and the ruined chapel green show the same buildings as in peace.
+- The war camp in the forest has its own backdrop. The portal itself is first seen at the Raid Captain's camp.
+- The village has no bell any more. You warn people from door to door, and the scene where the survivors come home is changed.
+- The whole raid now takes place at the longhouse, on both nights.
+- The trees by the houses and on the hill above the capital have their autumn leaves. The oak in the ruined village has lost them.
+- The branches close to the screen have leaves wherever the trees are alive.
+- The burning longhouse is cleaned up: one whole well, a whole second house, no faint junk on the road, and the crops are on fire.
+
 ## 25 December 2026: Version 0.6.2
 
 - New downloads for Windows and Mac with everything below: quests, choosing your own stats, settings, retreat, cures, the new scenes and calmer colours.

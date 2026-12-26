@@ -331,7 +331,7 @@ func _village(dt: float) -> void:
 		print("parallax px: far %.1f, houses %.1f, ground %.1f" % d)
 		if not (d[2] > d[1] and d[1] > d[0] and d[0] > 0.0):
 			village_why = "no parallax"
-	if v.part < 2:
+	if v.part < v.world().PARTS.size() - 1:
 		_shot("village_%d_met" % v.part)
 		v._tap(v._arrows[-1].node.global_position)
 	elif not v.met("niamh"):

@@ -366,7 +366,7 @@ const BATTLE_SCENES := {
 		"rim_color": Color8(255, 214, 150), "rim_amount": 0.55, "light_side": -1,
 		"shade_color": Color8(34, 22, 26), "shade_amount": 0.3,
 		"shadow_amount": 0.66, "shadow_length": 0.3, "shadow_lean": 0.95,
-		"mist": Color8(176, 148, 132), "haze": 0.3, "dust": Color8(255, 224, 160), "front": "front_branches",
+		"mist": Color8(176, 148, 132), "haze": 0.3, "dust": Color8(255, 224, 160), "front": "front_leaves",
 	},
 	"village_left": {
 		"name": "Hometown, the longhouse",
@@ -374,7 +374,15 @@ const BATTLE_SCENES := {
 		"rim_color": Color8(255, 214, 150), "rim_amount": 0.55, "light_side": -1,
 		"shade_color": Color8(34, 22, 26), "shade_amount": 0.3,
 		"shadow_amount": 0.66, "shadow_length": 0.3, "shadow_lean": 0.95,
-		"mist": Color8(176, 148, 132), "haze": 0.3, "dust": Color8(255, 224, 160), "front": "front_branches",
+		"mist": Color8(176, 148, 132), "haze": 0.3, "dust": Color8(255, 224, 160), "front": "front_leaves",
+	},
+	"village_houses": {
+		"name": "Hometown, the houses",
+		"tint": Color8(196, 160, 134), "tint_amount": 0.3, "brightness": 0.97, "ink": Color8(38, 27, 27),
+		"rim_color": Color8(255, 214, 150), "rim_amount": 0.55, "light_side": -1,
+		"shade_color": Color8(34, 22, 26), "shade_amount": 0.3,
+		"shadow_amount": 0.66, "shadow_length": 0.3, "shadow_lean": 0.95,
+		"mist": Color8(176, 148, 132), "haze": 0.3, "dust": Color8(255, 224, 160), "front": "",
 	},
 	"village_right": {
 		"name": "Hometown, the forge",
@@ -390,7 +398,7 @@ const BATTLE_SCENES := {
 		"rim_color": Color8(250, 216, 156), "rim_amount": 0.5, "light_side": -1,
 		"shade_color": Color8(26, 24, 22), "shade_amount": 0.34,
 		"shadow_amount": 0.62, "shadow_length": 0.3, "shadow_lean": 0.95,
-		"mist": Color8(150, 156, 140), "haze": 0.2, "dust": Color8(236, 226, 180), "front": "front_branches",
+		"mist": Color8(150, 156, 140), "haze": 0.2, "dust": Color8(236, 226, 180), "front": "front_leaves",
 	},
 	"forest_road": {
 		"name": "Forest road",
@@ -398,7 +406,7 @@ const BATTLE_SCENES := {
 		"rim_color": Color8(240, 206, 156), "rim_amount": 0.46, "light_side": -1,
 		"shade_color": Color8(22, 22, 22), "shade_amount": 0.36,
 		"shadow_amount": 0.62, "shadow_length": 0.3, "shadow_lean": 0.95,
-		"mist": Color8(140, 148, 138), "haze": 0.24, "dust": Color8(220, 214, 180), "front": "front_branches",
+		"mist": Color8(140, 148, 138), "haze": 0.24, "dust": Color8(220, 214, 180), "front": "front_leaves",
 	},
 	"forest_deep": {
 		"name": "Deep forest",
@@ -406,7 +414,7 @@ const BATTLE_SCENES := {
 		"rim_color": Color8(196, 214, 190), "rim_amount": 0.42, "light_side": -1,
 		"shade_color": Color8(16, 20, 20), "shade_amount": 0.4,
 		"shadow_amount": 0.62, "shadow_length": 0.3, "shadow_lean": 0.95,
-		"mist": Color8(112, 126, 116), "haze": 0.24, "dust": Color8(190, 206, 180), "front": "front_branches",
+		"mist": Color8(112, 126, 116), "haze": 0.24, "dust": Color8(190, 206, 180), "front": "front_leaves",
 	},
 	"forest_dead": {
 		"name": "Dead forest",
@@ -418,13 +426,13 @@ const BATTLE_SCENES := {
 		"ash": true,
 	},
 	"forest_portal": {
-		"name": "Portal clearing", "layers": "captains_camp",      # the same place as the last battle of the act
+		"name": "War camp in the forest",      # the portal stands farther in, out of sight
 		"tint": Color8(156, 96, 84), "tint_amount": 0.4, "brightness": 0.86, "ink": Color8(24, 14, 16),
 		"rim_color": Color8(255, 92, 54), "rim_amount": 0.6, "light_side": 0,
 		"shade_color": Color8(20, 10, 14), "shade_amount": 0.3,
 		"shadow_amount": 0.74, "shadow_length": 0.3, "shadow_lean": 0.1,
 		"mist": Color8(92, 50, 44), "haze": 0.24, "dust": Color8(190, 150, 140), "front": "front_branches",
-		"ash": true, "portal": Vector2(352, 324), "gate": "bone",
+		"ash": true,
 	},
 	"night_camp_woods": {
 		"name": "Night camp", "fire": Vector2(281, 224),
@@ -448,7 +456,7 @@ const BATTLE_SCENES := {
 		"rim_color": Color8(240, 140, 84), "rim_amount": 0.45, "light_side": -1,
 		"shade_color": Color8(12, 14, 22), "shade_amount": 0.38,
 		"shadow_amount": 0.55, "shadow_length": 0.3, "shadow_lean": 0.9,
-		"mist": Color8(66, 76, 94), "haze": 0.26, "dust": Color8(240, 150, 90), "front": "front_branches",
+		"mist": Color8(66, 76, 94), "haze": 0.26, "dust": Color8(240, 150, 90), "front": "front_leaves",
 	},
 	"mountain_pass": {
 		"name": "The mountain pass",
@@ -481,7 +489,7 @@ const BATTLE_SCENES := {
 		"rim_color": Color8(250, 176, 104), "rim_amount": 0.45, "light_side": 0,
 		"shade_color": Color8(14, 16, 24), "shade_amount": 0.36,
 		"shadow_amount": 0.5, "shadow_length": 0.22, "shadow_lean": 0.2,
-		"mist": Color8(74, 82, 100), "haze": 0.24, "dust": Color8(250, 196, 120), "front": "front_branches",
+		"mist": Color8(74, 82, 100), "haze": 0.24, "dust": Color8(250, 196, 120), "front": "front_leaves",
 	},
 	"village_burning": {
 		"name": "Hometown, the raid",
@@ -876,7 +884,7 @@ const BATTLE_SCENES := {
 	},
 }
 # Every place of Act 1, in story order (Left / Right in the look test).
-const BATTLE_ACT1 := ["village_peace", "forest_edge", "forest_deep", "forest_dead", "forest_portal", "village_burning", "city_gate", "city_refugees", "city_square", "city_smiths", "city_guild", "city_guildhall", "city_castle", "city_delvers", "city_camp", "city_labyrinth", "tavern", "cathedral",
+const BATTLE_ACT1 := ["village_peace", "forest_edge", "forest_deep", "forest_dead", "forest_portal", "village_left_burning", "city_gate", "city_refugees", "city_square", "city_smiths", "city_guild", "city_guildhall", "city_castle", "city_delvers", "city_camp", "city_labyrinth", "tavern", "cathedral",
 	"war_council", "queens_fields", "border_camp", "long_field", "stone_bridge", "roadside_chapel", "burned_fields", "old_mine", "frontier_fort", "raider_depot", "village_ruins", "captains_camp"]
 # Who stands there in the look test (Company screen, Enter).
 const BATTLE_TEST_FOES := ["war_goblin", "war_orc", "thrall_slave", "nameless_knight"]

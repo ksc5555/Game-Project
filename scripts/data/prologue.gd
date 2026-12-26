@@ -33,7 +33,7 @@ const SCENES := {
 		"steps": [
 			["wait", 0.6],
 			["say", "leader", ["Get down, and don't make a sound."]],
-			["say", "captain", ["My warriors have come through. We are three hundred strong, and more are following. Where do we strike first?"]],
+			["say", "captain", ["The portal is holding, and my warriors have come through. We are three hundred strong, and more are following. Where do we strike first?"]],
 			["say", "knight", ["There is a village at the edge of this forest. Take it tonight, when the lamps are out."]],
 			["say", "captain", ["Tonight? They have a wall and a gate."]],
 			["say", "knight", ["Then use the east gate. Its lower hinge has been rotten for years. It will not hold back your ogres."]],
@@ -80,12 +80,12 @@ const SCENES := {
 			["say", "niamh", ["Horns and red eyes. So they have followed me even here.", "You gave me water when you had no reason to. I can still hold a glaive. Let me stand with you tonight."]],
 			["say", "leader", ["You can barely stand at all."]],
 			["say", "niamh", ["Then they had better come one at a time. My forest burned like this. I will not let it happen again."]],
-			["say", "elder", ["Then we have done what we could. Ring the bell when you see fire."]],
+			["say", "elder", ["Then we have done what we could. When you see fire, shout, and wake every house."]],
 			["dark", 0.9],
 		],
 	},
 	"raid": {
-		"place": "village_burning",
+		"place": "village_left_burning",
 		"cast": {
 			"leader": {"x": 272.0}, "c0": {"x": 214.0, "back": true}, "c1": {"x": 156.0}, "c2": {"x": 100.0, "back": true},
 			"niamh": {"file": NIAMH, "name": "Niamh", "x": 336.0, "back": true},
@@ -107,7 +107,7 @@ const SCENES := {
 		],
 	},
 	"second_wave": {
-		"place": "village_burning",
+		"place": "village_left_burning",
 		"cast": {
 			"leader": {"x": 272.0}, "c0": {"x": 214.0, "back": true}, "c1": {"x": 156.0}, "c2": {"x": 100.0, "back": true},
 			"niamh": {"file": NIAMH, "name": "Niamh", "x": 336.0, "back": true},
@@ -130,7 +130,7 @@ const SCENES := {
 		],
 	},
 	"third_wave": {
-		"place": "village_burning",
+		"place": "village_left_burning",
 		"cast": {
 			"leader": {"x": 272.0}, "c0": {"x": 214.0, "back": true}, "c1": {"x": 156.0}, "c2": {"x": 100.0, "back": true},
 			"niamh": {"file": NIAMH, "name": "Niamh", "x": 336.0, "back": true},
@@ -158,7 +158,7 @@ const SCENES := {
 		],
 	},
 	"knight_comes": {
-		"place": "village_burning",
+		"place": "village_left_burning",
 		"cast": {
 			"leader": {"x": 300.0}, "c0": {"x": 196.0, "back": true}, "c1": {"x": 142.0}, "c2": {"x": 90.0, "back": true},
 			"niamh": {"file": NIAMH, "name": "Niamh", "x": 246.0, "back": true},
@@ -179,7 +179,7 @@ const SCENES := {
 		],
 	},
 	"the_fall": {
-		"place": "village_burning",
+		"place": "village_left_burning",
 		"cast": {
 			"leader": {"x": 320.0, "down": true}, "c0": {"x": 196.0, "back": true}, "c1": {"x": 142.0}, "c2": {"x": 90.0, "back": true},
 			"niamh": {"file": NIAMH, "name": "Niamh", "x": 246.0, "back": true},
@@ -237,7 +237,7 @@ const SCENES := {
 			["sound", "book_close"],
 			["wait", 0.7],
 			["face", "leader", "left"],
-			["say", "hour", ["Awake, {name}. The bell shall ring anon."]],
+			["say", "hour", ["Awake, {name}. The sun shall rise anon."]],
 			["dark", 1.4],
 			["wait", 0.5],
 		],
@@ -253,7 +253,7 @@ const SCENES := {
 		},
 		"steps": [
 			["wait", 0.8],
-			["say", "elder", ["Good morning, {name}. You are up before the bell. That is good."]],
+			["say", "elder", ["Good morning, {name}. You are up before the sun. That is good."]],
 			["think", "leader", ["He said that yesterday. The exact same words... It really is the same morning."]],
 			["say", "elder", ["Are you ill? You are holding your chest as if somebody had run you through."]],
 			["say", "leader", ["I've seen what is in the forest. It's a portal, and there are hundreds of demons behind it."]],
@@ -262,12 +262,12 @@ const SCENES := {
 			["say", "leader", ["They will come tonight, through the east gate. If we stay, everyone here will die. Please, you have to believe me."]],
 			["say", "girl", ["I believe you. I saw the light too."]],
 			["say", "leader", ["Then you know that it's true, Tilly. Take Pip and go west with the others. Go now, and don't wait for tonight."]],
-			["say", "elder", ["Ring the bell. We have until dark."]],
+			["say", "elder", ["Then we warn everybody. Go to every door. We have until dark."]],
 			["dark", 1.0],
 		],
 	},
 	"again": {
-		"place": "village_burning",
+		"place": "village_left_burning",
 		"cast": {
 			"leader": {"x": 272.0}, "c0": {"x": 214.0, "back": true}, "c1": {"x": 156.0}, "c2": {"x": 100.0, "back": true},
 			"niamh": {"file": NIAMH, "name": "Niamh", "x": 336.0, "back": true},
@@ -278,7 +278,7 @@ const SCENES := {
 			["shake", 6.0],
 			["wait", 0.6],
 			["think", "leader", ["No, it's too early! They weren't supposed to be here for hours!"]],
-			["say", "niamh", ["They must have heard the bell. They know that we are ready for them, so they did not wait for the night."]],
+			["say", "niamh", ["They must have seen people leaving. They know that we are ready for them, so they did not wait for the night."]],
 			["walk", "smith", 420.0, 1.2],
 			["say", "smith", ["The gate held, just like you wanted! But they came over the wa-"]],
 			["walk", "captain", 530.0, 1.0],
@@ -287,11 +287,11 @@ const SCENES := {
 			["wait", 0.5],
 			["think", "leader", ["Not again. Garrick... not again."]],
 			["say", "captain", ["Half of these houses are empty! Somebody warned them. Find out who did it, and bring me their tongue!"]],
-			["say", "leader", ["The children are on the west side. Hold the demons here and give them time!"]],
+			["say", "leader", ["The children aren't away yet. Hold the demons here and give them time!"]],
 		],
 	},
 	"escape": {
-		"place": "village_burning",
+		"place": "village_left_burning",
 		"cast": {
 			"leader": {"x": 272.0}, "c0": {"x": 214.0, "back": true}, "c1": {"x": 156.0}, "c2": {"x": 100.0, "back": true},
 			"niamh": {"file": NIAMH, "name": "Niamh", "x": 336.0, "back": true},
@@ -302,26 +302,25 @@ const SCENES := {
 			["hurt", "Help me up. I can walk. I have to."],
 			["think", "leader", ["I knew everything that would happen, and they are still dying."]],
 			["say", "leader", ["I couldn't save them."]],
-			["say", "niamh", ["Not all of them. But the children are on the west road, and that is because you warned us. Now go!"]],
+			["say", "niamh", ["Not all of them. But the children can still get away, and that is because you warned us."]],
 			["walk", "knight", 540.0, 2.2],
 			["wait", 0.4],
 			["say", "knight", ["You stepped aside before I had even drawn my sword. Have we met?"]],
-			["say", "leader", ["Go west! Everybody go west, NOW!"]],
-			["flee"],
+			["say", "leader", ["Get the children out! Everybody go west, NOW!"]],
 			["dark", 0.8],
 		],
 	},
 	"west_end": {
 		"place": "village_left_burning",
 		"cast": {
-			"leader": {"x": 760.0, "left": true}, "c0": {"x": 800.0, "back": true, "left": true}, "c1": {"x": 850.0, "left": true}, "c2": {"x": 900.0, "back": true, "left": true},
-			"niamh": {"file": NIAMH, "name": "Niamh", "x": 940.0, "back": true, "left": true},
-			"girl": {"file": VILLAGE + "girl.png", "name": "Tilly", "x": 76.0},
-			"boy": {"file": VILLAGE + "boy.png", "name": "Pip", "x": 112.0, "back": true},
-			"farmer": {"file": VILLAGE + "farmer.png", "name": "Edda", "x": 160.0},
-			"s0": {"file": "stay", "x": 40.0, "back": true},
+			"leader": {"x": 326.0}, "c0": {"x": 236.0, "back": true}, "c1": {"x": 208.0}, "c2": {"x": 182.0, "back": true},
+			"niamh": {"file": NIAMH, "name": "Niamh", "x": 284.0, "back": true},
+			"girl": {"file": VILLAGE + "girl.png", "name": "Tilly", "x": 64.0},
+			"boy": {"file": VILLAGE + "boy.png", "name": "Pip", "x": 100.0, "back": true},
+			"farmer": {"file": VILLAGE + "farmer.png", "name": "Edda", "x": 138.0},
+			"s0": {"file": "stay", "x": 28.0, "back": true},
 			"weaver": {"file": VILLAGE + "weaver.png", "name": "Old Hesper", "x": 496.0, "left": true},
-			"elder": {"file": VILLAGE + "elder.png", "name": "Elder Osric", "x": 380.0},
+			"elder": {"file": VILLAGE + "elder.png", "name": "Elder Osric", "x": 404.0},
 			"o1": {"file": DEMONS + "war_orc_b.png", "name": "War orc", "x": 760.0, "foe": true, "left": true},
 			"knight": {"file": DEMONS + "nameless_knight.png", "name": "Black Knight", "x": 780.0, "foe": true, "left": true},
 		},
@@ -330,9 +329,7 @@ const SCENES := {
 			["say", "elder", ["Edda, take the children. Don't stop until you reach the trees."]],
 			["say", "girl", ["Osric? You're coming too, aren't you? You have to come too!"]],
 			["flee", ["girl", "boy", "farmer", "s0"]],
-			["run", {"c2": 40.0, "c1": 90.0, "c0": 140.0, "niamh": 200.0, "leader": 262.0}, 1.7],
-			["face", "leader", "right"],
-			["face", "niamh", "right"],
+			["wait", 0.5],
 			["say", "leader", ["Hesper, come on! Take my arm!"]],
 			["say", "weaver", ["\"With horns and red eyes the demons come.\" I always wondered how it would end, dear."]],
 			["walk", "o1", 590.0, 1.0],
@@ -453,10 +450,10 @@ const SCENES := {
 # The fights, in order: place, demons, who helps. Brace the gate = one demon fewer in the first
 # wave; arm the villagers = every demon of the first wave starts hurt.
 const FIGHTS := {
-	"raid_1": {"place": "village_burning", "foes": ["goblin", "goblin", "hound", "imp"], "guests": ["niamh"]},
-	"raid_2": {"place": "village_burning", "foes": ["orc", "goblin", "thrall", "imp"], "guests": ["niamh"]},
-	"raid_ogre": {"place": "village_burning", "foes": ["ogre", "goblin", "thrall"], "guests": ["niamh"]},
-	"knight": {"place": "village_burning", "foes": ["knight"], "guests": ["niamh"]},
-	"raid_3": {"place": "village_burning", "foes": ["orc", "hound", "goblin", "imp"], "guests": ["niamh"]},
+	"raid_1": {"place": "village_left_burning", "foes": ["goblin", "goblin", "hound", "imp"], "guests": ["niamh"]},
+	"raid_2": {"place": "village_left_burning", "foes": ["orc", "goblin", "thrall", "imp"], "guests": ["niamh"]},
+	"raid_ogre": {"place": "village_left_burning", "foes": ["ogre", "goblin", "thrall"], "guests": ["niamh"]},
+	"knight": {"place": "village_left_burning", "foes": ["knight"], "guests": ["niamh"]},
+	"raid_3": {"place": "village_left_burning", "foes": ["orc", "hound", "goblin", "imp"], "guests": ["niamh"]},
 }
 const MILITIA_HURT := 0.25

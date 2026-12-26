@@ -168,8 +168,8 @@ const TALKS := {
 			"answers": [["And what about you?", "Oh, I'm terribly impatient. I'm just careful where I aim it."], ["Keep those flasks away from my blanket.", "They're UNDER your blanket. It's the driest place."]]},
 	],
 	"anselm": [
-		{"say": ["I rang the bell that night until the rope burned. I keep asking myself if it woke people in time, or if it only told the demons where we were."],
-			"answers": [["It woke me.", "Then that is one good answer. I will hold on to it."], ["You did what you could.", "I did. It is a small thing to say, isn't it? But people can live with it for years."]]},
+		{"say": ["I ran from door to door that night, and I shouted until my voice was gone. I keep asking myself if I woke people in time, or if I only told the demons where we were."],
+			"answers": [["You woke me.", "Then that is one good answer. I will hold on to it."], ["You did what you could.", "I did. It is a small thing to say, isn't it? But people can live with it for years."]]},
 		{"say": ["Do you pray, {name}? You don't have to tell me. I only want to know if I should leave you some room."],
 			"answers": [["Leave me a little room.", "There you are. It's no trouble. There was always more room than people."], ["I don't pray any more.", "Then I'll pray for you as well. I have a good, loud voice."]]},
 	],

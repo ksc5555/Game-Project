@@ -12,7 +12,7 @@ const PARTS := [
 	{"place": "forest_dead", "name": "The dead forest"},
 	{"place": "forest_portal", "name": "The red light"},
 ]
-const HIDE_X := 236.0               # in the clearing: this far, and the talk by the portal is overheard
+const HIDE_X := 236.0               # in the clearing: this far, and the demons' talk is overheard
 
 # Demons that run in once the leader has come this far; beaten ones stay gone
 # (company.flags.beaten). block = how far the leader gets before it starts.
@@ -45,7 +45,7 @@ const PEOPLE := {
 	"deer": {"name": "Dead deer", "part": 2, "at": Vector2(560, 328), "tall": 60.0,
 		"look": ["Nothing has eaten this deer. It just stopped running and lay down.", "The ash is coming from somewhere up ahead."],
 		"by": {"jun": "So this is what the animals were running from.", "bertram": "I've seen enough. But we have to know what it is, don't we?"}},
-	"chains": {"name": "War tent", "part": 3, "at": Vector2(150, 330), "tall": 90.0,
-		"look": ["There is a war tent, a banner, and cages big enough for people. These aren't wild beasts. This is an army making camp."],
-		"by": {"bertram": "They have even built a chair for their leader. They mean to stay.", "isolde": "The cages are empty. Who are they for?", "jun": "And I never heard them. They've been here for three days, and I never heard a thing."}},
+	"chains": {"name": "Demon spears", "part": 3, "at": Vector2(170, 330), "tall": 100.0,
+		"look": ["There are sharpened stakes, a rack of spears and a red banner. These aren't wild beasts. This is an army making camp."],
+		"by": {"bertram": "They have even put up a wall of stakes. They mean to stay.", "isolde": "There is a heap of chains by that tree. Who are they for?", "jun": "And I never heard them. They've been here for three days, and I never heard a thing."}},
 }

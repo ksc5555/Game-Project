@@ -141,7 +141,7 @@ func _go() -> void:
 	Sound.place("void")
 	ok(m._tracks.music[0] == "" and m._tracks.places[0] == "void", "the void has no music")
 	Sound.place("city_guildhall")
-	for q in [[["knight"], "village_burning", "knight"], [["orc", "captain"], "captains_camp", "boss"], [["mother"], "laby_nest", "boss"], [["unremembered"], "laby_cells", "boss"], [["ogre"], "long_field", "battle"], [["rat"], "laby_hall", "deep"]]:
+	for q in [[["knight"], "village_left_burning", "knight"], [["orc", "captain"], "captains_camp", "boss"], [["mother"], "laby_nest", "boss"], [["unremembered"], "laby_cells", "boss"], [["ogre"], "long_field", "battle"], [["rat"], "laby_hall", "deep"]]:
 		ok(Sound.battle_music(q[0], q[1]) == q[2], "the music of %s" % [q[0]])
 	for t in ["birds", "open", "front", "wood", "home", "deep", "battle", "boss", "knight", "tavern", "church", "sad", "city", "labyrinth", "mine"]:
 		ok(load(Sound.DIR + "music/" + t + ".ogg").get_length() > 40.0, "a whole piece: " + t)

@@ -195,8 +195,8 @@ func _fill() -> void:
 	_add("The beginning", "Creating your leader", func():
 		var c = main.CreateS.new()
 		main._show(c))
-	for i in 3:
-		_walk(P, main.VillageS, i, ["The longhouse", "The chapel green", "The forge"][i])
+	for i in 4:
+		_walk(P, main.VillageS, i, ["The longhouse", "The chapel green", "The houses", "The forge"][i])
 	for i in 4:
 		_walk(P, main.ForestS, i, ["The forest edge", "The deep forest", "The dead forest", "The red light"][i], 200.0)
 	_battle(P, "Battle: the deep forest", "forest_deep", ["hound", "imp"])
