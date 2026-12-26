@@ -24,7 +24,7 @@ const MEETS := {
 			{"text": "Wish them luck.", "mind": 2, "say": "We don't have much ourselves. Good luck at the river."}],
 		"end": [["say", "cap", ["We'll remember you at the bridge. Third, forward!"]]]},
 	"family": {"side": "west", "place": "forest_edge",
-		"cast": {"deer": {"file": FOLK + "deer_c.png", "name": "Old deerfolk", "x": 372.0, "left": true}, "rabbit": {"file": FOLK + "rabbit_c.png", "name": "Rabbitfolk mother", "x": 432.0, "left": true, "back": true}, "frog": {"file": FOLK + "frog_c.png", "name": "Tideborn nurse", "x": 496.0, "left": true}},
+		"cast": {"deer": {"file": FOLK + "deer_b.png", "name": "Old deerfolk", "x": 372.0, "left": true}, "rabbit": {"file": FOLK + "rabbit_c.png", "name": "Rabbitfolk mother", "x": 432.0, "left": true, "back": true}, "frog": {"file": FOLK + "frog_c.png", "name": "Tideborn nurse", "x": 496.0, "left": true}},
 		"steps": [["say", "deer", ["Please, put your weapons away. We're only walking. We've been walking for nine days."]], ["say", "rabbit", ["Is it true that the city still opens its gate? My little one can't sleep on the ground for another night."]]],
 		"ask": "They have come a long way.", "ways": [
 			{"text": "Give them some water and two rations.", "cost": {"rations": 2, "water": 1}, "mind": 10, "say": "Take this. The gate is open, and they serve soup at noon."},

@@ -8,6 +8,8 @@ const Cfg = preload("res://scripts/core/cfg.gd")
 const LIGHT := preload("res://assets/shaders/scene_light.gdshader")
 const SHADOW := preload("res://assets/shaders/cast_shadow.gdshader")
 
+const FLOATING := "res://assets/sprites/characters/floating/"      # what floats beside them (the Arcanist's orb): <name>.png, and <name>_body.png without it
+
 static var _used := {}          # file -> the part of the picture that is drawn on (slow to work out)
 
 var file := ""                  # the picture, also names the portrait
@@ -17,6 +19,7 @@ var fallen := false
 var home := Vector2.ZERO
 var sprite: Sprite2D
 var contact: Sprite2D
+var orb: Sprite2D               # floats over the open hand; null for almost everyone
 var shadow: Node2D              # lives in the scene's shadow group, follows the feet
 var mat: ShaderMaterial
 var height := 60.0              # px on screen, feet to top
@@ -35,7 +38,7 @@ func setup(file_: String, foe_: bool, back_: bool, sc: Dictionary, shadows: Node
 	foe = foe_
 	back = back_
 	_t = randf() * 2.0
-	var tex: Texture2D = load(file)
+	var tex: Texture2D = load(_standing())
 	if not _used.has(file):
 		_used[file] = tex.get_image().get_used_rect()
 	var used: Rect2i = _used[file]
@@ -80,6 +83,9 @@ func setup(file_: String, foe_: bool, back_: bool, sc: Dictionary, shadows: Node
 	sprite = _picture(tex, off, mat)
 	sprite.scale = Vector2.ONE * k
 	add_child(sprite)
+	if _standing() != file:
+		orb = _picture(load(FLOATING + file.get_file()), off, mat)
+		sprite.add_child(orb)
 	# Shadow: the same picture turned upside down at the feet, squashed and leaning away from the light.
 	shadow = Node2D.new()
 	var sm := ShaderMaterial.new()
@@ -109,9 +115,15 @@ func _picture(tex: Texture2D, off: Vector2, m: ShaderMaterial) -> Sprite2D:
 	return s
 
 
+# The picture they stand in: their own, or the one without the thing that floats.
+func _standing() -> String:
+	var alone := FLOATING + file.get_file().get_basename() + "_body.png"
+	return alone if "/roster/" in file and ResourceLoader.exists(alone) else file
+
+
 # Another picture of the same body, if there is one ("up": weapon raised, "down": brought down); "" = as they stand.
 func pose(name_: String) -> void:
-	var p := file if name_ == "" else file.trim_suffix(".png") + "_%s.png" % name_
+	var p := _standing() if name_ == "" else file.trim_suffix(".png") + "_%s.png" % name_
 	if not ResourceLoader.exists(p):
 		return
 	for s in [sprite, contact, shadow.get_child(0)]:
@@ -121,6 +133,8 @@ func pose(name_: String) -> void:
 # Look the other way (people in the village turn to whoever speaks to them).
 func face(to_left: bool) -> void:
 	sprite.flip_h = to_left
+	if orb:
+		orb.flip_h = to_left
 	contact.flip_h = to_left
 	(shadow.get_child(0) as Sprite2D).flip_h = to_left
 	mat.set_shader_parameter("light_side", _side * (-1.0 if to_left else 1.0))
@@ -153,6 +167,8 @@ func _process(dt: float) -> void:
 	shadow.position = position
 	if _hover > 0.0 and not fallen:
 		sprite.position.y = -roundf(_hover + 4.0 * sin(_t * 3.4))
+	if orb:
+		orb.position.y = roundf(1.6 * sin(_t * 1.9))
 
 
 ######################################### Motion #############################################
@@ -180,6 +196,8 @@ func fall() -> Tween:
 	fallen = true
 	var tw := create_tween()
 	tw.tween_interval(0.12)
+	if orb:                                # it goes out when they fall
+		create_tween().tween_property(orb, "modulate:a", 0.0, 0.3)
 	tw.tween_property(self, "rotation", (1.0 if foe else -1.0) * PI * 0.47, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.parallel().tween_property(shadow, "modulate:a", 0.0, 0.4)
 	if foe:
@@ -197,6 +215,8 @@ func rise() -> Tween:
 	tw.parallel().tween_property(self, "rotation", 0.0, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(shadow, "modulate:a", 1.0, 0.7)
 	tw.tween_callback(func(): contact.visible = true)
+	if orb:
+		create_tween().tween_property(orb, "modulate:a", 1.0, 0.7)
 	return tw
 
 

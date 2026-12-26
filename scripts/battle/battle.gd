@@ -394,7 +394,7 @@ func _result(by: Dictionary, r: Dictionary) -> void:
 	elif r.has("pool"):
 		_number(r.on, "+%d %s" % [r.pool, r.on.pool_name], _pool_col(r.on).lightened(0.35))
 	elif r.has("ward"):
-		_number(r.on, "hardened", WARD_COL)
+		_number(r.on, "hardened", WARD_COL, -14.0)      # above the number, if it mends too
 	elif r.has("word"):
 		_number(r.on, r.word, DREAM_COL if r.get("bad", false) else UI.GOLD)
 
@@ -820,7 +820,7 @@ func _marks_of(u: Dictionary) -> String:
 		w.append("%s wound" % Cfg.INJURY_NAMES[loc])
 	if u.stun:
 		w.append("Stunned")
-	for e in [["mute_t", "Silenced"], ["poison_t", "Poisoned"], ["cut_t", "Bleeding"], ["burn_t", "Burning"], ["dream_t", "Bad dream"], ["weak_t", "Weakened"], ["edge_t", "Strengthened"], ["ward_t", "Hardened"], ["bare_t", "Armour cracked"], ["soak", "Soaked"], ["shown_t", "Lit up"], ["regrow_t", "Growing back"]]:
+	for e in [["mute_t", "Silenced"], ["poison_t", "Poisoned"], ["cut_t", "Bleeding"], ["burn_t", "Burning"], ["dream_t", "Bad dream"], ["weak_t", "Brittle" if u.brittle else "Weakened"], ["edge_t", "Strengthened"], ["ward_t", "Hardened"], ["bare_t", "Armour cracked"], ["soak", "Soaked"], ["shown_t", "Lit up"], ["regrow_t", "Growing back"]]:
 		if u[e[0]] > 0:
 			w.append(e[1])
 	return ", ".join(w.slice(0, 2))

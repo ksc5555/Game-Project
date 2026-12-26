@@ -37,7 +37,7 @@ func _init() -> void:
 
 
 func _races_and_classes() -> void:
-	# Seventeen classes, each belonging to exactly one race (GDD 2.3), each with a full card.
+	# Sixteen classes, each belonging to exactly one race (GDD 2.3), each with a full card.
 	var seen := {}
 	for r in Cfg.RACE_ORDER:
 		for c in Cfg.RACES[r].classes:
@@ -51,7 +51,9 @@ func _races_and_classes() -> void:
 				ok(ch.race == r and ch.max_hp() > 0 and ch.max_mind() > 0 and ch.power() > 0 and ch.defence() > 0, "%s works" % c)
 				ok(ResourceLoader.exists(ch.look()), "%s %s has a sprite" % [c, sx])
 				ok((ch.magic_pool() == "") == (ch.max_magic() == 0), "%s magic pool" % c)
-	ok(seen.size() == 17 and Cfg.CLASSES.size() == 18 and not "lamplighter" in seen, "seventeen classes to pick, and the lamplighter")
+	ok(seen.size() == 16 and Cfg.CLASSES.size() == 18 and not "lamplighter" in seen and not "forgepriest" in seen, "sixteen classes to pick, the lamplighter, and the forge priest for later")
+	var priest = CharS.from_dict(CharS.make("t", "T", "forgepriest", "f").to_dict())
+	ok(priest.cls == "forgepriest" and priest.max_hp() > 0 and ResourceLoader.exists(priest.look()), "an old save with a forge priest still loads")
 	# Lowlanders get one free point; nobody else does.
 	var o = CharS.make("t", "T", "oathsworn", "m", "str")
 	ok(o.attrs.str == Cfg.ATTR_BASE + Cfg.CLASS_MAIN_BONUS + Cfg.FREE_POINT, "the free point adds to Strength")
@@ -167,7 +169,7 @@ func _night() -> void:
 # The people of the city stand as tall as their race should (Cfg.DRAWN_AT), hats and packs aside.
 func _heights() -> void:
 	var tall := {"frog_a": [44, 50], "frog_b": [44, 50], "gecko": [49, 54], "adv_scout_a": [49, 55], "brunna": [47, 53], "adv_tunneller_a": [47, 53],
-		"rabbit_a": [57, 62], "man_a": [57, 62], "queen": [57, 62], "guildmaster": [57, 62], "adv_duellist_a": [59, 64]}
+		"rabbit_a": [57, 62], "man_a": [57, 62], "queen": [57, 62], "guildmaster": [57, 62], "adv_duellist_b": [59, 64]}
 	for n in tall:
 		var h: float = load("res://assets/sprites/characters/city/%s.png" % n).get_image().get_used_rect().size.y * float(Cfg.DRAWN_AT.get(n, 1.0))
 		ok(h >= tall[n][0] and h <= tall[n][1], "%s is as tall as their race (%.0f)" % [n, h])

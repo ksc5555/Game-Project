@@ -10,12 +10,12 @@ const NIGHT := 4.2                  # seconds
 const BEDS := [Vector2(131, 229), Vector2(213, 229), Vector2(296, 229), Vector2(368, 229)]   # under each pillow, picture px
 const LEADER_BED := Vector2(544, 229)                                                        # the one under the window
 const HEADS := {
-	"alchemist_f": [44, 47, 20, 18], "alchemist_m": [43, 42, 20, 20], "arbalister_f": [43, 48, 24, 18], "arbalister_m": [50, 47, 17, 19],
-	"arcanist_f": [44, 45, 22, 21], "arcanist_m": [44, 44, 23, 20], "archer_f": [46, 46, 18, 18], "archer_m": [46, 43, 21, 20],
-	"dawnpriest_f": [47, 48, 19, 17], "dawnpriest_m": [51, 45, 15, 19], "druid_f": [43, 45, 24, 22], "druid_m": [42, 44, 25, 22],
-	"forgepriest_f": [45, 54, 21, 19], "forgepriest_m": [48, 56, 19, 20], "monk_f": [51, 34, 28, 25], "monk_m": [51, 33, 31, 29],
+	"alchemist_f": [42, 43, 22, 19], "alchemist_m": [43, 42, 20, 20], "arbalister_f": [42, 44, 25, 19], "arbalister_m": [49, 43, 18, 20],
+	"arcanist_f": [40, 39, 22, 21], "arcanist_m": [42, 35, 23, 20], "archer_f": [48, 41, 15, 13], "archer_m": [43, 36, 24, 18],
+	"dawnpriest_f": [45, 44, 22, 18], "dawnpriest_m": [50, 40, 17, 21], "druid_f": [40, 38, 24, 20], "druid_m": [40, 34, 27, 21],
+	"forgepriest_f": [44, 52, 22, 21], "forgepriest_m": [47, 53, 20, 20], "monk_f": [51, 34, 28, 25], "monk_m": [51, 33, 31, 29],
 	"ninja_f": [51, 43, 27, 28], "ninja_m": [51, 43, 27, 28], "oathsworn_f": [42, 41, 17, 19], "oathsworn_m": [43, 40, 17, 20],
-	"runesmith_f": [48, 56, 19, 20], "runesmith_m": [51, 56, 18, 20], "shieldbearer_f": [48, 52, 19, 20], "shieldbearer_m": [50, 54, 17, 21],
+	"runesmith_f": [46, 52, 21, 21], "runesmith_m": [48, 52, 20, 22], "shieldbearer_f": [46, 49, 21, 22], "shieldbearer_m": [47, 51, 20, 21],
 	"slinger_f": [50, 40, 35, 27], "slinger_m": [48, 40, 37, 27], "stalker_f": [63, 68, 22, 17], "stalker_m": [63, 68, 22, 17],
 	"talisman_f": [48, 45, 21, 21], "talisman_m": [44, 43, 25, 22], "tidecaller_f": [48, 49, 28, 19], "tidecaller_m": [48, 51, 26, 20],
 	"lamplighter_m": [45, 43, 31, 20],

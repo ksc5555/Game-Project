@@ -121,7 +121,7 @@ func _foe(id: String) -> Dictionary:
 
 func _clean() -> Dictionary:
 	return {"defend": false, "guard": false, "counter": 0.0, "stun": false, "poison": 0, "poison_t": 0, "ward": 0, "ward_t": 0, "lift": 1.0, "soak": 0,
-		"weak_t": 0, "edge_t": 0, "bare": 0, "bare_t": 0, "wounds": [], "bleed": BLEED, "dead": false, "out": false, "use": 0, "item": "medicine", "beat": 0, "raised": false,
+		"weak_t": 0, "brittle": false, "edge_t": 0, "bare": 0, "bare_t": 0, "wounds": [], "bleed": BLEED, "dead": false, "out": false, "use": 0, "item": "medicine", "beat": 0, "raised": false,
 		"turns": 0, "plan": "", "mark": {}, "blow": 0.0, "called": false, "cut": 0, "cut_t": 0, "burn": 0, "burn_t": 0, "dream_t": 0, "mute_t": 0, "shown_t": 0, "regrow": 0, "regrow_t": 0, "safe": []}
 
 
@@ -256,7 +256,7 @@ func start_turn(u: Dictionary) -> Dictionary:
 		u.bare_t -= 1
 		if u.bare_t == 0:
 			u.bare = 0
-	if u.cls == "druid" and u.hp > 0:           # living bark
+	if u.cls == "druid" and u.hp > 0:           # the living cloak
 		u.hp = mini(u.max_hp, u.hp + roundi(u.bark * u.grow))
 	if u.cls == "lamplighter" and u.hp > 0:     # axolotls heal while they walk
 		u.hp = mini(u.max_hp, u.hp + roundi(LIMBS * u.grow))
@@ -458,6 +458,10 @@ func act(u: Dictionary, command: String, target = null) -> Array:
 					target.shown_t = 3
 					return [{"on": target, "word": "lit up"}]
 				"healall":
+					if s.has("again"):
+						for x in living(u.foe):
+							x.regrow = roundi(s.again * u.mends * u.grow)
+							x.regrow_t = 2
 					return living(u.foe).map(func(x): return _mend(x, roundi(s.power * u.mends * u.grow)))
 				"edgeall":
 					for x in living(u.foe):
@@ -681,7 +685,8 @@ func _blow(u: Dictionary, x: Dictionary, s: Dictionary) -> Dictionary:
 			out["stun"] = true
 		if rng.randf() < float(s.get("weak", 0.0)) and not _resists(x, out) and not _spared(x, "weak", out):
 			x.weak_t = 2
-			out["word"] = "weakened"
+			x.brittle = s.get("brittle", false)
+			out["word"] = "brittle" if x.brittle else "weakened"
 		if s.has("cut") and not _resists(x, out) and not _spared(x, "cut", out):
 			x.cut = int(s.cut)
 			x.cut_t = 1
@@ -759,6 +764,7 @@ func _after(u: Dictionary, x: Dictionary, s: Dictionary, crit: bool, out: Dictio
 		out["word"] = "armour cracked"
 	elif how == "magic":
 		x.weak_t = maxi(x.weak_t, Skills.SAP)
+		x.brittle = false
 		if not out.has("word"):
 			out["word"] = "weakened"
 
@@ -814,7 +820,7 @@ func numbers(u: Dictionary, s: Dictionary) -> String:
 	if s.get("soaks", false):
 		out.append("Soaked +%d%%" % roundi((SOAKED - 1.0) * 100.0))
 	if s.has("weak"):
-		out.append("Weaken %d%%" % roundi(s.weak * 100.0))
+		out.append("%s %d%%" % ["Brittle" if s.get("brittle", false) else "Weaken", roundi(s.weak * 100.0)])
 	return ", ".join(out)
 
 
@@ -915,6 +921,8 @@ func choose_hero(u: Dictionary) -> Array:
 	var most := 0.0
 	var all: Array = range(skills(u).size())
 	all.sort_custom(func(i, j): return skills(u)[i].kind == "heal" and skills(u)[j].kind != "heal")      # mending before hardening
+	if hurt.size() >= 2:                 # several are hurt: what mends everyone comes first
+		all.sort_custom(func(i, j): return skills(u)[i].kind == "healall" and skills(u)[j].kind != "healall")
 	for i in all:
 		u.use = i
 		var s := skill(u)

@@ -50,7 +50,7 @@ const PIECES := {
 	"ring": "boom", "ring_gold": "gold_hit", "ring_water": "water", "ring_violet": "violet_hit", "cloud_ink": "magic_violet", "cloud_dust": "dust", "cloud_acid": "acid_hit",
 	"comet": "fire", "comet_gold": "magic_gold", "comet_leaf": "magic_leaf", "comet_water": "magic_water", "comet_violet": "magic_violet",
 	"rain": "wave", "arrowfall": "arrow_rain", "arrow": "bow", "bolt": "bow", "pebble": "sling", "boulder": "swing_heavy", "daze": "", "flask": "sling",
-	"stones": "rocks", "stones_front": "",
+	"stones": "rocks", "stones_front": "", "roots": "", "roots_front": "", "frost": "", "burst_frost": "", "winterbloom": "", "snowshell": "", "draught": "", "split_honey": "", "cloud_honey": "", "greenbloom": "",
 	"flask_bang": "fire", "flask_back": "", "flask_front": "", "verse": "paper", "song_back": "", "song_front": "", "slabs_back": "rocks", "slabs_front": "",
 	"dust_roll": "boom", "tide_back": "wave", "tide_front": "", "charm": "paper", "charm_fire": "fire", "lamp": "",
 }
@@ -77,7 +77,7 @@ const ACTS := {
 	"Dawnlight": ["holy_heal", ""], "Morning ward": ["holy_ward", ""], "Steady hearts": ["holy_calm", ""],
 	"Twin Thorns": ["bows", "arrows_in"], "Falling Leaves": ["bow", "arrow_rain"], "Hand shot": ["bow", "arrow_steel"],
 	"Binding Song": ["song", ""], "Cutting Verse": ["verse", "thread_cut"], "Snaring Chorus": ["chorus", ""],
-	"Spring": ["spring", ""], "Summer": ["summer", ""], "Winter": ["winter", ""],
+	"Rising Roots": ["roots", ""], "Cloak of Leaves": ["leaf_cloak", ""], "Full Bloom": ["leaf_wind", ""],
 	"Mountain Wall": ["wall_stone", ""], "Rockslide": ["", "rockslide"], "Dig in": ["dig_in", ""],
 	"Stoneskin": ["stoneskin", ""], "Forge-fire": ["forge_heal", ""], "Hot iron": ["hot_iron", ""],
 	"Hammerfall": ["swing_heavy", "hammerfall"], "Breaking rune": ["", "rune"], "Raised stone": ["stone_rise", ""],
@@ -91,13 +91,13 @@ const ACTS := {
 	"Show the Way": ["lamp_on", ""], "Lamp Oil": ["sling", "oil_fire"], "Grow Back": ["grow_back", ""], "attack:lamplighter": ["", "lamp_pole"],
 	"Swallow": ["", "slime_big"], "Wave": ["voice_slime", ""], "attack:swallower": ["", "slime_big"],
 	"Dawnstrike": ["", "holy_blade"], "Hail the Dawn": ["holy_dawn", ""], "Hold the line": ["holy_wall", ""],
-	"Thorn sweep": ["", "thorns"], "Bloom": ["bloom", ""], "Leaf guard": ["leaf_guard", ""],
+	"Frost Sweep": ["", "frost"], "Frostbark": ["frostbark", ""], "Winter Bloom": ["winter_bloom", ""],
 	"rations": ["eat", ""], "water": ["drink", ""], "medicine": ["bandage", ""], "antidote": ["drink", ""], "bandages": ["bandage", ""], "salts": ["bandage", ""], "tea": ["eat", ""],
 	"attack:arbalister": ["crossbow", "bolt_in"], "attack:alchemist": ["sling", "glass_acid"], "attack:dawnpriest": ["holy_spark", ""],
 	"attack:arcanist": ["string", ""], "attack:druid": ["leaf_arrow", "leaf_hit"], "attack:tidecaller": ["", "water"],
 	"attack:forgepriest": ["", "fire"], "attack:talisman": ["paper", "fire"], "attack:slinger": ["sling", "stone"], "attack:runesmith": ["", "hammer"],
 	"attack:oathsworn": ["", "slash"], "attack:archer": ["bow", "arrow_in"], "attack:shieldbearer": ["", "shield_blow"], "attack:tidespear": ["", "stab"], "attack:stalker": ["", "stab"],
-	"attack:ninja": ["", "knife"], "attack:monk": ["", "fist"], "attack:saintess": ["", "staff_dawn"], "attack:niamh": ["", "glaive"],
+	"attack:ninja": ["", "knife"], "attack:monk": ["", "fist"], "attack:saintess": ["", "staff_dawn"], "attack:niamh": ["", "ice_cut"],
 	# what a monster strikes with, and the great blow it has raised its weapon for
 	"attack:hound": ["", "claws"], "attack:thrall": ["", "claws"], "attack:goblin": ["", "knife"], "attack:orc": ["", "hammer"], "attack:ironclad": ["", "hammer"], "attack:cleaver": ["", "cleave"], "attack:drummer": ["", "club"],
 	"attack:ogre": ["heave", "ogre_blow"], "attack:ironogre": ["heave", "ogre_blow"], "attack:captain": ["", "cleave"], "attack:twinblade": ["", "cleave"], "attack:knight": ["", "greatsword"], "attack:yue": ["", "fist"], "attack:dreg": ["", "hit_violet"], "attack:rat": ["", "claws"],
@@ -110,7 +110,7 @@ const ACTS := {
 const BODILY := ["burst_blood", "burst_demon", "burst_violet"]
 const SHOTS := {"crossbow": 0.25, "bow": 0.25, "bows": 0.25, "sling": 0.12}      # seconds until the arm lets go
 const AIR := {"lamp_pole": "swing_heavy", "ogre_blow": "swing_heavy", "club": "swing_heavy", "fist_big": "swing_heavy", "hammer": "swing_heavy", "cleave": "swing_heavy", "cleave_down": "swing_heavy", "greatsword": "swing_heavy", "claws_big": "swing_heavy",
-	"shield_blow": "swing_heavy", "shield_bash": "swing_heavy", "slash": "swing", "glaive": "swing", "knife": "swing", "knife_deep": "swing", "knife_dirty": "swing", "knife_poison": "swing", "knives": "swing",
+	"shield_blow": "swing_heavy", "shield_bash": "swing_heavy", "slash": "swing", "glaive": "swing", "ice_cut": "swing", "knife": "swing", "knife_deep": "swing", "knife_dirty": "swing", "knife_poison": "swing", "knives": "swing",
 	"stab": "swing", "hook": "swing", "claws": "swing", "bite": "swing", "fist": "swing", "staff_dawn": "swing", "grab": "swing", "cold_hand": "swing", "slime_big": "swing_heavy", "hit_violet": "swing",
 	"arrow_in": "swing", "bolt_in": "swing", "arrows_in": "swing", "arrow_steel": "swing", "bolt_through": "swing", "thread_cut": "swing", "ram": "swing_heavy"}      # what is left of a blow that misses
 const FALLING := 0.5                # seconds until somebody who goes down hits the ground

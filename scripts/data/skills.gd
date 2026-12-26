@@ -13,7 +13,7 @@ extends RefCounted
 #         hits, pierce (ignores armour), sure (never misses), anyrow (slips past the front row),
 #         stun (chance to lose the next turn), poison (damage each turn, two turns),
 #         mends (ward, edge: and mends this much),
-#         weak (chance: strikes more softly for two turns), bare (armour lost for three turns, and what is more than that is extra harm),
+#         weak (chance: strikes more softly for two turns; with brittle it is frost, and is called Brittle), bare (armour lost for three turns, and what is more than that is extra harm),
 #         counter (answers blows, x normal damage),
 #         lifts (wardall: x harm while hardened), soaks (the next blow does Rules.SOAKED harm), calms (edgeall: and eases this much stress),
 #         guards (ward: and takes the blows meant for the others)
@@ -81,9 +81,9 @@ const SKILLS := {
 		{"name": "Snaring Chorus", "cost": 14, "kind": "row", "icon": "stun", "power": 0.5, "stun": 0.3, "text": "The song's threads trip a whole enemy row."},
 	],
 	"druid": [
-		{"name": "Spring", "cost": 12, "kind": "healall", "icon": "leaf", "power": 12, "text": "Mends the whole party a little."},
-		{"name": "Summer", "cost": 8, "kind": "edge", "icon": "sun", "mends": 11, "text": "Mends one ally, who then strikes harder."},
-		{"name": "Winter", "cost": 11, "kind": "ward", "icon": "stone", "power": 4, "mends": 11, "guards": true, "text": "Bark mends one ally, and you take the blows for all."},
+		{"name": "Rising Roots", "cost": 12, "kind": "all", "icon": "staff", "power": 0.45, "weak": 0.6, "text": "Roots seize every enemy. They strike more softly."},
+		{"name": "Cloak of Leaves", "cost": 9, "kind": "ward", "icon": "shield", "power": 6, "mends": 16, "text": "Leaves wrap one ally: wounds close, and blows land softer."},
+		{"name": "Full Bloom", "cost": 13, "kind": "healall", "icon": "heart", "power": 8, "again": 4, "text": "Mends the whole party now, and a little more each turn."},
 	],
 	"shieldbearer": [
 		{"name": "Mountain Wall", "cost": 7, "kind": "guard", "icon": "shield", "counter": 0.5, "text": "Take every blow meant for the others, and hit back."},
@@ -141,14 +141,14 @@ const SKILLS := {
 		{"name": "Hold the line", "cost": 8, "kind": "guard", "icon": "shield", "text": "Take every blow meant for the others."},
 	],
 	"niamh": [
-		{"name": "Thorn sweep", "cost": 10, "kind": "row", "icon": "glaive", "power": 0.9, "bleed": 0.25, "text": "The glaive sweeps an enemy row. They may bleed."},
-		{"name": "Bloom", "cost": 12, "kind": "healall", "icon": "leaf", "power": 8, "text": "Mends the whole party a little."},
-		{"name": "Leaf guard", "cost": 8, "kind": "guard", "icon": "shield", "text": "Take every blow meant for the others."},
+		{"name": "Frost Sweep", "cost": 10, "kind": "row", "icon": "glaive", "power": 0.9, "weak": 0.5, "brittle": true, "text": "The glaive sweeps an enemy row with frost. Brittle enemies deal less damage."},
+		{"name": "Frostbark", "cost": 10, "kind": "wardall", "icon": "frost", "power": 6, "text": "Frost hardens on everyone like bark. Blows land softer."},
+		{"name": "Winter Bloom", "cost": 8, "kind": "guard", "icon": "shield", "text": "Snow and frost bloom around her. She takes every blow meant for the others."},
 	],
 }
 
 # What Attack looks like on its card.
-const ATTACK_ICON := {"arbalister": "crossbow", "alchemist": "satchel", "dawnpriest": "sun", "archer": "arrows", "arcanist": "book",
+const ATTACK_ICON := {"arbalister": "crossbow", "alchemist": "satchel", "dawnpriest": "sun", "archer": "arrows", "arcanist": "orb",
 	"druid": "leaf", "forgepriest": "fire", "runesmith": "hammer", "tidespear": "spear", "tidecaller": "wave", "stalker": "daggers",
 	"monk": "fist", "ninja": "daggers", "slinger": "stone", "talisman": "charm", "niamh": "glaive", "saintess": "sun", "lamplighter": "torch"}
 

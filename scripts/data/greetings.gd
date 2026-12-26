@@ -22,7 +22,6 @@ const FIRST := {
 		"beastfolk": ["That is the salute of the sects. I am sorry. I do not know how to return it."],
 		"lowlander": ["You look at me without fear. In the last village, they closed their shutters."]},
 	# --- the refugee quarter
-	"kid_pack": {"beastfolk": ["Are your ears real? ...Sorry. My mother says that I shouldn't ask people that."]},
 	"mirel": {"tideborn": ["Dusk find you, river-kin. Speak softly, please."]},
 	"kid_hood": {"mountain_dweller": ["Are you in the children's queue, too? ...Oh! You're a grown-up. Sorry."]},
 	"dorrim": {
@@ -38,6 +37,7 @@ const FIRST := {
 	"yue": {"beastfolk": ["Fist and palm. I do not know your sect, so I will not call you junior. Not yet."]},
 	"nell": {"lowlander": ["Dawn find you! You're from the villages. I can tell, because you wiped your boots."]},
 	"liese": {"lowlander": ["Dawn find you! What is your family's trade? Mine baked bread, before the flour ran out."]},
+	"makeda": {"mountain_dweller": ["Stone hold you, oath-kin. You got out. Every one of us who got out makes my letters easier to write."]},
 	# --- those who go down into the Abyss
 	"ottla": {"tideborn": ["Dusk find you, river-kin. Which village raised you? Mine had nine boats and one very bad cook."]},
 	"bekele": {"mountain_dweller": ["Stone hold you, oath-kin! How many oaths have you sworn? I have four. One of them is to pay my debts, and it is the hardest."]},

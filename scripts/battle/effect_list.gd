@@ -31,6 +31,14 @@ const PIECES := {
 	"pebble": [4, Vector2(6, 6), 14.0], "boulder": [4, Vector2(10, 10), 12.0], "daze": [12, Vector2(26, 10), 12.0],
 	"flask_acid": [4, Vector2(6, 6), 14.0], "flask_mend": [4, Vector2(6, 6), 14.0], "stones": [16, Vector2(62, 65), 14.0],
 	"stones_front": [16, Vector2(62, 65), 14.0],
+	"split_honey": [11, Vector2(62, 56), 20.0], "cloud_honey": [16, Vector2(54, 74), 13.0],
+	"draught_front": [20, Vector2(46, 91), 14.0], "draught_back": [20, Vector2(46, 91), 14.0],      # draught_effects.py
+	"roots": [18, Vector2(56, 69), 14.0], "roots_front": [18, Vector2(56, 69), 14.0],      # druid_effects.py
+	"greenbloom_front": [22, Vector2(50, 91), 14.0], "greenbloom_back": [22, Vector2(50, 91), 14.0],
+	"frost": [18, Vector2(56, 51), 14.0], "frost_front": [18, Vector2(56, 51), 14.0],      # winter_effects.py
+	"winterbloom_front": [22, Vector2(50, 91), 14.0], "winterbloom_back": [22, Vector2(50, 91), 14.0],
+	"snowshell_front": [20, Vector2(46, 89), 16.0], "snowshell_back": [20, Vector2(46, 89), 16.0],
+	"slash_frost": [9, Vector2(52, 48), 22.0], "burst_frost": [9, Vector2(46, 40), 18.0],
 	# blows with weight and spells that split (effects5.py)
 	"smash_steel": [8, Vector2(80, 68), 28.0],
 	"smash_demon": [8, Vector2(80, 68), 28.0],
@@ -61,7 +69,8 @@ const PIECES := {
 const LIGHT := {"steel": Color(0.8, 0.78, 0.7), "demon": Color(0.9, 0.35, 0.22), "violet": Color(0.62, 0.45, 0.85), "gold": Color(1.0, 0.8, 0.45),
 	"water": Color(0.5, 0.74, 0.8), "leaf": Color(0.62, 0.72, 0.38), "forge": Color(1.0, 0.58, 0.28), "dust": Color(0.66, 0.58, 0.5),
 	"stone": Color(0.6, 0.56, 0.52), "acid": Color(0.6, 0.72, 0.3), "ink": Color(0.4, 0.38, 0.42), "petal": Color(0.95, 0.68, 0.6),
-	"blossom": Color(0.95, 0.66, 0.7)}
+	"blossom": Color(0.95, 0.66, 0.7), "honey": Color(0.9, 0.72, 0.42),
+	"frost": Color(0.72, 0.78, 0.78)}
 
 
 ######################################### Looks ##############################################
@@ -94,7 +103,7 @@ const ATTACKS := {
 	"talisman": {"col": "forge", "move": "cast", "fly": ["charm", 16.0, 0.32], "hit": [["split_forge", "chest", 0.0]]},
 	"saintess": {"col": "gold", "move": "strike", "body": "smash", "swing": [["smash_gold", "chest", 0.0]], "hit": [["crack_gold", "chest", 0.0], HIT]},
 	"lamplighter": {"col": "forge", "move": "strike", "body": "smash", "swing": [["smash_forge", "chest", 0.0]], "hit": [["crack_dust", "chest", 0.0]], "shake": 3.0},
-	"niamh": {"col": "leaf", "move": "strike", "swing": [["slash_leaf", "chest", 0.0]], "hit": [HIT]},
+	"niamh": {"col": "frost", "move": "strike", "swing": [["slash_frost", "chest", 0.0]], "hit": [HIT, ["burst_frost", "chest", 0.03]]},
 	# demons
 	"imp": {"col": "demon", "move": "cast", "fly": ["comet_demon", 14.0, 0.34], "hit": [["split_demon", "chest", 0.0]]},
 	"hound": {"col": "demon", "move": "strike", "swing": [["claws_demon", "chest", 0.0]], "hit": [HIT]},
@@ -162,7 +171,7 @@ const SKILLS := {
 	"Sure aim": {"col": "gold", "move": "cast", "own": [["shell_gold", "feet", 0.0]], "wait": 0.4, "fly": ["bolt", 0.0, 0.14], "hit": [HIT, ["burst_gold", "chest", 0.03]], "dim": 0.6},
 	"Pinning shot": {"col": "steel", "move": "cast", "fly": ["bolt", 0.0, 0.15], "hit": [HIT, ["cloud_dust", "feet", 0.05]], "dim": 0.8},
 	"Acid flask": {"col": "acid", "move": "cast", "fly": ["flask_acid", 56.0, 0.45], "hit": [["split_acid", "chest", 0.0], ["cloud_acid", "feet", 0.04], ["rise_acid", "feet", 0.15]], "dim": 0.65, "rest": 0.9},
-	"Healing draught": {"col": "petal", "move": "cast", "fly": ["flask_mend", 40.0, 0.4], "hit": [["rise_petal", "feet", 0.0], ["burst_leaf", "chest", 0.0]], "dim": 0.75, "rest": 1.0},
+	"Healing draught": {"col": "honey", "move": "cast", "fly": ["flask_mend", 40.0, 0.4], "hit": [["split_honey", "chest", 0.0], ["cloud_honey", "behind", 0.05], ["draught", "feet", 0.05]], "dim": 0.75, "rest": 1.0},
 	"Dawnlight": {"col": "gold", "move": "cast", "hit": [["rise_gold", "feet", 0.0], ["ring_gold", "ground", 0.0]], "dim": 0.6, "rest": 1.0},
 	"Morning ward": {"col": "gold", "move": "cast", "own": [["ring_gold", "ground", 0.2]], "hit": [["shell_gold", "feet", 0.0]], "dim": 0.6, "rest": 1.0},
 	"Steady hearts": {"col": "gold", "move": "cast", "own": [["ring_gold", "ground", 0.1]], "hit": [["rise_gold", "feet", 0.0]], "dim": 0.75, "rest": 1.0},
@@ -172,9 +181,9 @@ const SKILLS := {
 	"Hand shot": {"col": "blossom", "move": "cast", "fly": ["arrow", 4.0, 0.18], "hit": [HIT, ["burst_blossom", "chest", 0.03]], "dim": 0.8},
 	"Cutting Verse": {"col": "gold", "move": "cast", "fly": ["verse", 6.0, 0.28], "swing": [["slash_gold", "chest", 0.0]], "hit": [HIT, ["split_gold", "chest", 0.1]], "dim": 0.55, "shake": 5.0},
 	"Snaring Chorus": {"col": "gold", "move": "cast", "swing": [["song", "feet", 0.0]], "hit": [["split_gold", "chest", 0.0]], "lag": 0.6, "dim": 0.6, "rest": 0.7},
-	"Spring": {"col": "leaf", "move": "cast", "own": [["ring_water", "ground", 0.1]], "hit": [["rise_leaf", "feet", 0.0]], "dim": 0.75, "rest": 1.0},
-	"Summer": {"col": "forge", "move": "cast", "hit": [["rise_forge", "feet", 0.0], ["rise_leaf", "feet", 0.1]], "dim": 0.75, "rest": 1.0},
-	"Winter": {"col": "leaf", "move": "cast", "own": [["shell_leaf", "feet", 0.1]], "hit": [["shell_leaf", "feet", 0.0], ["rise_leaf", "feet", 0.15]], "dim": 0.65, "rest": 1.0},
+	"Rising Roots": {"col": "leaf", "move": "cast", "own": [["ring_dust", "ground", 0.1]], "swing": [["roots", "behind", 0.0], ["roots_front", "feet", 0.0]], "hit": [["crack_dust", "chest", 0.0]], "dim": 0.6, "shake": 5.0, "lag": 0.24, "rest": 1.0},
+	"Cloak of Leaves": {"col": "leaf", "move": "cast", "fly": ["comet_leaf", 11.0, 0.3], "hit": [["shell_leaf", "feet", 0.0], ["rise_leaf", "feet", 0.15]], "dim": 0.7, "rest": 1.0},
+	"Full Bloom": {"col": "leaf", "move": "cast", "hit": [["greenbloom", "feet", 0.0]], "dim": 0.7, "rest": 1.4},
 	# --- Mountain Dwellers
 	"Mountain Wall": {"col": "stone", "move": "still", "own": [["stones", "behind", 0.0], ["stones_front", "feet", 0.0], ["ring_dust", "ground", 0.0], ["cloud_dust", "behind", 0.0]], "dim": 0.7, "shake": 4.0, "rest": 1.0},
 	"Rockslide": {"col": "dust", "move": "strike", "body": "stab", "own": [["cloud_dust", "feet", 0.0]], "hit": [["crack_dust", "chest", 0.0], ["stones", "behind", 0.0], ["dust_roll", "feet", 0.0]], "dim": 0.65, "shake": 7.0},
@@ -212,7 +221,7 @@ const SKILLS := {
 	"Dawnstrike": {"col": "gold", "move": "strike", "own": [["rise_gold", "feet", 0.0]], "swing": [["slash_gold", "chest", 0.0]], "area": [["ring_gold", "ground", 0.05]], "hit": [["split_gold", "chest", 0.0]], "dim": 0.45, "shake": 6.0},
 	"Hail the Dawn": {"col": "gold", "move": "cast", "own": [["ring_gold", "ground", 0.1]], "hit": [["rise_gold", "feet", 0.0]], "dim": 0.5, "rest": 1.0},
 	"Hold the line": {"col": "gold", "move": "still", "own": [["shell_gold", "feet", 0.0], ["ring_gold", "ground", 0.0]], "dim": 0.65, "rest": 0.9},
-	"Thorn sweep": {"col": "leaf", "move": "strike", "swing": [["slash_leaf", "chest", 0.0]], "area": [["rise_leaf", "feet", 0.0]], "hit": [HIT, ["burst_leaf", "chest", 0.03]], "dim": 0.65, "shake": 4.0},
-	"Bloom": {"col": "petal", "move": "cast", "own": [["ring_gold", "ground", 0.1]], "hit": [["rise_petal", "feet", 0.0]], "dim": 0.7, "rest": 1.0},
-	"Leaf guard": {"col": "leaf", "move": "still", "own": [["shell_leaf", "feet", 0.0], ["rise_leaf", "feet", 0.0]], "dim": 0.7, "rest": 0.9},
+	"Frost Sweep": {"col": "frost", "move": "strike", "swing": [["slash_frost", "chest", 0.0]], "hit": [["burst_frost", "chest", 0.03], ["frost", "behind", 0.05], ["frost_front", "feet", 0.05]], "dim": 0.65, "shake": 4.0, "rest": 1.1},
+	"Frostbark": {"col": "frost", "move": "cast", "hit": [["snowshell", "feet", 0.0], ["burst_frost", "chest", 0.55]], "dim": 0.7, "rest": 1.2},
+	"Winter Bloom": {"col": "frost", "move": "still", "own": [["winterbloom", "feet", 0.0], ["snowshell", "feet", 0.2]], "dim": 0.7, "rest": 1.4},
 }

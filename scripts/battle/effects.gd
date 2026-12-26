@@ -583,6 +583,12 @@ func _way(who) -> float:
 
 
 func _hand(who) -> Vector2:
+	if "archer_" in who.file:            # the bow is already drawn: the shot leaves from the tip of the painted arrow
+		return who.position + Vector2(who.height * 0.45 * _way(who), -who.height * 0.68)
+	if "druid_" in who.file:             # from the branches at the top of the staff
+		return who.position + Vector2(who.height * 0.26 * _way(who), -who.height * 0.8)
+	if "arcanist_" in who.file:          # from the orb over the open hand
+		return who.position + Vector2(who.height * 0.28 * _way(who), -who.height * 0.75)
 	return who.position + Vector2(20.0 * _way(who), -who.height * 0.6)
 
 

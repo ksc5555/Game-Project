@@ -40,7 +40,7 @@ const RACES := {
 		"classes": ["archer", "arcanist", "druid"]},
 	"mountain_dweller": {"name": "Mountain Dweller", "bonus": {"end": 2, "wil": 1, "dex": -1, "int": -1},
 		"mods": {}, "text": "Tough, but slow.",
-		"classes": ["shieldbearer", "forgepriest", "runesmith"]},
+		"classes": ["shieldbearer", "runesmith"]},
 	"tideborn": {"name": "Tideborn", "bonus": {"str": 2, "end": 1, "wil": -2}, "mods": {"poison_resist": 0.5},
 		"text": "Strong, and hard to poison, but lose calm faster.",
 		"classes": ["tidespear", "tidecaller", "stalker"]},
@@ -88,16 +88,17 @@ const CLASSES := {
 	"arcanist": {"role": "Control", "name": "Arcanist", "race": "sylvan", "lineage": "", "main": ["int", "wil"],
 		"magic": "mana", "row": "back", "either_row": false, "hp": 5, "dmg": 10.0, "spd": 5, "armour": "light", "reach": true,
 		"text": "A singer of old magic, whose songs tie enemies up.",
-		"weapon": "Spellbook", "good": "Making enemies lose their turn", "weak": "Low health"},
-	"druid": {"role": "Support / Tank", "name": "Druid", "race": "sylvan", "lineage": "", "main": ["int", "end"],
-		"magic": "faith", "row": "front", "either_row": true, "hp": 13, "dmg": 10.1, "spd": 5, "armour": "medium", "reach": true,
-		"text": "A forest priest in living bark, whose wounds slowly close.",
-		"weapon": "Wooden staff", "good": "Healing the whole party, taking blows", "weak": "Does little damage"},
+		"weapon": "Amber orb", "good": "Making enemies lose their turn", "weak": "Low health"},
+	"druid": {"role": "Support", "name": "Druid", "race": "sylvan", "lineage": "", "main": ["int", "end"],
+		"magic": "faith", "row": "back", "either_row": true, "hp": 11, "dmg": 10.1, "spd": 5, "armour": "medium", "reach": true,
+		"text": "A tall forest priest. Under the living cloak, wounds slowly close.",
+		"weapon": "Wooden staff", "good": "Healing everyone, weakening enemies", "weak": "Does little damage"},
 	# --- Mountain Dwellers
 	"shieldbearer": {"role": "Tank", "name": "Shieldbearer", "race": "mountain_dweller", "lineage": "", "main": ["str", "end"],
 		"magic": "", "row": "front", "either_row": false, "hp": 39, "dmg": 15.1, "spd": 4, "armour": "heavy", "shield": true,
 		"text": "The wall. Nobody can take more blows.",
 		"weapon": "Tower shield", "good": "Protecting everyone, stunning", "weak": "Does little damage"},
+	# Nobody can pick this one for now: it will be reworked. It stays here for old saves, and Envoy Makeda wears its picture (city.gd).
 	"forgepriest": {"role": "Support", "name": "Forge Priest", "race": "mountain_dweller", "lineage": "", "main": ["int", "end"],
 		"magic": "faith", "row": "back", "either_row": false, "hp": 11, "dmg": 13.7, "spd": 4, "pool": 10, "armour": "light", "reach": true,
 		"text": "A priest of the forge. Makes the whole party tougher.",
@@ -326,19 +327,19 @@ const DRAWN_AT := {
 	"war_cleaver": 0.94, "war_orc_b": 0.95, "war_ironclad": 0.95, "raid_captain_b": 0.92,
 	"gnaw_rat": 0.85, "gnaw_rat_b": 0.85, "gnaw_rat_c": 0.85, "gnaw_rat_d": 0.85,
 	"frog_a": 0.76, "frog_b": 0.78, "gecko": 0.85, "adv_scout_a": 0.82, "adv_scout_b": 0.82, "brunna": 0.81,
-	"dwarf_a": 0.86, "dwarf_b": 0.86, "adv_tunneller_a": 0.96, "adv_tunneller_b": 0.96, "rabbit_a": 0.92, "rabbit_b": 0.91,
-	"deer_a": 0.92, "deer_b": 0.91, "adv_duellist_a": 0.93, "adv_duellist_b": 0.92, "niamh_prologue": 0.95, "blacksmith": 0.94,
+	"dwarf_a": 0.9, "dwarf_b": 0.9, "adv_tunneller_a": 0.96, "rabbit_a": 0.92, "rabbit_b": 0.91,
+	"deer_a": 0.92, "deer_b": 0.91, "adv_duellist_b": 0.92, "blacksmith": 0.94,
 	"farmer": 0.95, "weaver": 0.92, "archmage": 0.94, "guildmaster": 0.94, "queen": 0.94, "saintess": 0.94, "bishop": 1.0, "man_a": 0.94,
 	"man_b": 0.94, "man_c": 0.94, "woman_a": 0.94, "woman_b": 0.94, "nell": 0.94, "guard_a": 0.94,
-	"guard_c": 0.94, "guard_d": 0.93, "guard_e": 0.94, "knight_captain": 0.94, "man_d": 0.99, "woman_c": 0.94, "deer_c": 0.93,
-	"rabbit_c": 0.92, "dwarf_c": 0.89, "elf_c": 0.97, "frog_c": 0.79, "gecko_b": 0.91, "adv_boar_c": 1.02, "adv_mercenary_c": 0.94,
+	"guard_c": 0.94, "guard_d": 0.93, "guard_e": 0.94, "knight_captain": 0.94, "man_d": 0.99, "woman_c": 0.94,
+	"rabbit_c": 0.92, "dwarf_c": 0.9, "elf_c": 0.97, "frog_c": 0.79, "gecko_b": 0.91, "adv_boar_c": 1.02, "adv_mercenary_c": 0.94,
 	"guard_b": 0.94, "bodyguard": 0.94, "dawn_guard_a": 0.94, "dawn_guard_b": 0.94, "dawn_captain": 0.94, "guard_f": 0.94, "adv_mercenary_a": 0.94, "adv_mercenary_b": 0.94, "adv_hunter_a": 0.94, "adv_hunter_b": 0.94,
 }
 const BATTLE_LAYER_DIR := "res://assets/sprites/scenes/layers/"
 const BATTLE_FOE_DIR := "res://assets/sprites/characters/demons/"
 const BATTLE_SPRITE_SCALE := 1.5    # fighters are shown half as big again as drawn (3 screen px at 1280x720)
 # Spots on the path, screen x, front to back; the row decides how deep they stand.
-static var HERO_MUTE := 0.0          # extra muting of the heroes while the game runs (0 = as painted; every picture already keeps the same 60% of its colour)
+static var HERO_MUTE := 0.0          # extra muting of the heroes while the game runs (0 = as painted)
 const MUTED := ["/roster/", "/village/", "niamh", "saintess"]      # who it is for; city people are painted that way
 static var FOE_EARTH := 0.6          # how much of the place is in the grey of the demons (0 = as painted)
 static var FOE_ASH := Color(1.07, 0.985, 0.92)      # the colour of their skin: ash grey with a little warmth (user: not brown)
@@ -352,7 +353,7 @@ const HUGE := ["gnaw_mother", "unremembered"]          # as wide as two: whoever
 const BATTLE_FOE_X_HUGE := [430.0, 526.0, 582.0, 616.0]
 const BATTLE_FRONT_Y := 334.0 + 20.0
 const BATTLE_BACK_Y := 334.0         # a place's "feet": px further forward for the back and the front row
-const BATTLE_BACK_HAZE := 0.07      # thin air over the back row
+const BATTLE_BACK_HAZE := 0.02      # thin air over the back row (0.07 turned their outlines grey)
 const BATTLE_BREATH := 1.75         # seconds per breath
 const BATTLE_SWAY := 6.5            # px the camera drifts while nothing happens
 const BATTLE_LEAN := 8.0            # px it slides towards whoever is being struck

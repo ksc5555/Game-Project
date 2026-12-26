@@ -14,7 +14,7 @@ to finish. What changed and when is in [CHANGELOG.md](CHANGELOG.md).
 3. Press F5. The game saves by itself; the next start offers Continue.
 
 ## What can be played
-- **Your leader:** five peoples, seventeen classes, a man or a woman of each, a name and one free
+- **Your leader:** five peoples, sixteen classes, a man or a woman of each, a name and one free
   attribute point. Every class belongs to one people and has a role and three skills.
 - **The prologue:** your village, the forest, the demons' war camp, the raid, and what happens after you die.
 - **Morrowgard, the capital:** eight streets with a guild, a tavern, a smithy, shops and a cathedral.
@@ -31,7 +31,7 @@ to finish. What changed and when is in [CHANGELOG.md](CHANGELOG.md).
 |---|---|
 | Lowlander | Oathsworn, Arbalister, Alchemist, Dawnpriest |
 | Sylvan | Archer, Arcanist, Druid |
-| Mountain Dweller | Shieldbearer, Forge Priest, Runesmith |
+| Mountain Dweller | Shieldbearer, Runesmith |
 | Tideborn | Tidespear, Tidecaller, Stalker |
 | Beastfolk | Monk, Ninja, Slinger, Talisman |
 

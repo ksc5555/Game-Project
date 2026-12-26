@@ -1,11 +1,60 @@
 # Changelog
 
+## 26 December 2026: Livelier colours
+
+- Everybody has more colour and light: all classes, story characters, city people, villagers and enemies, with their portraits
+  and sleeping pictures. The Runesmith is the measure. The Arcanist and the Dawnpriest are a little calmer.
+- Demons keep their ash grey skin. Only what already had colour is stronger, and they are a little brighter.
+- The pale veil over the back row is much thinner, so outlines are black again.
+
+## 26 December 2026: Niamh's winter
+
+- Niamh has a wooden face like the other Sylvans, and white clothes under her cloak.
+- Her skills are winter now. Frost Sweep strikes an enemy row and can leave them Brittle, so they deal less damage. Frostbark
+  hardens the whole party. Winter Bloom takes every blow meant for the others. She no longer heals.
+- Her glaive cuts with frost, and her skills have their own effects and real ice recordings.
+- Girma, Old Gebre and the pedlar's porter are as small as the other Mountain Dwellers. The wood carrier, the scholar and the man
+  with an axe have new heads, and the Arbalister man's eyes stand closer together.
+- Four city pictures that looked too much like others, or not good enough, are gone, and so is Robin.
+
+## 26 December 2026: The Arcanist
+
+- Both Arcanists are painted anew: as tall as the other Sylvans, in a russet robe and a wine red cloak. Instead of a book they
+  have an amber orb with autumn leaves that floats over the open hand. Portraits and sleeping pictures match.
+- The flowers in every Sylvan's hair have calmer colours, light and shadow, so they sit in the hair.
+- Niamh stands as tall as the other Sylvans, and her armour is a soft winter white.
+- In a fight and in scenes the orb really floats, spells leave from it, and it goes out when they fall.
+
+## 26 December 2026: The Druid
+
+- Both Druids are painted anew: tall, in a cloak of leaves, with a staff that still has its branches. Portraits and sleeping
+  pictures match. They stand in the back row now and no longer take the blows for everyone, but they can still step to the front.
+- Three new skills instead of the seasons. Rising Roots seizes every enemy, so they strike more softly. Cloak of Leaves mends one
+  ally and softens the blows on them. Full Bloom mends the whole party now, and a little more on their next two turns.
+- The skills have their own effects and sounds: a real tree that creaks, and real wind in the leaves.
+- The Alchemist's Healing draught is a honey-coloured drink that splashes and bubbles, without leaves and pink flakes.
+- "Hardened" no longer covers the number when a skill protects and mends at once.
+
+## 26 December 2026: The Archer
+
+- Both Archers are painted anew: taller, with the bow fully drawn, in a brown jacket, a pale coat and a purple scarf, and with a
+  quiver at the hip. Portraits and sleeping pictures match, and the shot leaves from the tip of the arrow.
+- Aisling in the guild hall keeps her own standing picture.
+
+## 26 December 2026: The Mountain Dwellers
+
+- The Runesmith, the Shieldbearer and the Forge Priest have new faces and are a little bigger. The Runesmiths wear ochre. Their
+  portraits and sleeping pictures match.
+- The Forge Priest cannot be picked for a new hero for now, because the class will be reworked. Saved games with one still work.
+- Makeda, the envoy of the Mountain Dwellers, waits in the castle court. She asks the queen for soldiers every morning.
+
 ## 25 December 2026: The city in one set of colours
 
 - Guild street and Smiths' street have the same wine-brown walls, roofs and paving as the rest of the city. The guild has dark red
   banners.
 - Queen's fields: the capital on the horizon is far away and soft. The castle and the Abyss gate stand among its houses, behind the
   city wall, and the gate is on its right side, past the castle.
+- The Alchemist, the Arbalister, the Dawnpriest and the Oathsworn have new faces: calmer eyes, softer skin that matches the people of the city, and a mood of their own. Some of them are a little bigger. Their portraits and sleeping pictures match.
 - Queen's fields lie in the golden evening sun of the last hill. The bright green of the grass is gone.
 - The last hill: the same soft city as in the Queen's fields. The Abyss gate stands inside the wall, past the castle.
 - The castle and the expedition camp are closer to those colours too, and the far walls of the castle lie in a light haze.

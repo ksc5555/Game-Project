@@ -53,6 +53,14 @@ Most sounds in `assets/audio/sfx` and `assets/audio/skills` are layered from the
 - **zeroisnotnull**, Crow caw: https://opengameart.org/content/crow-caw
 - **Luckius**, Various paper sound effects: https://opengameart.org/content/various-paper-sound-effects
 - **Scott Harding's Taiko**, uploaded by Teohui: https://commons.wikimedia.org/wiki/File:02_Taiko2_(short).oga
+- **AntumDeluge**, Tree Creaking: https://opengameart.org/node/132362
+- **Department64**, tree_creak_04: https://freesound.org/s/95262/
+- **giddster**, Rustling leaves: https://freesound.org/s/437356/
+- **Kristoffer_Andersson**, City forest, leaves and wind: https://freesound.org/s/613548/
+- **cribbler**, ice recording: https://freesound.org/s/368620/
+- **RMSound**, ice recording: https://freesound.org/s/264420/
+- **Oldome**, ice recording: https://freesound.org/s/855116/
+- **ahill86**, ice recording: https://freesound.org/s/206155/
 
 Two recordings need a credit. Both were cut, slowed down and mixed with other sounds:
 - The anvil: "Blacksmith's anvil" by **Work With Sounds / La Fonderie**, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),

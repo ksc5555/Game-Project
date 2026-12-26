@@ -61,7 +61,7 @@ const SLOT_NAMES := {"weapon": "Weapon", "armour": "Armour", "t1": "Trinket", "t
 const WEIGHTS := ["light", "medium", "heavy"]
 const NONE := {"weapon": 0, "armour": "", "t1": "", "t2": ""}
 const WEAPONS := {"oathsworn": ["Arming sword", "sword"], "arbalister": ["Crossbow", "crossbow"], "alchemist": ["Thrown flasks", "flask"], "dawnpriest": ["Dawn staff", "staff"],
-	"archer": ["Longbow", "bow"], "arcanist": ["Spellbook", "book"], "druid": ["Crook staff", "staff"], "shieldbearer": ["Tower shield", "tower"], "forgepriest": ["Hammer staff", "hammer"],
+	"archer": ["Longbow", "bow"], "arcanist": ["Amber orb", "orb"], "druid": ["Crook staff", "staff"], "shieldbearer": ["Tower shield", "tower"], "forgepriest": ["Hammer staff", "hammer"],
 	"runesmith": ["Great warhammer", "hammer"], "tidespear": ["Long spear", "spear"], "tidecaller": ["Charm staff", "staff"], "stalker": ["Wavy kris", "kris"], "monk": ["Hand wraps", "gloves"],
 	"ninja": ["Twin knives", "daggers"], "slinger": ["Sling", "sling"], "talisman": ["Ink brush", "brush"],
 	"lamplighter": ["Lantern pole", "staff"]}
