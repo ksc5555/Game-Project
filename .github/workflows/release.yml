@@ -1,0 +1,41 @@
+# A pushed version tag (v0.6) builds the game for Windows and Mac and publishes both as a release.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    env:
+      GODOT_VERSION: 4.7.2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Godot and its export files
+        run: |
+          set -e
+          mkdir -p "$RUNNER_TEMP/godot" && cd "$RUNNER_TEMP/godot"
+          U=https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSION-stable
+          E=Godot_v$GODOT_VERSION-stable_macos.universal.zip
+          T=Godot_v$GODOT_VERSION-stable_export_templates.tpz
+          for f in SHA512-SUMS.txt $E $T; do curl -sSfL --retry 3 -O "$U/$f"; done
+          grep -E " ($E|$T)\$" SHA512-SUMS.txt | shasum -a 512 -c -
+          ditto -x -k $E .
+          D="$HOME/Library/Application Support/Godot/export_templates/$GODOT_VERSION.stable"
+          mkdir -p "$D"
+          unzip -oqj $T templates/version.txt templates/macos.zip 'templates/windows_*_x86_64*' -d "$D"
+          echo "GODOT=$PWD/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+      - name: Build
+        run: zsh tools/build.sh "${GITHUB_REF_NAME#v}" "$RUNNER_TEMP/out"
+      - name: Start the Mac game once
+        run: |
+          set -e
+          ditto -x -k "$RUNNER_TEMP"/out/*-Mac.zip "$RUNNER_TEMP/try"
+          "$RUNNER_TEMP/try/Unclaimed.app/Contents/MacOS/Unclaimed" --headless --quit-after 200 2>&1 | tee "$RUNNER_TEMP/log.txt"
+          ! grep -E "SCRIPT ERROR|Failed loading" "$RUNNER_TEMP/log.txt"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/out/*.zip --title "Unclaimed ${GITHUB_REF_NAME#v}" --notes-file tools/release_notes.md --prerelease --verify-tag

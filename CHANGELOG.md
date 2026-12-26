@@ -1,5 +1,10 @@
 # Changelog
 
+## 25 December 2026: Version 0.6, the first download
+
+- The game can be downloaded for Windows and Mac from the project's Releases page; nobody needs Godot to play it.
+- `tools/build.sh 0.6` builds both. A pushed version tag such as `v0.6` makes GitHub build and publish them.
+
 ## 25 December 2026: Everybody keeps 85% of their own colour
 
 - One standard for every character: classes, villagers, city people, demons and the creatures of the Abyss all keep
