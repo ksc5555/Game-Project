@@ -1,16 +1,16 @@
 extends CanvasLayer
 # The guild's quest board: posters nailed to the wood, each with the demon's picture and the gold.
-# Three pages: jobs, bounties on the war map, bounties in the Abyss. One tap shows a poster below, the
+# One big board for every job, on the roads and in the Abyss; it scrolls when there are more than two rows. One tap shows a poster below, the
 # button takes it (it gets a red seal) or puts it back. The game stands still meanwhile.
 #
-#   Arrows, or tap   choose a paper      Tab, or past the edge   the next page
+#   Arrows, or tap   choose a paper      wheel, or the gold arrows   more papers
 #   Enter / tap again   take it          Esc   leave
 # Wood and papers: Race Sprites/_tier1_tools/quest_board.py.
-# Jobs: City.CONTRACTS (one at a time). Bounties: scripts/data/bounties.gd (three at a time).
+# Two kinds, both called jobs: City.CONTRACTS (a place on the war map, one at a time) and scripts/data/bounties.gd
+# (so many demons). Bounties.SLOTS of them together.
 
 signal closed
 
-const Guide = preload("res://scripts/ui/guide.gd")
 const UI = preload("res://scripts/ui/ui_theme.gd")
 const City = preload("res://scripts/data/city.gd")
 const M = preload("res://scripts/data/missions.gd")
@@ -21,7 +21,9 @@ const Sound = preload("res://scripts/core/sound.gd")
 const VIEW := Vector2(640, 360)
 const COLS := 5
 const CARD := Vector2(108, 112)
-const PAGES := {"jobs": "Jobs", "war": "War map", "abyss": "Abyss"}
+const ROWS := 2                     # rows of papers seen at once
+const UP := Rect2(606, 34, 30, 40)
+const DOWN := Rect2(606, 252, 30, 40)
 const WOOD := Rect2(0, 30, 640, 266)
 const INK := Color("2a1a19")
 const RED := Color("8a1a12")
@@ -37,7 +39,7 @@ const DONE := Color(0.62, 0.72, 0.45)
 
 var company
 var papers: Array = []              # {id, job, name, face, gold, xp, state (open | taken | done | shut), got, need, rect}
-var page := "jobs"
+var top := 0                        # the first row we see
 var pick := 0
 var sheet: Node2D
 
@@ -54,7 +56,6 @@ func open(co) -> void:
 	_ink_on = UI.ink_layer(sheet, _words)
 	fill()
 	get_tree().paused = true
-	Guide.tell(self, co, "board")
 
 
 func close() -> void:
@@ -71,15 +72,17 @@ func fill() -> void:
 	var f: Dictionary = company.flags
 	var jobs: Array = City.CONTRACTS.keys().filter(func(k): return not k in f.get("contracts_done", []))
 	var on: String = f.get("contract", "")
-	_row("jobs", jobs.map(func(k):
+	var full: bool = Bounties.room(company) <= 0
+	papers = jobs.map(func(k):
 		var c: Dictionary = City.CONTRACTS[k]
 		var mine: bool = k == on
 		return {"id": k, "job": true, "name": c.name, "face": M.NODES[k].foes[0], "gold": c.gold, "xp": c.xp, "got": 0, "need": 0,
-			"state": ("done" if f.get("contract_won", false) else "taken") if mine else ("shut" if on != "" else "open")}))
+			"state": ("done" if f.get("contract_won", false) else "taken") if mine else ("shut" if on != "" or full else "open")})
 	var ids: Array = Bounties.LIST.keys().filter(func(id): return id in Bounties.open_(company) or _mine(id) != null)
-	_row("war", ids.filter(func(id): return not _deep(id)).map(_paper))
+	papers += ids.filter(func(id): return not _deep(id)).map(_paper)
 	if Laby.ready(company):              # nobody is let down there before
-		_row("abyss", ids.filter(_deep).map(_paper))
+		papers += ids.filter(_deep).map(_paper)
+	_hang()
 	choose(pick)
 	sheet.queue_redraw()
 
@@ -104,29 +107,39 @@ func _paper(id: String) -> Dictionary:
 		need += int(d.kill[k])
 		got += int(b.got.get(k, 0)) if b != null else 0
 	return {"id": id, "job": false, "name": UI.cap(d.name.trim_prefix("Abyss: ").trim_prefix("kill ").trim_prefix("Kill ")), "face": d.kill.keys()[0], "gold": d.gold, "xp": Bounties.xp(company, id), "got": got, "need": need,
-		"state": ("done" if Bounties.done(b) else "taken") if b != null else ("shut" if Bounties.taken(company).size() >= Bounties.SLOTS else "open")}
+		"state": ("done" if Bounties.done(b) else "taken") if b != null else ("shut" if Bounties.room(company) <= 0 else "open")}
 
 
-# Hangs one page: up to two rows of five, in the middle of the wood.
-func _row(to: String, list: Array) -> void:
-	var rows := ceili(list.size() / float(COLS))
-	for i in list.size():
-		var wide := mini(COLS, list.size() - i / COLS * COLS)
-		var at := WOOD.get_center() + Vector2((i % COLS - (wide - 1) / 2.0) * (CARD.x + 4.0), (i / COLS - (rows - 1) / 2.0) * (CARD.y + 4.0)) - CARD / 2.0
-		list[i]["rect"] = Rect2((at + Vector2(0, [0, 2, -2, 2, 0, -2, 0][(i * 3 + rows) % 7])).round(), CARD)      # nobody hangs them quite straight
-		list[i]["page"] = to
-	papers += list
+func _rows() -> int:
+	return ceili(papers.size() / float(COLS))
+
+
+# Hangs the papers in rows of five, in the middle of the wood, from row `top` on.
+func _hang() -> void:
+	top = clampi(top, 0, maxi(0, _rows() - ROWS))
+	var seen := mini(ROWS, _rows())
+	for i in papers.size():
+		var wide := mini(COLS, papers.size() - i / COLS * COLS)
+		var at := WOOD.get_center() + Vector2((i % COLS - (wide - 1) / 2.0) * (CARD.x + 4.0), (i / COLS - top - (seen - 1) / 2.0) * (CARD.y + 4.0)) - CARD / 2.0
+		papers[i]["rect"] = Rect2((at + Vector2(0, [0, 2, -2, 2, 0, -2, 0][(i * 3 + _rows()) % 7])).round(), CARD)      # nobody hangs them quite straight
+
+
+func _seen(i: int) -> bool:
+	return i / COLS >= top and i / COLS < top + ROWS
 
 
 func shown() -> Array:
-	return papers.filter(func(p): return p.page == page)
+	return range(papers.size()).filter(_seen).map(func(i): return papers[i])
 
 
-func turn(to: String) -> void:
-	for i in papers.size():
-		if papers[i].page == to:
-			choose(i)
-			return
+# One row further, by wheel or finger. The chosen paper stays among those we see.
+func scroll(way: int) -> void:
+	var to := clampi(top + way, 0, maxi(0, _rows() - ROWS))
+	if to != top:
+		choose(pick + COLS * way)
+		top = to
+		_hang()
+		sheet.queue_redraw()
 
 
 # What the button does with the chosen paper.
@@ -161,7 +174,8 @@ func act() -> void:
 func choose(i: int) -> void:
 	if not papers.is_empty():
 		pick = clampi(i, 0, papers.size() - 1)
-		page = papers[pick].page
+		top = clampi(top, pick / COLS - ROWS + 1, pick / COLS)
+		_hang()
 		sheet.queue_redraw()
 
 
@@ -172,7 +186,7 @@ func _step(dir: Vector2) -> void:
 	for i in papers.size():
 		var d: Vector2 = papers[i].rect.position - papers[pick].rect.position
 		var along := d.dot(dir)
-		if i == pick or papers[i].page != page or along <= 20.0:
+		if i == pick or along <= 20.0:
 			continue
 		var cost := along + 3.0 * absf(d.dot(dir.orthogonal()))
 		if cost < far:
@@ -180,21 +194,11 @@ func _step(dir: Vector2) -> void:
 			best = i
 	if best >= 0:
 		choose(best)
-	elif dir.x != 0.0:
-		next_page(int(dir.x))
-
-
-func next_page(way: int) -> void:
-	var have: Array = PAGES.keys().filter(func(t): return papers.any(func(p): return p.page == t))
-	if not have.is_empty():
-		turn(have[posmod(have.find(page) + way, have.size())])
+	elif dir.x != 0.0:                     # past the edge: the row below or above
+		choose(posmod(pick + int(dir.x), papers.size()))
 
 
 ########################################### Painting #########################################
-
-func _tab(i: int) -> Rect2:
-	return Rect2(8 + i * 94, 7, 88, 18)
-
 
 var _words: Array = []               # what is written on the papers now
 var _ink_on: Node2D
@@ -202,21 +206,20 @@ var _ink_on: Node2D
 func _paint() -> void:
 	_words.clear()
 	_ink_on.queue_redraw()
-	for i in PAGES.size():
-		var t: String = PAGES.keys()[i]
-		var n: int = papers.filter(func(p): return p.page == t).size()
-		if n > 0:
-			_button(_tab(i), PAGES[t], t == page)
+	sheet.draw_string(UI.hand(), Vector2(10, 21), "Jobs", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UI.GOLD)
 	_button(LEAVE, "Leave")
-	var have: int = Bounties.taken(company).size()
-	if page != "jobs":
-		sheet.draw_string(UI.hand(), Vector2(0, 20), "Bounties with us: %d of %d" % [have, Bounties.SLOTS], HORIZONTAL_ALIGNMENT_RIGHT, 548, 13, UI.GOLD if have >= Bounties.SLOTS else UI.PARCHMENT)
+	var have: int = Bounties.SLOTS - Bounties.room(company)
+	sheet.draw_string(UI.hand(), Vector2(0, 20), "Taken: %d of %d" % [have, Bounties.SLOTS], HORIZONTAL_ALIGNMENT_RIGHT, 548, 13, UI.GOLD if have >= Bounties.SLOTS else UI.PARCHMENT)
 	_twice(BOARD, WOOD.position)
 	for i in papers.size():
-		if papers[i].page == page and i != pick:
+		if _seen(i) and i != pick:
 			_card(papers[i], i)
 	if not papers.is_empty():              # the chosen one on top
 		_card(papers[pick], pick)
+	for a in [[UP, top > 0, 1.0], [DOWN, top < _rows() - ROWS, -1.0]]:      # there are more
+		if a[1]:
+			var c: Vector2 = a[0].get_center()
+			sheet.draw_colored_polygon(PackedVector2Array([c + Vector2(-9, 6 * a[2]), c + Vector2(9, 6 * a[2]), c + Vector2(0, -7 * a[2])]), UI.GOLD)
 	UI.draw_panel(sheet, INFO)
 	if papers.is_empty():
 		UI.draw_text(sheet, "No papers today.", INFO.position + Vector2(12, 28), 10, UI.PARCHMENT)
@@ -227,7 +230,7 @@ func _paint() -> void:
 	_note("%d gold%s" % [p.gold, "   %d XP" % p.xp if p.xp > 0 else ""], 17, 11, UI.GOLD, 2)
 	_note(City.CONTRACTS[p.id].about if p.job else Bounties.LIST[p.id].about, 32, 10, UI.PARCHMENT)
 	_note(where, 45, 9, UI.DIM.lightened(0.15))
-	var why: String = {"done": "Hale pays for this", "shut": "One job at a time" if p.job else "We carry three already", "taken": "Taken" if p.job else ""}.get(p.state, "")
+	var why: String = {"done": "Hale pays for this", "shut": "We have four jobs" if Bounties.room(company) <= 0 else "Finish the other first", "taken": "Taken" if p.job else ""}.get(p.state, "")
 	if deed() != "":
 		_button(DO, deed(), deed() == "Take it")
 	else:
@@ -287,18 +290,19 @@ func _card(p: Dictionary, i: int) -> void:
 func _input(event: InputEvent) -> void:
 	if is_queued_for_deletion():
 		return
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		scroll(1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1)
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var at: Vector2 = event.position - sheet.position
 		if LEAVE.has_point(at):
 			close()
 		elif DO.has_point(at):
 			act()
+		elif UP.has_point(at) or DOWN.has_point(at):
+			scroll(-1 if UP.has_point(at) else 1)
 		else:
-			for i in PAGES.size():
-				if _tab(i).has_point(at):
-					turn(PAGES.keys()[i])
 			for i in papers.size():
-				if papers[i].page == page and papers[i].rect.has_point(at):
+				if _seen(i) and papers[i].rect.has_point(at):
 					if i == pick and deed() == "Take it":
 						act()
 					else:
@@ -316,8 +320,6 @@ func _input(event: InputEvent) -> void:
 			_step(Vector2.DOWN)
 		elif event.echo:
 			pass
-		elif k == KEY_TAB:
-			next_page(1)
 		elif k in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E]:
 			act()
 		elif k in [KEY_ESCAPE, KEY_BACKSPACE]:

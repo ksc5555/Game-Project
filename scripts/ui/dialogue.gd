@@ -81,6 +81,8 @@ func open(who_, name_: String, pages_: Array, options_: Array, cb_: Callable) ->
 	page = 0
 	typed = 0.0
 	pick = 0
+	if not options.is_empty() and not options[0].get("ok", true):      # start on one that can be given
+		_turn(1)
 	talking = true
 	Sound.talking = true
 	var pic = who.get("file")
@@ -141,7 +143,7 @@ func _left() -> float:
 func _layout() -> void:
 	_ready_t = 0.0
 	var asks := _last_page() and not options.is_empty()
-	_lines = UI.wrap(_page_text(), SIZE, WIDE - _left() - 12.0 - (OPT_W + 8.0 if asks else 0.0))
+	_lines = UI.wrap(_page_text(), SIZE, WIDE - _left() - 12.0 - (OPT_W + 26.0 if asks else 0.0))
 	_rows = []
 	var y := 7.0
 	if asks:
@@ -256,6 +258,11 @@ func _paint() -> void:
 		var a := o + Vector2(WIDE - 14.0, height - 12.0 + 1.5 * sin(_t * 5.0))
 		root.draw_colored_polygon(PackedVector2Array([a + Vector2(-4, -3), a + Vector2(4, -3), a + Vector2(0, 3)]), UI.GOLD if not _last_page() else UI.BRONZE)
 		return
+	if _open_() > 1:
+		for by in [-1, 1]:
+			var m := _arrow_rect(by).get_center() + o + Vector2(0, by * (0.5 + 0.8 * sin(_t * 5.0)))
+			for g in [2.0, 0.0]:            # a dark edge, then gold
+				root.draw_colored_polygon(PackedVector2Array([m + Vector2(-5 - g, -3 * by + -g * by * 0.6), m + Vector2(5 + g, -3 * by + -g * by * 0.6), m + Vector2(0, (3 + g) * by)]), Color(0.03, 0.02, 0.02) if g > 0.0 else UI.GOLD)
 	for i in _rows.size():
 		var r: Rect2 = _rows[i].rect
 		r.position += o
@@ -308,9 +315,33 @@ func choose(i: int) -> void:
 		close(i)
 
 
+# The next answer that can be given, up or down.
+func _turn(by: int) -> void:
+	for i in options.size():
+		pick = posmod(pick + by, options.size())
+		if options[pick].get("ok", true):
+			return
+
+
+# How many answers can be given?
+func _open_() -> int:
+	return options.filter(func(o): return o.get("ok", true)).size()
+
+
+# The two arrows beside the answers: there is more to choose from, above and below.
+func _arrow_rect(by: int) -> Rect2:
+	var top: Rect2 = _rows[0].rect
+	var low: Rect2 = _rows[-1].rect
+	return Rect2(top.position.x - 17.0, top.position.y if by < 0 else low.end.y - 11.0, 14, 11)
+
+
 # A tap at a point on screen: on an answer it picks it, anywhere else it moves the talk on.
 func tap(at: Vector2) -> void:
 	if can_choose():
+		for by in [-1, 1]:
+			if _open_() > 1 and _arrow_rect(by).grow(3).has_point(at - _origin()):
+				_turn(by)
+				return
 		for i in _rows.size():
 			if _rows[i].rect.grow(1).has_point(at - _origin()):
 				choose(i)
@@ -324,7 +355,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var k: int = event.physical_keycode
 	if k in [KEY_UP, KEY_W, KEY_DOWN, KEY_S]:
-		pick = posmod(pick + (-1 if k in [KEY_UP, KEY_W] else 1), options.size())
+		_turn(-1 if k in [KEY_UP, KEY_W] else 1)
 		get_viewport().set_input_as_handled()
 
 

@@ -178,13 +178,38 @@ const SCENES := {
 			["say", "niamh", ["{name}, get back! That is no common demon!"]],
 		],
 	},
+	# He is on his knee, and nobody dares to be glad. He was only playing: now they see Aura for the first time.
+	"knight_rises": {
+		"place": "village_left_burning",
+		"cast": {
+			"leader": {"x": 300.0}, "c0": {"x": 196.0, "back": true}, "c1": {"x": 142.0}, "c2": {"x": 90.0, "back": true},
+			"niamh": {"file": NIAMH, "name": "Niamh", "x": 246.0, "back": true},
+			"captain": {"file": DEMONS + "raid_captain.png", "name": "Raid Captain", "x": 590.0, "foe": true, "left": true, "back": true},
+			"knight": {"file": DEMONS + "nameless_knight.png", "name": "Black Knight", "x": 470.0, "foe": true, "left": true, "kneels": true},
+		},
+		"steps": [
+			["wait", 1.6],
+			["say", "leader", ["He's down... So why is their captain smiling?"]],
+			["wait", 0.8],
+			["say", "knight", ["Not bad."]],
+			["say", "knight", ["It has been years since anybody made me kneel."]],
+			["say", "niamh", ["{name}. Get behind me. Now."]],
+			["say", "knight", ["Enough playing around."]],
+			["shake", 7.0],
+			["aura", "knight", 1.6],
+			["wait", 0.8],
+			["say", "niamh", ["That's Aura... No. No demon can learn Aura!"]],
+			["say", "captain", ["Now you know why we follow him."]],
+			["think", "leader", ["My legs won't move..."]],
+		],
+	},
 	"the_fall": {
 		"place": "village_left_burning",
 		"cast": {
 			"leader": {"x": 320.0, "down": true}, "c0": {"x": 196.0, "back": true}, "c1": {"x": 142.0}, "c2": {"x": 90.0, "back": true},
 			"niamh": {"file": NIAMH, "name": "Niamh", "x": 246.0, "back": true},
 			"captain": {"file": DEMONS + "raid_captain.png", "name": "Raid Captain", "x": 560.0, "foe": true, "left": true, "back": true},
-			"knight": {"file": DEMONS + "nameless_knight.png", "name": "Black Knight", "x": 430.0, "foe": true, "left": true},
+			"knight": {"file": DEMONS + "nameless_knight.png", "name": "Black Knight", "x": 430.0, "foe": true, "left": true, "aura": "knight"},
 		},
 		"steps": [
 			["wait", 0.7],
@@ -454,6 +479,22 @@ const FIGHTS := {
 	"raid_2": {"place": "village_left_burning", "foes": ["orc", "goblin", "thrall", "imp"], "guests": ["niamh"]},
 	"raid_ogre": {"place": "village_left_burning", "foes": ["ogre", "goblin", "thrall"], "guests": ["niamh"]},
 	"knight": {"place": "village_left_burning", "foes": ["knight"], "guests": ["niamh"]},
+	"knight_aura": {"place": "village_left_burning", "foes": ["knight_aura"], "guests": ["niamh"]},
 	"raid_3": {"place": "village_left_burning", "foes": ["orc", "hound", "goblin", "imp"], "guests": ["niamh"]},
 }
 const MILITIA_HURT := 0.25
+
+
+# After a retreat: whoever is with us asks if we are all right, and then we set out again.
+static func regroup(company, place: String) -> Dictionary:
+	var cast := {"leader": {"x": 270.0}, "c0": {"x": 372.0, "left": true}, "c1": {"x": 206.0}, "c2": {"x": 150.0, "back": true}}
+	var who := "c0"
+	if company.party.living().size() < 2:
+		who = ""
+		if company.flags.get("niamh_here", false) or company.flags.get("stage", "") in ["raid", "stand", "again"]:
+			who = "niamh"
+			cast["niamh"] = {"file": NIAMH, "name": "Niamh", "x": 372.0, "left": true}
+	var steps: Array = [["think", "leader", ["That was close. I need to catch my breath, and then I will try again."]]] if who == "" else [
+		["say", who, ["That was close. Are you all right?"]], ["say", "leader", ["I'm all right."]],
+		["say", who, ["Good. Whenever you're ready."]], ["say", "leader", ["Let's go."]]]
+	return {"place": place, "cast": cast, "steps": [["wait", 0.6]] + steps + [["dark", 0.5]]}

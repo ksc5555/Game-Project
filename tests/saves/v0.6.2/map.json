@@ -1,0 +1,438 @@
+{
+  "fallen": [],
+  "flags": {
+    "alert": 0,
+    "asked_the_hour": 0,
+    "beaten": [
+      "forest_deep",
+      "forest_dead",
+      "trek_pass"
+    ],
+    "bounties": [
+      {
+        "got": {},
+        "id": "mother"
+      },
+      {
+        "got": {},
+        "id": "snuffers"
+      },
+      {
+        "got": {
+          "orc": 2
+        },
+        "id": "warband"
+      }
+    ],
+    "bounties_known": [
+      "goblins",
+      "orcs",
+      "warband"
+    ],
+    "contract": "",
+    "contract_won": true,
+    "contracts_done": [
+      "chapel"
+    ],
+    "fallen": [],
+    "guest_hp": 78,
+    "guest_max": 102,
+    "guild": [
+      "yue"
+    ],
+    "guild_on": [
+      "tomas"
+    ],
+    "lit": false,
+    "map_at": "captain",
+    "map_from": "deadwood",
+    "map_goal": "captain",
+    "map_won": [
+      "meadow",
+      "camp",
+      "chapel",
+      "bridge",
+      "mine",
+      "field",
+      "fort",
+      "depot",
+      "forest",
+      "village",
+      "deadwood"
+    ],
+    "met": [
+      "elder",
+      "farmer",
+      "weaver",
+      "anselm",
+      "boy",
+      "girl",
+      "isolde",
+      "niamh",
+      "blacksmith",
+      "jun",
+      "bertram",
+      "signpost",
+      "cart",
+      "log",
+      "camp",
+      "claws",
+      "stones",
+      "deer",
+      "chains",
+      "night_sign",
+      "night_cart",
+      "post",
+      "wreck",
+      "hands",
+      "milestone",
+      "lantern",
+      "west_gate",
+      "board",
+      "mirel",
+      "edda",
+      "tilly",
+      "kid_pack",
+      "kid_hood",
+      "kid_furhat",
+      "dorrim",
+      "cathedral_door",
+      "altar",
+      "bishop",
+      "yarrow",
+      "corvin",
+      "brunna",
+      "forge",
+      "arms",
+      "sly",
+      "nell",
+      "guild_door",
+      "master",
+      "quests",
+      "maren",
+      "tomas",
+      "tavern_door",
+      "innkeeper",
+      "oona",
+      "sela",
+      "yue",
+      "castle_door",
+      "liese",
+      "hob",
+      "ottla",
+      "waystone",
+      "bekele",
+      "agnes",
+      "gao",
+      "rolf",
+      "feldor",
+      "wenna",
+      "archmage",
+      "labyrinth",
+      "march",
+      "family",
+      "pedlar",
+      "delvers",
+      "scouts"
+    ],
+    "niamh_here": false,
+    "on_map": true,
+    "owed": [
+      {
+        "gold": 5,
+        "id": "bridge",
+        "name": "Old stone bridge",
+        "xp": 0
+      },
+      {
+        "gold": 30,
+        "id": "mine",
+        "name": "Old mine",
+        "xp": 0
+      },
+      {
+        "gold": 15,
+        "id": "field",
+        "name": "The Long Field",
+        "xp": 0
+      },
+      {
+        "gold": 25,
+        "id": "fort",
+        "name": "Frontier fort",
+        "xp": 0
+      },
+      {
+        "gold": 20,
+        "id": "depot",
+        "name": "Raider depot",
+        "xp": 0
+      },
+      {
+        "gold": 15,
+        "id": "forest",
+        "name": "Northern forest",
+        "xp": 0
+      },
+      {
+        "gold": 30,
+        "id": "deadwood",
+        "name": "The Dead Wood",
+        "xp": 0
+      }
+    ],
+    "prep": 0,
+    "queen": true,
+    "slept": true,
+    "stage": "act1",
+    "street": 8,
+    "told": {
+      "anselm": 2,
+      "isolde": 2,
+      "jun": 2,
+      "yue": 2
+    },
+    "village": 2,
+    "walked": [
+      "forest_edge",
+      "forest_deep",
+      "forest_dead",
+      "forest_portal",
+      "night_forest",
+      "mountain_pass",
+      "city_hill"
+    ],
+    "way": 0
+  },
+  "gold": 4,
+  "iron": 112,
+  "party": {
+    "members": [
+      {
+        "armour": "light",
+        "attrs": {
+          "dex": 15,
+          "end": 14,
+          "int": 8,
+          "lck": 5,
+          "str": 5,
+          "wil": 5
+        },
+        "cls": "alchemist",
+        "debts": 0,
+        "gear": {
+          "armour": "vestment",
+          "t1": "ring",
+          "t2": "halo",
+          "weapon": 2
+        },
+        "gift": "",
+        "hp": 119,
+        "id": "leader",
+        "injuries": {},
+        "is_leader": true,
+        "level": 10,
+        "magic": 0,
+        "mind": 67,
+        "name": "Tester",
+        "origin": "Villager",
+        "points": 0,
+        "race": "lowlander",
+        "sex": "m",
+        "stamina": 79,
+        "state": "alive",
+        "xp": 0
+      },
+      {
+        "armour": "light",
+        "attrs": {
+          "dex": 5,
+          "end": 14,
+          "int": 8,
+          "lck": 5,
+          "str": 5,
+          "wil": 15
+        },
+        "cls": "dawnpriest",
+        "debts": 0,
+        "gear": {
+          "armour": "vestment",
+          "t1": "halo",
+          "t2": "starglass",
+          "weapon": 2
+        },
+        "gift": "",
+        "hp": 126,
+        "id": "anselm",
+        "injuries": {},
+        "is_leader": false,
+        "level": 10,
+        "magic": 80,
+        "mind": 103,
+        "name": "Brother Anselm",
+        "origin": "Chapel acolyte",
+        "points": 0,
+        "race": "lowlander",
+        "sex": "m",
+        "stamina": 85,
+        "state": "alive",
+        "xp": 0
+      },
+      {
+        "armour": "light",
+        "attrs": {
+          "dex": 15,
+          "end": 14,
+          "int": 8,
+          "lck": 5,
+          "str": 5,
+          "wil": 5
+        },
+        "cls": "alchemist",
+        "debts": 1,
+        "gear": {
+          "armour": "lining",
+          "t1": "arrowhead",
+          "t2": "brooch",
+          "weapon": 2
+        },
+        "gift": "",
+        "hp": 107,
+        "id": "isolde",
+        "injuries": {},
+        "is_leader": false,
+        "level": 10,
+        "magic": 0,
+        "mind": 64,
+        "name": "Isolde",
+        "origin": "Apothecary's apprentice",
+        "points": 0,
+        "race": "lowlander",
+        "sex": "f",
+        "stamina": 73,
+        "state": "alive",
+        "xp": 0
+      },
+      {
+        "armour": "medium",
+        "attrs": {
+          "dex": 8,
+          "end": 14,
+          "int": 5,
+          "lck": 5,
+          "str": 15,
+          "wil": 5
+        },
+        "cls": "arbalister",
+        "debts": 0,
+        "gear": {
+          "armour": "frontier",
+          "t1": "coin",
+          "t2": "string",
+          "weapon": 1
+        },
+        "gift": "",
+        "hp": 121,
+        "id": "jun",
+        "injuries": {},
+        "is_leader": false,
+        "level": 10,
+        "magic": 0,
+        "mind": 58,
+        "name": "Joss",
+        "origin": "Hunter",
+        "points": 0,
+        "race": "lowlander",
+        "sex": "m",
+        "stamina": 75,
+        "state": "alive",
+        "xp": 0
+      },
+      {
+        "armour": "medium",
+        "attrs": {
+          "dex": 5,
+          "end": 15,
+          "int": 4,
+          "lck": 5,
+          "str": 15,
+          "wil": 9
+        },
+        "cls": "monk",
+        "debts": 3,
+        "gear": {
+          "armour": "frontier",
+          "t1": "coin",
+          "t2": "coin",
+          "weapon": 0
+        },
+        "gift": "",
+        "hp": 144,
+        "id": "yue",
+        "injuries": {},
+        "is_leader": false,
+        "level": 10,
+        "magic": 0,
+        "mind": 69,
+        "name": "Shi Yue",
+        "origin": "Guild fighter",
+        "points": 0,
+        "race": "beastfolk",
+        "sex": "f",
+        "stamina": 79,
+        "state": "alive",
+        "xp": 0
+      }
+    ],
+    "needs": {
+      "hunger": 0.0,
+      "thirst": 1.0,
+      "tiredness": 2.0
+    },
+    "reserve": [],
+    "rows": {
+      "anselm": "back",
+      "isolde": "back",
+      "jun": "back",
+      "leader": "back",
+      "yue": "front"
+    },
+    "supplies": {
+      "antidote": 1,
+      "bandages": 2,
+      "camp_kits": 0,
+      "medicine": 0,
+      "rations": 10,
+      "salts": 0,
+      "tea": 0,
+      "torches": 6,
+      "water": 7
+    }
+  },
+  "stash": [
+    "bronze",
+    "quilted",
+    "quilted",
+    "quilted",
+    "lining",
+    "leather",
+    "bronze",
+    "bronze",
+    "plate",
+    "brigandine",
+    "nightcloth",
+    "nightcloth",
+    "brigandine",
+    "feather",
+    "leather",
+    "brooch",
+    "nightcloth",
+    "lining",
+    "brooch",
+    "string",
+    "brooch",
+    "siege",
+    "brooch"
+  ],
+  "version": 3
+}

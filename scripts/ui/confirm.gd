@@ -99,8 +99,8 @@ func _input(event: InputEvent) -> void:
 			pass
 		elif event.physical_keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E]:
 			answer(yes)
-		elif event.physical_keycode in [KEY_LEFT, KEY_A, KEY_RIGHT, KEY_D]:
-			yes = event.physical_keycode in [KEY_LEFT, KEY_A]
+		elif event.physical_keycode in [KEY_LEFT, KEY_A, KEY_UP, KEY_W, KEY_RIGHT, KEY_D, KEY_DOWN, KEY_S]:
+			yes = event.physical_keycode in [KEY_LEFT, KEY_A, KEY_UP, KEY_W]
 			sheet.queue_redraw()
 		elif event.physical_keycode in [KEY_ESCAPE, KEY_BACKSPACE]:
 			answer(false)

@@ -118,6 +118,7 @@ const ATTACKS := {
 	"captain": {"col": "demon", "move": "strike", "swing": [["slash_demon", "chest", 0.0]], "hit": [HIT, ["ring_demon", "ground", 0.0], ["cloud_dust", "feet", 0.05]], "dim": 0.75, "shake": 6.0},
 	"twinblade": {"col": "demon", "move": "strike", "swing": [["slash_demon", "chest", 0.0]], "hit": [HIT, ["ring_demon", "ground", 0.0], ["cloud_dust", "feet", 0.05]], "shake": 6.0},
 	"knight": {"col": "demon", "move": "strike", "body": "great", "own": [["rise_demon", "feet", 0.0]], "swing": [["slash_demon", "chest", 0.0]], "hit": [HIT, ["ring_demon", "ground", 0.0]], "dim": 0.55, "shake": 7.0, "lag": 0.16},
+	"knight_aura": {"col": "demon", "move": "strike", "body": "great", "own": [["rise_demon", "feet", 0.0]], "swing": [["slash_demon", "chest", 0.0]], "hit": [HIT, ["ring_demon", "ground", 0.0]], "dim": 0.55, "shake": 7.0, "lag": 0.16},
 	"yue": {"col": "dust", "move": "strike", "body": "stab", "hit": [["crack_dust", "chest", 0.0], ["ring_dust", "ground", 0.0]], "shake": 4.0},
 	# the Abyss
 	"dreg": {"col": "violet", "move": "strike", "hit": [["burst_violet", "chest", 0.0]]},
@@ -159,6 +160,9 @@ const MOVES := {
 	"forget": {"col": "violet", "move": "cast", "fly": ["comet_violet", 30.0, 0.45], "hit": [["split_violet", "head", 0.0], ["rise_violet", "feet", 0.0]], "dim": 0.4, "rest": 1.0},
 	"dread": {"col": "demon", "move": "still", "own": [["rise_demon", "feet", 0.0], ["ring_demon", "ground", 0.1], ["ring_demon", "ground", 0.35]], "swing": [["ring_demon", "ground", 0.2]], "dim": 0.3, "shake": 2.0, "lag": 0.5, "rest": 0.9},
 	"sweep": {"col": "demon", "move": "strike", "body": "great", "own": [["rise_demon", "feet", 0.0]], "swing": [["slash_demon", "chest", 0.0]], "area": [["ring_demon", "ground", 0.0], ["dust_roll", "feet", 0.0]], "hit": [HIT], "dim": 0.5, "shake": 7.0},
+	"aura_shell": {"col": "demon", "move": "still", "own": [["rise_demon", "feet", 0.0], ["ring_demon", "ground", 0.0], ["ring_demon", "ground", 0.3]], "dim": 0.35, "shake": 3.0, "lag": 0.4, "rest": 0.9},
+	"aura_break": {"col": "demon", "move": "strike", "body": "great", "own": [["rise_demon", "feet", 0.0]], "swing": [["smash_demon", "chest", 0.0]], "hit": [HIT, ["crack_demon", "ground", 0.0], ["cloud_dust", "feet", 0.05]], "dim": 0.4, "shake": 8.0, "lag": 0.16},
+	"aura_wave": {"col": "demon", "move": "strike", "body": "great", "own": [["rise_demon", "feet", 0.0]], "swing": [["slash_demon", "chest", 0.0]], "area": [["ring_demon", "ground", 0.0], ["dust_roll", "feet", 0.0]], "hit": [HIT], "dim": 0.4, "shake": 7.0},
 	"item": {"col": "petal", "move": "still", "hit": [["rise_petal", "feet", 0.0]], "rest": 0.7},
 }
 

@@ -44,6 +44,7 @@ var pick := 0
 var from := 0                       # first row shown
 var list: Array = []                # {id, name, icon, n, right, ok, col}
 var line := ""
+var tabbing := false                # the marker is on the tabs (smithy): Left / Right change them
 var sheet: Node2D
 var _hot: Array = []                # [{rect, call}] everything that can be tapped
 
@@ -66,7 +67,8 @@ func open(co, smithy_ := false) -> void:
 			who = maxi(0, co.party.members.find(Advice.gainers(co, Advice.best_buy(co))[0]))
 	fill()
 	get_tree().paused = true
-	Guide.tell(self, co, "smithy" if smithy else "gear")
+	if not smithy:
+		Guide.tell(self, co, "gear")
 
 
 func close() -> void:
@@ -304,6 +306,8 @@ func _paint() -> void:
 		var r := Rect2(x, 8, w, 18)
 		UI.draw_panel(sheet, r, UI.GOLD if t == tab else UI.EDGE, Color(0.19, 0.135, 0.095) if t == tab else Color(0.075, 0.062, 0.06))
 		UI.draw_text(sheet, TAB_NAMES[t], Vector2(x, 21), 10, UI.GOLD if t == tab else UI.PARCHMENT, w, 1)
+		if tabbing and t == tab:
+			sheet.draw_rect(r.grow(2.0), UI.GOLD, false, 1.0)
 		_hot.append({"rect": r, "call": set_tab.bind(t)})
 		x += w + 6.0
 	sheet.draw_texture(UI.icon("coin", true), Vector2(530, 9))
@@ -418,6 +422,8 @@ func _paint_rack() -> void:
 	for t in TABS:
 		var r := Rect2(x, 5, 76, 28)
 		Stall.tab(sheet, r, {"improve": "Improve"}.get(t, TAB_NAMES[t]), t == tab)
+		if tabbing and t == tab:
+			sheet.draw_rect(r.grow(1.0), UI.GOLD, false, 1.0)
 		_hot.append({"rect": r, "call": set_tab.bind(t)})
 		x += 82.0
 	Stall.purse(sheet, company.gold, company.iron)
@@ -626,6 +632,7 @@ func _input(event: InputEvent) -> void:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			for h in _hot:
 				if h.rect.has_point(event.position - sheet.position):
+					tabbing = false
 					h.call.call()
 					break
 		elif event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
@@ -633,10 +640,22 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed:
 		var k: int = event.physical_keycode
 		var racked: bool = smithy and tab != "wear"
-		if racked and k in [KEY_LEFT, KEY_A, KEY_RIGHT, KEY_D]:
+		if tabbing and k in [KEY_LEFT, KEY_A, KEY_RIGHT, KEY_D]:
+			set_tab(TABS[posmod(TABS.find(tab) + (-1 if k in [KEY_LEFT, KEY_A] else 1), TABS.size())])
+		elif tabbing and k in [KEY_DOWN, KEY_S, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E]:
+			tabbing = false
+			sheet.queue_redraw()
+		elif tabbing and k in [KEY_UP, KEY_W]:
+			pass
+		elif smithy and k in [KEY_UP, KEY_W] and _top():
+			tabbing = true
+			sheet.queue_redraw()
+		elif racked and k in [KEY_LEFT, KEY_A, KEY_RIGHT, KEY_D]:
 			_move(-1 if k in [KEY_LEFT, KEY_A] else 1)
-		elif racked and tab != "improve" and k in [KEY_UP, KEY_W, KEY_DOWN, KEY_S]:
-			if not list.is_empty():
+		elif racked and k in [KEY_UP, KEY_W, KEY_DOWN, KEY_S]:
+			if tab == "improve":
+				set_who(clampi(who + (-COLS if k in [KEY_UP, KEY_W] else COLS), 0, list.size() - 1))
+			elif not list.is_empty():
 				pick = clampi(pick + (-COLS if k in [KEY_UP, KEY_W] else COLS), 0, list.size() - 1)
 				fill()
 		elif k in [KEY_UP, KEY_W, KEY_DOWN, KEY_S]:
@@ -660,11 +679,21 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+# Nothing above the marked thing but the tabs.
+func _top() -> bool:
+	return pick < COLS if tab != "wear" else pick == 0 and slot == Gear.SLOTS[0]
+
+
 func _move(d: int) -> void:
-	if list.is_empty():
-		return
 	if tab == "improve":
 		set_who(who + d)
+		return
+	if tab == "wear" and (pick + d < 0 or pick + d >= list.size()):      # past the end of the list: on to the next slot (weapon, armour, trinkets)
+		set_slot(Gear.SLOTS[posmod(Gear.SLOTS.find(slot) + d, Gear.SLOTS.size())])
+		pick = 0 if d > 0 else maxi(0, list.size() - 1)
+		fill()
+		return
+	if list.is_empty():
 		return
 	pick = posmod(pick + d, list.size())
 	line = ""

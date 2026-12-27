@@ -174,7 +174,7 @@ const PEOPLE := {
 	"feldor": {"name": "Anurak", "part": 6, "x": 566.0, "left": true, "file": FOLK + "adv_scout_a.png",      # his quest: guild.gd
 		"first": ["Do you see those giant stone hands? Everybody asks me what they are. I tell them that they are hands.", "I only want to know if one of them wears a ring. A ring that size! I would never have to work again."],
 		"again": ["No ring on the left hand. I checked. Now I'm saving up for a longer rope, so I can look at the right one."]},
-	"wenna": {"name": "Wenna", "part": 6, "x": 452.0, "left": true, "file": FOLK + "woman_b.png",
+	"wenna": {"name": "Wenna", "part": 6, "x": 452.0, "left": true, "file": FOLK + "woman_c.png",
 		"first": ["We light a candle for each person who goes down, and they blow it out when they come back. That one is for my husband.", "This is his third trip this week. He says one more, and we can pay for the new roof. He said that about the oven, too."],
 		"again": ["His candle is still burning. He'll be filling his pockets, the greedy thing. Supper is getting cold."]},
 	# --- The Abyss gate
@@ -190,13 +190,13 @@ const PEOPLE := {
 		"by": {"anselm": "Do not listen to it for too long. It listens back.", "isolde": "People go down there for money. They do it on purpose!", "bertram": "Somebody carved every single fingernail. That's a lot of work for the door of a silver mine."}},
 	# --- Inside the guild
 	"master": {"name": "Guildmaster Hale", "part": GUILD, "x": 176.0, "left": false, "file": FOLK + "guildmaster.png", "does": "master",
-		"first": ["I'm Edric Hale, and I run this guild. I don't know your faces, so you must be new. Everybody is new once.", "The work is on the board. Take one job, and up to three bounties. A bounty tells you what to kill and what it's worth, and I'm the one who pays."],
+		"first": ["I'm Edric Hale, and I run this guild. I don't know your faces, so you must be new. Everybody is new once.", "The work is on the board. Take up to four jobs. A paper tells you what to kill and what it's worth, and I'm the one who pays."],
 		"again": ["First go to the board, then to the city gate, then come back to me. It's not complicated.", "If you need more people, walk through the city. Some of the good ones drink at the Last Lantern, and one of them trains out in the street."]},
 	"quests": {"name": "The quest board", "part": GUILD, "at": Vector2(345, 306), "tall": 84.0, "does": "board"},
 	# Aisling, Amihan and Shizu only talk for now: they cannot be asked along yet
-	"maren": {"name": "Aisling", "part": GUILD, "x": 432.0, "left": true, "file": DIR + "roster/archer_f_aisling.png",
-		"first": ["I am Aisling. The woods where I was born have been poisoned, so now I read the papers on this board instead of the trees.", "I can hear every word that is said in this hall. Most of it is about money, and the rest is about supper."],
-		"again": ["I have twenty-two arrows and nowhere to go yet. Ask me again when the leaves turn.", "Somebody by the door is telling a story about a dragon. Last week, it was a large dog."]},
+	"maren": {"name": "Aisling", "part": 2, "x": 500.0, "left": false, "file": DIR + "roster/archer_f.png",      # trying a new string
+		"first": ["I am Aisling. The woods where I was born have been poisoned, so I came here. This bow needed a new string. So did I.", "I can hear every word that is said in this street. Most of it is about money, and the rest is about supper."],
+		"again": ["I have twenty-two arrows and nowhere to go yet. Ask me again when the leaves turn.", "Somebody by the fire is telling a story about a dragon. Last week, it was a large dog."]},
 	"tomas": {"part": GUILD, "x": 512.0, "left": true},
 	"yue": {"part": 3, "x": 236.0, "left": false},             # by the training dummies
 	# --- Inside the cathedral
@@ -214,33 +214,59 @@ const PEOPLE := {
 	"oona": {"name": "Amihan", "part": TAVERN, "x": 290.0, "left": true, "file": DIR + "roster/tidecaller_f.png",
 		"first": ["I am Amihan. The river brought me here, but now the river has gone quiet.", "I am waiting for it to speak again. Until then, I listen to the soup. It has less to say, but it is warmer."],
 		"again": ["Nothing yet. A river that says nothing is thinking about something.", "Old Yang lets me sit here all day. I keep his water clean, and he pretends not to know why it tastes so good."]},
+	# people of our village, once we have let them go (ending.gd, VILLAGERS)
+	"bertram": {"part": TAVERN, "x": 214.0, "left": false, "home": true},
+	"anselm": {"part": TAVERN, "x": 428.0, "left": true, "home": true},
+	"isolde": {"part": TAVERN, "x": 516.0, "left": true, "home": true},
+	"jun": {"part": TAVERN, "x": 560.0, "left": true, "home": true},
 	"mulu": {"part": TAVERN, "x": 372.0, "left": true, "needs": "lab_mulu"},      # once she is out of the Abyss
-	"sela": {"name": "Shizu", "part": TAVERN, "x": 452.0, "left": true, "file": DIR + "roster/ninja_f.png",
-		"first": ["I'm Shizu. Don't ask what I left behind, and I won't ask what you're running towards.", "This is the best chair in the house. I can see both doors and every hand in the room."],
+	"sela": {"name": "Shizu", "part": 5, "x": 474.0, "left": true, "file": DIR + "roster/ninja_f.png",
+		"first": ["I'm Shizu. Don't ask what I left behind, and I won't ask what you're running towards.", "This is the best corner on the row. I can see every door and every hand in the street."],
 		"again": ["You walk too loudly. I heard you two streets away.", "I'm still deciding about this city. And about you."]},
 }
 
+# Nobody in the capital looks like somebody else there (test_company.gd). That goes for the hero too: whoever would be
+# of the same class and sex is a man instead of a woman, or a woman instead of a man (company.sex_of). Those who only talk
+# also have another name then.
+const TWINS := {"maren": "Oisin", "oona": "Bayani", "sela": "Kaito"}
+
+static func person(company, id: String) -> Dictionary:
+	var d: Dictionary = PEOPLE[id]
+	if not TWINS.has(id) or company.look_of(id, d.file) == d.file:
+		return d
+	d = d.duplicate(true)
+	d.file = company.look_of(id, d.file)
+	for k in ["first", "again"]:
+		d[k] = d[k].map(func(t): return t.replace(d.name, TWINS[id]))
+	d.name = TWINS[id]
+	return d
+
+
 const CROWD := {
 	"city_refugees": [["guard_a", 74, false], ["rabbit_a", 604, true],
-		["citizens/man_baker", 143, false]],
-	"city_square": [["guard_b", 60, false], ["man_a", 300, true],
-		["citizens/woman_sister", 124, false]],
-	"city_smiths": [["man_b", 70, false], ["guard_b", 520, false],
-		["citizens/man_porter", 436, true]],
-	"city_guild": [["guard_a", 398, true],
+		["citizens/man_baker", 143, false], ["citizens/washerwoman", 278, false]],
+	"city_square": [["guard_b", 60, false], ["citizens/turtle", 300, true],
+		["citizens/basket_wine", 566, true], ["citizens/woman_blue", 320, false, {"walk": 230.0}]],
+	"city_smiths": [["man_b", 70, false], ["citizens/watchman", 440, true],
+		["citizens/man_porter", 150, false], ["citizens/boar_blue", 370, true]],
+	"city_guild": [["citizens/deer_blue", 446, true], ["citizens/kid_blue", 500, true, {"walk": 110.0, "pace": 1.6}],
 		["citizens/woman_basket", 330, false, {"walk": 220.0}]],
-	"city_castle": [["man_c", 112, false], ["bodyguard", 252, false], ["bodyguard", 388, true],
-		["citizens/elder_petitioner", 182, false]],
-	"city_delvers": [["citizens/man_scholar", 320, false, {"walk": 220.0}]],
-	"city_labyrinth": [["guard_b", 118, false], ["guard_a", 430, false], ["adv_hunter_b", 522, true], ["adv_scout_b", 598, true]],
-	"city_guildhall": [["adv_boar_b", 256, false], ["deer_b", 566, true]],
-	"cathedral": [["woman_c", 92, false], ["man_a", 520, true]],
-	"tavern": [["man_c", 206, true], ["adv_duellist_b", 392, true], ["dwarf_a", 520, true]],
+	"city_castle": [["bodyguard", 252, false], ["dawn_guard_a", 388, true],
+		["citizens/royal_scribe", 108, false], ["citizens/rabbit_green", 330, false, {"walk": 210.0, "pace": 0.85}]],
+	"city_delvers": [["citizens/girl_green", 526, true], ["citizens/man_scholar", 320, false, {"walk": 220.0}], ["citizens/market_woman", 400, true]],
+	"city_camp": [["citizens/frog_moss", 226, false]],
+	"city_labyrinth": [["guard_f", 118, false], ["guard_d", 520, true], ["citizens/ram", 430, true]],
+	"cathedral": [["man_d", 520, true], ["citizens/nun", 150, false]],
+	"tavern": [["citizens/cook", 86, false]],
+	# customers
+	"shop_nell": [["citizens/woman_ochre", 96, false], ["citizens/guard_wine", 516, true]],
+	"shop_ottla": [["citizens/rabbit_rust", 116, false], ["dawn_guard_b", 520, true]],
+	"shop_hob": [["adv_hunter_b", 106, false], ["adv_boar_c", 520, true]],
 	# outside the walls: soldiers, and the people they stand in front of
 	"queens_fields": [["guard_d", 520, true], ["guard_b", 566, false], ["woman_c", 610, true]],
 	"border_camp": [["guard_c", 316, false], ["guard_e", 520, true]],
 	"stone_bridge": [["guard_b", 520, false], ["guard_d", 580, true]],
 	"long_field": [["guard_c", 300, false], ["guard_d", 404, false], ["guard_e", 446, false]],
 	"speech": [["guard_b", 14, false], ["rabbit_a", 118, false], ["dwarf_b", 170, false], ["deer_a", 566, true], ["man_a", 604, true],
-		["citizens/man_baker", 66, false, {"far": true}], ["citizens/woman_sister", 146, false, {"far": true}], ["citizens/man_scholar", 450, true, {"far": true}], ["citizens/woman_basket", 500, true, {"far": true}], ["citizens/elder_petitioner", 546, true, {"far": true}], ["citizens/man_porter", 586, true, {"far": true}]],
+		["citizens/man_baker", 66, false, {"far": true}], ["citizens/woman_blue", 146, false, {"far": true}], ["citizens/man_scholar", 450, true, {"far": true}], ["citizens/woman_basket", 500, true, {"far": true}], ["citizens/frog_plum", 546, true, {"far": true}], ["citizens/man_porter", 586, true, {"far": true}]],
 }

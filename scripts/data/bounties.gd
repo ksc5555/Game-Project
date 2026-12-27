@@ -10,7 +10,7 @@ extends RefCounted
 # company.flags.bounties_known  ids that were paid at least once
 # company.flags.bounties_done  ids of the "once" ones that are paid
 
-const SLOTS := 3
+const SLOTS := 4                    # jobs we can have at once, the one with a place on the war map among them
 const LIST := {
 	"imps": {"name": "Kill 3 imps", "about": "Imps steal from the farms at night, and they laugh about it.", "kill": {"imp": 3}, "gold": 18, "xp": 15},
 	"hounds": {"name": "Kill 3 hounds", "about": "Horned hounds chase the farmers' sheep, and sometimes the farmers.", "kill": {"hound": 3}, "gold": 24, "xp": 18},
@@ -49,8 +49,13 @@ static func open_(company) -> Array:
 	return list
 
 
+# How many more jobs we can take.
+static func room(company) -> int:
+	return SLOTS - taken(company).size() - (1 if company.flags.get("contract", "") != "" else 0)
+
+
 static func take(company, id: String) -> bool:
-	if taken(company).size() >= SLOTS or not id in open_(company):
+	if room(company) <= 0 or not id in open_(company):
 		return false
 	taken(company).append({"id": id, "got": {}})
 	return true
@@ -89,7 +94,7 @@ static func count(company, dead: Array) -> Array:
 				b.got[f] = int(b.got.get(f, 0)) + 1
 				more = true
 		if done(b):
-			words.append("Bounty done! Hale owes us %d gold." % LIST[b.id].gold)
+			words.append("Job done! Hale owes us %d gold." % LIST[b.id].gold)
 		elif more:
 			words.append(line(b) + ".")
 	return words

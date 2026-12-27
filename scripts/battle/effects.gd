@@ -35,7 +35,7 @@ const THIN := 3                     # anything narrower than about twice this is
 const BARE := ["gnaw_", "horned_hound", "lamp_moth", "thrall", "imp", "war_goblin"]      # nothing big held out: all of it is body
 # big things held in front of the body, as parts of the drawing: from the left, from the top, wide, tall
 const HELD := {"shieldbearer": [0.56, 0.28, 0.44, 0.72], "oathsworn": [0.53, 0.24, 0.28, 0.52], "war_cleaver": [0.45, 0.62, 0.55, 0.28],
-	"war_drummer": [0.47, 0.48, 0.53, 0.5], "nameless_knight": [0.5, 0.0, 0.5, 0.46],
+	"war_drummer": [0.47, 0.48, 0.53, 0.5], "nameless_knight": [0.52, 0.68, 0.48, 0.32],
 	"horned_hound": [0.6, 0.0, 0.4, 0.52], "gnaw_": [0.62, 0.0, 0.38, 0.6]}      # these two: the head, which hangs low
 const SOFT := 0.5                   # how strongly effects light people up
 

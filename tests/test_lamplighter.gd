@@ -157,8 +157,11 @@ func _screens(along: bool) -> void:
 	main._streets(camp, 1, 500.0)
 	ok(not main.screen.people.has("feldor"), "he has gone ahead")
 	main._descend()
+	ok(not main.screen.walkers.any(func(w): return w.id == "feldor") and L.waiting(co, L.ARM).is_empty(), "not while his quest is switched off")
+	co.flags["follow"] = "The Other Arm"
+	main._descend()
 	ok(main.screen.walkers.any(func(w): return w.id == "feldor"), "he waits on the stair and comes along")
-	ok(L.run(co).torch == L.TORCH + L.LAMP - 1, "and looks after the torch")
+	ok(L.run(co).torch == L.TORCH + L.LAMP, "and looks after the torch: %d" % L.run(co).torch)
 	for cell in [30, 22, 14]:
 		main._below(cell, -1)
 		ok(main.screen.rooms.PEOPLE.has("mark") and L.letter(cell) != " ", "a mark in square %d" % cell)

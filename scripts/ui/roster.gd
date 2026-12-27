@@ -6,19 +6,26 @@ extends Node2D
 #   Left / Right (or click someone)  choose a member
 #   R                                move them to the other row
 #   G                                equipment
-#   Enter                            back to the street
+#   Up / Down, Enter                 choose a button, press it
+#   Esc or C                         back to the street
+#   X                                let them go: the living wait at the guild, the dead are buried
 #   L                                look at every place of the act
 # Every change is saved at once.
 
 signal set_out
+signal parted(id)                   # one of the village has something to say before they go
 signal look                         # a tour of every painted place
 
 const Cfg = preload("res://scripts/core/cfg.gd")
 const Gear = preload("res://scripts/data/gear.gd")
+const Ending = preload("res://scripts/data/ending.gd")
 const GearS = preload("res://scripts/ui/gear_screen.gd")
 const UI = preload("res://scripts/ui/ui_theme.gd")
 
 const VoidS = preload("res://scripts/battle/battle_scene.gd")
+
+const Confirm = preload("res://scripts/ui/confirm.gd")
+const DO := [["Gear", "gear"], ["Change row", "row"], ["Let them go", "go"], ["Back", "back"]]      # the buttons under the company's sheet
 
 const SLOT := 78.0              # px between people in a row
 const ROW_GAP := 26.0           # extra space between the back row and the front row
@@ -34,6 +41,9 @@ var ui: CanvasLayer
 var details: Control
 var side: Panel                 # frame around the member sheet, sized to fit it
 var status_l: Label
+var buttons: Node2D
+var at := 0                     # the marked button
+var said := ""                  # why somebody cannot go
 var _t := 0.0
 
 
@@ -82,6 +92,9 @@ func _build_ui() -> void:
 	status_l.position = Vector2(22, 36)
 	status_l.size = Vector2(176, 64)
 	ui.add_child(status_l)
+	buttons = Node2D.new()
+	buttons.draw.connect(_draw_buttons)
+	ui.add_child(buttons)
 	side = Panel.new()
 	side.add_theme_stylebox_override("panel", UI.panel_box())
 	side.position = Vector2(394, 10)
@@ -159,6 +172,7 @@ func _refresh() -> void:
 		company.gold, ",  ".join(sup.slice(0, 2)) + "\n" + ",  ".join(sup.slice(2)),
 		"  ".join(needs)]
 	_details(f.c)
+	buttons.queue_redraw()
 
 
 # The chosen member's sheet: who, bars, attributes, injuries, gear.
@@ -194,7 +208,7 @@ func _details(c) -> void:
 	_text("Wounds:  " + (", ".join(inj) if not inj.is_empty() else "none"), Vector2(0, y), UI.PARCHMENT)
 	y += 13
 	var on: Array = Gear.SLOTS.filter(func(s): return s in ["weapon", "armour"] or c.gear[s] != "").map(func(s): return Gear.worn_name(c, s))
-	var g := _text("Wears (G):  " + ", ".join(on), Vector2(0, y), UI.DIM)
+	var g := _text("Wears:  " + ", ".join(on), Vector2(0, y), UI.DIM)
 	g.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	g.custom_minimum_size.x = 212
 	g.size = Vector2(212, 24)
@@ -224,17 +238,97 @@ func _process(dt: float) -> void:
 	marker.position.y = figures[sel].f.position.y - figures[sel].f.height - 12.0 + (1.0 if fmod(_t, 1.0) < 0.5 else 0.0)
 
 
+###################################### Letting Someone Go #####################################
+
+func _button(i: int) -> Rect2:
+	return Rect2(10 + (i % 2) * 100, 114 + (i / 2) * 24, 96, 20)
+
+
+func _draw_buttons() -> void:
+	var c = figures[sel].c
+	for i in DO.size():
+		var word: String = DO[i][0]
+		var dim: bool = DO[i][1] == "go" and c.is_leader
+		if DO[i][1] == "go":
+			word = "Bury" if c.state == "dead" else "Let go"
+		UI.draw_button(buttons, _button(i), word, i == at)
+		if dim:
+			buttons.draw_rect(_button(i), Color(0.03, 0.025, 0.025, 0.6))
+	if said != "":
+		UI.draw_text(buttons, said, Vector2(12, 172), 9, UI.BAD_COL)
+
+
+func _do(what: String) -> void:
+	said = ""
+	match what:
+		"gear":
+			_gear()
+		"row":
+			swap_row()
+		"go":
+			let_go()
+		"back":
+			set_out.emit()
+	buttons.queue_redraw()
+
+
+# The living wait at the guild (people of our village: at the tavern) and can come back. The dead are buried, and never do.
+func let_go() -> void:
+	var c = figures[sel].c
+	if c.is_leader:
+		said = "You lead the party."
+	elif c.state == "dead":
+		Confirm.ask(self, "bone", "Bury %s?" % _short(c), "They can never come back.", _gone.bind(c), ["Bury", "No"])
+	elif company.party.reserve.size() >= Cfg.RESERVE_MAX:
+		said = "The guild is full."
+	else:
+		Confirm.ask(self, "g_feather", "Let %s go?" % _short(c), "They will wait at the %s." % ("tavern" if Ending.VILLAGERS.has(c.id) else "guild"), _gone.bind(c))
+	buttons.queue_redraw()
+
+
+func _short(c) -> String:            # "Brother Anselm" is Anselm
+	return c.name.split(" ")[-1] if c.name.begins_with("Brother ") or c.name.begins_with("Sister ") else c.name.split(" ")[0]
+
+
+func _gone(c) -> void:
+	if c.state == "dead":
+		company.bury(c)
+	else:
+		if Ending.part(company, c):
+			parted.emit(c.id)
+			return
+	company.save()
+	sel = 0
+	_place()
+	_refresh()
+
+
+func _gear() -> void:
+	var g = GearS.new()
+	add_child(g)
+	g.who = sel
+	g.open(company)
+	g.closed.connect(_refresh)
+
+
 ########################################## Input #############################################
 
 func _unhandled_input(event: InputEvent) -> void:
 	if get_tree().paused:
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		for i in DO.size():
+			if _button(i).has_point(event.position):
+				at = i
+				_do(DO[i][1])
+				get_viewport().set_input_as_handled()
+				return
 		for i in figures.size():
 			var at: Vector2 = figures[i].f.get_global_transform().origin
 			var h: float = figures[i].f.height
 			if Rect2(at + Vector2(-30, -h), Vector2(60, h + 24)).has_point(event.position):
 				sel = i
+				said = ""
 				_refresh()
 				get_viewport().set_input_as_handled()
 				return
@@ -247,14 +341,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			_select_dir(1)
 		KEY_R:
 			swap_row()
-		KEY_ENTER, KEY_KP_ENTER:
+		KEY_UP, KEY_W, KEY_DOWN, KEY_S:
+			at = posmod(at + (-1 if event.physical_keycode in [KEY_UP, KEY_W] else 1), DO.size())
+			buttons.queue_redraw()
+		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E:
+			_do(DO[at][1])
+		KEY_ESCAPE, KEY_BACKSPACE, KEY_C:
 			set_out.emit()
 		KEY_G:
-			var g = GearS.new()
-			add_child(g)
-			g.who = sel
-			g.open(company)
-			g.closed.connect(_refresh)
+			_gear()
+		KEY_X:
+			let_go()
 		KEY_L:
 			look.emit()
 		_:
@@ -274,6 +371,7 @@ func _select_dir(d: int) -> void:
 			best = i
 	if best >= 0:
 		sel = best
+		said = ""
 		_refresh()
 
 

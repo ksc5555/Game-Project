@@ -4,6 +4,8 @@ extends Node2D
 
 const UI = preload("res://scripts/ui/ui_theme.gd")
 const L = preload("res://scripts/data/labyrinth.gd")
+const Tracker = preload("res://scripts/ui/tracker.gd")
+const Advice = preload("res://scripts/data/advice.gd")
 const Growth = preload("res://scripts/data/growth.gd")
 const STONE := Color(0.36, 0.32, 0.29)
 const WALL := Color(0.72, 0.64, 0.52)
@@ -72,6 +74,9 @@ func _draw() -> void:
 		UI.draw_text(self, "Bag %d%s" % [l.bag, "" if l.gear.is_empty() else " +%d" % l.gear.size()], Vector2(-2, y + 15), 8, UI.GOLD if l.bag > 0 else UI.DIM)
 		draw_texture(UI.icon("torch", true), Vector2(38, y + 4))
 		UI.draw_bar(self, Vector2(54, y + 9), Vector2(30, 4), minf(1.0, float(l.torch) / L.TORCH), Color(0.95, 0.6, 0.22))
+		var now: Dictionary = Advice.below(company)
+		if not now.is_empty():
+			Tracker.draw(self, Vector2(r.end.x - Tracker.W, r.end.y + 4), now.title, now.todo)
 	else:
 		UI.draw_text(self, L.NAMES[L.storey(l.cell)], Vector2(0, -12), 11, UI.GOLD)
 		UI.draw_text(self, "%d of %d squares walked" % [seen.filter(func(c): return L.storey(c) == L.storey(l.cell)).size(), total(L.storey(l.cell))], Vector2(0, -12), 9, UI.PARCHMENT, L.W * size, 2)

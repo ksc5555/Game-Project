@@ -107,8 +107,12 @@ func _go() -> void:
 		co.iron = 0
 		var water := int(co.party.supplies.water)
 		main._ending()
+		var healed: bool = r[2] == 1
+		if healed:
+			co.flags["mended"] = true
 		ok(await _play(r[2]), "%s: the ending never ended" % r[0])
 		ok(said.size() >= 48, "%s: only %d pages" % [r[0], said.size()])
+		ok(not co.flags.has("mend_words") and co.flags.get("mended", false) == healed, "%s: whether the bishop has healed us once is kept" % r[0])
 		ok(co.gold == 100 + Ending.REWARD and co.flags.mend_first == r[2], "%s: %d gold, mended %s" % [r[0], co.gold, co.flags.get("mend_first")])
 		ok(co.iron == (4 if r[2] == 0 else 0) and int(co.party.supplies.water) >= water + (6 if r[2] == 1 else 0), "%s: the gift of what was mended" % r[0])
 		await process_frame
@@ -128,6 +132,48 @@ func _go() -> void:
 	main._resume()
 	ok(await _play(0), "goes on after loading")
 	ok(co.iron == 4 and not said.any(func(p): return "spades" in p), "the first scene does not come twice")
+	# --- one of the village is let go: a last wish, a chair in the tavern, and home with us at the end
+	_found("archer", ["bertram", "jun"])
+	co.flags.erase("act1_won")
+	said = []
+	main._company_screen()
+	paused = false
+	await process_frame
+	var r = main.screen
+	r._gone(co.party.find("bertram"))
+	ok(main.screen.get("script_id") == "l_bertram", "a scene when Bertram goes")
+	for i in 60000:
+		await process_frame
+		var v = main.screen
+		if v.get("script_id") == null:
+			break
+		if v.talk != null and v.talk.talking:
+			said.append(v.talk._page_text())
+			v.talk.typed = 999.0
+			_shot("farewell")
+			if v.talk.page < v.talk.pages.size() - 1:
+				v.talk.advance()
+			else:
+				v.talk.auto_answer(0)
+	ok(said.any(func(p): return "avenge our village" in p) and main.screen.get_script() == main.RosterS, "please avenge our village, and back to the party: %s" % [said])
+	var tavern: int = main.CityS.City.TAVERN
+	main._streets(tavern, 1)
+	await create_timer(0.6).timeout
+	ok(main.screen.people.has("bertram") and not main.screen.people.has("jun"), "Bertram waits in the tavern, and only he")
+	_shot("tavern")
+	main.screen.speak("bertram")
+	main.screen.talk.typed = 999.0
+	_shot("tavern_talk")
+	main.screen.talk.auto_answer(0)
+	ok(co.party.find("bertram") in co.party.members and main.screen.walkers.any(func(w): return w.id == "bertram"), "and comes along again")
+	ok(not Ending.part(co, co.party.find("bertram")), "the wish is said only once")
+	ok(Ending.part(co, co.party.find("jun")), "Joss has his own")
+	co.flags["act1_won"] = true
+	said = []
+	main._ending()
+	ok(await _play(0), "home, with those who waited")
+	ok(said.any(func(p): return "You avenged them" in p) and said.any(func(p): return "You kept your word" in p), "both come home")
+	ok(co.party.find("bertram") in co.party.members and co.party.find("jun") in co.party.members and Ending.waiting(co).is_empty(), "and are with us again")
 	# --- a save from before there was an ending gets it now; one that has seen it does not
 	ok(co.flags.act1_ended, "seen")
 	main._resume()

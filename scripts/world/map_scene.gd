@@ -31,7 +31,6 @@ const NeedsS = preload("res://scripts/ui/needs_bar.gd")
 const CardsS = preload("res://scripts/ui/cards.gd")
 const GearS = preload("res://scripts/ui/gear_screen.gd")
 const Advice = preload("res://scripts/data/advice.gd")
-const Guide = preload("res://scripts/ui/guide.gd")
 const PackS = preload("res://scripts/ui/pack.gd")
 const QuestLogS = preload("res://scripts/ui/quest_log.gd")
 const PIN := preload("res://assets/sprites/ui/pin.png")
@@ -108,8 +107,6 @@ func open(co, words := []) -> void:
 		_next_pick()
 	_fill()
 	needs.say(words)
-	if goal == "":
-		Guide.tell(self, company, "map")
 
 
 func at() -> String:
@@ -451,7 +448,7 @@ func _make_mist() -> void:
 	fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://scripts/world/war_mist.gdshader")
-	mat.set_shader_parameter("clouds", MIST)
+	mat.set_shader_parameter("clouds", preload("res://assets/sprites/warmap/mist_wisps.png"))
 	mat.set_shader_parameter("clear", _clear_tex)
 	fog.material = mat
 	_map.add_child(fog)
@@ -473,16 +470,26 @@ func _diamond(p: Vector2, s: float, col: Color) -> void:
 	marks.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -s), p + Vector2(s, 0), p + Vector2(0, s), p + Vector2(-s, 0)]), col)
 
 
+const Tracker = preload("res://scripts/ui/tracker.gd")
+
+# The quest we follow, as in the streets.
+func _track() -> void:
+	var now: Dictionary = Advice.sign_(company)
+	if not now.is_empty():
+		Tracker.draw(hud, Vector2(438, 62), now.title, now.todo)
+
+
 func _draw_hud() -> void:
 	var n: Dictionary = M.NODES[pick]
 	var done: bool = pick in M.won(company)
 	UI.shade(hud, Rect2(0, 0, 640, 40), 0.75, 0.0)
+	_track()
 	hud.draw_rect(Rect2(0, -100, 640, 100), Color(UI.TRAY, 0.75))      # above it on a taller screen
 	var al := M.alert(company)
 	UI.draw_text(hud, "Alert: %s" % M.ALERTS[al], Vector2(0, 36), 8, [UI.DIM, UI.GOLD, UI.BAD_COL][al], 634, 2)
 	var y := 47.0
 	for id in Guild.open_(company):
-		UI.draw_text(hud, Guild.QUESTS[id].note, Vector2(0, y), 8, UI.GOLD, 634, 2)
+		UI.draw_text(hud, Guild.QUESTS[id].note + ("" if Guild.chosen(company, id) else " (quest is off)"), Vector2(0, y), 8, UI.GOLD if Guild.chosen(company, id) else UI.DIM, 634, 2)
 		y += 10.0
 	for b in Bounties.taken(company):      # the papers in the pocket
 		UI.draw_text(hud, Bounties.line(b), Vector2(0, y), 8, DONE if Bounties.done(b) else UI.PARCHMENT, 634, 2)

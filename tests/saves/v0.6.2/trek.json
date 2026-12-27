@@ -1,0 +1,223 @@
+{
+  "fallen": [],
+  "flags": {
+    "asked_the_hour": 0,
+    "beaten": [
+      "forest_deep",
+      "forest_dead",
+      "trek_pass"
+    ],
+    "fallen": [],
+    "guest_hp": 45,
+    "guest_max": 48,
+    "met": [
+      "elder",
+      "farmer",
+      "weaver",
+      "anselm",
+      "boy",
+      "girl",
+      "isolde",
+      "niamh",
+      "blacksmith",
+      "jun",
+      "bertram",
+      "signpost",
+      "cart",
+      "log",
+      "camp",
+      "claws",
+      "stones",
+      "deer",
+      "chains",
+      "night_sign",
+      "night_cart",
+      "post",
+      "wreck"
+    ],
+    "niamh_here": true,
+    "prep": 0,
+    "stage": "trek",
+    "village": 2,
+    "walked": [
+      "forest_edge",
+      "forest_deep",
+      "forest_dead",
+      "forest_portal",
+      "night_forest",
+      "mountain_pass",
+      "city_hill"
+    ]
+  },
+  "gold": 20,
+  "iron": 0,
+  "party": {
+    "members": [
+      {
+        "armour": "light",
+        "attrs": {
+          "dex": 7,
+          "end": 5,
+          "int": 7,
+          "lck": 5,
+          "str": 5,
+          "wil": 5
+        },
+        "cls": "alchemist",
+        "debts": 0,
+        "gear": {
+          "armour": "",
+          "t1": "",
+          "t2": "",
+          "weapon": 0
+        },
+        "gift": "",
+        "hp": 47,
+        "id": "leader",
+        "injuries": {},
+        "is_leader": true,
+        "level": 1,
+        "magic": 0,
+        "mind": 50,
+        "name": "Tester",
+        "origin": "Villager",
+        "points": 0,
+        "race": "lowlander",
+        "sex": "m",
+        "stamina": 30,
+        "state": "alive",
+        "xp": 0
+      },
+      {
+        "armour": "light",
+        "attrs": {
+          "dex": 5,
+          "end": 5,
+          "int": 7,
+          "lck": 5,
+          "str": 5,
+          "wil": 7
+        },
+        "cls": "dawnpriest",
+        "debts": 0,
+        "gear": {
+          "armour": "",
+          "t1": "",
+          "t2": "",
+          "weapon": 0
+        },
+        "gift": "",
+        "hp": 55,
+        "id": "anselm",
+        "injuries": {},
+        "is_leader": false,
+        "level": 1,
+        "magic": 32,
+        "mind": 68,
+        "name": "Brother Anselm",
+        "origin": "Chapel acolyte",
+        "points": 0,
+        "race": "lowlander",
+        "sex": "m",
+        "stamina": 40,
+        "state": "alive",
+        "xp": 0
+      },
+      {
+        "armour": "light",
+        "attrs": {
+          "dex": 7,
+          "end": 5,
+          "int": 7,
+          "lck": 5,
+          "str": 5,
+          "wil": 5
+        },
+        "cls": "alchemist",
+        "debts": 0,
+        "gear": {
+          "armour": "",
+          "t1": "",
+          "t2": "",
+          "weapon": 0
+        },
+        "gift": "",
+        "hp": 47,
+        "id": "isolde",
+        "injuries": {},
+        "is_leader": false,
+        "level": 1,
+        "magic": 0,
+        "mind": 60,
+        "name": "Isolde",
+        "origin": "Apothecary's apprentice",
+        "points": 0,
+        "race": "lowlander",
+        "sex": "f",
+        "stamina": 29,
+        "state": "alive",
+        "xp": 0
+      },
+      {
+        "armour": "medium",
+        "attrs": {
+          "dex": 7,
+          "end": 5,
+          "int": 5,
+          "lck": 5,
+          "str": 7,
+          "wil": 5
+        },
+        "cls": "arbalister",
+        "debts": 0,
+        "gear": {
+          "armour": "",
+          "t1": "",
+          "t2": "",
+          "weapon": 0
+        },
+        "gift": "",
+        "hp": 43,
+        "id": "jun",
+        "injuries": {},
+        "is_leader": false,
+        "level": 1,
+        "magic": 0,
+        "mind": 59,
+        "name": "Joss",
+        "origin": "Hunter",
+        "points": 0,
+        "race": "lowlander",
+        "sex": "m",
+        "stamina": 34,
+        "state": "alive",
+        "xp": 0
+      }
+    ],
+    "needs": {
+      "hunger": 0.0,
+      "thirst": 0.0,
+      "tiredness": 4.1
+    },
+    "reserve": [],
+    "rows": {
+      "anselm": "back",
+      "isolde": "back",
+      "jun": "back",
+      "leader": "back"
+    },
+    "supplies": {
+      "antidote": 1,
+      "bandages": 2,
+      "camp_kits": 1,
+      "medicine": 2,
+      "rations": 4,
+      "salts": 0,
+      "tea": 0,
+      "torches": 4,
+      "water": 3
+    }
+  },
+  "stash": [],
+  "version": 3
+}

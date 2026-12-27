@@ -115,7 +115,7 @@ func _screens() -> void:
 	paused = false
 	var co = _company("oathsworn", 4, 8)
 	co.gold = 100
-	co.flags.merge({"stage": "act1", "queen": true, "met": [], "map_won": []}, true)
+	co.flags.merge({"stage": "act1", "queen": true, "met": [], "map_won": [], "farewells": ["bertram", "jun", "isolde", "anselm"]}, true)
 	main.company = co
 	var guild: int = main.CityS.City.GUILD
 	_at("tomas")
@@ -166,6 +166,9 @@ func _screens() -> void:
 			_at(id)
 			ok(not main.screen.people.has(id), "he is not in the guild now")
 			main._map()
+			main.screen.choose(where)
+			ok(main.screen.action() != "quest", where + " is quiet while his quest is switched off")
+			co.flags["follow"] = Guild.QUESTS[id].name
 			main.screen.choose(where)
 			ok(main.screen.action() == "quest", id + " waits there")
 			main.screen.act()

@@ -52,7 +52,7 @@ animations, the phone layout.
 | C, then R | The company screen; R moves someone to the front or back row |
 | H | Hunt demons at a place that is already won (war map) |
 | M, T | The large map; light a torch (Abyss) |
-| T | Skip the lessons (first battles) |
+| T | Skip the lessons |
 | O or Esc, or the cog at the top | Settings: sound, brightness, full screen, text and battle speed, save, all keys, quit |
 | F11, or Cmd + F (Ctrl + F) | Full screen on or off |
 
@@ -73,6 +73,9 @@ one is Revision 154 (25 Dec 2026); it and the Lore Book are kept outside this re
 The first, real-time version of the prologue is kept as the git tag `realtime-prologue-v0.5`.
 
 ## Tests
+Old saves must open in every new version. Before you change what a save holds, read the top of `scripts/data/save_steps.gd`,
+and add saves of each release to `tests/saves/`.
+
 Tests write to the save file, so give them a scratch folder as `HOME` to keep your own save safe.
 ```
 export HOME=/tmp/unclaimed-test && mkdir -p $HOME

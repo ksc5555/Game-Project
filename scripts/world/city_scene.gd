@@ -11,16 +11,16 @@ signal out                          # through the city gate, onto the war map
 
 const City = preload("res://scripts/data/city.gd")
 const Ending = preload("res://scripts/data/ending.gd")
-const Advice = preload("res://scripts/data/advice.gd")
 const ShopS = preload("res://scripts/ui/shop.gd")
 const BoardS = preload("res://scripts/ui/board.gd")
-const MAP := Rect2(584, 47, 52, 17)  # the map button
+const MAP := Rect2(380, 28, 52, 17)  # the map button
 const PlacesS = preload("res://scripts/ui/places.gd")
 const Passage = preload("res://scripts/ui/passage.gd")
 const Stroller = preload("res://scripts/world/stroller.gd")
 const FAR := 9.0                    # px further back, but still on the stones: those who stroll behind the others
 
 signal errand(id: String)           # off to do what somebody at the guild asked for
+signal parted(id: String)           # one of the village has something to say before they go
 signal below                        # down into the Abyss
 
 const Laby = preload("res://scripts/data/labyrinth.gd")
@@ -162,10 +162,13 @@ func _add(id: String):
 		_signpost(id, City.PEOPLE[id])
 	if not _is_person(id):
 		return super(id)
-	var d: Dictionary = City.PEOPLE[id]
+	var d: Dictionary = City.person(company, id)
 	if d.has("needs") and not company.flags.get(d.needs, false):
 		return null
-	if company.party.find(id) != null or company.is_ash(id):              # already walking with us, or never again
+	if d.has("home"):                       # only while they wait here
+		if not Ending.waiting(company).any(func(c): return c.id == id):
+			return null
+	elif company.party.find(id) != null or company.is_ash(id):            # already walking with us, or never again
 		return null
 	var f = _fighter(d.file if d.has("file") else _recruit_file(id), false, true, d.x, _row, _shadows)
 	f.face(d.left)
@@ -202,7 +205,7 @@ func _marks(free: bool) -> void:
 
 
 func name_of(id: String) -> String:
-	var d: Dictionary = City.PEOPLE[id]
+	var d: Dictionary = City.person(company, id)
 	return d.name if d.has("name") else _candidate(id).name
 
 
@@ -230,7 +233,7 @@ func speak(id: String) -> void:
 		super(id)
 		return
 	var f = people[id]
-	var d: Dictionary = City.PEOPLE[id]
+	var d: Dictionary = City.person(company, id)
 	leader.face(_x(f) < _x(leader))
 	f.face(_x(leader) < _x(f))
 	if id == "edda" and company.flags.get("act1_ended", false):      # they are building again
@@ -242,7 +245,9 @@ func speak(id: String) -> void:
 		if d.has("first"):
 			d = d.duplicate()
 			d.first = Greetings.first(id, company.party.leader(), d.first)
-	if does == "shop":
+	if d.has("home"):
+		_old_friend(id, f)
+	elif does == "shop":
 		talk.open(f, name_of(id), d.first if first else [d.again[-1]], _texts(["Show me what you have.", "I'm only passing through."]), func(i):
 			if i == 0:
 				_shop.call_deferred(id))
@@ -262,7 +267,7 @@ func speak(id: String) -> void:
 		_rest(f, d.first if first else d.again)
 	elif does == "master" and _to_hand_in():
 		_hand_in(f, d.first if first else [])
-	elif does == "master" and not first and (not company.party.reserve.is_empty() or _can_wait().size() > 0):
+	elif does == "master" and not first and (company.party.reserve.any(func(c): return not Ending.VILLAGERS.has(c.id)) or _can_wait().size() > 0):
 		_bench(f, d.again)
 	elif Guild.QUESTS.has(id) and not Guild.done(company, id):
 		_asks(id, f, first)
@@ -295,7 +300,8 @@ func _asks(id: String, f, first := false) -> void:
 		if q.has("at"):                     # they go ahead; it happens when we come to them
 			company.flags["guild_on"] = company.flags.get("guild_on", []) + [id]
 			company.save()
-			talk.open(f, name_of(id), q.go, [], Callable())
+			talk.open(f, name_of(id), q.go, [], func(_k):
+				talk.open(leader, company.party.leader().name, ["(When we are ready, I will switch this on in the quest book.)"], [], Callable()))
 			return
 		leaving = true
 		company.save()
@@ -324,7 +330,19 @@ func _recruit(id: String, f, title: String, first: bool) -> void:
 		if i != 0 or not company.add_candidate(id, wait):
 			return
 		company.save()
+		if not wait:
+			_gather()
 		talk.open(f, title, ["I'll be at the guild. Ask Hale for me when you have room." if wait else Village.JOINED], [], Callable()))
+
+
+# Somebody from our village, who waits here since we let them go.
+func _old_friend(id: String, f) -> void:
+	talk.open(f, name_of(id), Ending.VILLAGERS[id].wait, [{"text": "Come with me.", "ok": _room()}, {"text": "Not yet."}], func(i):
+		if i != 0 or not company.call_in(company.party.find(id)):
+			return
+		company.save()
+		_gather()
+		talk.open(f, _candidate(id).name, [Village.JOINED], [], Callable()))
 
 
 func _can_wait() -> Array:
@@ -333,7 +351,7 @@ func _can_wait() -> Array:
 
 # Hale keeps the list of who waits here and who walks with us.
 func _bench(f, lines: Array) -> void:
-	var waiting: Array = company.party.reserve
+	var waiting: Array = company.party.reserve.filter(func(c): return not Ending.VILLAGERS.has(c.id))      # (they are at the tavern)
 	talk.open(f, name_of("master"), lines, [{"text": "Who is waiting here? (%d)" % waiting.size(), "ok": not waiting.is_empty() and _room()}, {"text": "That is all, thank you."}, {"text": "Someone should stay here.", "ok": not _can_wait().is_empty()}], func(i):
 		if i == 0 and not waiting.is_empty() and _room():
 			_pick(f, "Who do you want to take along?", waiting.duplicate(), 0, func(c):
@@ -341,12 +359,15 @@ func _bench(f, lines: Array) -> void:
 				_moved(f, "%s is ready to go." % c.name))
 		elif i == 2 and not _can_wait().is_empty():
 			_pick(f, "Who should stay? They keep their things and their level.", _can_wait(), 0, func(c):
-				company.party.to_reserve(c)
-				_moved(f, "There is a bed for %s here." % c.name)))
+				if Ending.part(company, c):
+					parted.emit(c.id)
+				else:
+					_moved(f, ("%s will be at the Last Lantern." if Ending.VILLAGERS.has(c.id) else "There is a bed for %s here.") % c.name)))
 
 
 func _moved(f, words: String) -> void:
 	company.save()
+	_gather()
 	_bench(f, [words + " Anything else?"])
 
 
@@ -529,7 +550,7 @@ func lesson(words: Array, then := Callable()) -> void:
 
 
 func _to_hand_in() -> bool:
-	return (_contract() != "" and company.flags.contract_won) or not Bounties.ready(company).is_empty() or not Guild.owed(company).is_empty()
+	return Advice.to_hand_in(company)
 
 
 # Everything that is Hale's to pay goes over his table at once: his own job, the bounties and the crown's work.

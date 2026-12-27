@@ -61,9 +61,13 @@ func fight(company, place: String, foe_ids: Array, guests := [], ease := 1.0, so
 	var list: Array = []
 	for u in rules.units:
 		if not u.foe:
-			var file: String = Skills.GUESTS[u.id].file if u.who == null else u.who.look()
+			var file: String = company.look_of(u.id, Skills.GUESTS[u.id].file) if u.who == null else u.who.look()
 			list.append({"file": file, "back": u.row == "back"})
-	setup(place, list, Skills.looks(foe_ids, place))
+	var them: Array = Skills.looks(foe_ids, place)
+	for i in them.size():
+		if foe_ids[i] == "yue":            # the duel
+			them[i] = company.look_of("yue", them[i])
+	setup(place, list, them)
 	Sound.music(Sound.battle_music(foe_ids, place))
 	Sound.fight(self, true)
 	for i in list.size():
@@ -72,6 +76,8 @@ func fight(company, place: String, foe_ids: Array, guests := [], ease := 1.0, so
 			nodes[i].fall().custom_step(9.0)
 	for i in foe_ids.size():
 		nodes[list.size() + i] = foes[i]
+		if Skills.FOES[foe_ids[i]].has("aura"):
+			foes[i].aura(Skills.FOES[foe_ids[i]].aura)
 		if foe_ids[i] == "swallower":       # its bar hangs above the waving hand, not across it
 			foes[i].height += 11.0
 	lift = LIFT
@@ -159,7 +165,7 @@ func _loop() -> void:
 			_number(u, s.word, UI.DIM)
 			if s.word == "stunned":
 				effects.daze(node_of(u))
-			headline = "%s %s" % [u.name, {"stunned": "is stunned", "too tired": "is too tired to stand"}.get(s.word, s.word)]
+			headline = "" if s.word == "stunned" and _learned() else "%s %s" % [u.name, {"stunned": "is stunned", "too tired": "is too tired to stand"}.get(s.word, s.word)]
 			await _pause(0.8)
 			continue
 		if s.word != "":
@@ -237,7 +243,7 @@ func _show_act(u: Dictionary, what: String, target) -> void:
 	elif rules.winds_up(u):
 		kind = ""
 		Sound.act("rears:" + u.id, from_x)
-		headline = Skills.FOES[u.id].get("rears", "The %s raises its blade. Defend, or stun it!" % u.name.to_lower())
+		headline = Skills.FOES[u.id].get("rears", ("The %s grips his sword. Defend!" if Skills.FOES[u.id].has("winds") else "The %s raises its blade. Defend, or stun it!") % u.name.to_lower())
 	elif rules.murmurs(u):
 		Sound.play("murmur", from_x)
 		headline = "%s %s" % [u.name, "weeps, and everybody hears it" if u.id == "weeper" else "murmurs names"]
@@ -410,7 +416,10 @@ func _down(u: Dictionary) -> void:
 		get_tree().create_timer(Sound.FALLING, false).timeout.connect(func(): shake = maxf(shake, 5.0))
 	if not u.foe:
 		Sound.hush(-16.0, 1.2)
-	node_of(u).fall()
+	if u.foe and Skills.FOES[u.id].get("kneels", false):
+		f.kneel()
+	else:
+		f.fall()
 	if not u.foe and not rules.doomed:
 		_number(u, "Bleeding" if rules.bleeds(u) else ("Dead" if rules._leads(u) and not duel else "Downed"), HURT_COL, -14.0)
 
@@ -439,8 +448,7 @@ func _help_up() -> void:
 	await _pause(1.6)
 
 
-# Retreat, where there is somewhere to go (main.gd says so). The wounded and the dead are carried.
-var may_run := false
+# Retreat. It can always be tried. The wounded and the dead are carried.
 var duel := false                   # a sparring match: whoever falls is only beaten
 
 func _run_away() -> bool:
@@ -489,15 +497,31 @@ func _show_risen() -> void:
 	await _pause(RiseS.LONG)
 
 
-# A word or number that rises off someone.
+# Is everything about ailments explained? Then a sign says enough.
+func _learned() -> bool:
+	return teach == null or teach.knows("cure")
+
+
+# A word, a number or the sign of an ailment that rises off someone.
 func _number(u: Dictionary, text: String, col: Color, lift := 0.0) -> void:
+	if _learned() and Ailments.RISES.has(text):
+		var t := TextureRect.new()
+		t.texture = UI.icon("ail_" + Ailments.RISES[text], false)
+		t.size = Vector2(14, 14)
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_rise(t, u, lift)
+		return
 	text = UI.cap(text)
 	var l := UI.label(text, 11 if text.is_valid_int() or text.ends_with("!") else 9, col)
 	l.add_theme_color_override("font_outline_color", Color(0.06, 0.04, 0.04))
 	l.add_theme_constant_override("outline_size", 4)
 	l.size = Vector2(120, 14)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.position = (_top(node_of(u)) + Vector2(-60, -24 + lift)).round()
+	_rise(l, u, lift)
+
+
+func _rise(l: Control, u: Dictionary, lift: float) -> void:
+	l.position = (_top(node_of(u)) + Vector2(-l.size.x / 2.0, -24 + lift)).round()
 	stage.add_child(l)
 	var tw := create_tween()
 	tw.tween_property(l, "position:y", l.position.y - 14.0, 0.8).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
@@ -515,11 +539,18 @@ func _ask() -> Array:
 	if teach == null:
 		_menu(0)
 		return await _answered
-	if not teach.pool(str(actor.pool_name)) and not _new_ailment():
+	patient = {}
+	if may_ail and not teach.knows("cure"):      # the lesson about ailments begins when one of us bleeds
+		for u in rules.living(false).filter(func(x): return x.cut_t > 0):
+			patient = u
+	teach.touring = false                # (if it stopped by itself, there is nothing to cure)
+	if not patient.is_empty():
+		teach.wounded()
+	elif not teach.pool(str(actor.pool_name)) and not _new_ailment():
 		teach.next(_closed())
 	while teach.reading():
 		_menu(0)
-		cards.pick = -1
+		cards.pick = 4 if teach.now.id == "retreat" else -1      # this one speaks of a card
 		state = "read"
 		await _read_on
 		var more_now: bool = teach.now.get("on", false)
@@ -528,10 +559,19 @@ func _ask() -> Array:
 			teach.next(_closed())
 	_menu(maxi(0, COMMANDS.find(teach.now.get("must", ""))))
 	var what: Array = await _answered
+	if what[0] == "retreat":             # that is no lesson learned
+		teach.now = {}
 	teach.done()
 	if what[0] == "skill":
 		teach.used(rules.skill(actor).name)
 	return what
+
+
+var may_ail := false                # this fight teaches the ailments (main.gd)
+var patient := {}                   # who is bleeding in that lesson
+
+func _curing() -> bool:
+	return teach != null and teach.now.get("id", "") == "cure"
 
 
 # The first time anybody is poisoned, stunned and so on, it is explained: our own people first.
@@ -569,7 +609,7 @@ func _teaching() -> bool:
 
 
 func _note_rect(lines: int) -> Rect2:
-	return Rect2(320 - NOTE_W / 2.0, 44, NOTE_W, 40 + lines * 13 + (42 if teach != null and teach.now.get("pictures", false) and state == "read" else 0) + (74 if teach != null and teach.now.get("table", false) and state == "read" else 0))
+	return Rect2(320 - NOTE_W / 2.0, 44, NOTE_W, 40 + lines * 13)
 
 
 func _skip_rect(lines: int) -> Rect2:
@@ -596,34 +636,14 @@ func _draw_note() -> void:
 	for i in n[1].size():
 		UI.draw_text(hud, n[1][i], r.position + Vector2(12, 31 + i * 13), 10, UI.PARCHMENT)
 	if state == "read" and teach.now.has("picture"):
-		Ailments.draw(hud, teach.now.picture, r.position + Vector2(NOTE_W - 26, 8), 2.0)
-	if state == "read" and teach.now.get("pictures", false):
-		var k := 0
-		for id in Ailments.SHOWN:
-			var at := Vector2(r.position.x + 12 + k * 64.0, r.position.y + 28 + n[1].size() * 13)
-			Ailments.draw(hud, id, at + Vector2(21, 2), 2.0)
-			UI.draw_text(hud, Ailments.SHOWN[id], at + Vector2(0, 28), 8, UI.PARCHMENT, 56, 1)
-			k += 1
-	if state == "read" and teach.now.get("table", false):       # what each need does to everybody
-		var y: float = r.position.y + 28 + n[1].size() * 13
-		for q in Cfg.NEED_ORDER:
-			_need_row(y, needs.ICONS[q], Cfg.NEEDS[q].stages[1], UI.cap(needs.HURTS[q][1]))
-			y += 18.0
-		_need_row(y, "dread", Cfg.STRESS_STAGES[2], UI.cap(needs.HURTS.stress[2]))
+		Ailments.draw(hud, teach.now.picture, r.position + Vector2(NOTE_W - 26, 8), true)
 	if state == "read":
 		UI.draw_go_on(hud, Vector2(r.position.x + 12, r.end.y - 5))
 	if _teaching():
 		UI.draw_text(hud, "Skip the lessons", Vector2(r.position.x, r.end.y - 5), 8, UI.DIM, NOTE_W - 10, 2)
 
 
-func _need_row(y: float, icon: String, word: String, what: String) -> void:
-	var x := 320 - NOTE_W / 2.0 + 14
-	hud.draw_texture(UI.icon(icon, true), Vector2(x, y))
-	UI.draw_text(hud, word, Vector2(x + 24, y + 12), 9, UI.GOLD)
-	UI.draw_text(hud, what, Vector2(x + 84, y + 12), 9, UI.PARCHMENT)
-
-
-# The four commands, and the way out if there is one.
+# The four commands, and the way out.
 func _menu(at: int) -> void:
 	state = "menu"
 	var bag := _left(Skills.ITEMS.keys())
@@ -633,7 +653,8 @@ func _menu(at: int) -> void:
 		{"icon": UI.icon("book"), "title": "Skills", "sub": "%s %d" % [actor.pool_name, actor.pool], "sub_col": _pool_col(actor).lightened(0.35), "text": "What only %s can do." % _short(actor.name).replace("The ", "the ")},
 		{"icon": UI.icon("satchel"), "title": "Pack", "sub": "%d left" % bag, "text": "Medicine, cures, food, water.", "ok": bag > 0},
 		{"icon": UI.icon("shield"), "title": "Defend", "sub": "rests", "rows": ["%d%% less damage" % roundi((1.0 - (Rules.DEFEND_SHIELD if actor.shield else Rules.DEFEND)) * 100.0), "+%d %s" % [Tells.rest(actor), actor.pool_name]]},
-	] + ([{"icon": UI.icon("g_feather"), "title": "Retreat", "sub": "%d%%" % roundi(rules.run_chance() * 100.0), "text": "Leave this fight."}] if may_run else [])
+		{"icon": UI.icon("g_feather"), "title": "Retreat", "sub": "%d%%" % roundi(rules.run_chance() * 100.0), "text": "Leave this fight."},
+	]
 	if teach != null:                   # what was not explained yet stays dark
 		for i in list.size():
 			if not teach.open(COMMANDS[i]):
@@ -662,7 +683,7 @@ func _skills(at: int) -> void:
 
 func _items(at: int) -> void:
 	state = "items"
-	if teach != null:
+	if teach != null and not _curing():
 		teach.tried = true              # looked inside: now they may do as they like
 	var list: Array = []
 	for k in _packed():
@@ -670,6 +691,13 @@ func _items(at: int) -> void:
 			list.append({"icon": UI.icon("leaf"), "title": "Cures", "sub": "%d left" % _left(Cfg.CURES), "text": "One for each ailment."})
 			continue
 		list.append({"icon": UI.icon(Skills.ITEMS[k].icon), "title": Skills.ITEMS[k].name, "sub": "%d left" % int(rules.party.supplies[k]), "text": Skills.ITEMS[k].text})
+	if _curing():                       # only what stops the bleeding
+		at = -1
+		for i in list.size():
+			if not _packed()[i] in teach.HELPS or (_packed()[i] == "cures" and _left(["bandages"]) == 0):
+				list[i].merge({"ok": false, "shade": true}, true)
+			elif at < 0 or _packed()[i] == "cures":
+				at = i
 	_deal(list + [_back_card()], at)
 
 
@@ -690,6 +718,8 @@ func _back_card() -> Dictionary:
 func _aim(what: String) -> void:
 	command = what
 	choices = rules.targets(actor, what)
+	if what == "item" and _curing():
+		choices = choices.filter(func(x): return x.cut_t > 0)
 	if choices.is_empty():
 		_answer(null)
 		return
@@ -712,16 +742,14 @@ func _aim(what: String) -> void:
 				c["sub"] += "   " + Skills.BODY[rules.body(x)].name
 				if p.suits != 1.0:
 					c["mark"] = "strong" if p.suits > 1.0 else "weak"
-					if teach != null:
-						teach.suits()
 		else:
 			c["text"] = Cfg.STRESS_STAGES[rules.stress_stage(x)] if x.hp > 0 else ("Bleeding" if rules.bleeds(x) else "Downed")
 			var gift: int = Tells.heals(actor, s) if what == "skill" else int(Skills.ITEMS[actor.item].get("heal", 0))
 			if gift > 0 and x.hp > 0:
 				c["text"] = "+%d health" % mini(gift, x.max_hp - x.hp)
 			var cure: bool = what == "item" and actor.item in Cfg.CURES
-			if cure and _marks_of(x) != "":      # a cure: what is wrong with them
-				c["text"] = _marks_of(x)
+			if cure and _marks_of(x, false) != "":      # a wound has no sign of its own
+				c["text"] = _marks_of(x, false)
 			if _needs(x) > _needs(choices[at]) if cure else float(x.hp) / x.max_hp < float(choices[at].hp) / choices[at].max_hp:      # start on whoever is hurt worst
 				at = i
 		list.append(c)
@@ -910,14 +938,15 @@ func _draw_hud() -> void:
 		_draw_party()
 
 
-# What is wrong with whoever acts, or with the one who is aimed at, and what helps: a line each, above the cards.
+# Only until the lesson about ailments is over: what is wrong with whoever acts, or with the one who is aimed at, and what
+# helps, a line each above the cards. After that the signs on the health bar have to do.
 func _draw_ailing() -> void:
-	if not state in ["menu", "target"]:
+	if _learned() or not state in ["menu", "target"]:
 		return
 	var u: Dictionary = choices[mini(cards.pick, choices.size() - 1)] if state == "target" else actor
 	var list: Array = (Ailments.of(u) if state == "target" else Ailments.bad(u)).slice(0, 2)
 	for i in list.size():
-		var words := Ailments.tell(u, list[i], teach == null or teach.lit("pack"))
+		var words := Ailments.tell(u, list[i], teach.lit("pack"))
 		var w := UI.text_w(words, 8) + 22.0
 		var y := PANEL_Y - 13.0 * (list.size() - i)
 		hud.draw_rect(Rect2(320 - w / 2.0, y - 1, w, 12), Color(0.05, 0.04, 0.04, 0.75))
@@ -1042,9 +1071,6 @@ func _draw_order() -> void:
 	list = list.slice(0, STRIP)
 	var x := 634.0 - list.size() * 28.0
 	UI.draw_text(hud, ("Round %d of %d" % [rules.round_no, rules.hold]) if rules.hold > 0 else "Round %d" % rules.round_no, Vector2(x - 63, 20), 8, UI.DIM, 54, 2)
-	if state == "read" and teach.now.get("id", "") == "needs":       # ... and this one about the party's own bars
-		hud.draw_rect(Rect2(3, 2, 268, 33), Color(UI.GOLD, 0.16))
-		hud.draw_rect(Rect2(3, 2, 268, 33), UI.GOLD, false, 1.0)
 	if state == "read" and teach.now.get("id", "") == "welcome":               # the first lesson is about these faces
 		var all := Rect2(x - 4, 1, list.size() * 28.0 + 5, 33)
 		hud.draw_rect(all, Color(UI.GOLD, 0.16))
@@ -1100,6 +1126,12 @@ func _draw_over() -> void:
 		if u.raised:                    # the heavy blow comes next
 			_over.draw_colored_polygon(PackedVector2Array([p + Vector2(-9, -3), p + Vector2(-3, 1), p + Vector2(-9, 5)]), HURT_COL)
 		var sick: Array = Ailments.of(u).slice(0, 3)      # small signs that stand on the bar
+		if state == "read" and teach.touring and is_same(u, patient):      # the lesson: the sign it speaks of, large and in gold
+			var at := p + Vector2(6, -22)
+			_over.draw_rect(Rect2(at - Vector2(4, 4), Vector2(22, 22)), Color(0.05, 0.04, 0.04, 0.8))
+			_over.draw_rect(Rect2(at - Vector2(4, 4), Vector2(22, 22)), UI.GOLD, false, 1.0)
+			Ailments.draw(_over, teach.now.picture, at, true)
+			sick = []
 		for k in sick.size():
 			Ailments.draw(_over, sick[k], p + Vector2(k * Ailments.STEP, -10))
 		if touched.any(func(x): return is_same(x, u)):
@@ -1128,8 +1160,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif k in [KEY_LEFT, KEY_A, KEY_RIGHT, KEY_D, KEY_UP, KEY_W, KEY_DOWN, KEY_S]:
 			for i in cards.list.size():
 				cards.pick = posmod(cards.pick + (-1 if k in [KEY_LEFT, KEY_A, KEY_UP, KEY_W] else 1), cards.list.size())
-				if teach == null or state != "menu" or cards.list[cards.pick].get("ok", true):
-					break                   # (the lessons step over dark cards)
+				if state != "menu" or cards.list[cards.pick].get("ok", true):
+					break                   # (dark cards are stepped over)
 		elif k >= KEY_1 and k <= KEY_9:
 			_look_first(k - KEY_1)
 		elif k in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E]:

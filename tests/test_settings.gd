@@ -143,12 +143,12 @@ func _go() -> void:
 	await process_frame
 	ok(int(run.safe[0]) == L.START, "a room with monsters is not remembered")
 	run.bag = 30
-	main._run_from(true, Callable())
+	main._run_from(true, Callable(), "")
 	await process_frame
 	ok(int(run.cell) == L.START and L.waiting(main.company, run.cell).is_empty() and int(run.bag) == 19, "back in the safe room, with most of the gold: %s" % [run])
 	run.safe = [rooms[0], 1, -1.0]
 	run.cell = rooms[1]
-	main._run_from(true, Callable())
+	main._run_from(true, Callable(), "")
 	await process_frame
 	ok(int(run.cell) == L.START, "never into a room with monsters")
 	main.company.flags["lab"] = {"on": false}
@@ -157,7 +157,7 @@ func _go() -> void:
 	var co = main.company
 	co.flags.merge({"on_map": true, "map_won": ["meadow"], "map_at": "bridge", "map_from": "meadow"}, true)
 	var had := int(co.party.supplies.rations)
-	main._run_from(false, Callable())
+	main._run_from(false, Callable(), "")
 	await process_frame
 	ok(int(co.party.supplies.rations) < had, "running costs rations")
 	ok(co.flags.map_at == "meadow" and co.flags.alert == 1, "back where we came from, and they are warned")
@@ -174,7 +174,7 @@ func _no_keys() -> void:
 			if not f.ends_with(".gd") or f in ["options.gd", "battle_scene.gd"]:      # (the second is only the art test)
 				continue
 			for l in FileAccess.get_file_as_string("res://scripts/%s/%s" % [dir, f]).split("\n"):
-				if not l.strip_edges().begins_with("#") and name.search(l) != null and not "Tap the cog" in l:      # (the first lesson may)
+				if not l.strip_edges().begins_with("#") and name.search(l) != null and not l.strip_edges().begins_with("\"talk\": [\"Talking"):      # (the lessons of the village may)
 					found.append("%s: %s" % [f, l.strip_edges()])
 	ok(found.is_empty(), "no key is named on a screen: %s" % [found])
 
@@ -185,15 +185,40 @@ func _first_lesson(o) -> void:
 	main.company.flags["stage"] = "village"
 	main._village(0, 1)
 	paused = false
-	ok(await _guide() == "keys", "first: where the keys are")
+	ok(await _guide() == "walk" and not paused, "first: walking, by doing it")
+	for i in 3:
+		await process_frame
+	main.screen.leader.position.x += 80.0
+	for id in ["needs", "supplies", "book"]:
+		var is_: String = await _next_guide()
+		ok(is_ == id and paused, "the strip at the top: %s (%s)" % [id, is_])
+		await _key(KEY_ENTER)
+	ok(await _next_guide() == "keys", "then the settings and the keys")
 	await _key(KEY_ESCAPE)
 	ok(o.is_open and o.page == "keys" and paused, "Esc leads straight to them")
 	await _key(KEY_ESCAPE)
 	await _key(KEY_ESCAPE)
 	ok(not o.is_open and (not paused or get_first_node_in_group("guide") != null), "closed, and the game waits only for the next lesson")
-	ok(await _guide() == "village", "then the way")
+	ok(await _next_guide() == "village", "then the way")
 	await _key(KEY_ENTER)
-	ok(not paused and main.company.flags.lessons == ["keys", "village"], "both are learned")
+	ok(await _next_guide() == "talk" and not paused, "last: talking")
+	main.screen.speak(main.screen.people.keys()[0])
+	for i in 5:
+		await process_frame
+	ok(get_first_node_in_group("guide") == null and main.company.flags.lessons == ["walk", "needs", "supplies", "book", "keys", "village", "talk"], "all learned: %s" % [main.company.flags.lessons])
+	main.screen.talk.close(-1)
+
+
+# The one after this one.
+func _next_guide() -> String:
+	await process_frame
+	await create_timer(0.3).timeout
+	var id: String = await _guide()
+	if OS.has_environment("DW_SHOT") and DisplayServer.get_name() != "headless":
+		for i in 4:
+			await process_frame
+		root.get_texture().get_image().save_png("%s/v_%s.png" % [OS.get_environment("DW_SHOT"), id])
+	return id
 
 
 func _guide() -> String:

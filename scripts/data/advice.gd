@@ -111,18 +111,83 @@ static func best_buy(company) -> String:
 
 # In the city: {part, id (whom or what to go to), words}, or {} when the main quest is done.
 static func city(company) -> Dictionary:
+	return _city(company)
+
+
+# What the sign at the right says, the same for every quest and in every place: {title, todo [[words, state]]}.
+#   "done"   the step that was finished last       "first"  something that comes before it       "now"  what to do next
+# to = where the arrow leads (city). When the chosen quest is over, the main quest takes its place.
+static func sign_(company, to := {}) -> Dictionary:
+	var q := followed(company)
+	if q.is_empty():
+		return {}
+	var todo: Array = []
+	var over := _over(company, q)
+	var past: Array = q.steps.filter(func(s): return s[1])
+	if over != "":
+		todo.append(["%s: finished" % over, "done"])
+	elif not past.is_empty():
+		todo.append([past.back()[0], "done"])
+	var left: Array = q.steps.filter(func(s): return not s[1]).map(func(s): return s[0])
+	var first := ""
+	if to_hand_in(company):
+		first = "" if Quests.HALE in left else "Hand in your finished quest to Hale at the guild."
+	elif q.group == "main" and to.get("id", "") == "archmage":
+		first = to.words + "."
+	elif City.GOODS.has(to.get("id", "")):
+		first = to.words + " first."
+	if first != "":
+		todo.append([first, "first"])
+	for words in left:
+		todo.append([words, "now"])
+	return {"title": q.name, "todo": todo}
+
+
+# The same sign in the Abyss, for the quests that are done down there.
+static func below(company) -> Dictionary:
+	var q := followed(company)
+	return sign_(company) if q.get("name", "") in ["The lost expedition", Guild.QUESTS.feldor.name] or q.get("name", "").begins_with("Abyss") else {}
+
+
+# The name of the chosen quest if it is over, until the quest that took its place moves on; or "".
+static func _over(company, q: Dictionary) -> String:
+	var f: Dictionary = company.flags
+	var name: String = f.get("follow", "")
+	if name == "" or name == q.name or not Quests.all(company).any(func(x): return x.name == name and x.group == "done"):
+		f.erase("follow_at")
+		return ""
+	if not f.has("follow_at"):
+		f["follow_at"] = q.got
+	if int(f.follow_at) != q.got:
+		f.erase("follow")
+		f.erase("follow_at")
+		return ""
+	return name
+
+
+# Is there anything Hale has to pay us for?
+static func to_hand_in(company) -> bool:
+	var f: Dictionary = company.flags
+	return (f.get("contract", "") != "" and f.get("contract_won", false)) or not Bounties.ready(company).is_empty() or not Guild.owed(company).is_empty()
+
+
+static func _city(company) -> Dictionary:
 	var f: Dictionary = company.flags
 	if not f.get("queen", false):
 		return {"part": City.CASTLE, "id": "castle_door", "words": "Hear the queen"}
+	if to_hand_in(company):              # before everything else: it is done, and there is gold for it
+		var pay := _to("master", "Hand in your quest to Guildmaster Hale")
+		pay.merge({"flag": "Hand in"})
+		return pay
 	var mine := followed(company)
 	if not mine.is_empty() and mine.group != "main":
-		return _to(whom(mine), mine.name)
-	if (f.get("contract", "") != "" and f.get("contract_won", false)) or not Bounties.ready(company).is_empty() or not Guild.owed(company).is_empty():
-		return _to("master", "Get our pay from Hale")
+		return _to(whom(mine), Quests.now(mine)[0].trim_suffix("."))
 	if "mine" in M.won(company) and not f.get("mine_told", false):
 		return _to("archmage", "Tell the Unbound Tome about the mine")
 	if not "master" in f.get("met", []):
-		return _to("master", "Visit the guild")
+		return _to("master", "Go to the guild and meet Guildmaster Hale")
+	if not Quests.hired(company):
+		return _to("quests", "Take a job from the quest board")
 	var to := place(company)
 	if to == "":
 		return {}
@@ -151,10 +216,12 @@ static func place(company) -> String:
 
 # ---- the chosen quest: picked in the quest book, shown with a gold pin on the maps ----
 
-# The one the signs lead to: chosen in the book, or else the main quest.
+# The one the signs lead to: chosen in the book, or else the main quest, or else whatever is still to do.
 static func followed(company) -> Dictionary:
 	var main := {}
 	for q in Quests.all(company):
+		if main.is_empty() and q.group in ["quest", "bounty"]:
+			main = q
 		if q.group in ["main", "quest", "bounty"] and q.name == company.flags.get("follow", ""):
 			return q
 		if q.group == "main":
@@ -202,6 +269,6 @@ static func whom(q: Dictionary) -> String:
 	if q.group == "bounty":
 		return "labyrinth" if q.name.begins_with("Abyss") else "west_gate"
 	for id in Quests.LOG:
-		if Quests.LOG[id].name == q.name:
+		if Guild.QUESTS[id].name == q.name:
 			return id if s[0] == Quests.LOG[id].ask else ("labyrinth" if s[0] == Quests.LOG[id].do else "quests")
 	return "quests"

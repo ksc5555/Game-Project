@@ -2,8 +2,8 @@ extends CanvasLayer
 # A panel with a question: the title screen's companies, "are you sure?", a lost fight.
 # Pauses the game while it is open.
 #
-# open(title, body, options, cb): press a number, or Enter if there are no options.
-#   options = Dictionaries: {"text": String, "ok": bool (optional)}
+# open(title, body, options, cb): Up / Down and Enter, a number, or a tap. Esc takes the answer that leads back.
+#   options = Dictionaries: {"text": String, "ok": bool (optional), "back": bool (optional)}
 #   cb      = called with [index], or [] when there was nothing to choose
 
 const Sound = preload("res://scripts/core/sound.gd")
@@ -12,7 +12,9 @@ const UI = preload("res://scripts/ui/ui_theme.gd")
 var panel: PanelContainer
 var title_l: Label
 var body_l: Label
-var opts_l: Label
+var opts_box: VBoxContainer
+var rows: Array = []               # one label for each answer
+var pick := 0
 var foot_l: Label
 var options: Array = []
 var cb: Callable
@@ -41,7 +43,9 @@ func _ready() -> void:
 	var rule := UI.divider(400)
 	box.add_child(rule)
 	body_l = _label(box, 9, UI.PARCHMENT)
-	opts_l = _label(box, 9, Color(0.95, 0.88, 0.74))
+	opts_box = VBoxContainer.new()
+	opts_box.add_theme_constant_override("separation", 1)
+	box.add_child(opts_box)
 	foot_l = _label(box, 8, UI.DIM)
 	panel.visible = false
 
@@ -77,38 +81,89 @@ func open(title: String, body: String, opts: Array, callback: Callable) -> void:
 
 
 func _refresh() -> void:
-	var lines: Array = []
-	for i in options.size():
-		var o: Dictionary = options[i]
-		var off := "" if o.get("ok", true) else "   - not possible"
-		lines.append("%d   %s%s" % [i + 1, o.text, off])
-	opts_l.text = "\n".join(lines)
-	opts_l.visible = not options.is_empty()
+	for l in rows:
+		l.queue_free()
+	rows.clear()
+	pick = 0
+	while pick < options.size() - 1 and not options[pick].get("ok", true):
+		pick += 1
+	for o in options:
+		var l := _label(opts_box, 9, UI.PARCHMENT)
+		l.text = o.text + ("" if o.get("ok", true) else "   - not possible")
+		rows.append(l)
 	foot_l.text = "Go on" if options.is_empty() else ""
+	_light()
+
+
+# The marked answer is gold, inside a gold frame.
+func _light() -> void:
+	for i in rows.size():
+		var ok: bool = options[i].get("ok", true)
+		rows[i].add_theme_color_override("font_color", UI.GOLD if i == pick else (Color(0.95, 0.88, 0.74) if ok else UI.DIM))
+		rows[i].add_theme_stylebox_override("normal", _frame(i == pick))
+
+
+func _frame(lit: bool) -> StyleBoxFlat:
+	var b := StyleBoxFlat.new()
+	b.bg_color = Color(0.19, 0.135, 0.095) if lit else Color(0, 0, 0, 0)
+	b.border_color = UI.GOLD
+	b.set_border_width_all(1 if lit else 0)
+	b.content_margin_left = 8.0
+	b.content_margin_right = 8.0
+	b.content_margin_top = 3.0
+	b.content_margin_bottom = 3.0
+	return b
+
+
+func _turn(by: int) -> void:
+	for i in options.size():
+		pick = posmod(pick + by, options.size())
+		if options[pick].get("ok", true):
+			break                       # (what cannot be chosen is stepped over)
+	_light()
 
 
 ############################################ Input #############################################
 
-func _unhandled_input(event: InputEvent) -> void:
-	if not is_open or not (event is InputEventKey) or not event.pressed or event.echo:
+func _input(event: InputEvent) -> void:      # (before the settings: Esc belongs to the question first)
+	if not is_open or not (event is InputEventKey or event is InputEventMouseButton) or not event.pressed or event.is_echo():
 		return
 	if Time.get_ticks_msec() - opened_at < 250:
 		return            # don't let the key that opened the panel also answer it
-	var k: int = event.physical_keycode
-	if k == KEY_ENTER or k == KEY_KP_ENTER or k == KEY_SPACE:
+	if event is InputEventMouseButton:
+		if event.button_index != MOUSE_BUTTON_LEFT:
+			return
+		get_viewport().set_input_as_handled()
 		if options.is_empty():
 			_close([])
+			return
+		for i in rows.size():
+			if rows[i].get_global_rect().has_point(event.position):
+				choose(i)
+				return
+		return
+	var k: int = event.physical_keycode
+	if k in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E]:
 		get_viewport().set_input_as_handled()
-		return
-	var idx := -1
-	if k >= KEY_1 and k <= KEY_9:
-		idx = k - KEY_1
-	elif k >= KEY_KP_1 and k <= KEY_KP_9:
-		idx = k - KEY_KP_1
-	if idx < 0 or idx >= options.size():
-		return
-	get_viewport().set_input_as_handled()
-	choose(idx)
+		if options.is_empty():
+			_close([])
+		else:
+			choose(pick)
+	elif k in [KEY_UP, KEY_W, KEY_LEFT, KEY_A, KEY_DOWN, KEY_S, KEY_RIGHT, KEY_D]:
+		get_viewport().set_input_as_handled()
+		if not options.is_empty():
+			_turn(-1 if k in [KEY_UP, KEY_W, KEY_LEFT, KEY_A] else 1)
+	elif k in [KEY_ESCAPE, KEY_BACKSPACE]:
+		for i in options.size():
+			if options[i].get("back", false):
+				get_viewport().set_input_as_handled()
+				choose(i)
+				return
+	else:
+		var i := k - KEY_1 if k >= KEY_1 and k <= KEY_9 else (k - KEY_KP_1 if k >= KEY_KP_1 and k <= KEY_KP_9 else -1)
+		if i >= 0 and i < options.size():
+			get_viewport().set_input_as_handled()
+			choose(i)
 
 
 func choose(idx: int) -> void:

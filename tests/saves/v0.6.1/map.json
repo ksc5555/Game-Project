@@ -1,0 +1,370 @@
+{
+  "fallen": [],
+  "flags": {
+    "alert": 0,
+    "asked_the_hour": 0,
+    "beaten": [
+      "forest_deep",
+      "forest_dead",
+      "trek_pass"
+    ],
+    "bounties": [
+      {
+        "got": {},
+        "id": "mother"
+      },
+      {
+        "got": {},
+        "id": "snuffers"
+      },
+      {
+        "got": {
+          "orc": 1
+        },
+        "id": "warband"
+      }
+    ],
+    "bounties_known": [
+      "goblins",
+      "warband"
+    ],
+    "contract": "",
+    "contract_won": true,
+    "contracts_done": [
+      "chapel"
+    ],
+    "edge": 0.14,
+    "fallen": [],
+    "guest_max": 48,
+    "guild": [
+      "yue"
+    ],
+    "guild_on": [
+      "tomas"
+    ],
+    "lit": false,
+    "map_at": "captain",
+    "map_from": "deadwood",
+    "map_goal": "captain",
+    "map_won": [
+      "meadow",
+      "camp",
+      "chapel",
+      "bridge",
+      "mine",
+      "field",
+      "fort",
+      "depot",
+      "forest",
+      "village",
+      "deadwood"
+    ],
+    "met": [
+      "elder",
+      "farmer",
+      "weaver",
+      "anselm",
+      "boy",
+      "girl",
+      "isolde",
+      "niamh",
+      "blacksmith",
+      "jun",
+      "bertram",
+      "signpost",
+      "cart",
+      "log",
+      "camp",
+      "claws",
+      "stones",
+      "deer",
+      "chains",
+      "night_sign",
+      "night_cart",
+      "post",
+      "wreck",
+      "hands",
+      "milestone",
+      "lantern",
+      "west_gate",
+      "board",
+      "mirel",
+      "edda",
+      "tilly",
+      "kid_pack",
+      "kid_hood",
+      "kid_furhat",
+      "dorrim",
+      "cathedral_door",
+      "altar",
+      "bishop",
+      "yarrow",
+      "corvin",
+      "brunna",
+      "forge",
+      "arms",
+      "sly",
+      "nell",
+      "guild_door",
+      "master",
+      "quests",
+      "maren",
+      "tomas",
+      "tavern_door",
+      "innkeeper",
+      "oona",
+      "sela",
+      "yue",
+      "castle_door",
+      "liese",
+      "hob",
+      "ottla",
+      "waystone",
+      "bekele",
+      "agnes",
+      "gao",
+      "rolf",
+      "feldor",
+      "wenna",
+      "archmage",
+      "labyrinth",
+      "march",
+      "family",
+      "pedlar",
+      "delvers",
+      "deserter",
+      "scouts"
+    ],
+    "niamh_here": false,
+    "on_map": true,
+    "prep": 0,
+    "queen": true,
+    "slept": true,
+    "stage": "act1",
+    "street": 8,
+    "told": {
+      "anselm": 2,
+      "isolde": 2,
+      "jun": 2,
+      "yue": 2
+    },
+    "village": 2,
+    "walked": [
+      "forest_edge",
+      "forest_deep",
+      "forest_dead",
+      "forest_portal",
+      "night_forest",
+      "mountain_pass",
+      "city_hill"
+    ],
+    "way": 0
+  },
+  "gold": 33,
+  "iron": 26,
+  "party": {
+    "members": [
+      {
+        "armour": "heavy",
+        "attrs": {
+          "dex": 5,
+          "end": 15,
+          "int": 5,
+          "lck": 5,
+          "str": 13,
+          "wil": 5
+        },
+        "cls": "oathsworn",
+        "debts": 0,
+        "gear": {
+          "armour": "plate",
+          "t1": "starglass",
+          "t2": "drumskin",
+          "weapon": 2
+        },
+        "gift": "",
+        "hp": 147,
+        "id": "leader",
+        "injuries": {},
+        "is_leader": true,
+        "level": 8,
+        "magic": 0,
+        "mind": 58,
+        "name": "Tester",
+        "origin": "Villager",
+        "points": 0,
+        "race": "lowlander",
+        "sex": "f",
+        "stamina": 91,
+        "state": "alive",
+        "xp": 173
+      },
+      {
+        "armour": "light",
+        "attrs": {
+          "dex": 5,
+          "end": 12,
+          "int": 7,
+          "lck": 5,
+          "str": 5,
+          "wil": 14
+        },
+        "cls": "dawnpriest",
+        "debts": 0,
+        "gear": {
+          "armour": "lining",
+          "t1": "halo",
+          "t2": "salt",
+          "weapon": 2
+        },
+        "gift": "",
+        "hp": 104,
+        "id": "anselm",
+        "injuries": {},
+        "is_leader": false,
+        "level": 8,
+        "magic": 50,
+        "mind": 105,
+        "name": "Brother Anselm",
+        "origin": "Chapel acolyte",
+        "points": 0,
+        "race": "lowlander",
+        "sex": "m",
+        "stamina": 85,
+        "state": "alive",
+        "xp": 173
+      },
+      {
+        "armour": "light",
+        "attrs": {
+          "dex": 14,
+          "end": 12,
+          "int": 7,
+          "lck": 5,
+          "str": 5,
+          "wil": 5
+        },
+        "cls": "alchemist",
+        "debts": 0,
+        "gear": {
+          "armour": "lining",
+          "t1": "",
+          "t2": "",
+          "weapon": 1
+        },
+        "gift": "",
+        "hp": 94,
+        "id": "isolde",
+        "injuries": {},
+        "is_leader": false,
+        "level": 8,
+        "magic": 0,
+        "mind": 64,
+        "name": "Isolde",
+        "origin": "Apothecary's apprentice",
+        "points": 0,
+        "race": "lowlander",
+        "sex": "f",
+        "stamina": 75,
+        "state": "alive",
+        "xp": 173
+      },
+      {
+        "armour": "medium",
+        "attrs": {
+          "dex": 7,
+          "end": 12,
+          "int": 5,
+          "lck": 5,
+          "str": 14,
+          "wil": 5
+        },
+        "cls": "arbalister",
+        "debts": 0,
+        "gear": {
+          "armour": "quilted",
+          "t1": "",
+          "t2": "",
+          "weapon": 1
+        },
+        "gift": "",
+        "hp": 92,
+        "id": "jun",
+        "injuries": {},
+        "is_leader": false,
+        "level": 8,
+        "magic": 0,
+        "mind": 58,
+        "name": "Joss",
+        "origin": "Hunter",
+        "points": 0,
+        "race": "lowlander",
+        "sex": "m",
+        "stamina": 75,
+        "state": "alive",
+        "xp": 173
+      },
+      {
+        "armour": "medium",
+        "attrs": {
+          "dex": 5,
+          "end": 15,
+          "int": 4,
+          "lck": 5,
+          "str": 15,
+          "wil": 5
+        },
+        "cls": "monk",
+        "debts": 1,
+        "gear": {
+          "armour": "leather",
+          "t1": "",
+          "t2": "",
+          "weapon": 1
+        },
+        "gift": "",
+        "hp": 150,
+        "id": "yue",
+        "injuries": {},
+        "is_leader": false,
+        "level": 8,
+        "magic": 0,
+        "mind": 58,
+        "name": "Shi Yue",
+        "origin": "Guild fighter",
+        "points": 0,
+        "race": "beastfolk",
+        "sex": "f",
+        "stamina": 87,
+        "state": "alive",
+        "xp": 30
+      }
+    ],
+    "needs": {
+      "hunger": 0.0,
+      "thirst": 0.5,
+      "tiredness": 1.0
+    },
+    "reserve": [],
+    "rows": {
+      "anselm": "back",
+      "isolde": "back",
+      "jun": "back",
+      "leader": "front",
+      "yue": "front"
+    },
+    "supplies": {
+      "camp_kits": 0,
+      "medicine": 0,
+      "rations": 10,
+      "torches": 5,
+      "water": 8
+    }
+  },
+  "stash": [
+    "quilted",
+    "leather",
+    "quilted"
+  ],
+  "version": 3
+}

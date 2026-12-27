@@ -168,8 +168,8 @@ func _input(event: InputEvent) -> void:
 			close()
 		elif k >= KEY_1 and k <= KEY_4:
 			choose(k - KEY_1)
-		elif k in [KEY_LEFT, KEY_A, KEY_RIGHT, KEY_D]:
-			cards.pick = posmod(cards.pick + (-1 if k in [KEY_LEFT, KEY_A] else 1), 4)
+		elif k in [KEY_LEFT, KEY_A, KEY_UP, KEY_W, KEY_RIGHT, KEY_D, KEY_DOWN, KEY_S]:
+			cards.pick = posmod(cards.pick + (-1 if k in [KEY_LEFT, KEY_A, KEY_UP, KEY_W] else 1), 4)
 		elif k in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E]:
 			choose(cards.pick)
 	else:

@@ -7,9 +7,12 @@ extends RefCounted
 #   e_council   somebody asks who the company is, and a runner brings news from the Sect Lands
 #   e_pass      nobody of the company sees this: the Black Knight, and whom he is looking for
 #
-# flags: ending (the next scene, 0 to 3), act1_ended, mend_first (MENDS)
+# Whoever of the village was let go says goodbye with a last wish (farewell, "l_<id>"), and comes home with us in e_home.
+#
+# flags: farewells (who has said it), ending (the next scene, 0 to 3), act1_ended, mend_first (MENDS)
 
 const P = preload("res://scripts/data/prologue.gd")
+const Missions = preload("res://scripts/data/missions.gd")
 const DEMONS := P.DEMONS
 const CITIZENS := "res://assets/sprites/characters/citizens/"
 
@@ -23,6 +26,90 @@ const MENDS := [
 	{"name": "the well", "edda": ["The water ran brown for two days, and then it was clear. I cried into the first bucket like a fool.", "We walk out there every third day to build. The children sleep here until the roofs are on."], "supplies": {"water": 6}},
 	{"name": "the chapel roof", "edda": ["The chapel has a roof again. We all slept under it the first night, all fourteen of us, and nobody barred the door.", "We walk out there every third day to build. The children sleep here until the other roofs are on."], "calm": 20},
 ]
+
+# ---- the four of the village: what they ask when we let them go (go, last), in the tavern
+#      while they wait there (wait), and when we meet again at home (home) ----
+const VILLAGERS := {
+	"bertram": {
+		"go": ["So this is where I step out of line. All right.", "I couldn't hold that gate, {name}. Please, avenge our village."],
+		"wait": ["This is a good chair, but it isn't my gate. Is it time?"],
+		"last": ["Then I'll wait at the Last Lantern. When you walk home, I'll walk with you."],
+		"home": ["You did it. You avenged them, every one.", "I'm done waiting at a wall. I'm coming with you."]},
+	"jun": {
+		"go": ["I see. I'll be at the Last Lantern, then. I'm good at waiting.", "But don't let their tracks go cold. Please, avenge our village."],
+		"wait": ["I know everybody here by their steps now. Is it time?"],
+		"last": ["Good. When you go home, I'll find you. I always do."],
+		"home": ["I followed your tracks. You weren't hard to find.", "You kept your word, so I'm keeping mine. I'm with you again."]},
+	"isolde": {
+		"go": ["Oh. Well. I'll try not to set the tavern on fire.", "Garrick, Hesper, all of them... Please, {name}. Avenge our village."],
+		"wait": ["I mixed three new flasks, and Old Yang only lost one table. Do you need me?"],
+		"last": ["Then I'll keep my bag packed. I want to be there when you go home."],
+		"home": ["I ran the whole way, and I didn't drop a single flask!", "You did what I asked you. So I'm coming with you, and you can't stop me."]},
+	"anselm": {
+		"go": ["I understand. I'll pray for you every evening.", "A priest should not ask for this, but I buried too many of them. Please, avenge our village."],
+		"wait": ["I say grace for everybody here, even for those who snore. Do you need me?"],
+		"last": ["Dawn keep you. When you go home, I'll be there."],
+		"home": ["I prayed for this day. Now they can rest.", "And I have rested long enough. Let me walk with you again."]},
+}
+
+
+# Only once each, and only while there is something to avenge.
+static func parting(company, id: String) -> bool:
+	return VILLAGERS.has(id) and company.flags.get("stage", "") == "act1" and not company.flags.get("act1_won", false) and not id in company.flags.get("farewells", [])
+
+
+static func farewell(company, id: String) -> Dictionary:
+	var c = company.party.find(id)
+	var at: String = Missions.NODES[company.flags.get("map_at", Missions.START)].get("place", "") if company.flags.get("on_map", false) else ""
+	return {"place": at if at != "" else "city_guild", "crowd": "",
+		"cast": {"leader": {"x": 250.0}, id: {"file": c.look(), "name": c.name, "x": 350.0, "left": true}},
+		"steps": [["wait", 0.6], ["say", id, VILLAGERS[id].go], ["wait", 0.4], ["say", "leader", ["I will. I promise."]],
+			["say", id, VILLAGERS[id].last], ["face", id, "right"], ["walk", id, 760.0, 2.4], ["dark", 0.6]]}
+
+
+# One more to wait. True = they have something to say first (farewell).
+static func part(company, c) -> bool:
+	company.party.to_reserve(c)
+	var says := parting(company, c.id)
+	if says:
+		company.flags["farewells"] = company.flags.get("farewells", []) + [c.id]
+	company.save()
+	return says
+
+
+# Those of the village who wait at the tavern (city_scene.gd, _old_friend).
+static func waiting(company) -> Array:
+	return company.party.reserve.filter(func(c): return VILLAGERS.has(c.id) and c.alive())
+
+
+# Home: whoever was let go comes with the others, and stands beside us from then on.
+static func scene(company, id: String) -> Dictionary:
+	var d: Dictionary = SCENES[id]
+	var back := waiting(company)
+	if id != "e_home" or back.is_empty():
+		return d
+	d = d.duplicate(true)
+	var places := [206.0, 150.0, 94.0, 40.0].slice(company.party.living().size() - 1) + [616.0, 600.0, 584.0, 568.0]
+	var run := {}
+	var words: Array = []
+	for i in back.size():
+		var c = back[i]
+		d.cast[c.id] = {"file": c.look(), "name": c.name, "x": 700.0 + i * 40.0, "left": true, "back": i % 2 == 0}
+		run[c.id] = places[i]
+		words += [["face", c.id, "right"]] if places[i] < 262.0 else []
+		words.append(["say", c.id, VILLAGERS[c.id].home])
+	d.steps[HOME_AT] = ["run", d.steps[HOME_AT][1].merged(run), d.steps[HOME_AT][2]]
+	d.steps = d.steps.slice(0, HOME_AT + 2) + words + [["say", "leader", ["Welcome back."]]] + d.steps.slice(HOME_AT + 2)
+	return d
+
+
+# They are in the party again, as long as there is room. The others stay at the tavern.
+static func join(company) -> void:
+	for c in waiting(company):
+		company.party.from_reserve(c)
+
+
+const HOME_AT := 2                  # the step in e_home in which everybody comes running
 
 const SCENES := {
 	"e_home": {

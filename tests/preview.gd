@@ -207,6 +207,8 @@ func _fill() -> void:
 	for x in [["raid", "The raid begins", "raid_1", "Battle: the first wave"], ["second_wave", "More of them", "raid_2", "Battle: the second wave"], ["third_wave", "The ogre", "raid_ogre", "Battle: the third wave"], ["knight_comes", "The black knight comes", "knight", "Battle: the black knight"]]:
 		_tale(P, x[0], x[1])
 		_battle(P, x[3], fights[x[2]].place, fights[x[2]].foes, fights[x[2]].guests)
+	_tale(P, "knight_rises", "He kneels, and rises")
+	_battle(P, "Battle: his Aura", fights.knight_aura.place, fights.knight_aura.foes, fights.knight_aura.guests)
 	_tale(P, "the_fall", "The fall")
 	_tale(P, "black", "Nothing but dark")
 	_tale(P, "wake", "The same morning")

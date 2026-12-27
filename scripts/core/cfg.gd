@@ -298,7 +298,7 @@ const SEXES := {"m": "Man", "f": "Woman"}
 # Names follow each people's culture (Lore Book chapter 2). Keep to this for everyone new:
 #   Lowlanders         medieval Europe; family name from a trade or a place     Bertram Ward
 #   Sylvans            Ireland, Scotland, Wales                                 Niamh, Aisling
-#   Mountain Dwellers  the Ethiopian highlands; then the father's name          Tekle, son of Haile
+#   Mountain Dwellers  the Ethiopian highlands; then the father's name          Tekle Haile
 #   Tideborn           the Philippines and Thailand; one name                   Amihan, Chai
 #   Beastfolk          China and Japan; Chinese family names come first         Lu Shan, Shizu
 #   Demons             harsh names of their own; common soldiers have none      Vorgath
@@ -325,7 +325,7 @@ const CANDIDATES := [
 	{"id": "maren", "at": "tavern", "name": "Aisling", "cls": "archer", "sex": "f", "origin": "Refugee",
 		"lines": ["I am Aisling. The woods where I was born have been poisoned. I do not want to see that happen here.", "I can shoot a long way, and I can hear even further. Would you like me to come along?"]},
 	{"id": "tomas", "at": "tavern", "name": "Tekle", "cls": "shieldbearer", "sex": "m", "origin": "Refugee",
-		"lines": ["I'm Tekle, son of Haile. I carried this shield down from the mountain after our hall was lost.", "Stand behind me and nothing will reach you. Do you need a wall?"]},
+		"lines": ["I'm Tekle Haile. I carried this shield down from the mountain after our hall was lost.", "Stand behind me and nothing will reach you. Do you need a wall?"]},
 	{"id": "oona", "at": "tavern", "name": "Amihan", "cls": "tidecaller", "sex": "f", "origin": "Refugee",
 		"lines": ["I am Amihan. The river brought me here, but now the river has gone quiet.", "Water knows when something foul lies upstream. Let me come with you and ask it."]},
 	{"id": "sela", "at": "tavern", "name": "Shizu", "cls": "ninja", "sex": "f", "origin": "Refugee",

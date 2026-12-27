@@ -1,5 +1,47 @@
 # Changelog
 
+## Not released yet
+
+- Saves carry over: a company from version 0.6 or later opens in every new version. Before the first save after an update,
+  the old save is set aside. A save made by a newer version is never opened or written over by an older one.
+- The first battle teaches how to fight: attack, skills, the pack, defending and running away. It lasts long enough for it.
+- The second battle teaches the ailments: a demon leaves somebody bleeding, all ten signs are shown one by one, and then
+  you stop the bleeding with a bandage.
+- After the village falls there are no more lessons, only the short ones of the Abyss. Ailments then show as signs alone,
+  without words. Retreat says 0% when nobody can get away.
+- Retreat can be tried in every battle. After running from the first one, your companion asks if you are all right.
+- The village teaches walking, the bars and supplies at the top, the quest book, the settings and keys, and talking. All
+  lessons can be skipped. The shop lessons are gone; the Abyss has its own short lessons.
+- The war map lies under a black mist with pale wisps. Every ailment has a painted icon. The arm in the Swallower is as
+  big as Anurak's own.
+- Whoever of our village is let go has a last wish: "Please, avenge our village." They wait at the Last Lantern, where they
+  can be asked back, and they come home with us at the end of Act 1.
+- Fewer people stand in the guild hall and the tavern, and no two people in the capital look the same. Nobody there looks
+  like your hero either. Aisling has her new look and stands on Smiths' street; Shizu watches Delvers' row.
+- When you die there are two ways on: go back in time and fight again, or go back in time to a safer place.
+- A sign at the right shows the quest you follow: the step you finished last, with a tick, and what to do now. It is the
+  same for every quest, in the streets, on the war map and in the Abyss. When a quest is over it goes on with the main quest. After the queen it
+  says to take a job from the guild. "Hand in" stands over Guildmaster Hale when there is something to hand in.
+- People who join walk behind you at once, in the village and in the city. In the village one can stay for another.
+- The company page has buttons, and you can let somebody go: the living wait at the guild, the dead are buried for good.
+- Up leads through the village gate and through doors at the first press, and the forest no longer asks again unless you
+  are alone. In the Abyss, Up and Down work at the first press even while you are still walking, and take the stairs too.
+- In the Abyss a bright torch now keeps demons away: only a low or burnt-out torch brings many of them.
+- The scenes of Tekle and Anurak only begin while their quest is switched on in the quest book.
+- One big board called "Jobs" for everything, the roads and the Abyss together, instead of three pages. Up to four jobs at
+  a time, of any kind.
+- Answers in a talk have an arrow up and an arrow down, and answers that cannot be given are stepped over.
+- On the gear page, Up and Down now reach the trinkets.
+- A few more people stand and walk in the streets of the capital, and every shop has customers. The old petitioner and the nun are gone.
+- The keys are the same on every page: the arrows move, E, Enter or Space confirms, Esc goes back, and the letter that opened
+  a page closes it. The tabs of the smithy, the buttons of the company page and every question can be reached with the arrows.
+  The lesson about the keys lists all that matter at home.
+- The Black Knight is painted anew and fights in two rounds. He can be beaten once. Then his black Aura breaks out, and nobody
+  can win. Nobody can run from him either.
+- New people in the capital: a nun in the cathedral, a cook at the Last Lantern, a night watchman, a market woman, a
+  washerwoman, an old turtle and a ram. Bishop Aldith has a new face and a white hood.
+- Fixed: the bishop's free first healing came back after the end of Act 1. A damaged save is repaired instead of causing errors.
+
 ## 26 December 2026: Version 0.6.5
 
 - A new hero is made in three steps: first the race, with all five side by side and a few words about each people; then

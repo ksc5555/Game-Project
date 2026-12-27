@@ -1,0 +1,151 @@
+{
+  "fallen": [],
+  "flags": {
+    "met": [
+      "elder",
+      "farmer",
+      "anselm",
+      "boy",
+      "girl",
+      "isolde",
+      "weaver"
+    ],
+    "stage": "village",
+    "village": 3
+  },
+  "gold": 20,
+  "iron": 0,
+  "party": {
+    "members": [
+      {
+        "armour": "heavy",
+        "attrs": {
+          "dex": 4,
+          "end": 7,
+          "int": 4,
+          "lck": 5,
+          "str": 7,
+          "wil": 8
+        },
+        "cls": "runesmith",
+        "debts": 0,
+        "gear": {
+          "armour": "",
+          "t1": "",
+          "t2": "",
+          "weapon": 0
+        },
+        "gift": "",
+        "hp": 55,
+        "id": "leader",
+        "injuries": {},
+        "is_leader": true,
+        "level": 1,
+        "magic": 40,
+        "mind": 72,
+        "name": "Tester",
+        "origin": "Villager",
+        "points": 0,
+        "race": "mountain_dweller",
+        "sex": "f",
+        "stamina": 48,
+        "state": "alive",
+        "xp": 0
+      },
+      {
+        "armour": "light",
+        "attrs": {
+          "dex": 5,
+          "end": 5,
+          "int": 7,
+          "lck": 5,
+          "str": 5,
+          "wil": 7
+        },
+        "cls": "dawnpriest",
+        "debts": 0,
+        "gear": {
+          "armour": "",
+          "t1": "",
+          "t2": "",
+          "weapon": 0
+        },
+        "gift": "",
+        "hp": 55,
+        "id": "anselm",
+        "injuries": {},
+        "is_leader": false,
+        "level": 1,
+        "magic": 35,
+        "mind": 68,
+        "name": "Brother Anselm",
+        "origin": "Chapel acolyte",
+        "points": 0,
+        "race": "lowlander",
+        "sex": "m",
+        "stamina": 40,
+        "state": "alive",
+        "xp": 0
+      },
+      {
+        "armour": "light",
+        "attrs": {
+          "dex": 7,
+          "end": 5,
+          "int": 7,
+          "lck": 5,
+          "str": 5,
+          "wil": 5
+        },
+        "cls": "alchemist",
+        "debts": 0,
+        "gear": {
+          "armour": "",
+          "t1": "",
+          "t2": "",
+          "weapon": 0
+        },
+        "gift": "",
+        "hp": 47,
+        "id": "isolde",
+        "injuries": {},
+        "is_leader": false,
+        "level": 1,
+        "magic": 0,
+        "mind": 60,
+        "name": "Isolde",
+        "origin": "Apothecary's apprentice",
+        "points": 0,
+        "race": "lowlander",
+        "sex": "f",
+        "stamina": 40,
+        "state": "alive",
+        "xp": 0
+      }
+    ],
+    "needs": {
+      "hunger": 0.0,
+      "thirst": 0.0,
+      "tiredness": 0.0
+    },
+    "reserve": [],
+    "rows": {
+      "anselm": "back",
+      "isolde": "back",
+      "leader": "front"
+    },
+    "supplies": {
+      "antidote": 1,
+      "bandages": 2,
+      "camp_kits": 1,
+      "medicine": 2,
+      "rations": 12,
+      "salts": 0,
+      "tea": 0,
+      "torches": 4,
+      "water": 5
+    }
+  },
+  "stash": [],
+  "version": 3
+}

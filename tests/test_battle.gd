@@ -159,7 +159,7 @@ func _reach() -> void:
 	ok(far.hp == before, "the guard takes the blows")
 
 
-# The black knight always wins, but never at once, and never drags on.
+# With his Aura the black knight always wins, but never at once, and never drags on.
 func _knight() -> void:
 	var low := 99
 	var high := 0
@@ -167,7 +167,7 @@ func _knight() -> void:
 		for who in [[], ["bertram", "anselm", "isolde"], ["jun"]]:
 			for i in 5:
 				var r = Rules.new()
-				r.begin(_company(cls, who).party, ["knight"], ["niamh"])
+				r.begin(_company(cls, who).party, ["knight_aura"], ["niamh"])
 				while r.result() == "" and r.round_no < 40:
 					var u: Dictionary = r.next()
 					if r.start_turn(u).lose or u.hp <= 0:
@@ -177,6 +177,19 @@ func _knight() -> void:
 				ok(r.result() == "lost", "the knight must win against " + cls)
 				low = mini(low, r.round_no)
 				high = maxi(high, r.round_no)
+	var won := 0
+	for cls in Cfg.CLASSES:
+		for i in 4:
+			var r = Rules.new()
+			r.begin(_company(cls, ["bertram", "anselm", "isolde"]).party, ["knight"], ["niamh"], Skills.PROLOGUE_EASE)
+			while r.result() == "" and r.round_no < 40:
+				var u: Dictionary = r.next()
+				if r.start_turn(u).lose or u.hp <= 0:
+					continue
+				var a: Array = ["attack", r.choose_foe(u)] if u.foe else r.choose_hero(u)
+				r.act(u, a[0], a[1])
+			won += 1 if r.result() == "won" else 0
+	ok(won > Cfg.CLASSES.size() * 3, "the first round of the black knight can be won: %d of %d" % [won, Cfg.CLASSES.size() * 4])
 	print("black knight: the leader falls in round %d to %d" % [low, high])
 	ok(low >= 2 and high <= 14, "knight fight length")
 
@@ -285,6 +298,9 @@ func _after() -> void:
 func _retreat() -> void:
 	var r = Rules.new()
 	r.begin(_company("oathsworn", ["bertram"]).party, ["orc", "goblin"], [])
+	r.doomed = true
+	ok(r.run_chance() == 0.0, "nobody outruns the black knight, and the card says so")
+	r.doomed = false
 	var first: float = r.run_chance()
 	ok(first >= 0.2 and first <= 0.95, "a fair chance to run: %.2f" % first)
 	for u in r.living(false):
@@ -381,7 +397,7 @@ func _bodies() -> void:
 func _moves() -> void:
 	for id in Skills.FOES:
 		var many: int = Skills.FOES[id].get("moves", {}).size() + ["heavy", "murmurs", "drums", "borrows", "snuffs", "gnaws"].filter(func(k): return Skills.FOES[id].has(k)).size()
-		ok(id == "yue" or many == (2 if id in ["captain", "mother", "unremembered", "knight", "swallower"] else 1), "one skill each, two for a boss: %s has %d" % [id, many])
+		ok(id == "yue" or many == (3 if id.begins_with("knight") else 2 if id in ["captain", "mother", "unremembered", "swallower"] else 1), "one skill each, two for a boss, three for the knight: %s has %d" % [id, many])
 	var r = Rules.new()
 	r.begin(_company("oathsworn", ["bertram", "anselm"]).party, ["hound", "hound", "hound"], [])
 	var hounds: Array = r.living(true)

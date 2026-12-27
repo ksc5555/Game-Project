@@ -14,9 +14,9 @@ const Cfg = preload("res://scripts/core/cfg.gd")
 const CompanyS = preload("res://scripts/data/company.gd")
 
 # Every scripted scene in order; where each starting point begins and how many fights follow.
-const TALES := ["overheard", "warning", "raid", "second_wave", "third_wave", "knight_comes", "the_fall", "black", "wake", "again", "escape", "west_end", "city_gate", "capital", "queen_speaks"]
+const TALES := ["overheard", "warning", "raid", "second_wave", "third_wave", "knight_comes", "knight_rises", "the_fall", "black", "wake", "again", "escape", "west_end", "city_gate", "capital", "queen_speaks"]
 const FIRST := {"": "overheard", "warning": "warning", "raid": "raid", "stand": "third_wave", "black": "black", "again": "again", "trek": "city_gate", "city": "city_gate", "act1": "queen_speaks"}
-const FOUGHT := {"": 8, "warning": 6, "raid": 6, "stand": 4, "black": 2, "again": 2, "trek": 1, "city": 0, "act1": 0}    # without the war map's
+const FOUGHT := {"": 9, "warning": 7, "raid": 7, "stand": 5, "black": 2, "again": 2, "trek": 1, "city": 0, "act1": 0}    # without the war map's
 
 var main
 const Gear = preload("res://scripts/data/gear.gd")
@@ -348,7 +348,7 @@ func _village(dt: float) -> void:
 		v.set_out.emit()
 		step = 2
 	else:
-		if main.company.flags.met.size() != v.Village.PEOPLE.size():
+		if main.company.flags.met.size() != v.Village.PEOPLE.size() - (1 if v.Village.role(main.company.party.leader().cls) != "" else 0):      # (one of them may be us)
 			village_why = "met %d people" % main.company.flags.met.size()
 		# Tap the gate, walk there, and answer "Set out" when asked.
 		if v.goal_go == 0:
@@ -993,7 +993,7 @@ func _battle() -> void:
 		"items":
 			looked = fights
 			_shot("fight_%d_items" % fights)
-			_key(KEY_ESCAPE)
+			_key(KEY_ENTER if b.teach != null and b.teach.now.get("id", "") == "cure" else KEY_ESCAPE)
 		"skills":
 			_shot("fight_%d_skills" % fights)
 			if b.cards.list[1].ok:

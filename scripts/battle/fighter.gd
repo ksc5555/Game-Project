@@ -25,6 +25,8 @@ var mat: ShaderMaterial
 var height := 60.0              # px on screen, feet to top
 var sprite_h: float:            # read by the speech bubble
 	get: return height
+var _aura: Array = []           # the Aura around them: one loop behind, one in front (aura)
+
 var _side := 0.0
 var _hover := 0.0
 var _t := 0.0
@@ -130,6 +132,26 @@ func pose(name_: String) -> void:
 		s.texture = load(p)
 
 
+# Aura breaks out of them, and stays. over = seconds until it is all there.
+const AURA := "res://assets/sprites/vfx/skills/aura_%s_%s.png"
+const AURA_CELS := 12
+const AURA_RATE := 9.0
+
+func aura(kind: String, over := 0.0) -> void:
+	for layer in ["back", "front"]:
+		var s := _picture(load(AURA % [kind, layer]), sprite.offset, null)
+		s.hframes = AURA_CELS
+		s.scale = sprite.scale
+		s.flip_h = sprite.flip_h
+		add_child(s)
+		if layer == "back":
+			move_child(s, sprite.get_index())
+		_aura.append(s)
+		if over > 0.0:
+			s.modulate.a = 0.0
+			create_tween().tween_property(s, "modulate:a", 1.0, over)
+
+
 # Look the other way (people in the village turn to whoever speaks to them).
 func face(to_left: bool) -> void:
 	sprite.flip_h = to_left
@@ -137,6 +159,8 @@ func face(to_left: bool) -> void:
 		orb.flip_h = to_left
 	contact.flip_h = to_left
 	(shadow.get_child(0) as Sprite2D).flip_h = to_left
+	for s in _aura:
+		s.flip_h = to_left
 	mat.set_shader_parameter("light_side", _side * (-1.0 if to_left else 1.0))
 
 
@@ -166,6 +190,8 @@ func _process(dt: float) -> void:
 	if fallen:                             # the dead do not breathe, and nothing floats beside them
 		return
 	_t += dt
+	for s in _aura:
+		s.frame = int(_t * AURA_RATE) % AURA_CELS
 	mat.set_shader_parameter("breath", 1.0 if fmod(_t, Cfg.BATTLE_BREATH) > Cfg.BATTLE_BREATH * 0.5 else 0.0)
 	if _hover > 0.0:
 		sprite.position.y = -roundf(_hover + 4.0 * sin(_t * 3.4))
@@ -208,6 +234,18 @@ func fall() -> Tween:
 	else:
 		tw.tween_property(self, "modulate", Color(0.6, 0.6, 0.6), 0.3)
 	return tw
+
+
+# Beaten to one knee, leaning on the sword. It looks like the end.
+func kneel() -> void:
+	fallen = true
+	mat.set_shader_parameter("breath", 0.0)
+	pose("kneel")
+
+
+func stand() -> void:
+	fallen = false
+	pose("")
 
 
 # Helped back to their feet after a won fight.

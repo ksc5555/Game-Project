@@ -24,6 +24,7 @@ const HALE := "Guildmaster Hale pays us at the guild."
 # ---- Act 1, place by place: [name, about, icon, opens after, [[words, places (one of them is enough)]]] ----
 const HOME := ["Take back our home", "Demons live in our village now. Every night, their Raid Captain calls more of them with his summoning stones.", "sword", "", [
 	["Hear what the queen has to say in the castle court.", []],
+	["Go to the adventurers' guild and take a job from the quest board.", []],
 	["Go to the queen's fields and hear how the war is going. The city gate leads out.", ["meadow"]],
 	["Help the soldiers at the border camp.", ["camp"]],
 	["Go to the old stone bridge.", ["bridge"]],
@@ -51,7 +52,7 @@ static func all(company) -> Array:
 	if f.get("stage", "") != "act1":
 		return out
 	var won: Array = M.won(company)
-	out.append(_places(HOME, won, "main", [f.get("queen", false)]))
+	out.append(_places(HOME, won, "main", [f.get("queen", false), hired(company)]))
 	for s in SIDE:
 		if s[3] in won:
 			out.append(_places(s, won, "quest", [f.get("mine_told", false)]))
@@ -70,6 +71,13 @@ static func all(company) -> Array:
 	for g in GROUPS:
 		sorted += out.filter(func(q): return q.group == g)
 	return sorted
+
+
+# Have we ever taken a paper from the guild's board? (Whoever has already fought out there needs no telling.)
+static func hired(company) -> bool:
+	var f: Dictionary = company.flags
+	return f.get("contract", "") != "" or not M.won(company).filter(func(id): return id != M.START).is_empty() \
+		or [f.get("contracts_done", []), f.get("bounties_done", []), f.get("bounties", [])].any(func(l): return not l.is_empty())
 
 
 # The step to do now ([] = finished).
@@ -154,15 +162,15 @@ static func _asker(company, id: String, out: Array) -> void:
 	list.append([l.ask, on, ""])
 	if l.do != "":
 		list.append([l.do, won, "" if q.at == "abyss" else q.at])
-	out.append(_quest("quest" if on else "open", l.name, l.about, list, {"pay": "%d XP, and %s may join us" % [q.xp, them.name], "from": them.name, "face": Cfg.look(them.cls, them.sex)}))
+	out.append(_quest("quest" if on else "open", q.name, l.about, list, {"pay": "%d XP, and %s may join us" % [q.xp, them.name], "from": them.name, "face": Cfg.look(them.cls, them.sex)}))
 
 
 const LOG := {
-	"tomas": {"name": "The Last Wall", "about": "Forty of Tekle's people are walking to the city, and most are wounded or old. He wants to hold the bridge for them.",
+	"tomas": {"about": "Forty of Tekle's people are walking to the city, and most are wounded or old. He wants to hold the bridge for them.",
 		"ask": "Tell Tekle that we will help. He is at the guild.", "do": "Hold the old stone bridge with Tekle for five rounds."},
-	"yue": {"name": "Beat Me First", "about": "Everybody wants Shi Yue in their company. She will only listen to you if you can stand against her, alone.",
-		"ask": "Hold out for four rounds against Shi Yue, alone. She trains on Guild street.", "do": ""},
-	"feldor": {"name": "The Other Arm", "about": "A slime on floor 1 swallowed Anurak's arm. He can live without the arm, but his grandmother's silver ring was on it.",
+	"yue": {"about": "Everybody wants Shi Yue in their company. But first you have to stand up to Shi Yue in a fight, alone.",
+		"ask": "Hold out for four rounds against Shi Yue, alone. The training dummies are on Guild street.", "do": ""},
+	"feldor": {"about": "A slime on floor 1 swallowed Anurak's arm. He can live without the arm, but his grandmother's silver ring was on it.",
 		"ask": "Tell Anurak that we will help. He is at the expedition camp.", "do": "Meet him on the first stair of the Abyss and follow the wet marks to the west."},
 }
 

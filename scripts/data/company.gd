@@ -6,6 +6,8 @@ extends RefCounted
 #   flags     story flags: the choices made, the war and the Abyss
 #   fallen    the dead whose bodies were not brought home, for the record
 #
+# Saves of older versions are brought up to date by save_steps.gd. Before the first save after an update, the old
+# file is set aside as .old.
 # save() / load_saved() write and read JSON. There are Cfg.SAVE_SLOTS slots; CompanyS.slot is the one in play.
 
 const Cfg = preload("res://scripts/core/cfg.gd")
@@ -14,6 +16,7 @@ const PartyS = preload("res://scripts/data/party_state.gd")
 const Gear = preload("res://scripts/data/gear.gd")
 const Growth = preload("res://scripts/data/growth.gd")
 const Deaths = preload("res://scripts/data/deaths.gd")
+const Steps = preload("res://scripts/data/save_steps.gd")
 
 signal saved(good: bool)            # after every save of the game itself
 
@@ -60,12 +63,33 @@ static func found(hero: Dictionary):
 # A founding companion from Cfg.CANDIDATES joins the party (the prologue's chosen villagers).
 # Everybody starts at level 1, whenever they join.
 # wait = true: they join, but stay at the guild until somebody makes room.
+const FIXED := ["bertram", "jun", "isolde", "anselm", "mulu", "feldor"]      # the villagers are the hero then (village.gd); the stories of the other two say he and she
+
+# Man or woman: never the same as a hero of the same class, so that no two people look alike.
+func sex_of(id: String) -> String:
+	for d in Cfg.CANDIDATES:
+		if d.id == id:
+			var l = party.leader()
+			if id in FIXED or l == null or l.cls != d.cls or l.sex != d.sex:
+				return d.sex
+			return "m" if d.sex == "f" else "f"
+	return ""
+
+
+# The picture that goes with it.
+func look_of(id: String, file: String) -> String:
+	for d in Cfg.CANDIDATES:
+		if d.id == id and sex_of(id) != d.sex:
+			return file.replace("_%s.png" % d.sex, "_%s.png" % sex_of(id))
+	return file
+
+
 func add_candidate(id: String, wait := false) -> bool:
 	if party.find(id) != null or party.the_dead().any(func(c): return c.id == id):      # nobody joins twice
 		return false
 	for d in Cfg.CANDIDATES:
 		if d.id == id:
-			var c = CharS.make(d.id, d.name, d.cls, d.sex)
+			var c = CharS.make(d.id, d.name, d.cls, sex_of(id))
 			c.origin = d.origin
 			if wait:
 				party.reserve.append(c)
@@ -99,13 +123,18 @@ func rite(c, roll: float) -> bool:
 		gold -= rite_cost(c)
 		c.call_back()
 		return true
+	bury(c)
+	return false
+
+
+# Gone for good: the ones the rite could not bring back, and the dead we let go. Their things stay with us.
+func bury(c) -> void:
 	c.state = "ash"
 	for slot in ["armour", "t1", "t2"]:
 		if Gear.ITEMS.has(c.gear[slot]):
 			stash.append(c.gear[slot])
 	fallen.append({"id": c.id, "name": c.name, "cls": c.cls})
 	party.remove(c)
-	return false
 
 
 func is_ash(id: String) -> bool:
@@ -117,6 +146,7 @@ func is_ash(id: String) -> bool:
 func to_dict() -> Dictionary:
 	return {
 		"version": Cfg.SAVE_VERSION,
+		"game": game(),
 		"party": party.to_dict(),
 		"gold": gold,
 		"iron": iron,
@@ -125,6 +155,11 @@ func to_dict() -> Dictionary:
 		"fallen": fallen.duplicate(true),
 		"kept": kept,
 	}
+
+
+# The version of the game itself ("0.6.5"); "" inside Godot, where none is built yet.
+static func game() -> String:
+	return str(ProjectSettings.get_setting("application/config/version", ""))
 
 
 static func from_dict(d: Dictionary):
@@ -191,7 +226,12 @@ func _write(to: String, what := {}) -> bool:
 	f.close()
 	if not whole:
 		return false
-	if _read(to) != null:                # never keep a broken file as the backup
+	var last = _read(to)
+	if last != null and Steps.too_new(last):      # made by a newer game: not ours to write over
+		return false
+	if last != null and str(last.get("game", "")) != game():      # the first save after an update: the old one is set aside
+		DirAccess.copy_absolute(ProjectSettings.globalize_path(to), ProjectSettings.globalize_path(to + ".old"))
+	if last != null:                     # never keep a broken file as the backup
 		DirAccess.copy_absolute(ProjectSettings.globalize_path(to), ProjectSettings.globalize_path(to + ".bak"))
 	return DirAccess.rename_absolute(ProjectSettings.globalize_path(to + ".new"), ProjectSettings.globalize_path(to)) == OK
 
@@ -200,18 +240,26 @@ static func has_save(path := "") -> bool:
 	return FileAccess.file_exists(path if path != "" else slot_path(slot))
 
 
-# The saved company, or null if there is none (or it is from the old real-time prologue).
-# A save that cannot be read is replaced by its backup.
+# The saved company, or null if there is none. A save of an older version is brought up to date first; one that cannot be
+# read is replaced by its backup.
 static func load_saved(path := ""):
 	var from := path if path != "" else slot_path(slot)
 	if not FileAccess.file_exists(from):
 		return null
-	var d = _read(from)
-	if d == null:
-		d = _read(from + ".bak")
-	if d == null or int(d.get("version", 0)) != Cfg.SAVE_VERSION:
+	var first = _read(from)
+	if first != null and Steps.too_new(first):
 		return null
-	return from_dict(d)
+	for d in [first, _read(from + ".bak"), _read(from + ".old")]:
+		var good = Steps.bring_up(d)
+		if good != null:
+			return from_dict(good)
+	return null
+
+
+# Why a slot cannot be opened, for the title screen.
+static func why_not(path: String) -> String:
+	var d = _read(path)
+	return "Made by a newer version of the game. Please update." if d != null and Steps.too_new(d) else "This save cannot be read."
 
 
 # The file as a Dictionary, or null if it is missing or broken.
@@ -231,7 +279,7 @@ static func used_slots() -> Array:
 
 # Gone for good, with its backup.
 static func delete_slot(n: int) -> void:
-	for x in ["", ".bak", ".new"]:
+	for x in ["", ".bak", ".new", ".old"]:
 		if FileAccess.file_exists(slot_path(n) + x):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(slot_path(n) + x))
 

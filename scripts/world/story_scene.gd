@@ -33,7 +33,7 @@ var _learnt: Array = []
 func play(co, id: String) -> void:
 	company = co
 	script_id = id
-	var d: Dictionary = Deaths.scene(co, id) if id.begins_with("d_") else Missions.scene(co, id) if id.begins_with("m_") else (Meetings.scene(co, id.substr(2), Missions.PARTY) if id.begins_with("r_") else (Guild.scene(id, Missions.PARTY) if id.begins_with("q_") else (Ending.SCENES[id] if id.begins_with("e_") else Story.SCENES[id])))
+	var d: Dictionary = Story.regroup(co, id.substr(2)) if id.begins_with("b_") else Deaths.scene(co, id) if id.begins_with("d_") else Missions.scene(co, id) if id.begins_with("m_") else (Meetings.scene(co, id.substr(2), Missions.PARTY) if id.begins_with("r_") else (Guild.scene(id, Missions.PARTY) if id.begins_with("q_") else (Ending.scene(co, id) if id.begins_with("e_") else Ending.farewell(co, id.substr(2)) if id.begins_with("l_") else Story.SCENES[id])))
 	setup(d.place, [], [])
 	CityS.crowd(self, d.get("crowd", d.place))
 	var shadows := ground.get_child(1)
@@ -61,11 +61,16 @@ func play(co, id: String) -> void:
 			names[who] = home[0].name
 		else:
 			names[who] = c.name
+			file = company.look_of(who, file)      # (never the same as the hero)
 		var f = _fighter(file, c.get("foe", false), c.get("back", false), c.x, row, shadows)
 		if c.has("left"):
 			f.face(c.left)
 		if c.get("veiled", false):          # nobody is told who this is: "???", and no face beside the words
 			f.set_meta("veiled", true)
+		if c.has("aura"):
+			f.aura(c.aura)
+		if c.get("kneels", false):
+			f.kneel()
 		if c.get("hidden", false):
 			f.modulate.a = 0.0
 		cast[key] = f
@@ -169,6 +174,11 @@ func _run(steps: Array) -> void:
 				await get_tree().create_timer(s[1], false).timeout
 			"sound":
 				Sound.play(s[1])
+			"aura":                         # it breaks out of them, and they get up
+				Sound.play("dread")
+				cast[s[1]].stand()
+				cast[s[1]].aura("knight", s[2])
+				await get_tree().create_timer(s[2] + 0.5, false).timeout
 			"shake":
 				shake = s[1]
 				Sound.play("boom")

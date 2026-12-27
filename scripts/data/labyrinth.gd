@@ -113,7 +113,9 @@ const WANDERERS := [
 	[["rat", "rat", "rat"], ["rat", "rat", "dreg"], ["snuffer", "rat"], ["dreg", "dreg", "snuffer"]],
 	[["weeper", "dreg", "dreg"], ["hollow", "dreg"], ["dreg", "dreg", "dreg", "rat"], ["face", "weeper"]],
 ]
-const WANDER := [1.0 / 7.0, 1.0 / 7.0, 1.0 / 6.0]      # on a square already walked; twice that in the dark
+# On a square already walked: how likely something finds us, on each floor. The light keeps them away.
+const WANDER := {"bright": [0.02, 0.02, 0.03], "low": [0.14, 0.14, 0.17], "dark": [0.28, 0.28, 0.33]}
+const LOW := 5                      # so few squares left: the torch burns low
 const REST_BETWEEN := 3             # squares between two of them
 const TORCH := 16                   # squares one torch burns
 const BREATH := 0.35                # of their health comes back after a fight (0.25 on the roads): there are many fights in one descent
@@ -360,7 +362,8 @@ static func seen(company) -> Array:
 
 
 static func begin(company) -> void:
-	company.flags["lab"] = {"on": true, "cell": START, "torch": 0, "bag": 0, "gear": [], "since": 0, "done": [], "opened": []}
+	company.flags["lab"] = {"on": true, "cell": START, "torch": 0, "bag": 0, "gear": [], "since": 0, "done": [], "opened": [],
+		"arm": company.flags.get("follow", "") == "The Other Arm"}      # Anurak only comes if his quest is switched on (guild.gd)
 	company.flags["lab_seen"] = seen(company)
 	light(company)
 
@@ -388,21 +391,29 @@ static func step(company, cell: int, rng: RandomNumberGenerator) -> Array:
 		l.torch -= 1
 		if l.torch == 0:
 			notes.append("The torch burns out.")
+		elif l.torch == LOW:
+			notes.append("The torch burns low. They will come closer now.")
 	else:
 		for c in company.party.living():
 			c.lose_mind(DARK_MIND)
 		notes.append("The darkness closes in.")
 	var quiet: bool = letter(cell) in ["s", "t", "u", "d", "c", "v", "n", "g", "x"] or ADVENTURERS.has(cell) or not waiting(company, cell).is_empty()
-	if known and not quiet and l.since > REST_BETWEEN and rng.randf() < WANDER[storey(cell)] * (1.0 if l.torch > 0 else 2.0):
+	if known and not quiet and l.since > REST_BETWEEN and rng.randf() < WANDER[glow(company)][storey(cell)]:
 		var list: Array = WANDERERS[storey(cell)]
 		l["wander"] = list[rng.randi() % list.size()].duplicate()
 		l.since = 0
 	return notes
 
 
+# bright, low or dark
+static func glow(company) -> String:
+	var n := int(run(company).torch)
+	return "dark" if n <= 0 else ("low" if n <= LOW else "bright")
+
+
 # Is Anurak with us, looking for his ring?
 static func searching(company) -> bool:
-	return "feldor" in company.flags.get("guild_on", []) and not "feldor" in company.flags.get("guild", [])
+	return "feldor" in company.flags.get("guild_on", []) and not "feldor" in company.flags.get("guild", []) and company.flags.get("lab", {}).get("arm", true)
 
 
 # Who fights beside us in this square, in the sixth spot.

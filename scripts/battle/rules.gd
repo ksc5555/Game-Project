@@ -25,6 +25,7 @@ var order: Array = []
 var round_no := 0
 var hold := 0                       # it is enough to last this many rounds (0 = beat them all)
 var solo := false                   # a duel: only the leader fights
+var opens := false                  # the lesson about ailments: the first sharp blow that lands on one of us leaves a cut
 var doomed := false                 # nobody wins this one: it ends when the leader falls
 var rng := RandomNumberGenerator.new()
 var lit := false                    # a torch burns that can be put out (the Abyss)
@@ -313,6 +314,8 @@ const RUN_AGAIN := 0.2
 var tries := 0
 
 func run_chance() -> float:
+	if doomed or units.any(func(u): return u.foe and Skills.FOES[u.id].get("kneels", false)):      # nobody outruns the black knight
+		return 0.0
 	var mean := func(them: Array) -> float: return them.reduce(func(n, u): return n + float(u.spd), 0.0) / maxi(1, them.size())
 	return clampf(RUN + RUN_SPEED * (mean.call(living(false)) - mean.call(living(true))) + RUN_AGAIN * tries, 0.2, 0.95)
 
@@ -514,7 +517,7 @@ func act(u: Dictionary, command: String, target = null) -> Array:
 		return others.map(func(x): return {"on": x, "word": "fiercer"})
 	elif winds_up(u):
 		u.raised = true
-		return [{"on": u, "word": "rears up" if Skills.FOES[u.id].has("rears") else "blade raised"}]
+		return [{"on": u, "word": "rears up" if Skills.FOES[u.id].has("rears") else Skills.FOES[u.id].get("winds", "blade raised")}]
 	elif u.raised:
 		u.raised = false
 		return _strike(u, target, {"power": u.blow if u.blow > 0.0 else float(Skills.FOES[u.id].heavy)})
@@ -535,7 +538,7 @@ func _plan(u: Dictionary) -> String:
 			continue
 		if d.kind == "call" and (u.called or u.hp > u.max_hp / 2 or living(true).size() >= PACK):
 			continue
-		if d.kind == "front" and doomed and round_no < 2:
+		if d.kind in ["front", "sweep"] and doomed and round_no < 2:
 			continue
 		if d.kind == "forget" and living(false).all(func(x): return x.mute_t > 0):
 			continue
@@ -569,11 +572,11 @@ func move_at(u: Dictionary, target: Dictionary) -> Array:
 			return [target]
 		"front":
 			return front_row()
-		"scare":
+		"scare", "sweep":
 			return living(false)
 		"taunt", "forget":
 			return [u.mark]
-		"edge":
+		"edge", "shell":
 			return [u]
 		"edgeall":
 			return living(true)
@@ -587,7 +590,7 @@ func _do_move(u: Dictionary, target) -> Array:
 	match d.kind:
 		"hit":
 			return _strike(u, target, d)
-		"front":
+		"front", "sweep":
 			return at.map(func(x): return _blow(u, x, d))
 		"scare":
 			var n: int = int(d.calm) + int(d.get("pack", 0)) * mini(3, living(true).filter(func(x): return x.id == u.id).size() - 1)
@@ -611,10 +614,14 @@ func _do_move(u: Dictionary, target) -> Array:
 			for x in front_row() if d.kind == "edge" else living(false):
 				_dread(x, int(d.calm))
 			return at.map(func(x): return {"on": x, "word": "fiercer"})
+		"shell":
+			u.ward = int(d.power)
+			u.ward_t = 3
+			return [{"on": u, "word": "hardened"}]
 		"wind":
 			u.raised = true
 			u.blow = float(d.power)
-			return [{"on": u, "word": "blade raised"}]
+			return [{"on": u, "word": Skills.FOES[u.id].get("winds", "blade raised")}]
 		"call":
 			u.called = true
 			for i in mini(int(d.many), PACK - living(true).size()):
@@ -749,6 +756,11 @@ func _damage(u: Dictionary, x: Dictionary, s: Dictionary, luck: float) -> int:
 # What the blow leaves behind: an open cut, or fire (Skills.AFTER).
 func _after(u: Dictionary, x: Dictionary, s: Dictionary, crit: bool, out: Dictionary) -> void:
 	var sharp: bool = u.id in Skills.SHARP if u.foe else deals(u, s) in ["cut", "pierce"]
+	if opens and sharp and u.foe and not x.foe:
+		opens = false
+		x.cut = 2
+		x.cut_t = 3
+		out["word"] = "bleeding"
 	var fire: float = s.get("burn", Skills.FIERY.get(u.id if u.foe else u.cls, 0.0) if s.is_empty() else 0.0)
 	for e in [["cut", 1.0 if crit and sharp else float(s.get("bleed", 0.0)), "bleeding"], ["burn", 1.0 if crit and fire > 0.0 else fire, "burning"]]:
 		if rng.randf() >= e[1] or (e[0] == "cut" and body(x) in ["armour", "slime"]) or _resists(x, out) or _spared(x, e[0], out):

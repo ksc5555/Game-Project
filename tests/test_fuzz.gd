@@ -57,10 +57,10 @@ func _fight(cls: String, sx: String, foe: String, all: Array, foes: Array) -> vo
 	for s in co.party.supplies:
 		co.party.supplies[s] = randi() % 6
 	var them: Array = [foe]
-	for k in (0 if foe == "knight" else randi() % 4):      # the black knight always comes alone
+	for k in (0 if foe.begins_with("knight") else randi() % 4):      # the black knight always comes alone
 		them.append(foes[randi() % foes.size()])
-	if foe != "knight":
-		them = them.filter(func(f): return f != "knight")
+	if not foe.begins_with("knight"):
+		them = them.filter(func(f): return not f.begins_with("knight"))
 	var guests: Array = [Skills.GUESTS.keys()[randi() % Skills.GUESTS.size()]] if randi() % 3 == 0 else []
 	var r = Rules.new()
 	r.begin(co.party, them, guests, 0.4 + randf())

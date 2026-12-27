@@ -146,7 +146,7 @@ func _make_veil() -> void:
 var _lift := 0.0                    # a lantern held up high: 0 to 1
 
 func _shine() -> void:
-	var left := clampf(float(L.run(company).torch) / 5.0, 0.0, 1.0)      # it only sinks in the last five squares
+	var left := clampf(float(L.run(company).torch) / L.LOW, 0.0, 1.0)      # it only sinks in the last five squares
 	var full := get_viewport().get_visible_rect().size if is_inside_tree() else VIEW
 	_veil.size = full                   # exactly the screen: no edge inside it, nothing over the next room
 	_veil.position = -stage.position
@@ -203,14 +203,29 @@ func _process(dt: float) -> void:
 	if leader == null or _veil == null:
 		return
 	_shine()
-	if _calm > 0.5 and not leaving and int(company.party.supplies.torches) > 0:      # not while somebody talks
-		Guide.tell(self, company, "abyss", Rect2(map.position + Vector2(35, L.H * map.size + 1), Vector2(54, 18)))
+	if _calm > 0.5 and not leaving:      # one lesson a room, and not while somebody talks
+		_teach()
 	if _low != null:
 		_low.position.y = 326.0 + 2.0 * sin(_t * 3.0)
 		_low.visible = not talk.talking
 	if _door != null:                   # moves with the wall it is in
 		_door.position = Vector2(arch_x() + layers[mid_index].node.position.x + (ART.x - VIEW.x) / 2.0, 196.0 - 2.0 * sin(_t * 3.0))
 		_door.visible = not talk.talking
+
+
+# The lessons of the Abyss, one in each new room: the doors, the torch, the bag, the cold camp.
+var _taught := false
+func _teach() -> void:
+	if _taught:
+		return
+	var small := Rect2(map.position, Vector2(L.W * map.size, L.H * map.size))
+	for l in [["doors", small], ["abyss", Rect2(map.position + Vector2(35, L.H * map.size + 1), Vector2(54, 18))], ["lab_bag", Rect2()]] + ([["lab_rest", Rect2()]] if L.letter(part) == "c" else []):
+		if l[0] == "abyss" and int(company.party.supplies.torches) <= 0:
+			continue
+		if Guide.tell(self, company, l[0], l[1]):
+			_taught = true
+			return
+	_taught = true
 
 
 func _walk_to(x: float) -> void:
@@ -234,9 +249,18 @@ func _meet() -> void:
 
 # One square on, by key, by tap or by the tests.
 func move(dir: String) -> void:
-	if leaving or talk.talking or not L.DIRS.has(dir) or L.way(part, dir) == "":
+	if leaving or talk.talking or not L.DIRS.has(dir):
+		return
+	if L.way(part, dir) == "":
+		var stair: String = {"n": "up", "s": "down"}.get(dir, "")      # no door that way, but stairs
+		if people.has(stair):
+			_forget_goal()
+			goal_x = clampf(_x(people[stair]) - 24.0, EDGE + 1.0, VIEW.x - EDGE - 1.0)
+			goal_id = stair
+			goal_keeps = true
 		return
 	_forget_goal()
+	goal_keeps = true
 	if dir in ["w", "e"]:
 		if (-1 if dir == "w" else 1) in _ways():
 			goal_x = EDGE if dir == "w" else VIEW.x - EDGE
@@ -605,6 +629,7 @@ func other_arm() -> void:
 		to.tween_property(f, "rotation", dir * 0.24, 0.3)
 		to.tween_interval(0.35)
 		to.tween_callback(func():
+			arm.texture = load(Cfg.BATTLE_FOE_DIR + "other_arm_bare.png")      # the ring is his again
 			Sound.play("coins", arm.position.x)
 			_glint(arm.position + Vector2(0, -4), f))
 		to.tween_property(f, "rotation", 0.0, 0.35)

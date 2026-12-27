@@ -5,7 +5,7 @@ extends RefCounted
 #
 # Nobody is hired for gold.
 #
-# QUESTS  id -> xp (for the whole company, beside the fight),
+# QUESTS  id -> name (in the quest book), xp (for the whole company, beside the fight),
 #         at (where it happens: once accepted they wait there on the war map, and nothing
 #         happens before the company travels to them; without it, it starts at once),
 #         after (a place on the war map that must be won first), and what is said:
@@ -21,20 +21,20 @@ const MIN_LEVEL := 2                # the demons at the bridge are never weaker 
 
 const QUESTS := {
 	# played in the Abyss itself (labyrinth.gd, ARM): he comes along until the slime is found
-	"feldor": {"xp": 90, "after": "", "at": "abyss", "deep": true, "note": "Anurak waits on the first stair of the Abyss",
+	"feldor": {"name": "The Other Arm", "xp": 90, "after": "", "at": "abyss", "deep": true, "note": "Anurak waits on the first stair of the Abyss",
 		"early": ["Do you see those giant stone hands? Everybody asks me what they are. I tell them that they are hands.", "I only want to know if one of them wears a ring. A ring that size! I would never have to work again."],
 		"ask": ["Anurak, Lamplighter. I walk in front and carry the light, and the crew behind me pays by the trip. I have been down there two hundred times, and I still could not tell you what it is.", "I have a small problem. A slime on the first floor has swallowed my arm. This is the new one. The arm is not the problem.",
 			"My ring was on it. Silver, with my grandmother's name inside. Come down with me and get it back, and I will carry your light for nothing."],
 		"yes": "Let's find your ring.",
 		"go": ["Good. I will wait on the first stair. Follow the wet marks to the west. Slimes never clean up after themselves."]},
-	"tomas": {"xp": 100, "after": "", "at": "bridge", "card": "Stand with Tekle", "note": "Tekle waits at the stone bridge",
+	"tomas": {"name": "The Last Wall", "xp": 100, "after": "", "at": "bridge", "card": "Stand with Tekle", "note": "Tekle waits at the stone bridge",
 		"go": ["Then I'll go ahead. Meet me at the old stone bridge, past the border camp, and bring medicine if you have any."],
-		"ask": ["I'm Tekle, son of Haile. My people are walking here over the old stone bridge. There are forty of them, and most are wounded or old.", "The demons will see them. I'm going to stand on that bridge until the last cart is across, but I can't do it alone. Will you stand with me?"],
+		"ask": ["I'm Tekle Haile. My people are walking here over the old stone bridge. There are forty of them, and most are wounded or old.", "The demons will see them. I'm going to stand on that bridge until the last cart is across, but I can't do it alone. Will you stand with me?"],
 		"yes": "We'll hold it with you.",
 		"fail": ["We had to fall back, but the carts turned around in time.", "Tekle stays at the bridge. We can try again."],
 		"home": "Tekle's people are safe.",
 		"place": "stone_bridge", "foes": ["orc", "goblin", "orc", "hound"], "hold": 5, "tough": 1.5, "fierce": 1.7, "guest": "tomas"},
-	"yue": {"xp": 60, "after": "",
+	"yue": {"name": "Beat Me First", "xp": 60, "after": "",
 		"ask": ["I am Shi Yue. Everybody in the guild has asked me to join them, and I have told them all the same thing.", "Beat me first. Here in the yard, only you and me. If you are still standing after four rounds, I will listen to you."],
 		"yes": "Then let's begin.",
 		"fail": ["You fell well. Most people fall badly. Drink some water, and come back when you want to try again."],
@@ -131,9 +131,14 @@ static func open_(company) -> Array:
 
 
 # Who waits at this place ("" = nobody).
+# Is this the quest that is switched on in the quest book? Only then does its scene begin out there.
+static func chosen(company, id: String) -> bool:
+	return company.flags.get("follow", "") == QUESTS[id].name
+
+
 static func at(company, place: String) -> String:
 	for id in open_(company):
-		if QUESTS[id].at == place:
+		if QUESTS[id].at == place and chosen(company, id):
 			return id
 	return ""
 

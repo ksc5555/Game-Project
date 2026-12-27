@@ -44,24 +44,41 @@ func _go():
 	var co = main.CompanyS.found({"name": "Edda", "cls": "oathsworn", "sex": "f"})
 	for id in ["bertram", "anselm", "isolde", "jun"]: co.add_candidate(id)
 	co.gold = 60
-	co.flags.merge({"stage": "act1", "queen": true, "met": ["master"], "beaten": [], "map_won": ["meadow", "camp"], "map_seen": ["meadow", "camp"], "map_at": "camp", "lessons": ["keys", "village", "city", "map", "shop"]}, true)
+	co.flags.merge({"stage": "act1", "queen": true, "met": ["master"], "beaten": [], "map_won": ["meadow", "camp"], "map_seen": ["meadow", "camp"], "map_at": "camp", "lessons": ["keys", "village"]}, true)
 	co.party.supplies.torches = 5
 	main.company = co
-	for q in [["level", "res://scripts/ui/level_up.gd"], ["gear", "res://scripts/ui/gear_screen.gd"], ["board", "res://scripts/ui/board.gd"]]:
+	for q in ["level_up", "gear_screen", "board"]:      # after the village nothing but the Abyss is explained
+		if q == "level_up": load("res://scripts/data/growth.gd").reward(co, 60)
+		var p = load("res://scripts/ui/%s.gd" % q).new(); root.add_child(p); p.open(co)
+		for i in 8: await process_frame
+		ok(guide() == null, q + ": no lesson after the village"); p.close(); await process_frame
+	co.risen = {}
+	for s in ["black", "again", "trek", "city", "act1"]:
+		co.flags["stage"] = s
+		ok(load("res://scripts/battle/lessons.gd").due(co) == null, s + ": no lessons in a fight")
+	co.flags["stage"] = "forest"
+	for q in [["level", "res://scripts/ui/level_up.gd"], ["gear", "res://scripts/ui/gear_screen.gd"]]:
 		if q[0] == "level": load("res://scripts/data/growth.gd").reward(co, 60)
 		var p = load(q[1]).new(); root.add_child(p); p.open(co); await shot(q[0]); p.close(); await process_frame
 		p = load(q[1]).new(); root.add_child(p); p.open(co); await process_frame; ok(guide() == null, q[0] + ": only once"); p.close(); await process_frame
 	co.risen = {}
-	main._map(); await create_timer(0.5).timeout
-	await create_timer(0.8).timeout
+	co.flags["stage"] = "act1"
+	main._map(); await create_timer(1.3).timeout
+	ok(guide() == null and not paused, "the war map: no lesson")
 	await process_frame                  # the old map must not open the level-up page while it is being replaced
 	co.party.leader().points += 1; co.risen = {"leader": 1}
 	main._map(); await process_frame; await process_frame
 	ok(not paused, "a new map while somebody rose: not frozen")
 	co.risen = {}
-	main.screen._camp(false, true); await shot("camp"); 
+	main.screen._camp(false, true)
+	for i in 8: await process_frame
+	ok(guide() == null, "the camp: no lesson")
 	paused = false
-	main._descend(); await shot("abyss")
+	main._descend(); await shot("doors")
+	main._below(31, -1, 320.0); await shot("abyss")
+	main._below(31, -1, 320.0); await shot("lab_bag")
+	var camp: int = range(main.Laby.STOREY).filter(func(c): return main.Laby.letter(c) == "c")[0]
+	main._below(camp, -1, 320.0); await shot("lab_rest")
 	main.Laby.run(co)["cell"] = 27
 	main._below(27, -1, 320.0); await create_timer(1.0).timeout
 	ok(guide() == null, "the torch: only once")

@@ -57,7 +57,7 @@ const PIECES := {
 
 # start of a monster's picture -> [voice, pitch]. Bigger ones speak lower.
 # In a fight, the only demons with a voice are the Raid Captain and the Black Knight.
-const OFTEN := {"captain": 0.4, "knight": 0.4}      # how often a blow comes with their voice; everybody else rarely
+const OFTEN := {"captain": 0.4, "knight": 0.4, "knight_aura": 0.4}      # how often a blow comes with their voice; everybody else rarely
 const THROATS := {
 	"imp": ["", 1.0], "horned_hound": ["", 1.0], "thrall": ["", 1.0], "war_goblin": ["", 1.0], "war_orc": ["", 1.0], "orc": ["", 1.0],
 	"war_drummer": ["", 1.0], "war_cleaver": ["", 1.0], "war_ironclad": ["", 1.0], "monk": ["", 1.0], "war_ogre": ["", 1.0], "war_ogre_iron": ["", 1.0], "raid_captain": ["captain", 1.0], "nameless_knight": ["knight", 1.0], "dreg": ["slime", 1.0], "swallower": ["slime", 0.7],
@@ -67,7 +67,7 @@ const THROATS := {
 
 # what a skill sounds like as it begins, besides what its picture brings
 const MOVES := {"Cackle": "laugh", "Howl": "howl", "War cry": "roar", "Bad dream": "murmur", "Raise the banner": "roar",
-	"Call the brood": "roar", "Forget": "murmur", "Dread": "dread"}
+	"Call the brood": "roar", "Forget": "murmur", "Dread": "dread", "Aura barrier": "dread"}
 
 # skill, item or "attack:<class>" -> [sound as it begins, sound as it lands]
 const ACTS := {
@@ -100,11 +100,11 @@ const ACTS := {
 	"attack:ninja": ["", "knife"], "attack:monk": ["", "fist"], "attack:saintess": ["", "staff_dawn"], "attack:niamh": ["", "ice_cut"],
 	# what a monster strikes with, and the great blow it has raised its weapon for
 	"attack:hound": ["", "claws"], "attack:thrall": ["", "claws"], "attack:goblin": ["", "knife"], "attack:orc": ["", "hammer"], "attack:ironclad": ["", "hammer"], "attack:cleaver": ["", "cleave"], "attack:drummer": ["", "club"],
-	"attack:ogre": ["heave", "ogre_blow"], "attack:ironogre": ["heave", "ogre_blow"], "attack:captain": ["", "cleave"], "attack:twinblade": ["", "cleave"], "attack:knight": ["", "greatsword"], "attack:yue": ["", "fist"], "attack:dreg": ["", "hit_violet"], "attack:rat": ["", "claws"],
+	"attack:ogre": ["heave", "ogre_blow"], "attack:ironogre": ["heave", "ogre_blow"], "attack:captain": ["", "cleave"], "attack:twinblade": ["", "cleave"], "attack:knight": ["", "greatsword"], "attack:knight_aura": ["", "greatsword"], "attack:yue": ["", "fist"], "attack:dreg": ["", "hit_violet"], "attack:rat": ["", "claws"],
 	"attack:moth": ["", "claws"], "attack:mother": ["", "claws_big"], "attack:face": ["", "cold_hand"], "attack:hollow": ["", "cold_hand"], "attack:weeper": ["", "hit_violet"], "attack:unremembered": ["", "slime_big"],
 	"rears:cleaver": ["blade_raise", ""], "rears:mother": ["voice_mother", ""],
 	"heavy:cleaver": ["", "cleave_down"], "heavy:captain": ["", "cleave_down"], "heavy:mother": ["", "claws_big"],
-	"Cling": ["", "grab"], "Dirty cut": ["", "knife_dirty"], "Filthy bite": ["", "bite"], "Ground slam": ["heave", "ground_slam"], "Sweeping cut": ["", "greatsword"], "Execute": ["blade_raise", ""],
+	"Cling": ["", "grab"], "Dirty cut": ["", "knife_dirty"], "Filthy bite": ["", "bite"], "Ground slam": ["heave", "ground_slam"], "Sweeping cut": ["", "greatsword"], "Aura wave": ["", "greatsword"], "Armour breaker": ["heave", "greatsword"], "Execute": ["blade_raise", ""],
 }
 # the blow itself: heard with a skill that has no landing sound of its own
 const BODILY := ["burst_blood", "burst_demon", "burst_violet"]
@@ -421,7 +421,7 @@ static func place(scene: String) -> void:
 const BOSSES := ["captain", "mother", "unremembered"]
 
 static func battle_music(foes: Array, scene: String) -> String:
-	if foes.has("knight"):
+	if foes.has("knight") or foes.has("knight_aura"):
 		return "knight"
 	if foes.any(func(f): return BOSSES.has(f)):
 		return "boss"

@@ -23,7 +23,39 @@ func ok(cond: bool, what: String) -> void:
 
 ############################################ Tests ############################################
 
+# Nobody in the capital looks like somebody else there, whoever the hero is.
+func _no_twins() -> void:
+	const City = preload("res://scripts/data/city.gd")
+	var places: Array = City.PARTS.map(func(p): return p.place)
+	for cls in Cfg.CLASSES.keys().filter(func(c): return not c in ["lamplighter", "forgepriest"]):      # (no hero can be one)
+		for sex in ["m", "f"]:
+			var co = CompanyS.found({"name": "Edda", "cls": cls, "sex": sex})
+			var seen: Array = [co.party.leader().look()]
+			for id in City.PEOPLE:
+				var d: Dictionary = City.PEOPLE[id]
+				if not d.has("x") or id == "mulu" or d.has("home") and Cfg.CANDIDATES.any(func(c): return c.id == id and c.cls == cls):      # (the story of Mulu calls her a daughter)
+					continue
+				var file: String = City.person(co, id).file if d.has("file") else ""
+				if file == "":
+					for c in Cfg.CANDIDATES:
+						if c.id == id:
+							file = Cfg.look(c.cls, co.sex_of(id))
+				ok(not file in seen and ResourceLoader.exists(file), "%s %s: %s looks like somebody else: %s" % [cls, sex, id, file])
+				seen.append(file)
+			for p in places:
+				for c in City.CROWD.get(p, []):
+					var file: String = (City.DIR if "/" in c[0] else City.FOLK) + c[0] + ".png"
+					ok(not file in seen and ResourceLoader.exists(file), "twice in the capital: " + file)
+					seen.append(file)
+	var me = CompanyS.found({"name": "Edda", "cls": "archer", "sex": "f"})
+	ok(City.person(me, "maren").name == "Oisin" and "Oisin" in City.person(me, "maren").first[0], "Aisling is Oisin then")
+	me = CompanyS.found({"name": "Edda", "cls": "monk", "sex": "f"})
+	me.add_candidate("yue")
+	ok(me.party.find("yue").sex == "m", "and Shi Yue a man")
+
+
 func _init() -> void:
+	_no_twins()
 	_races_and_classes()
 	_names()
 	_heights()
@@ -47,7 +79,12 @@ func _init() -> void:
 	co.flags["queen"] = true
 	ok(Advice.city(co).id == "master", "then the guild")
 	co.flags["met"] = ["master"]
+	ok(Advice.city(co).id == "quests" and "board" in Advice.city(co).words, "take a job from the board")
+	co.flags["bounties"] = [{"id": "goblins", "got": {}}]
 	ok(Advice.city(co).id == "west_gate" and Advice.place(co) == "meadow", "then out of the gate")
+	co.flags["bounties"] = [{"id": "goblins", "got": {"goblin": 99}}]
+	ok(Advice.city(co).id == "master" and Advice.city(co).flag == "Hand in", "a finished job: to Hale")
+	co.flags["bounties"] = [{"id": "goblins", "got": {}}]
 	co.party.supplies.rations = 0
 	co.gold = 50
 	ok(Advice.need(co, "rations") == 2 and Advice.city(co).id == "nell", "without food: buy some first")

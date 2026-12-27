@@ -34,7 +34,7 @@ const AFTER := {"cut": {"part": 0.25, "turns": 2}, "burn": {"part": 0.5, "turns"
 # What a critical blow does besides (the party's only): iron cracks under something heavy, magic saps the arm.
 const CRACK := {"bare": 4, "turns": 1}
 const SAP := 1
-const SHARP := ["goblin", "hound", "cleaver", "captain", "twinblade", "knight", "rat", "mother"]     # monsters with blades, claws or teeth
+const SHARP := ["goblin", "hound", "cleaver", "captain", "twinblade", "knight", "knight_aura", "rat", "mother"]     # monsters with blades, claws or teeth
 const FIERY := {"forgepriest": 0.2, "talisman": 0.2, "imp": 0.25}                       # their plain attack is fire: chance to burn
 
 const BODY := {
@@ -170,13 +170,14 @@ const ITEMS := {
 const STRIKES_WITH := {"oathsworn": "str", "shieldbearer": "str", "runesmith": "str", "tidespear": "str", "monk": "str",
 	"arbalister": "dex", "archer": "dex", "stalker": "dex", "ninja": "dex", "slinger": "dex", "lamplighter": "dex"}      # all others: Intellect
 # Chance of a foe to shake off a stun, poison, fire, a cut or weakness: strong bodies, and those who lead.
-const STURDY := {"swallower": 0.2, "orc": 0.1, "cleaver": 0.1, "ironclad": 0.1, "twinblade": 0.1, "ogre": 0.1, "ironogre": 0.1, "captain": 0.4, "mother": 0.4, "unremembered": 0.4, "knight": 0.4}
+const STURDY := {"swallower": 0.2, "orc": 0.1, "cleaver": 0.1, "ironclad": 0.1, "twinblade": 0.1, "ogre": 0.1, "ironogre": 0.1, "captain": 0.4, "mother": 0.4, "unremembered": 0.4, "knight": 0.4, "knight_aura": 0.4}
 # What monsters can do besides striking: one skill each, two for a boss (a heavy blow, murmuring, a drum
 # or borrowing counts as one). In FOES: "moves": {name: [on their turn number, then every so many turns]}.
 # In one round only one monster does the same thing, so a pack of hounds does not howl six times.
 #   kind  hit = a blow, front = a blow at the whole front row, scare = calm lost by everyone,
 #         taunt = calm lost by one, edge = they strike harder themselves, edgeall = all of them do,
 #         wind = a turn of warning, then a terrible blow at whoever is weakest, call = others join,
+#         sweep = a blow at everybody, shell = less damage from every blow for a while,
 #         forget = a blow, and that hero cannot use a skill on their next turn
 const FOE_MOVES := {
 	"cackle": {"name": "Cackle", "kind": "taunt", "calm": 7, "say": "The imp laughs at %s, and it does not stop."},
@@ -195,6 +196,9 @@ const FOE_MOVES := {
 	"brood": {"name": "Call the brood", "kind": "call", "who": "rat", "many": 2, "say": "The Gnaw-mother screams, and her young come running."},
 	"forget": {"name": "Forget", "kind": "forget", "power": 1.05, "calm": 3, "say": "It reaches into the memory of %s."},
 	"dread": {"name": "Dread", "kind": "scare", "calm": 6, "say": "He only looks at you, and your courage runs out like water."},
+	"aura_shell": {"name": "Aura barrier", "kind": "shell", "power": 9, "say": "Black Aura closes around him. Your blows hardly reach him."},
+	"aura_break": {"name": "Armour breaker", "kind": "hit", "power": 1.1, "bare": 5, "say": "The Aura bites into the armour of %s and breaks it."},
+	"aura_wave": {"name": "Aura wave", "kind": "sweep", "power": 0.45, "say": "The black Aura leaves his blade and cuts through everybody."},
 	"sweep": {"name": "Sweeping cut", "kind": "front", "power": 0.5, "say": "The great sword sweeps through the whole front row."},
 }
 
@@ -202,7 +206,7 @@ const FOE_MOVES := {
 const STRIKES := {
 	"imp": "Blood spit", "hound": "Rake", "thrall": "Clawing", "goblin": "Stab", "orc": "Hammer blow", "ironclad": "Iron hammer",
 	"cleaver": "Chop", "cleaver_heavy": "Splitting chop", "drummer": "Backhand", "ogre": "Heavy fist", "ironogre": "Heavy fist",
-	"twinblade": "Twin chop", "captain": "Cleave", "captain_heavy": "Execute", "knight": "Greatsword cut", "yue": "Open palm",
+	"twinblade": "Twin chop", "captain": "Cleave", "captain_heavy": "Execute", "knight": "Greatsword cut", "knight_heavy": "Execute", "knight_aura": "Aura cut", "yue": "Open palm",
 	"dreg": "Cold touch", "swallower": "Heavy slap", "rat": "Gnaw", "snuffer": "Snuff", "moth": "Wing claws", "face": "Borrowed hand", "hollow": "Empty hand",
 	"weeper": "Sorrow", "mother": "Claws", "mother_heavy": "Crushing claws", "unremembered": "Drowning weight",
 }
@@ -217,7 +221,9 @@ const FOES := {
 	"ogre":   {"name": "War ogre", "body": "hide", "terror": true, "file": "war_ogre", "hp": 84, "atk": 16, "def": 3, "acc": 76, "eva": 0, "spd": 3, "row": "front", "reach": false, "fear": 4, "moves": {"slam": [2, 3]}},
 	"ironogre": {"name": "Armoured ogre", "body": "armour", "terror": true, "file": "war_ogre_iron", "hp": 88, "atk": 16, "def": 7, "acc": 76, "eva": 0, "spd": 2, "row": "front", "reach": false, "fear": 4, "moves": {"slam": [2, 3]}},
 	# Cannot be beaten in the prologue: he goes for the leader and hits harder every round.
-	"knight": {"name": "Black Knight", "body": "armour", "terror": true, "file": "nameless_knight", "hp": 900, "atk": 20, "def": 10, "acc": 100, "eva": 12, "spd": 9, "row": "front", "reach": true, "grows": 13, "fixed": true, "moves": {"dread": [1, 5], "sweep": [2, 2]}},
+	# The black knight, twice: he can be beaten once. Then his Aura breaks out, and nobody wins that one ("fixed").
+	"knight": {"name": "Black Knight", "body": "armour", "terror": true, "file": "nameless_knight", "hp": 150, "atk": 62, "def": 4, "acc": 86, "eva": 5, "spd": 8, "row": "front", "reach": true, "kneels": true, "winds": "grips his sword", "moves": {"dread": [1, 6], "sweep": [2, 2], "execute": [3, 4]}},
+	"knight_aura": {"name": "Black Knight", "body": "armour", "terror": true, "file": "nameless_knight", "hp": 900, "atk": 20, "def": 10, "acc": 100, "eva": 12, "spd": 9, "row": "front", "reach": true, "grows": 24, "fixed": true, "aura": "knight", "moves": {"aura_shell": [1, 4], "aura_wave": [2, 3], "aura_break": [3, 3]}},
 	"captain": {"name": "Raid Captain", "body": "armour", "terror": true, "file": "raid_captain", "hp": 150, "atk": 18, "def": 7, "acc": 84, "eva": 4, "spd": 7, "row": "front", "reach": false, "fear": 4, "moves": {"banner": [2, 5], "execute": [4, 5]}},
 	# An orc in iron with two cleavers.
 	"twinblade": {"name": "Twin-blade orc", "body": "armour", "file": "raid_captain_b", "hp": 56, "atk": 14, "def": 6, "acc": 82, "eva": 2, "spd": 5, "row": "front", "reach": false, "fear": 2, "moves": {"war_cry": [2, 4]}},

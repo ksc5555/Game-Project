@@ -22,6 +22,7 @@ const PackS = preload("res://scripts/ui/pack.gd")
 const QuestLogS = preload("res://scripts/ui/quest_log.gd")
 const LevelS = preload("res://scripts/ui/level_up.gd")
 const CUE := preload("res://assets/sprites/ui/bubble_cue.png")
+const DOOR_REACH := 120.0            # how far from a door Up still means that door
 const EDGE := 26.0                  # how close to the screen edge the leader can walk
 
 var company
@@ -46,6 +47,8 @@ var _name: Label
 var _arrows: Array = []             # [{node, dir, rect}]
 var _row: Node2D
 var _shadows: Node
+const GAP := 44.0                   # px between people walking in a line
+var walkers: Array = []             # [{f, id, name, phase}] the companions, nearest first
 
 
 ######################################### Setup ##############################################
@@ -75,6 +78,8 @@ func open(co, part_: int, side: int) -> void:
 	_name.size = Vector2(160, 12)
 	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stage.add_child(_name)
+	if world() == Village:
+		_line_up(side)
 	needs = NeedsS.new()
 	needs.party = company.party
 	add_child(needs)
@@ -87,9 +92,66 @@ func open(co, part_: int, side: int) -> void:
 		_niamh_arrives()
 
 
+######################################### Companions #########################################
+
+# Everybody who walks with us, one behind the other, at the edge we came in by.
+func _line_up(side: int) -> void:
+	for m in company.party.living():
+		if not m.is_leader:
+			_walker(m, _x(leader) - GAP * (walkers.size() + 1) * (1.0 if side < 0 else -1.0))
+			walkers[-1].f.face(side > 0)
+
+
+func _walker(m, x: float) -> void:
+	walkers.append({"f": _fighter(m.look(), false, true, x, _row, _shadows), "id": m.id, "name": m.name, "phase": 0.0})
+
+
+# Somebody joined, or stays behind: they fall in at once, straight from where they stand, or go back to their place.
+func _gather() -> void:
+	for w in walkers.filter(func(x): return _candidate(x.id) != {} and not company.party.members.any(func(m): return m.id == x.id) and x.id != "feldor"):
+		walkers.erase(w)
+		w.f.shadow.queue_free()
+		w.f.queue_free()
+		if world() == Village and Village.PEOPLE.has(w.id) and Village.PEOPLE[w.id].part == part:
+			_add(w.id)
+	for m in company.party.living():
+		if m.is_leader or walkers.any(func(w): return w.id == m.id):
+			continue
+		if people.has(m.id):
+			walkers.append({"f": people[m.id], "id": m.id, "name": m.name, "phase": 0.0})
+			for s in people[m.id].get_children().filter(func(n): return n.has_method("stroll")):      # no more strolling about
+				s.queue_free()
+			people.erase(m.id)
+			_cues[m.id].queue_free()
+			_cues.erase(m.id)
+		else:
+			_walker(m, _x(leader) - GAP * (walkers.size() + 1))
+
+
+# Each one follows the one in front.
+func _trail(dt: float) -> void:
+	var ahead: float = _x(leader)
+	for w in walkers:
+		if w.has("ahead"):             # somebody who has stepped to the front (labyrinth_scene.gd)
+			continue
+		var f = w.f
+		var gap := ahead - _x(f)
+		if absf(gap) > GAP + 1.0:
+			f.position.x += signf(gap) * minf(absf(gap) - GAP, Cfg.VILLAGE_WALK * 1.15 * dt)
+			f.face(gap < 0.0)
+			w.phase += dt * 11.0
+		else:
+			w.phase = 0.0
+		if not w.has("silent"):
+			f.step(w.phase)
+		ahead = _x(f)
+
+
 # People who only come after a place on the war map has been won ("after").
 func _is_here(id: String) -> bool:
 	if world() == Village and id == Village.role(company.party.leader().cls):      # that is you
+		return false
+	if company.party.members.any(func(m): return m.id == id):      # they walk with us
 		return false
 	var a: String = world().PEOPLE[id].get("after", "")
 	return a == "" or a in company.flags.get("map_won", [])
@@ -125,7 +187,7 @@ func _candidate(id: String) -> Dictionary:
 
 func _recruit_file(id: String) -> String:
 	var c := _candidate(id)
-	return Cfg.look(c.cls, c.sex)
+	return Cfg.look(c.cls, company.sex_of(id))
 
 
 func met(id: String) -> bool:
@@ -173,17 +235,20 @@ func _arrow(dir: int) -> void:
 
 
 ######################################### Where Next #########################################
-# A gold line at the top says what to do next, and "Next" stands over the way there: an arrow at the
+# A small sign at the right says which quest we follow and what to do now, and "Next" stands over the way there: an arrow at the
 # edge, a door, or somebody in this street. The city has its own next(): scripts/data/advice.gd.
 
 var _next := {}                     # {part, id, words}
 var _next_t := 0.0
-var _line: Node2D                   # the gold line at the top
+var _sign := {}                     # what it says (Advice.sign_)
+var _line: Node2D                   # the sign at the right
 var _flag: Node2D                   # "Next", over the way there
-const LINE := Rect2(346, 27, 290, 17)
+const Tracker = preload("res://scripts/ui/tracker.gd")
+const Advice = preload("res://scripts/data/advice.gd")
+const LINE := Rect2(438, 27, 198, 17)      # its place and width; it grows with the words
 
 
-# {part, id, words}: where the story goes on. {} = nothing to show.
+# {part, id, words, flag}: where the story goes on (flag = the word over it, if not "Next"). {} = nothing to show.
 func next() -> Dictionary:
 	if world() != Village:
 		return {}
@@ -193,8 +258,7 @@ func next() -> Dictionary:
 
 
 func _line_rect() -> Rect2:
-	var w: float = UI.text_w("Next: " + _next.get("words", ""), 9) + 14.0
-	return Rect2(LINE.end.x - w, LINE.position.y, w, LINE.size.y)
+	return Rect2(LINE.position, Tracker.size(_sign.get("todo", [])))
 
 
 # From here to there: "" and a direction, or the id of what to go to.
@@ -207,22 +271,26 @@ func _show_next(dt: float, free: bool) -> void:
 	if _next_t <= 0.0:
 		_next_t = 0.4
 		_next = next()
+		_sign = {} if _next.is_empty() else Advice.sign_(company, _next)
 		if _line == null and not _next.is_empty():
 			_line = Node2D.new()
 			_line.draw.connect(func():
 				var r := _line_rect()
-				_line.draw_rect(r, Color(0.04, 0.03, 0.03, 0.78))
-				UI.draw_text(_line, "Next: " + _next.get("words", ""), r.position + Vector2(7, 12), 9, UI.GOLD))
+				if not _sign.is_empty():
+					Tracker.draw(_line, r.position, _sign.title, _sign.todo))
 			stage.add_child(_line)
 			_flag = Node2D.new()
 			_flag.draw.connect(func():
-				_flag.draw_rect(Rect2(-17, -9, 34, 12), Color(0.04, 0.03, 0.03, 0.8))
-				UI.draw_text(_flag, "Next", Vector2(-17, 0), 9, UI.GOLD, 34, 1)
+				var word: String = _next.get("flag", "Next")
+				var w := UI.text_w(word, 9) + 12.0
+				_flag.draw_rect(Rect2(-w / 2.0, -9, w, 12), Color(0.04, 0.03, 0.03, 0.8))
+				UI.draw_text(_flag, word, Vector2(-w / 2.0, 0), 9, UI.GOLD, w, 1)
 				for i in 4:
 					_flag.draw_rect(Rect2(Vector2(-3 + i, 4 + i), Vector2(7 - i * 2, 1)), UI.GOLD))
 			stage.add_child(_flag)
 		if _line != null:
 			_line.queue_redraw()
+			_flag.queue_redraw()
 	if _line == null:
 		return
 	_line.visible = free and not _next.is_empty()
@@ -279,6 +347,10 @@ func _process(dt: float) -> void:
 	var move := 0.0
 	if free:
 		move = float(Input.is_physical_key_pressed(KEY_RIGHT) or Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_LEFT) or Input.is_physical_key_pressed(KEY_A))
+		if move == 0.0:
+			goal_keeps = false
+		elif goal_keeps:                # Up or Down was pressed while still walking: that wins until the arrow is let go
+			move = 0.0
 		if move != 0.0:
 			_forget_goal()
 		elif goal_x >= 0.0:
@@ -293,11 +365,34 @@ func _process(dt: float) -> void:
 	else:
 		_phase = 0.0
 	leader.step(_phase)
+	_tried()
+	_trail(dt)
 	_marks(free)
 	_show_next(dt, free)
-	if _calm > 0.5 and not _next.is_empty():
-		if not Guide.tell(self, company, "keys", Rect2(needs.position + needs.cog().position, needs.cog().size)):
-			Guide.tell(self, company, "village" if world() == Village else "city", _line_rect())
+	if _calm > 0.5 and not _next.is_empty() and world() == Village:
+		_teach()
+
+
+# The first minutes, one thing at a time: walking, the strip at the top from left to right, the sign, and talking.
+func _teach() -> void:
+	if not company.flags.get("met", []).is_empty() and company.flags.has("lessons") and not "talk" in company.flags.lessons:
+		company.flags.lessons.append("talk")      # they have found out by themselves
+	var on := func(r: Rect2) -> Rect2: return Rect2(needs.position + r.position, r.size)
+	for l in [["walk", Rect2()], ["needs", Rect2()], ["supplies", Rect2()], ["book", on.call(needs.book())], ["keys", on.call(needs.cog())], ["village", _line_rect()], ["talk", Rect2()]]:
+		if Guide.tell(self, company, l[0], l[1]):
+			return
+
+
+# Walking and talking are learned by doing them.
+var _from := -1.0
+func _tried() -> void:
+	var g = get_tree().get_first_node_in_group("guide")
+	if g == null or g.is_queued_for_deletion() or not g.id in Guide.DO:
+		return
+	if _from < 0.0:
+		_from = _x(leader)
+	if (g.id == "walk" and absf(_x(leader) - _from) > 50.0) or (g.id == "talk" and talk.talking):
+		g.close()
 
 
 # Where something is along the path, whichever layer it stands in.
@@ -316,7 +411,9 @@ func _walk_to(x: float) -> void:
 		_edge(dir)
 
 
+var goal_keeps := false
 func _forget_goal() -> void:
+	goal_keeps = false
 	goal_x = -1.0
 	goal_id = ""
 	goal_go = 0
@@ -350,6 +447,10 @@ func _edge(dir: int) -> void:
 
 func _gate() -> void:
 	gate_menu = true
+	if company.party.members.size() > 1:      # not alone: off we go, nothing more to ask
+		leaving = true
+		set_out.emit()
+		return
 	leader.position.x -= 14.0
 	var names: Array = []
 	for m in company.party.members:
@@ -429,22 +530,28 @@ func _room() -> bool:
 # Someone who can come along: ask them, or tell them to stay after all.
 func _recruit(id: String, f, title: String, first: bool) -> void:
 	var c := _candidate(id)
-	var member = company.party.find(id)
 	var to_opts := func(list): return list.map(func(t): return {"text": t})
-	if member != null:
-		talk.open(f, title, [Village.JOINED], to_opts.call(Village.STAY), func(i):
-			if i == 1:
-				Gear.strip(company, member)
-				company.party.remove(member))
-		return
 	var lines: Array = c.lines.duplicate() if first else [c.lines[-1]]
-	if not _room():
-		talk.open(f, title, ([lines[0]] if first else []) + [Village.FULL], [], Callable())
+	if not _room():                         # one of us could stay in their place
+		var ours: Array = company.party.members.filter(func(m): return not m.is_leader)
+		talk.open(f, title, ([lines[0]] if first else []) + [Village.FULL], to_opts.call(ours.map(func(m): return "%s stays, you come." % m.name) + ["We are enough."]), func(i):
+			if i < 0 or i >= ours.size():
+				return
+			Gear.strip(company, ours[i])
+			company.party.remove(ours[i])
+			_come(id, title))
 		return
 	talk.open(f, title, lines, to_opts.call(Village.JOIN), func(i):
-		if i == 0 and company.add_candidate(id):
-			company.save()
-			talk.open(f, title, [Village.JOINED], [], Callable()))
+		if i == 0:
+			_come(id, title))
+
+
+func _come(id: String, title: String) -> void:
+	if not company.add_candidate(id):
+		return
+	company.save()
+	_gather()
+	talk.open(walkers.filter(func(w): return w.id == id)[0].f, title, [Village.JOINED], [], Callable())
 
 
 # She comes in by the east gate, slowly, and speaks first.
@@ -539,6 +646,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif nearest() != "" and not arriving and not leaving:
 				_forget_goal()
 				speak(nearest())
+		elif k in [KEY_UP, KEY_W] and not talk.talking:
+			_up()
 		elif k == KEY_I:
 			open_pack()
 		elif k == KEY_G:
@@ -554,6 +663,28 @@ func _unhandled_input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+# Up goes through what lies behind: the village gate, or the nearest door of a street.
+func _up() -> void:
+	if arriving or leaving:
+		return
+	for a in _arrows:
+		if a.gate:
+			_forget_goal()
+			goal_x = Village.GATE.x - (ART.x - VIEW.x) / 2.0
+			goal_go = a.dir
+			goal_keeps = true
+			return
+	var best := ""
+	for id in people:
+		if world().PEOPLE.get(id, {}).get("does", "") in ["door", "gate", "laby"] and absf(_x(people[id]) - _x(leader)) < DOOR_REACH and (best == "" or absf(_x(people[id]) - _x(leader)) < absf(_x(people[best]) - _x(leader))):
+			best = id
+	if best != "":
+		_forget_goal()
+		goal_x = clampf(_x(people[best]), EDGE + 1.0, VIEW.x - EDGE - 1.0)
+		goal_id = best
+		goal_keeps = true
 
 
 func _tap(at: Vector2) -> void:

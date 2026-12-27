@@ -10,7 +10,6 @@ signal fight(foes: Array)           # walked into the demons on the road
 const Forest = preload("res://scripts/data/forest.gd")
 const Skills = preload("res://scripts/data/skills.gd")
 const Prologue = preload("res://scripts/data/prologue.gd")
-const GAP := 44.0                   # px between people walking in a line
 
 # Something to look at. Stands among the trees, not on the path.
 class Spot extends Node2D:
@@ -20,7 +19,6 @@ class Spot extends Node2D:
 	func face(_left: bool) -> void:
 		pass
 
-var walkers: Array = []             # [{f, id, phase}] the companions, nearest first
 var guards: Array = []              # demons on this screen
 var danger := {}                    # the fight waiting here, if any
 
@@ -37,17 +35,9 @@ func open(co, part_: int, side: int, at := -1.0) -> void:
 	if at >= 0.0:
 		leader.position.x = at + (ART.x - VIEW.x) / 2.0
 		_pan = _pan_goal()
-	var i := 0
-	for m in company.party.living():
-		if m.is_leader:
-			continue
-		i += 1
-		var x := _x(leader) - GAP * i * (1.0 if side < 0 else -1.0)
-		var f = _fighter(m.look(), false, true, x, _row, _shadows)
-		f.face(side > 0)
-		walkers.append({"f": f, "id": m.id, "name": m.name, "phase": 0.0})
+	_line_up(side)
 	if company.flags.get("niamh_here", false):
-		var n = _fighter(Prologue.NIAMH, false, true, _x(leader) - GAP * (i + 1) * (1.0 if side < 0 else -1.0), _row, _shadows)
+		var n = _fighter(Prologue.NIAMH, false, true, _x(leader) - GAP * (walkers.size() + 1) * (1.0 if side < 0 else -1.0), _row, _shadows)
 		n.face(side > 0)
 		walkers.append({"f": n, "id": "niamh", "name": "Niamh", "phase": 0.0})
 	if not company.flags.has("beaten"):
@@ -121,28 +111,6 @@ func _hint() -> String:
 
 
 ######################################### Walking ############################################
-
-func _process(dt: float) -> void:
-	super(dt)
-	if leader == null:
-		return
-	# Each one follows the one in front.
-	var ahead: float = _x(leader)
-	for w in walkers:
-		if w.has("ahead"):             # somebody who has stepped to the front (labyrinth_scene.gd)
-			continue
-		var f = w.f
-		var gap := ahead - _x(f)
-		if absf(gap) > GAP + 1.0:
-			f.position.x += signf(gap) * minf(absf(gap) - GAP, Cfg.VILLAGE_WALK * 1.15 * dt)
-			f.face(gap < 0.0)
-			w.phase += dt * 11.0
-		else:
-			w.phase = 0.0
-		if not w.has("silent"):
-			f.step(w.phase)
-		ahead = _x(f)
-
 
 func _walk_to(x: float) -> void:
 	if leaving:

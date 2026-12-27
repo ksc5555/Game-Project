@@ -47,7 +47,7 @@ func _go() -> void:
 		co = CompanyS.from_dict(JSON.parse_string(JSON.stringify(co.to_dict())))      # quit and come back
 		ok(B.ready(co).is_empty(), id + ": one is missing")
 		var words: Array = B.count(co, [all[0], all[0]])
-		ok(words.size() == 1 and words[0].begins_with("Bounty done"), id + ": " + str(words))
+		ok(words.size() == 1 and words[0].begins_with("Job done"), id + ": " + str(words))
 		ok(B.lesson(co) == B.LIST[id].xp and B.LIST[id].xp > 0, id + " teaches the first time")
 		ok(B.pay(co) == B.LIST[id].gold and co.gold == gold + B.LIST[id].gold and B.pay(co) == 0, id + " is paid once")
 		ok((id in B.open_(co)) != B.LIST[id].get("once", false), id + " comes back, or not")
@@ -57,12 +57,12 @@ func _go() -> void:
 	B.pay(co)
 	var was: int = co.party.leader().level * 1000 + co.party.leader().xp
 	ok(not Growth.reward(co, 60).is_empty() and co.party.leader().level * 1000 + co.party.leader().xp > was, "a quest teaches")
-	for id in ["imps", "orcs", "ogre"]:
+	for id in ["imps", "orcs", "ogre", "hounds"]:
 		B.take(co, id)
-	ok(not B.take(co, "rats"), "no more than three")
+	ok(not B.take(co, "rats"), "no more than four")
 	B.count(co, ["orc", "orc", "imp"])
 	B.give_back(co, "ogre")
-	ok(B.taken(co).size() == 2 and B.take(co, "rats"), "one goes back, another comes")
+	ok(B.taken(co).size() == 3 and B.take(co, "rats"), "one goes back, another comes")
 	await _screens(co)
 	ok(finished, "played to the end")
 	print("ALL PASSED (%d checks)" % n if bad == 0 else "FAILED: %d" % bad)
@@ -86,13 +86,13 @@ func _screens(co) -> void:
 	main.screen.speak("quests")
 	var board = main.screen.pack
 	ok(board != null and paused, "the board opens, the game waits")
-	for i in 3:
+	for i in B.SLOTS:
 		var free_: Array = range(board.papers.size()).filter(func(k): return board.papers[k].state == "open")
 		board.choose(free_[0])
 		var id: String = board.papers[board.pick].id
 		board.act()
 		ok(B.taken(co).size() == i + 1 and B.taken(co)[i].id == id, "taken at the board")
-	ok(not board.papers.any(func(p): return p.state == "open") and board.deed() == "Put back", "three taken; now they can be put back")
+	ok(not board.papers.any(func(p): return p.state == "open") and board.deed() == "Put back", "four taken; now they can be put back")
 	board.close()
 	await process_frame
 	ok(not paused, "and goes on")

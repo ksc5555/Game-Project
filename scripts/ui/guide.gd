@@ -1,6 +1,7 @@
 extends CanvasLayer
-# A short lesson outside of battles, the first time something new is seen: the streets, a shop, the
-# smithy, the war map, a level-up, the gear, the quest board, a camp, the Abyss, a chest. One box and a gold frame round what it speaks of. The game waits.
+# A short lesson outside of battles, the first time something new is seen: walking and the signs in the village, the gear,
+# a level-up. After the village falls there are only the lessons of the Abyss. One box and a gold frame round what it
+# speaks of. The game waits.
 #
 #   Enter / tap   go on        T   skip all lessons
 # What was learned is kept in company.flags.lessons, like the lessons of the first fights
@@ -9,20 +10,30 @@ extends CanvasLayer
 const UI = preload("res://scripts/ui/ui_theme.gd")
 const VIEW := Vector2(640, 360)
 const W := 300.0
+const Options = preload("res://scripts/ui/options.gd")
+const SHOWN := [0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 13]      # the first keys to know, out of the list in the settings (options.gd)
+
+const Cfg = preload("res://scripts/core/cfg.gd")
+const NeedsS = preload("res://scripts/ui/needs_bar.gd")
+const ABYSS := ["doors", "abyss", "lab_bag", "lab_rest", "chest"]      # these are for later; all others end with the village
+const Deaths = preload("res://scripts/data/deaths.gd")
+const DO := ["walk", "talk"]         # these are done, not read: the game goes on, and the box stays until it was tried
 
 # id -> [title, words, what the gold frame goes round, where the box stands (if not in the usual place)]
 const LIST := {
-	"keys": ["Controls", "All the keys are in the settings. Tap the cog, or press Esc.", Rect2()],
-	"village": ["Finding your way", "Follow the arrow marked Next.", Rect2(346, 27, 290, 17)],
-	"city": ["The capital", "Follow Next. Map takes you anywhere.", Rect2(346, 27, 290, 17)],
-	"shop": ["Shops", "Red: you need it now. Gold: good to have.", Rect2(8, 72, 330, 262)],
-	"smithy": ["The smithy", "A green arrow means better than what somebody wears now.", Rect2(212, 32, 216, 306)],
-	"map": ["The war map", "Follow the gold pin. A ? is a place nobody has explored.", Rect2(4, 284, 632, 74)],
+	"walk": ["Walking", "Arrows or WASD. Take a few steps.", Rect2()],
+	"needs": ["The whole party", "Everyone shares these. When they get bad:", Rect2(3, 2, 268, 33)],
+	"supplies": ["What we carry", "Torches, camp kits, medicine, water, food and gold.", Rect2(452, 3, 185, 24)],
+	"book": ["Quests", "This book keeps your quests.", Rect2()],
+	"keys": ["Settings and controls", "The cog opens the settings. These are the keys:", Rect2()],
+	"village": ["Finding your way", "Follow the arrow marked Next.", Rect2(438, 27, 198, 33)],
+	"talk": ["Talking", "Stand beside somebody and press E.", Rect2()],
 	"level": ["Level up", "Spend your points. You can undo it until you close.", Rect2(198, 76, 254, 166), Vector2(170, 252)],
 	"gear": ["Gear", "Each person wears their own gear. The rest is in the bag.", Rect2(8, 32, 196, 306), Vector2(236, 120)],
-	"board": ["The quest board", "Take a job, do it, then come back to Hale for your gold.", Rect2(4, 32, 632, 262), Vector2(170, 272)],
-	"camp": ["The camp", "Rest here. Everyone gets one task.", Rect2(4, 286, 632, 72), Vector2(170, 70)],
-	"abyss": ["Your torch", "It burns down as you walk. Tap it to light a new one.", Rect2()],
+	"doors": ["The Abyss", "Up and Down take the doors in the middle.", Rect2()],
+	"abyss": ["Your torch", "Light keeps demons away. Tap here for a new torch.", Rect2()],
+	"lab_bag": ["Gold", "What you find is yours once you climb out.", Rect2(), Vector2(170, 60)],
+	"lab_rest": ["A cold camp", "You can rest here, once.", Rect2(), Vector2(170, 60)],
 	"chest": ["Locked chests", "Two people may try. Then the lock jams.", Rect2(), Vector2(170, 60)],
 }
 
@@ -40,9 +51,13 @@ static func tell(on: Node, co, id_: String, frame := Rect2()) -> bool:
 	if not co.flags.has("lessons") and co.flags.get("stage", "") == "village":      # a new game
 		co.flags["lessons"] = []
 	var known = co.flags.get("lessons")
-	if known == null or "skip" in known or id_ in known:
+	if known == null or "skip" in known or id_ in known or not (id_ in ABYSS or co.flags.get("stage", "") in Deaths.BEFORE):
 		return false
-	known.append(id_)
+	if id_ in DO:
+		if on.get_tree().get_first_node_in_group("guide") != null:      # it is there already
+			return true
+	else:
+		known.append(id_)
 	var g = load("res://scripts/ui/guide.gd").new()
 	g.company = co
 	g.id = id_
@@ -55,9 +70,10 @@ func _ready() -> void:
 	layer = 8
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_to_group("guide")
-	_was = get_tree().paused
-	get_tree().paused = true
-	UI.veil(self, Color(0.02, 0.015, 0.015, 0.35))
+	if not id in DO:
+		_was = get_tree().paused
+		get_tree().paused = true
+		UI.veil(self, Color(0.02, 0.015, 0.015, 0.35))
 	sheet = Node2D.new()
 	add_child(sheet)
 	sheet.position = UI.centred(self, VIEW)
@@ -65,8 +81,11 @@ func _ready() -> void:
 
 
 func close() -> void:
+	if id in DO:
+		company.flags.lessons.append(id)
+	else:
+		get_tree().paused = _was
 	company.save()
-	get_tree().paused = _was
 	queue_free()
 
 
@@ -81,10 +100,10 @@ func lines() -> Array:
 
 # The box stands where it does not cover what it speaks of.
 func box() -> Rect2:
-	var h := 42.0 + lines().size() * 13.0
+	var h := 42.0 + lines().size() * 13.0 + (SHOWN.size() * 13.0 + 3.0 if id == "keys" else 0.0) + (74.0 if id == "needs" else 0.0)
 	if LIST[id].size() > 3:
 		return Rect2(LIST[id][3], Vector2(W, h))
-	var y := 60.0 if id == "map" else 110.0
+	var y := 74.0 if id == "needs" or id in DO else 110.0
 	var x := (VIEW.x - W) / 2.0
 	if lit.size.y > 200.0:              # beside or over the lower half of a list
 		y = 236.0
@@ -100,8 +119,26 @@ func _paint() -> void:
 	var l := lines()
 	for i in l.size():
 		UI.draw_text(sheet, l[i], r.position + Vector2(12, 31 + i * 13), 10, UI.PARCHMENT)
-	UI.draw_go_on(sheet, Vector2(r.position.x + 12, r.end.y - 5))
+	if id == "keys":                    # the keys themselves
+		for i in SHOWN.size():
+			var k: Array = Options.KEYS[SHOWN[i]]
+			UI.draw_text(sheet, k[0], r.position + Vector2(12, 47 + i * 13), 10, UI.GOLD)
+			UI.draw_text(sheet, UI.cap(k[1]), r.position + Vector2(118, 47 + i * 13), 10, UI.PARCHMENT)
+	if id == "needs":                   # what each of them does to everybody
+		var y := r.position.y + 28 + l.size() * 13
+		for q in Cfg.NEED_ORDER:
+			_need(r.position.x + 14, y, NeedsS.ICONS[q], Cfg.NEEDS[q].stages[1], NeedsS.HURTS[q][1])
+			y += 18.0
+		_need(r.position.x + 14, y, "dread", Cfg.STRESS_STAGES[2], NeedsS.HURTS.stress[2])
+	if not id in DO:
+		UI.draw_go_on(sheet, Vector2(r.position.x + 12, r.end.y - 5))
 	UI.draw_text(sheet, "Skip the lessons", Vector2(r.position.x, r.end.y - 5), 8, UI.DIM, W - 10, 2)
+
+
+func _need(x: float, y: float, icon: String, word: String, what: String) -> void:
+	sheet.draw_texture(UI.icon(icon, true), Vector2(x, y))
+	UI.draw_text(sheet, word, Vector2(x + 24, y + 12), 9, UI.GOLD)
+	UI.draw_text(sheet, UI.cap(what), Vector2(x + 84, y + 12), 9, UI.PARCHMENT)
 
 
 func _skip() -> void:
@@ -117,6 +154,12 @@ func _keys() -> void:
 
 func _input(event: InputEvent) -> void:
 	if is_queued_for_deletion():
+		return
+	if id in DO:                         # only the way to skip is taken; everything else is for the game
+		var tapped: bool = event is InputEventMouseButton and event.pressed and Rect2(box().end - Vector2(110, 18), Vector2(110, 18)).has_point(event.position - sheet.position)
+		if tapped or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_T):
+			get_viewport().set_input_as_handled()
+			_skip()
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var at: Vector2 = event.position - sheet.position

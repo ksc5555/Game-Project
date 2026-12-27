@@ -17,7 +17,6 @@ const NeedsS = preload("res://scripts/ui/needs_bar.gd")
 const DialogueS = preload("res://scripts/ui/dialogue.gd")
 const SPOTS := [[240.0, false, false], [402.0, false, true], [192.0, true, false], [452.0, true, true], [500.0, false, true]]     # x, back row, looks left
 const LIFT := 66.0
-const Guide = preload("res://scripts/ui/guide.gd")
 const PANEL_Y := 270.0
 
 var company
@@ -75,7 +74,6 @@ func open(co, place: String, kit_: bool, safe_: bool) -> void:
 	get_tree().paused = true
 	create_tween().tween_property(veil, "color:a", 0.0, 0.5)
 	_ask()
-	Guide.tell(self, co, "camp")
 
 
 ######################################### Choosing ###########################################
@@ -277,8 +275,8 @@ func _input(event: InputEvent) -> void:
 			choose(cards.pick)
 		elif k >= KEY_1 and k <= KEY_6:
 			choose(k - KEY_1)
-		elif k in [KEY_LEFT, KEY_A, KEY_RIGHT, KEY_D]:
-			cards.pick = posmod(cards.pick + (-1 if k in [KEY_LEFT, KEY_A] else 1), cards.list.size())
+		elif k in [KEY_LEFT, KEY_A, KEY_UP, KEY_W, KEY_RIGHT, KEY_D, KEY_DOWN, KEY_S]:
+			cards.pick = posmod(cards.pick + (-1 if k in [KEY_LEFT, KEY_A, KEY_UP, KEY_W] else 1), cards.list.size())
 		elif k in [KEY_ESCAPE, KEY_BACKSPACE]:
 			undo()
 	else:

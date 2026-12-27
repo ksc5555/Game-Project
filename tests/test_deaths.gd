@@ -155,7 +155,12 @@ func _go() -> void:
 	main._fight("forest_deep", ["goblin"], [], func(): pass)
 	_fall(main.screen)
 	ok(await _until(func(): return main.menu.is_open), "dead in the forest")
-	ok(main.menu.options.size() == 1 and Deaths.count(main.company) == 1, "only a new try, and no count")
+	ok(main.menu.options.size() == 2 and Deaths.count(main.company) == 1, "two ways, and no count")
+	main.company.flags["lessons"] = ["skip"]
+	paused = false
+	main.menu._close([1])
+	await process_frame
+	ok(main.screen.get_script() != FightS and main.company.flags.lessons == ["skip"], "back where it was saved, and nothing learned is lost")
 	paused = false
 	Engine.time_scale = 1.0
 	print("ALL PASSED (%d checks)" % checks if fails == 0 else "FAILED %d of %d" % [fails, checks])

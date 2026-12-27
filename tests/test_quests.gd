@@ -50,7 +50,10 @@ func _go() -> void:
 	check(co, "arrived")
 	ok("queen" in Q.now(one(co, "Take back our home"))[0], "first the queen")
 	f["queen"] = true
+	ok("quest board" in Q.now(one(co, "Take back our home"))[0], "then a job from the guild")
+	f["bounties"] = [{"id": "goblins", "got": {}}]
 	ok(Q.now(one(co, "Take back our home"))[2] == "meadow", "then the fields")
+	f["bounties"] = []
 	ok(one(co, "The Last Wall").is_empty(), "nobody knows Tekle yet")
 
 	# ---- a contract, from the board to the pay ----
@@ -70,6 +73,11 @@ func _go() -> void:
 	ok(one(co, "The Last Wall").group == "open", "Tekle has asked")
 	f["guild_on"] = ["tomas"]
 	ok(one(co, "The Last Wall").group == "quest" and Q.now(one(co, "The Last Wall"))[2] == "bridge", "we said yes")
+	f.erase("follow")
+	ok(Q.Guild.at(co, "bridge") == "", "nothing happens at the bridge while his quest is switched off")
+	f["follow"] = "The Last Wall"
+	ok(Q.Guild.at(co, "bridge") == "tomas", "but it does when it is switched on")
+	f.erase("follow")
 	f["guild"] = ["tomas", "yue", "feldor"]
 	f.met.erase("tomas")
 	Q.Guild.owe(co, "camp", "Border camp", 10, 0)
@@ -142,7 +150,23 @@ func _go() -> void:
 			continue
 		g.flags["follow"] = q.name
 		ok(Advice.followed(g).name == q.name and Advice.City.PEOPLE.has(Advice.city(g).get("id", "")), "a way to: %s, %s" % [q.name, Advice.city(g)])
+		var now: Dictionary = Advice.sign_(g, Advice.city(g))
+		ok(now.title == q.name and now.todo.back() == [q.steps.back()[0], "now"], "the sign says the step: %s" % [now])
+		ok(now.todo.filter(func(t): return t[1] == "done").size() == int(q.steps.any(func(s): return s[1])), "and ticks the last one: " + q.name)
+		ok(Advice.Quests.now(q)[0] in now.todo.map(func(t): return t[0]) and now.todo.size() <= 5, "the same on the war map")
+	# the chosen quest is over: say so, then go on with the main quest
+	g.flags["follow"] = "News from the mine"
+	g.flags["mine_told"] = true
+	var over: Dictionary = Advice.sign_(g)
+	ok(over.title == "Take back our home" and over.todo[0] == ["News from the mine: finished", "done"] and over.todo.back()[1] == "now", "over, and what is next: %s" % [over])
+	g.flags.map_won.append("camp")
+	ok(Advice.sign_(g).todo[0][0].contains("border camp") and not g.flags.has("follow"), "one step later it is forgotten")
+	g.flags.map_won.erase("camp")
+	g.flags.erase("mine_told")
+	g.flags["follow"] = "Take back our home"
+	ok(Advice.below(g).is_empty(), "no road quests in the Abyss")
 	g.flags["follow"] = "Abyss: kill 4 rats"
+	ok(Advice.below(g).title == g.flags.follow, "but the rats")
 	ok(Advice.city(g).id == "labyrinth", "down for the rats")
 	g.flags["follow"] = "The chapel on the road"
 	ok(Advice.followed(g).group == "main", "a job nobody has taken cannot be followed")
@@ -159,14 +183,21 @@ func _go() -> void:
 	board.choose(free_[0])
 	board.act()
 	ok(Q.Bounties.taken(g).size() == 3 and board.deed() == "Put back", "a third paper")
-	ok(board.papers.any(func(q): return q.state == "shut"), "no more than three")
+	ok(board.papers.any(func(q): return q.state == "shut"), "no more than four in all")
 	board.act()
 	ok(Q.Bounties.taken(g).size() == 2, "put back")
 	g.flags["map_won"] = ["meadow", "camp", "bridge", "mine", "field", "fort"]
 	g.flags["lab_gate"] = true
 	board.fill()
-	for q in board.papers:
-		ok(q.rect.end.y <= board.INFO.position.y and q.rect.end.x <= 632.0, "a full board still fits: %s %s" % [q.name, q.rect])
+	var seen := {}
+	for i in 8:                            # one big board: every job can be reached with Down alone
+		for q in board.shown():
+			seen[q.id] = true
+			ok(q.rect.position.y >= board.WOOD.position.y and q.rect.end.y <= board.INFO.position.y and q.rect.end.x <= 606.0, "a full board still fits: %s %s" % [q.name, q.rect])
+		board._step(Vector2.DOWN)
+	ok(seen.size() == board.papers.size() and board.papers.any(func(q): return not q.job and board._deep(q.id)) and board.papers.size() > 10, "all on one board: %d of %d" % [seen.size(), board.papers.size()])
+	board.scroll(-1)
+	ok(board._seen(board.pick), "the wheel keeps the chosen paper in sight")
 	board.close()
 	print("ALL PASSED (%d checks)" % n if bad == 0 else "%d of %d FAILED" % [bad, n])
 	quit(1 if bad > 0 else 0)

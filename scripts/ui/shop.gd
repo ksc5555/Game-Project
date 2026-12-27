@@ -12,7 +12,6 @@ const Cfg = preload("res://scripts/core/cfg.gd")
 const City = preload("res://scripts/data/city.gd")
 const Advice = preload("res://scripts/data/advice.gd")
 const Confirm = preload("res://scripts/ui/confirm.gd")
-const Guide = preload("res://scripts/ui/guide.gd")
 const Sound = preload("res://scripts/core/sound.gd")
 const VIEW := Vector2(640, 360)
 const Stall = preload("res://scripts/ui/stall.gd")
@@ -45,7 +44,6 @@ func open(co, id: String) -> void:
 	sheet.position = UI.centred(self, VIEW)
 	sheet.draw.connect(_paint)
 	get_tree().paused = true
-	Guide.tell(self, co, "shop")
 
 
 func close() -> void:

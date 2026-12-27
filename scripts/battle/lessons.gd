@@ -1,45 +1,65 @@
 extends RefCounted
-# The lessons of the first fights: one new thing each time it is our turn, and what was not explained
-# yet stays dimmed. battle.gd asks which cards are open and what to say; main.gd starts it (due()).
+# The lessons of the first two fights. In the first one (LIST) one new thing each time it is our turn, and what was not
+# explained yet stays dimmed; only Retreat is always open. In the second (TOUR) a demon's first blow leaves one of us
+# bleeding: every ailment is shown over their head, one by one, and then the wound has to be closed (CURE).
+# battle.gd asks which cards are open and what to say; main.gd starts it (due()).
 #
-# A lesson: from   the fight it may come in (1 and 2 = the two in the forest, 3 = the raid and later)
-#           must   the only card that can be chosen until it was tried
+# A lesson: must   the only card that can be chosen until it was tried
 #           read   nothing to do but read; Enter goes on
 #           on     the next lesson follows in the same turn
 #           say    the words, by what is on the screen (Battle.state). %s = whoever acts, %h = our own hero, %p = Stamina, Faith...
+# LIST belongs to the very first fight (main.gd makes it last long enough). Whatever is left over comes in the next one.
 # What was learned is kept in company.flags.lessons. T skips them all.
 # TIPS say when a skill is good, until it was used once: all game long, so newcomers are explained too.
 
+const Ailments = preload("res://scripts/battle/ailments.gd")
+
 const LIST := [
-	{"id": "welcome", "from": 1, "read": true, "on": true, "title": "Turns", "say": {
+	{"id": "welcome", "read": true, "on": true, "title": "Turns", "say": {
 		"read": "Everyone acts in turn, from left to right. Now it is %s."}},
-	{"id": "attack", "from": 1, "must": "attack", "title": "Attack", "say": {
+	{"id": "attack", "must": "attack", "title": "Attack", "say": {
 		"menu": "Free to use.",
 		"target": "Pick a demon."}},
-	{"id": "health", "from": 1, "read": true, "title": "Health", "say": {
+	{"id": "health", "read": true, "on": true, "title": "Health", "say": {
 		"read": "The red bar is health. At zero, you fall."}},
-	{"id": "hit", "from": 1, "title": "Hit or miss", "say": {
+	{"id": "hero", "read": true, "title": "Keep %h alive", "say": {
+		"read": "If %h falls, the battle is lost."}},
+	{"id": "hit", "title": "Hit or miss", "say": {
 		"target": "The % is your chance to hit. A miss does no damage."}},
-	{"id": "skills", "from": 1, "must": "skills", "title": "Skills", "say": {
+	{"id": "skills", "must": "skills", "title": "Skills", "say": {
 		"menu": "Strong moves. They cost %p.",
 		"target": "Choose who it is for."}},
-	{"id": "defend", "from": 1, "must": "defend", "title": "Defend", "say": {
-		"menu": "Take less damage, and get %p back."}},
-	{"id": "pack", "from": 2, "must": "pack", "title": "The pack", "say": {
+	{"id": "pack", "must": "pack", "title": "The pack", "say": {
 		"menu": "Everyone shares it: medicine, food and water.",
 		"items": "Use one, or go back.",
 		"target": "Choose who gets it."}},
-	{"id": "hero", "from": 2, "read": true, "title": "Keep %h alive", "say": {
-		"read": "If %h dies, the battle is lost."}},
-	{"id": "ailments", "from": 2, "read": true, "pictures": true, "title": "Ailments", "say": {
-		"read": "These show over somebody's head. Your pack has the cures."}},
-	{"id": "stress", "from": 2, "read": true, "title": "Stress", "say": {
+	{"id": "defend", "must": "defend", "title": "Defend", "say": {
+		"menu": "Take less damage, and get %p back."}},
+	{"id": "retreat", "read": true, "on": true, "title": "Retreat", "say": {
+		"read": "Is a fight going badly? You can always try to run."}},
+	{"id": "stress", "read": true, "title": "Stress", "say": {
 		"read": "When this bar is full, people may panic."}},
-	{"id": "needs", "from": 3, "read": true, "on": true, "table": true, "title": "The whole party", "say": {
-		"read": "Everyone shares these. When they get bad:"}},
-	{"id": "suits", "from": 3, "title": "Strong and weak", "say": {
-		"target": "\"Strong\" does more damage. \"Weak\" does less."}},
+	{"id": "suits", "read": true, "title": "Strong and weak", "say": {
+		"read": "\"Strong\" on a card does more damage. \"Weak\" does less."}},
 ]
+# Every ailment (ailments.gd), the one we have first: what it does, and what ends it.
+const TOUR := {
+	"cut": "Health is lost every turn. Cure: a bandage or medicine.",
+	"poison": "Health is lost every turn, more each time. Cure: an antidote.",
+	"burn": "Health is lost every turn. Cure: water, medicine or Defend.",
+	"stun": "The next turn is lost. Cure: salts.",
+	"mute": "No skills. Cure: salts.",
+	"weak": "Less damage. Cure: herbs.",
+	"dream": "More stress every turn. Cure: herbs.",
+	"bare": "Every blow hurts more. It passes by itself.",
+	"edge": "This one is good: more damage.",
+	"ward": "This one is good: every blow hurts less.",
+}
+const CURE := {"id": "cure", "must": "pack", "title": "Stop the bleeding", "say": {
+	"menu": "Open the pack.",
+	"items": "Take the cures, then the bandage. Medicine works too.",
+	"target": "Give it to the one who bleeds."}}
+const HELPS := ["medicine", "cures", "bandages"]      # what can be taken out of the pack in that lesson
 # When each skill is good. What it does stands before it, with real numbers (tells.gd).
 const TIPS := {
 	"Show the Way": "Good when your party keeps missing.",
@@ -103,30 +123,26 @@ const TIPS := {
 	"Frostbark": "Good before a hard round.",
 	"Winter Bloom": "Good when a friend is badly hurt.",
 }
-const FOREST := {"forest_deep": 1, "forest_dead": 2}
-
 var known: Array = []               # the same list as in company.flags
 var now := {}                       # the lesson of this turn
-var fight := 1
 var hero := ""
+var touring := false                # one ailment after the other
 var tried := false                  # the card of this lesson was opened
 
 
-# The lessons for this fight, or null. The prologue teaches how to fight; after it only skills are explained.
+# The lessons, or null. How to fight is taught until the village falls, and never again after that.
 # An old save that never had lessons is left alone.
-static func due(company, place: String) -> RefCounted:
+static func due(company) -> RefCounted:
 	var stage: String = company.flags.get("stage", "")
+	if not stage in ["forest", "raid", "stand"]:
+		return null
 	if not company.flags.has("lessons"):
 		if stage != "forest":
 			return null
 		company.flags["lessons"] = []
 	var l = new()
 	l.known = company.flags.lessons
-	l.fight = FOREST.get(place, 3)
 	l.hero = company.party.leader().name
-	if not stage in ["forest", "raid", "stand"]:
-		l._all()
-		l.fight = 3
 	return null if l.knows("skip") else l
 
 
@@ -138,8 +154,19 @@ func knows(id: String) -> bool:
 func next(closed: Array) -> void:
 	tried = false
 	now = {}
+	if touring:
+		for id in TOUR:
+			if not knows("ail_" + id):
+				now = {"id": "ail_" + id, "read": true, "on": true, "picture": id, "say": {"read": TOUR[id]},
+					"title": "%s   (%d of %d)" % [Ailments.LIST[id].name, TOUR.keys().find(id) + 1, TOUR.size()]}
+				return
+		touring = false
+		if not "pack" in closed:
+			now = CURE
+			return
+		known.append("cure")
 	for l in LIST:
-		if not knows(l.id) and l.from <= fight and not l.id in ["hit", "suits"] and not l.id in closed:
+		if not knows(l.id) and l.id != "hit" and not l.id in closed:
 			now = l
 			return
 
@@ -150,30 +177,29 @@ func pool(named: String) -> bool:
 		return false
 	var first: bool = not known.any(func(l): return l.begins_with("pool_"))
 	now = {"id": "pool_" + named, "read": true, "on": not knows("skills"), "title": named, "say": {"read":
-		"This bar is %p. Skills use it up. A little comes back every turn, and more when you defend. If it is too low for a skill, you can always attack: that is free." if first
-		else "%s's skills use %p. It works the same way: a little comes back every turn, and more when you defend."}}
+		"This bar is %p. Skills use it up. Defending brings it back." if first
+		else "%s's skills use %p. It works the same way."}}
 	return true
 
 
-# Somebody has something that nobody has had before: [what, its name, what it does]. Only for people who know the pack,
-# because the cure is in it. True = this is the lesson of this turn, and any other waits.
+# Somebody has something that nobody has had before: [what, its name, what it does]. Only after the lesson about all of them. True = this is the lesson of this turn, and any other waits.
 func ail(id: String, called: String, tells: String) -> bool:
-	if not knows("pack") or knows("ail_" + id):
+	if not knows("cure") or knows("ail_" + id):
 		return false
 	now = {"id": "ail_" + id, "read": true, "picture": id, "title": called, "say": {"read": tells}}
 	return true
+
+
+# One of us bleeds, and nobody has learned about ailments yet: now they do.
+func wounded() -> void:
+	touring = true
+	next([])
 
 
 # Whom to hit, for the second time: now the chance on the cards is explained.
 func hit() -> void:
 	if now.is_empty() and knows("attack") and not knows("hit"):
 		now = LIST.filter(func(l): return l.id == "hit")[0]
-
-
-# "Strong" or "weak" stands on a card for the first time.
-func suits() -> void:
-	if now.is_empty() and not knows("suits"):
-		now = LIST[-1]
 
 
 func done() -> void:
@@ -189,7 +215,8 @@ func skip() -> void:
 
 
 func _all() -> void:
-	for l in LIST:
+	touring = false
+	for l in LIST + [CURE]:
 		if not knows(l.id):
 			known.append(l.id)
 
@@ -212,6 +239,8 @@ func reading() -> bool:
 func open(card: String) -> bool:
 	if reading():
 		return false
+	if card == "retreat":               # nobody is ever kept in a fight
+		return true
 	if now.has("must") and not tried:
 		return card == now.must
 	return card == "attack" or knows(card) or card == now.get("must", "")
@@ -222,8 +251,13 @@ func lit(id: String) -> bool:
 	return knows(id) or now.get("id", "") == id
 
 
-func bodies() -> bool:                  # what demons are made of: not before the raid
-	return fight >= 3
+# Still learning how to fight?
+func busy() -> bool:
+	return LIST.any(func(l): return l.id != "hit" and not knows(l.id))
+
+
+func bodies() -> bool:                  # what demons are made of: only after that lesson
+	return knows("suits")
 
 
 # [title, words] for what is on the screen, or [].

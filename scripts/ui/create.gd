@@ -478,11 +478,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			_change(-1)
 		KEY_RIGHT, KEY_D:
 			_change(1)
-		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E:
 			get_viewport().set_input_as_handled()
 			turn("stats")
 			return
-		KEY_ESCAPE:
+		KEY_ESCAPE, KEY_BACKSPACE:
 			get_viewport().set_input_as_handled()
 			turn("race")
 			return
@@ -493,10 +493,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _race_key(k: int, echo: bool) -> void:
 	match k:
-		KEY_LEFT, KEY_A, KEY_RIGHT, KEY_D:
+		KEY_LEFT, KEY_A, KEY_UP, KEY_W, KEY_RIGHT, KEY_D, KEY_DOWN, KEY_S:
 			get_viewport().set_input_as_handled()
-			pick_race(race_i + (-1 if k in [KEY_LEFT, KEY_A] else 1))
-		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+			pick_race(race_i + (-1 if k in [KEY_LEFT, KEY_A, KEY_UP, KEY_W] else 1))
+		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E:
 			if not echo:
 				get_viewport().set_input_as_handled()
 				turn("class")
@@ -514,7 +514,7 @@ func _stats_key(k: int, echo: bool) -> bool:
 			take(Cfg.ATTRS[pick])
 		KEY_ESCAPE, KEY_BACKSPACE:
 			turn("class")
-		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E:
 			if not echo:                    # the key that turned the page must not begin the game
 				get_viewport().set_input_as_handled()
 				_begin()
