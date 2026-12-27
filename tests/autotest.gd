@@ -69,9 +69,10 @@ func _ready() -> void:
 func _creator(c) -> void:
 	var beat := func(secs: float): await get_tree().create_timer(secs / (1.8 * pace), true, false, true).timeout
 	for i in Cfg.RACE_ORDER.size():
-		c.row = c.ROW_RACE
+		c.page = "race"
 		c.pick_race(i)
 		await beat.call(1.4)
+		c.page = "class"
 		c.row = c.ROW_CLASS
 		for k in Cfg.RACES[Cfg.RACE_ORDER[i]].classes.size():
 			c.pick_class(k)
@@ -171,7 +172,7 @@ func _process(dt: float) -> void:
 						step = 2
 						return
 					if OS.has_environment("DW_FROM"):      # start part-way: warning, raid, black, again, trek, city
-						for id in ([] if OS.has_environment("DW_ALONE") else ["anselm", "isolde", "jun"]):
+						for id in ([] if OS.has_environment("DW_ALONE") else ["anselm", "isolde", "jun", "bertram"].filter(func(q): return Cfg.CANDIDATES.all(func(d): return d.id != q or d.cls != main.company.party.leader().cls)).slice(0, 3)):      # whoever has your class is not there: that is you
 							main.company.add_candidate(id)
 						main.company.flags.merge({"stage": OS.get_environment("DW_FROM"), "met": [], "beaten": ["forest_deep", "forest_dead"] + (["trek_pass"] if OS.get_environment("DW_FROM") in ["city", "act1"] else []), "niamh_here": OS.get_environment("DW_FROM") != "act1", "prep": int(OS.get_environment("DW_CHOICE"))}, true)      # a new game already says "village"
 						gate_used = true
@@ -946,6 +947,9 @@ func _dead() -> bool:
 	if back:
 		tries = 0
 		more = 3                        # hunt before the next try
+		tour = 0                        # in the Abyss the gates are shut again: walk from the start
+		last_cell = -1
+		looked_at.clear()
 	main.menu.choose(1 if back else 0)
 	return true
 

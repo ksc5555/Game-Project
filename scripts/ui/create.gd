@@ -1,12 +1,9 @@
 extends CanvasLayer
-# Character creation (GDD 2.3): pick a race, then one of its own classes, and that class's
-# card appears; then man or woman, and a name. "Next" turns to the second page: the hero's numbers, and
-# the points to put into attributes (it never says which one suits a class).
-#   Race, Class   tabs along the top; only the picked race's classes are shown
-#   Left panel    the man and the woman of the class, the chosen one lit
-#   Right panel   the class card (words from Cfg.CLASSES, numbers from data/character_data.gd)
-#   Second page   the chosen figure and every number on the left, the six attributes on the right
-# Up/Down pick a row, Left/Right change it, Enter goes on, Esc back. Everything can also be clicked or tapped.
+# Character creation (GDD 2.3), one choice on each page:
+#   race    the five peoples side by side; below, who they are and what they are good at
+#   class   only the classes of that race, and the card of the picked one; man or woman, and a name
+#   stats   the hero's numbers, and points to put into attributes (it never says which one suits a class)
+# Left/Right change, Up/Down pick a row, Enter goes on, Esc goes back. Everything can also be clicked or tapped.
 # Emits done({name, cls, sex, put}); the class decides the race.
 
 signal done(hero: Dictionary)
@@ -16,6 +13,7 @@ const CharS = preload("res://scripts/data/character_data.gd")
 const CompanyS = preload("res://scripts/data/company.gd")
 const Gear = preload("res://scripts/data/gear.gd")
 const Growth = preload("res://scripts/data/growth.gd")
+const Skills = preload("res://scripts/data/skills.gd")
 const Sound = preload("res://scripts/core/sound.gd")
 const Village = preload("res://scripts/data/village.gd")
 const UI = preload("res://scripts/ui/ui_theme.gd")
@@ -24,27 +22,32 @@ const LESS := 3                 # px taken off the font's own line height, so ev
 const GOLD := UI.GOLD
 const DIM := UI.DIM
 const TEXT := UI.PARCHMENT
-const ROW_RACE := 0
-const ROW_CLASS := 1
-const ROW_SEX := 2
-const ROW_NAME := 3
-const ROWS := 4
+const ROW_CLASS := 0
+const ROW_SEX := 1
+const ROW_NAME := 2
+const ROWS := 3
 const LEFT := Rect2(14, 84, 290, 214)
 const CARD := Rect2(312, 84, 314, 214)
+const SHOWS := {"lowlander": ["arbalister", "f"], "sylvan": ["druid", "m"], "mountain_dweller": ["runesmith", "m"], "tideborn": ["tidespear", "f"], "beastfolk": ["monk", "m"]}      # who stands for the race
+const STAND := Rect2(14, 38, 120, 184)      # the place of the first race; the others stand beside it
+const ABOUT := Rect2(14, 230, 612, 70)
+const CLASS_Y := 50.0
 const FLOOR_Y := 270.0              # where the two figures stand
 const FIGURE_X := {"m": 92.0, "f": 226.0}   # middle of each figure, weapon included
 const FIGURE_W := 134.0
 const UNPICKED := Color(0.42, 0.42, 0.48)
 
-var row := ROW_RACE
+var page := "race"                  # race, class, stats
+var row := ROW_CLASS
 var race_i := 0
 var cls_i := 0
 var sex_i := 0
 var hero_name := ""
-var stats := false                  # the second page is open
 var pick := 0                       # which attribute, there
 var put := {}                       # attribute -> points put in
 var title: Label
+var rule: Control                   # the line under the title
+var panels: Array = []              # the two frames, not there on the page of the races
 var tabs: Control                   # rebuilt on every change: race, class and bottom rows
 var card: Control                   # rebuilt on every change: the class card
 var hits: Array = []                # [{rect, act}] what a click does
@@ -63,7 +66,7 @@ func _ready() -> void:
 	title.size = Vector2(640, 22)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(title)
-	var rule := UI.divider(300)
+	rule = UI.divider(300)
 	rule.position = Vector2(170, 29)
 	add_child(rule)
 	_panel(LEFT)
@@ -74,6 +77,7 @@ func _ready() -> void:
 	ground.size = Vector2(LEFT.size.x - 16, 3)
 	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(ground)
+	panels.append(ground)
 	for sx in Cfg.SEXES:
 		var s := Sprite2D.new()
 		s.centered = false
@@ -94,6 +98,7 @@ func _panel(r: Rect2) -> void:
 	p.size = r.size
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(p)
+	panels.append(p)
 
 
 func _layer() -> Control:
@@ -143,8 +148,9 @@ func _made():
 	return CompanyS.found(_hero()).party.leader()
 
 
-func turn(to_stats: bool) -> void:
-	stats = to_stats
+func turn(to: String) -> void:
+	page = to
+	row = ROW_CLASS
 	Sound.ui("ui_pick")
 	_refresh()
 
@@ -179,48 +185,109 @@ func _refresh() -> void:
 			box.remove_child(n)
 			n.queue_free()
 	hits.clear()
-	title.text = "Your stats" if stats else "Create your character"
-	if stats:
-		_stats_page()
-		return
-	_tab_rows()
-	_bottom_row()
-	_figures()
-	_class_card()
+	title.text = {"race": "Choose your race", "class": "Choose your class", "stats": "Your stats"}[page]
+	rule.visible = page != "race"
+	for p in panels:
+		p.visible = page != "race"
+	match page:
+		"race":
+			_race_page()
+		"stats":
+			_stats_page()
+		_:
+			_class_row()
+			_bottom_row()
+			_figures()
+			_class_card()
 
 
-# The two rows of tabs: the five races, then the picked race's own classes.
-func _tab_rows() -> void:
-	var races: Array = Cfg.RACE_ORDER.map(func(r): return Cfg.RACES[r].name)
-	var classes: Array = Cfg.RACES[_race()].classes.map(func(c): return Cfg.CLASSES[c].name)
-	_tab_row(ROW_RACE, races, race_i, 36.0, 118.0, pick_race)
-	_tab_row(ROW_CLASS, classes, cls_i, 59.0, 110.0, pick_class)
+# The five races side by side, and what there is to know about the picked one.
+func _race_page() -> void:
+	for sx in figures:
+		figures[sx].visible = false
+	var paint := Node2D.new()
+	tabs.add_child(paint)
+	paint.draw.connect(_paint_races.bind(paint))
+	for i in Cfg.RACE_ORDER.size():
+		var st := _stand(i)
+		var who: Array = SHOWS[Cfg.RACE_ORDER[i]]
+		var f := Sprite2D.new()
+		f.texture = load(Cfg.look(who[0], who[1]))
+		f.centered = false
+		f.scale = Vector2(1.5, 1.5)
+		f.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		var used: Rect2i = f.texture.get_image().get_used_rect()
+		f.position = Vector2(st.get_center().x - (used.position.x + used.size.x / 2.0) * 1.5, st.end.y - 28.0 - used.end.y * 1.5)
+		f.modulate = Color.WHITE if i == race_i else Color(0.62, 0.62, 0.66)
+		tabs.add_child(f)
+		_word(Cfg.RACES[Cfg.RACE_ORDER[i]].name, Vector2(st.position.x, st.end.y - 20), st.size.x, GOLD if i == race_i else TEXT.darkened(0.3), 10).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hits.append({"rect": st, "act": func(): turn("class") if race_i == i else pick_race(i)})
+	var d: Dictionary = Cfg.RACES[_race()]
+	var x := ABOUT.position.x + 12
+	_text(d.about, Vector2(x, ABOUT.position.y + 5), ABOUT.size.x - 24, TEXT, 10)
+	_text("In battle", Vector2(x, ABOUT.end.y - 21), 58, GOLD, 10)
+	_text(d.text, Vector2(x + 64, ABOUT.end.y - 21), ABOUT.size.x - 90, TEXT, 10)
+	_button(Rect2(526, 308, 100, 20), "Next", true, false, turn.bind("class"))
 
 
-func _tab_row(r: int, names: Array, picked: int, y: float, w: float, act: Callable) -> void:
-	var gap := 4.0
-	var x := (640.0 - names.size() * (w + gap) + gap) / 2.0
-	for i in names.size():
-		_button(Rect2(x, y, w, 20), names[i], i == picked, r == row, func():
-			row = r
-			act.call(i))
-		x += w + gap
+func _stand(i: int) -> Rect2:
+	return Rect2(STAND.position + Vector2(i * (STAND.size.x + 3.0), 0), STAND.size)
 
 
-# Man or woman, name, and Begin.
+func _paint_races(on: Node2D) -> void:
+	for i in Cfg.RACE_ORDER.size():
+		var st := _stand(i)
+		UI.draw_panel(on, st, GOLD if i == race_i else UI.BRONZE.darkened(0.5), Color(0.15, 0.108, 0.078) if i == race_i else Color(0.075, 0.062, 0.06))
+		on.draw_rect(Rect2(st.position + Vector2(10, st.size.y - 28), Vector2(st.size.x - 20, 2)), UI.BRONZE.darkened(0.2 if i == race_i else 0.6))
+	UI.draw_panel(on, ABOUT, GOLD, Color(0.15, 0.108, 0.078))
+	var mid := _stand(race_i).get_center().x      # a small tip: these words are about them
+	on.draw_colored_polygon(PackedVector2Array([Vector2(mid - 6, ABOUT.position.y), Vector2(mid + 6, ABOUT.position.y), Vector2(mid, ABOUT.position.y - 6)]), GOLD)
+
+
+# The classes of the picked race, each with its weapon.
+func _class_row() -> void:
+	var list: Array = Cfg.RACES[_race()].classes
+	var paint := Node2D.new()
+	tabs.add_child(paint)
+	var x := (640.0 - list.size() * 144.0 + 4.0) / 2.0
+	for i in list.size():
+		var b := Rect2(x + i * 144.0, CLASS_Y, 140, 24)
+		_button(b, "", i == cls_i, row == ROW_CLASS and i == cls_i, func():
+			row = ROW_CLASS
+			pick_class(i))
+		_word(Cfg.CLASSES[list[i]].name, b.position + Vector2(32, 3), 104, GOLD if i == cls_i else TEXT.darkened(0.25), 10)
+		var t := TextureRect.new()
+		t.texture = UI.icon(Skills.ATTACK_ICON.get(list[i], "sword"), true)
+		t.position = b.position + Vector2(10, 4)
+		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		t.modulate = Color.WHITE if i == cls_i else Color(0.75, 0.75, 0.75)
+		tabs.add_child(t)
+	_word(Cfg.RACES[_race()].name, Vector2(0, 32), 640, TEXT, 10).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
+func _word(t: String, at: Vector2, w: float, col: Color, size := 8) -> Label:
+	var l := UI.label(t, size, col)
+	tabs.add_child(l)
+	l.position = at
+	l.size = Vector2(w, 14)
+	return l
+
+
+# Back, man or woman, name, and Next.
 func _bottom_row() -> void:
 	var y := 308.0
+	_button(Rect2(14, y, 60, 20), "Back", false, false, turn.bind("race"))
 	for i in Cfg.SEXES.size():
-		_button(Rect2(14 + i * 64, y, 60, 20), Cfg.SEXES.values()[i], i == sex_i, row == ROW_SEX, func():
+		_button(Rect2(94 + i * 64, y, 60, 20), Cfg.SEXES.values()[i], i == sex_i, row == ROW_SEX, func():
 			row = ROW_SEX
 			pick_sex(i))
 	var shown: String = hero_name if hero_name != "" or row == ROW_NAME else Cfg.DEFAULT_NAMES[Cfg.RACE_ORDER[race_i]][_sex()]
 	if row == ROW_NAME and fmod(_blink, 1.0) < 0.5:
 		shown += "_"
-	_button(Rect2(150, y, 170, 20), "Name:  " + shown, false, row == ROW_NAME, func():
+	_button(Rect2(230, y, 170, 20), "Name:  " + shown, false, row == ROW_NAME, func():
 		row = ROW_NAME
 		_refresh())
-	_button(Rect2(526, y, 100, 20), "Next", true, false, turn.bind(true))
+	_button(Rect2(526, y, 100, 20), "Next", true, false, turn.bind("stats"))
 
 
 # One clickable box. picked = the current choice; focus = the keyboard is on this row.
@@ -260,7 +327,7 @@ func _figures() -> void:
 		hits.append({"rect": Rect2(FIGURE_X[sx] - FIGURE_W / 2.0, LEFT.position.y, FIGURE_W, LEFT.size.y), "act": pick_sex.bind(i)})
 
 
-# The second page: who they are and every number, and the points to spend.
+# The last page: who they are and every number, and the points to spend.
 func _stats_page() -> void:
 	_figures()
 	hits.clear()
@@ -301,7 +368,7 @@ func _stats_page() -> void:
 		hits.append({"rect": minus, "act": func(): pick = i; take(k)})
 		hits.append({"rect": plus, "act": func(): pick = i; add(k)})
 		hits.append({"rect": r, "act": func(): pick = i; _refresh()})
-	_button(Rect2(14, 308, 100, 20), "Back", false, false, turn.bind(false))
+	_button(Rect2(14, 308, 100, 20), "Back", false, false, turn.bind("class"))
 	_button(Rect2(526, 308, 100, 20), "Begin", true, false, _begin)
 
 
@@ -370,7 +437,7 @@ func _height(l: Label) -> float:
 func _process(dt: float) -> void:
 	var was := fmod(_blink, 1.0) < 0.5
 	_blink += dt
-	if row == ROW_NAME and was != (fmod(_blink, 1.0) < 0.5):
+	if page == "class" and row == ROW_NAME and was != (fmod(_blink, 1.0) < 0.5):
 		_refresh()
 
 
@@ -387,7 +454,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed:
 		return
 	var k: int = event.physical_keycode
-	if stats:
+	if page == "race":
+		_race_key(k, event.echo)
+		return
+	if page == "stats":
 		if _stats_key(k, event.echo):
 			get_viewport().set_input_as_handled()
 		return
@@ -410,14 +480,29 @@ func _unhandled_input(event: InputEvent) -> void:
 			_change(1)
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
 			get_viewport().set_input_as_handled()
-			turn(true)
+			turn("stats")
+			return
+		KEY_ESCAPE:
+			get_viewport().set_input_as_handled()
+			turn("race")
 			return
 		_:
 			return
 	get_viewport().set_input_as_handled()
 
 
-# The second page. True if the key was used.
+func _race_key(k: int, echo: bool) -> void:
+	match k:
+		KEY_LEFT, KEY_A, KEY_RIGHT, KEY_D:
+			get_viewport().set_input_as_handled()
+			pick_race(race_i + (-1 if k in [KEY_LEFT, KEY_A] else 1))
+		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+			if not echo:
+				get_viewport().set_input_as_handled()
+				turn("class")
+
+
+# The last page. True if the key was used.
 func _stats_key(k: int, echo: bool) -> bool:
 	match k:
 		KEY_UP, KEY_W, KEY_DOWN, KEY_S:
@@ -428,7 +513,7 @@ func _stats_key(k: int, echo: bool) -> bool:
 		KEY_LEFT, KEY_A, KEY_MINUS, KEY_KP_SUBTRACT:
 			take(Cfg.ATTRS[pick])
 		KEY_ESCAPE, KEY_BACKSPACE:
-			turn(false)
+			turn("class")
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
 			if not echo:                    # the key that turned the page must not begin the game
 				get_viewport().set_input_as_handled()
@@ -454,8 +539,6 @@ func _type_name(event: InputEventKey, k: int) -> bool:
 
 func _change(step: int) -> void:
 	match row:
-		ROW_RACE:
-			pick_race(race_i + step)
 		ROW_CLASS:
 			pick_class(cls_i + step)
 		ROW_SEX:

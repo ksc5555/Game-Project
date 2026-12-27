@@ -1,5 +1,10 @@
 # Changelog
 
+## After 0.6.4
+
+- A new hero is made in three steps: first the race, with all five side by side and a few words about each people; then
+  only that race's classes, with man or woman and a name; then the stats. "Back" goes one step back.
+
 ## 26 December 2026: Version 0.6.4
 
 - Everything below down to version 0.6.3 is in this version.
