@@ -1,14 +1,14 @@
 # Changelog
 
-## After 0.6.4
+## 26 December 2026: Version 0.6.5
 
 - A new hero is made in three steps: first the race, with all five side by side and a few words about each people; then
   only that race's classes, with man or woman and a name; then the stats. "Back" goes one step back.
 - Balance: with ordinary gear at level 8, most heroes now beat the Raid Captain about 7 times out of 10 (it was 2 to 9
   times, depending on the class). The Ninja, Stalker and Runesmith have more health and hit harder, and the Archer,
   Arbalister, Arcanist, Alchemist and Tidespear are a little stronger. The Oathsworn, Shieldbearer, Slinger, Talisman
-  and Tidecaller are a little weaker, and shield blows, stones and sealing charms stun less often, and shield blows cost more Stamina. Smoke Veil and Dust in
-  the eyes weaken enemies more often.
+  and Tidecaller are a little weaker. Shield blows, stones and sealing charms stun less often, and shield blows cost
+  more Stamina. Smoke Veil and Dust in the eyes weaken enemies more often.
 - Fixed: the war map could freeze when somebody rose a level at the moment the map was opened again.
 
 ## 26 December 2026: Version 0.6.4
