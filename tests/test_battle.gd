@@ -579,7 +579,7 @@ func _stats() -> void:
 		var high: Dictionary = who.call(pair[0], pair[1], 15)
 		ok(is_equal_approx(high.me.atk, low.me.atk * 1.5), "ten points are half as much harm again: " + pair[0])
 	var priest: Dictionary = who.call("dawnpriest", "int", 15)
-	ok(priest.r.numbers(priest.me, Skills.SKILLS.dawnpriest[0]).begins_with("Heals"), "the card says how much it heals")
+	ok(preload("res://scripts/battle/tells.gd").facts(priest.me, Skills.SKILLS.dawnpriest[0]).begins_with("Heals"), "the card says how much it heals")
 	ok(is_equal_approx(priest.me.mends, 1.5), "Intellect mends")
 	var weak: Dictionary = who.call("stalker", "dex", 5)
 	var deft: Dictionary = who.call("stalker", "dex", 15)

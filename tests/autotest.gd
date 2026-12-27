@@ -930,8 +930,17 @@ func _battle() -> void:
 	if by_hand % 4 != 0:                 # one frame for the picture, then a key
 		return
 	match b.state:
+		"read":                             # a lesson: only read it
+			_shot("fight_%d_lesson" % fights)
+			_key(KEY_ENTER)
 		"menu":
 			_shot("fight_%d_menu" % fights)
+			if b.teach != null and b.teach.now.has("must") and not b.teach.tried:      # only this card is open
+				_key(KEY_ENTER)
+				return
+			if b.teach != null and b.cards.list.any(func(c): return c.sub == "later"):
+				_key(KEY_1)
+				return
 			_key(KEY_1 if fights % 2 == 0 else (KEY_2 if looked == fights or not b.cards.list[2].get("ok", true) else KEY_3))      # an empty pack does not open
 		"items":
 			looked = fights

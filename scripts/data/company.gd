@@ -150,6 +150,8 @@ func gone_back():
 	var co = from_dict(kept.co.duplicate(true))
 	co.kept = kept
 	co.flags["deaths"] = Deaths.count(self)
+	if flags.has("lessons"):            # what the player learned stays learned
+		co.flags["lessons"] = flags.lessons.duplicate()
 	return co
 
 

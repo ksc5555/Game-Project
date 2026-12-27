@@ -788,44 +788,6 @@ func venom(u: Dictionary, s: Dictionary) -> int:
 	return maxi(1, roundi((int(s.poison) + VENOM * u.skill) * u.grow))
 
 
-# What a skill does in this person's hands, in numbers, for its card.
-func numbers(u: Dictionary, s: Dictionary) -> String:
-	var out: Array = []
-	if s.kind in ["heal", "healall"]:
-		out.append("Heals %d" % roundi(s.power * u.mends * u.grow))
-	if s.has("cures"):
-		out.append("ends " + ", ".join(s.cures))
-	if s.has("again"):
-		out.append("then %d a turn" % roundi(s.again * u.mends * u.grow))
-	if s.kind == "show":
-		out.append("Never missed, damage taken +%d%%" % roundi((SHOWN - 1.0) * 100.0))
-	if s.kind in ["hit", "row", "all"]:
-		out.append("Damage %d%s" % [roundi(u.atk * s.power), " x%d" % s.hits if s.has("hits") else ""])
-	if s.kind in ["ward", "wardall"]:
-		out.append("Shield %d" % roundi(s.power * u.firm * u.grow))
-	if s.has("mends"):
-		out.append("Heals %d" % roundi(s.mends * u.mends * u.grow))
-	if s.kind == "calm" or s.has("calms"):
-		out.append("Calm +%d" % roundi(s.get("calms", s.power if s.kind == "calm" else 0) * u.firm))
-	if s.has("stun"):
-		out.append("Stun %d%%" % roundi(stun_chance(u, s) * 100.0))
-	if s.has("poison"):
-		out.append("Poison %d" % venom(u, s))
-	if s.has("burn"):
-		out.append("Burn %d%%" % roundi(s.burn * 100.0))
-	if s.has("bleed"):
-		out.append("Bleed %d%%" % roundi(s.bleed * 100.0))
-	if s.has("counter"):
-		out.append("Hits back for %d" % roundi(u.atk * s.counter))
-	if s.has("lifts"):
-		out.append("Damage +%d%%" % roundi((s.lifts - 1.0) * 100.0))
-	if s.get("soaks", false):
-		out.append("Soaked +%d%%" % roundi((SOAKED - 1.0) * 100.0))
-	if s.has("weak"):
-		out.append("%s %d%%" % ["Brittle" if s.get("brittle", false) else "Weaken", roundi(s.weak * 100.0)])
-	return ", ".join(out)
-
-
 # Tideborn may shrug poison off.
 func _shrugs_off(x: Dictionary) -> float:
 	return 0.0 if x.who == null else float(Cfg.RACES[x.who.race].mods.get("poison_resist", 0.0))

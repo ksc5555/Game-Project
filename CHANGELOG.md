@@ -1,5 +1,18 @@
 # Changelog
 
+## 26 December 2026: First battles
+
+- The first battles teach the game one thing at a time: attacking, skills, defending, the pack and what is in it, keeping
+  your hero alive, stress, and which weapons suit which demons. Whatever was not explained yet stays dark.
+- Every skill of every class says in plain words, and with its real numbers, whom it touches, how much it does, and what
+  it means to be stunned, weak or on fire. Until you have used a skill, you are also told when it is good.
+- Ailments are easy to see: a small picture over the head of everyone who is poisoned, bleeding, burning, stunned, weak,
+  silenced and so on, enemies too. A line above the cards says what it does and what cures it. The first fights show them
+  all, and each is explained the first time it happens.
+- The cards say whom and how much ("One enemy, 12 damage, may stun") instead of "Damage 12, Stun 54%". An arrow stands over
+  everyone a skill will touch, and healing shows how much health comes back.
+- T (or a tap on the words) skips the lessons. What you have learned stays learned, also after a death.
+
 ## 26 December 2026: Death
 
 - When your own hero falls in a fight, they are dead and the fight is lost, whoever else still stands.

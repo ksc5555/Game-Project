@@ -12,6 +12,8 @@ signal ended(result: String)
 
 const Effects = preload("res://scripts/battle/effects.gd")
 const Rules = preload("res://scripts/battle/rules.gd")
+const Tells = preload("res://scripts/battle/tells.gd")
+const Ailments = preload("res://scripts/battle/ailments.gd")
 const Skills = preload("res://scripts/data/skills.gd")
 const CardsS = preload("res://scripts/ui/cards.gd")
 const Settings = preload("res://scripts/core/settings.gd")
@@ -31,7 +33,8 @@ const WARD_COL := Color(0.86, 0.78, 0.64)
 
 var rules
 var nodes := {}                     # index in rules.units -> fighter
-var state := "wait"                 # wait | menu | skills | items | target | over
+var teach = null                    # the lessons of the first fights (lessons.gd), or null
+var state := "wait"                 # wait | read | menu | skills | items | target | over
 var came_from := "menu"             # where Esc leads from the choice of a target
 var actor := {}
 var command := ""
@@ -98,6 +101,8 @@ func _make_hud() -> void:
 	cards.width = 468.0
 	hud.add_child(cards)
 	cards.visible = false
+	if teach != null and not teach.bodies():
+		needs.modulate.a = 0.3          # hunger and thirst can wait
 
 
 func node_of(u: Dictionary):
@@ -509,8 +514,104 @@ signal _answered(what: Array)
 func _ask() -> Array:
 	command = ""
 	headline = ""
-	_menu(0)
-	return await _answered
+	if teach == null:
+		_menu(0)
+		return await _answered
+	if not _new_ailment():
+		teach.next(_closed())
+	while teach.reading():
+		_menu(0)
+		cards.pick = -1
+		state = "read"
+		await _read_on
+		var more_now: bool = teach.now.get("on", false)
+		teach.done()
+		if more_now:
+			teach.next(_closed())
+	_menu(maxi(0, COMMANDS.find(teach.now.get("must", ""))))
+	var what: Array = await _answered
+	teach.done()
+	if what[0] == "skill":
+		teach.used(rules.skill(actor).name)
+	return what
+
+
+# The first time anybody is poisoned, stunned and so on, it is explained: our own people first.
+func _new_ailment() -> bool:
+	for u in rules.living(false) + rules.living(true):
+		for id in Ailments.of(u):
+			if teach.ail(id, Ailments.named(u, id), Ailments.tell(u, id, true)):
+				return true
+	return false
+
+
+# What this one cannot do now, so it is no time to teach it.
+func _closed() -> Array:
+	return (["skills"] if rules.skills(actor).all(func(s): return actor.pool < rules.cost(actor, s)) else []) + (["pack"] if _left(Skills.ITEMS.keys()) == 0 else [])
+
+
+signal _read_on
+const COMMANDS := ["attack", "skills", "pack", "defend", "retreat"]
+const NOTE_W := 400.0
+
+# The words of the lesson: [title, lines], or [].
+func _note() -> Array:
+	if actor.is_empty() or actor.foe:
+		return []
+	var w: Array = [] if teach == null else teach.words(state, _short(actor.name), str(actor.pool_name))
+	if state == "skills" and cards.pick < rules.skills(actor).size():      # the one that is lit: what it does, and for whoever is new to it, when it is good
+		var s: Dictionary = rules.skills(actor)[cards.pick]
+		w = [s.name, "%s %s" % [Tells.facts(actor, s), "" if teach == null else teach.tip(s.name)]]
+	return [] if w.is_empty() else [w[0], UI.wrap(w[1], 10, NOTE_W - 24.0)]
+
+
+# Is there a lesson in the box? (Else it only says what the skill does.)
+func _teaching() -> bool:
+	return teach != null and not _note().is_empty() and (state != "skills" or (cards.pick < rules.skills(actor).size() and teach.tip(rules.skills(actor)[cards.pick].name) != ""))
+
+
+func _note_rect(lines: int) -> Rect2:
+	return Rect2(320 - NOTE_W / 2.0, 44, NOTE_W, 40 + lines * 13 + (42 if teach != null and teach.now.get("pictures", false) and state == "read" else 0))
+
+
+func _skip_rect(lines: int) -> Rect2:
+	var r := _note_rect(lines)
+	return Rect2(r.end.x - 120, r.end.y - 17, 118, 16)
+
+
+func _skip_lessons() -> void:
+	teach.skip()
+	needs.modulate.a = 1.0
+	if state == "read":
+		_read_on.emit()
+	elif state == "menu":
+		_menu(cards.pick)
+
+
+func _draw_note() -> void:
+	var n := _note()
+	if n.is_empty():
+		return
+	var r := _note_rect(n[1].size())
+	UI.draw_panel(hud, r, UI.GOLD, Color(0.09, 0.07, 0.06, 0.97))
+	UI.draw_text(hud, n[0], r.position + Vector2(12, 16), 12, UI.GOLD)
+	for i in n[1].size():
+		UI.draw_text(hud, n[1][i], r.position + Vector2(12, 31 + i * 13), 10, UI.PARCHMENT)
+	if state == "read" and teach.now.has("picture"):
+		Ailments.draw(hud, teach.now.picture, r.position + Vector2(NOTE_W - 26, 8))
+	if state == "read" and teach.now.get("pictures", false):
+		var k := 0
+		for id in Ailments.SHOWN:
+			var at := Vector2(r.position.x + 12 + k * 64.0, r.position.y + 28 + n[1].size() * 13)
+			Ailments.draw(hud, id, at + Vector2(20, 0))
+			UI.draw_text(hud, Ailments.SHOWN[id], at + Vector2(0, 28), 8, UI.PARCHMENT, 56, 1)
+			k += 1
+	if state == "read":
+		UI.draw_text(hud, "Enter  go on", Vector2(r.position.x + 12, r.end.y - 5), 9, UI.GOLD)
+	elif state == "skills":
+		UI.draw_text(hud, "Left, Right  the other skills      Enter  use it", Vector2(r.position.x + 12, r.end.y - 5), 8, UI.GOLD)
+	if _teaching():
+		UI.draw_text(hud, "T  skip the lessons", Vector2(r.position.x, r.end.y - 5), 8, UI.DIM, NOTE_W - 10, 2)
 
 
 # The four commands, and the way out if there is one.
@@ -518,12 +619,20 @@ func _menu(at: int) -> void:
 	state = "menu"
 	var bag := _left(Skills.ITEMS.keys())
 	cures = false
-	_deal([
-		{"icon": UI.icon(Skills.ATTACK_ICON.get(actor.cls, "sword")), "title": "Attack", "sub": "free", "text": "Strike one enemy."},
+	var list: Array = [
+		{"icon": UI.icon(Skills.ATTACK_ICON.get(actor.cls, "sword")), "title": "Attack", "sub": "free", "rows": Tells.card(actor, {})},
 		{"icon": UI.icon("book"), "title": "Skills", "sub": "%s %d" % [actor.pool_name, actor.pool], "sub_col": _pool_col(actor).lightened(0.35), "text": "What only %s can do." % _short(actor.name).replace("The ", "the ")},
 		{"icon": UI.icon("satchel"), "title": "Pack", "sub": "%d left" % bag, "text": "Medicine, cures, food, water.", "ok": bag > 0},
-		{"icon": UI.icon("shield"), "title": "Defend", "sub": "rests", "text": "Take less harm, get strength back."},
-	] + ([{"icon": UI.icon("g_feather"), "title": "Retreat", "sub": "%d%%" % roundi(rules.run_chance() * 100.0), "text": "Leave this fight."}] if may_run else []), at)
+		{"icon": UI.icon("shield"), "title": "Defend", "sub": "rests", "rows": ["%d%% less damage" % roundi((1.0 - (Rules.DEFEND_SHIELD if actor.shield else Rules.DEFEND)) * 100.0), "+%d %s" % [Tells.rest(actor), actor.pool_name]]},
+	] + ([{"icon": UI.icon("g_feather"), "title": "Retreat", "sub": "%d%%" % roundi(rules.run_chance() * 100.0), "text": "Leave this fight."}] if may_run else [])
+	if teach != null:                   # what was not explained yet stays dark
+		for i in list.size():
+			if not teach.open(COMMANDS[i]):
+				list[i].ok = false
+				list[i]["shade"] = true
+				if not teach.lit(COMMANDS[i]):
+					list[i].merge({"sub": "later", "veil": true}, true)
+	_deal(list, at)
 
 
 # Asked once more: nobody should run by accident.
@@ -537,12 +646,15 @@ func _skills(at: int) -> void:
 	var list: Array = []
 	for s in rules.skills(actor):
 		var c: int = rules.cost(actor, s)
-		list.append({"icon": UI.icon(s.icon), "title": s.name, "sub": "%d %s" % [c, actor.pool_name], "sub_col": _pool_col(actor).lightened(0.35), "text": rules.numbers(actor, s) if rules.numbers(actor, s) != "" else s.text, "about": s.text, "ok": actor.pool >= c})
+		list.append({"icon": UI.icon(s.icon), "title": s.name, "sub": "%d %s" % [c, actor.pool_name], "sub_col": _pool_col(actor).lightened(0.35), "rows": Tells.card(actor, s), "ok": actor.pool >= c})
+		list[-1]["new"] = teach != null and teach.tip(s.name) != ""
 	_deal(list + [_back_card()], at)
 
 
 func _items(at: int) -> void:
 	state = "items"
+	if teach != null:
+		teach.tried = true              # looked inside: now they may do as they like
 	var list: Array = []
 	for k in _packed():
 		if k == "cures":
@@ -583,12 +695,18 @@ func _aim(what: String) -> void:
 		var c := {"icon": UI.portrait(node_of(x).file), "title": _short(x.name), "part": float(x.hp) / x.max_hp, "sub": "%d / %d" % [x.hp, x.max_hp]}
 		if x.foe:
 			var p: Dictionary = rules.preview(actor, x, s)
-			c["text"] = "Hit %d%%   harm %d" % [p.hit, p.dmg]
-			c["sub"] += "   " + Skills.BODY[rules.body(x)].name
-			if p.suits != 1.0:
-				c["mark"] = "strong" if p.suits > 1.0 else "weak"
+			c["text"] = "Hit %d%%   %d damage" % [p.hit, p.dmg]
+			if teach == null or teach.bodies():
+				c["sub"] += "   " + Skills.BODY[rules.body(x)].name
+				if p.suits != 1.0:
+					c["mark"] = "strong" if p.suits > 1.0 else "weak"
+					if teach != null:
+						teach.suits()
 		else:
 			c["text"] = Cfg.STRESS_STAGES[rules.stress_stage(x)] if x.hp > 0 else ("Bleeding" if rules.bleeds(x) else "Downed")
+			var gift: int = Tells.heals(actor, s) if what == "skill" else int(Skills.ITEMS[actor.item].get("heal", 0))
+			if gift > 0 and x.hp > 0:
+				c["text"] = "+%d health" % mini(gift, x.max_hp - x.hp)
 			var cure: bool = what == "item" and actor.item in Cfg.CURES
 			if cure and _marks_of(x) != "":      # a cure: what is wrong with them
 				c["text"] = _marks_of(x)
@@ -608,7 +726,19 @@ func _deal(list: Array, at: int) -> void:
 	cards.visible = true
 
 
+# A tap or a number: a skill that is still explained is lit first, so there is time to read; the next one uses it.
+func _look_first(i: int) -> void:
+	if state == "skills" and teach != null and i != cards.pick and i < rules.skills(actor).size():
+		var s: Dictionary = rules.skills(actor)[i]
+		if teach.tip(s.name) != "":
+			cards.pick = i
+			return
+	_choose(i)
+
+
 func _choose(i: int) -> void:
+	if teach != null and state == "menu" and i < cards.list.size() and not cards.list[i].get("ok", true):
+		return                          # a dark card: the light stays where it is
 	if i < 0 or i >= cards.list.size():
 		return
 	cards.pick = i
@@ -728,8 +858,8 @@ func _process(dt: float) -> void:
 			if nodes.get(i) != null and (u.burn_t > 0 or u.cut_t > 0 or u.poison_t > 0 or nodes[i].has_meta("sick") or nodes[i].has_meta("alight") or nodes[i].has_meta("cut")):
 				effects.linger(nodes[i], 1.0 if u.hp > 0 and u.burn_t > 0 else 0.0, u.hp > 0 and u.cut_t > 0, u.hp > 0 and u.poison_t > 0)
 	hud.position = stage.position + Vector2(0, lift)
-	var now := [side_now(), headline, called, cards.visible, state, cards.pick, rules.round_no, rules.order.size(), "" if actor.is_empty() else actor.name,
-		rules.units.map(func(u): return [u.hp, u.pool, u.mind, u.poison_t, u.weak_t, u.edge_t, u.ward_t, u.bare_t, u.cut_t, u.burn_t, u.dream_t, u.mute_t, u.shown_t, u.regrow_t, u.soak, u.wounds.size()])].hash()
+	var now := [_note(), side_now(), headline, called, cards.visible, state, cards.pick, rules.round_no, rules.order.size(), "" if actor.is_empty() else actor.name,
+		rules.units.map(func(u): return [u.hp, u.pool, u.mind, u.poison_t, u.weak_t, u.edge_t, u.ward_t, u.bare_t, u.cut_t, u.burn_t, u.dream_t, u.mute_t, u.shown_t, u.regrow_t, u.soak, u.stun, u.wounds.size()])].hash()
 	if now != _drawn:                   # the panel is drawn again only when something on it changed
 		_drawn = now
 		hud.queue_redraw()
@@ -750,8 +880,8 @@ func _draw_hud() -> void:
 	hud.draw_rect(Rect2(-side, -100, VIEW.x + side * 2.0, 100), Color(UI.TRAY, 0.75))      # above it on a taller screen
 	UI.draw_tray(hud, PANEL_Y, -side, VIEW.x + side)
 	_draw_order()
-	var words := headline if not cards.visible else (str(cards.list[cards.pick].get("about", "")) if state == "skills" and cards.pick < cards.list.size() else "")
-	if words != "":                     # what happens, or what the picked skill is about
+	var words := headline if not cards.visible else ""
+	if words != "":                     # what happens
 		var w := UI.text_w(words, 9) + 20.0
 		hud.draw_rect(Rect2(320 - w / 2.0, PANEL_Y - 17, w, 14), Color(0.03, 0.025, 0.025, 0.55))
 		UI.draw_text(hud, words, Vector2(0, PANEL_Y - 6), 9, UI.PARCHMENT, 640, 1)
@@ -762,8 +892,25 @@ func _draw_hud() -> void:
 		UI.draw_text(hud, called.name, Vector2(0, 66), 12, HURT_COL.lightened(0.15) if called.foe else UI.GOLD, 640, 1)
 	if cards.visible:
 		_draw_actor(Vector2(10, PANEL_Y + 6))
+		_draw_ailing()
+		_draw_note()
 	else:
 		_draw_party()
+
+
+# What is wrong with whoever acts, or with the one who is aimed at, and what helps: a line each, above the cards.
+func _draw_ailing() -> void:
+	if not state in ["menu", "target"]:
+		return
+	var u: Dictionary = choices[mini(cards.pick, choices.size() - 1)] if state == "target" else actor
+	var list: Array = (Ailments.of(u) if state == "target" else Ailments.bad(u)).slice(0, 2)
+	for i in list.size():
+		var words := Ailments.tell(u, list[i], teach == null or teach.lit("pack"))
+		var w := UI.text_w(words, 9) + 34.0
+		var y := PANEL_Y - 21.0 * (list.size() - i)
+		hud.draw_rect(Rect2(320 - w / 2.0, y - 1, w, 20), Color(0.03, 0.025, 0.025, 0.8))
+		Ailments.draw(hud, list[i], Vector2(323 - w / 2.0, y + 1))
+		UI.draw_text(hud, words, Vector2(345 - w / 2.0, y + 12), 9, UI.PARCHMENT)
 
 
 func _draw_actor(p: Vector2) -> void:
@@ -774,14 +921,15 @@ func _draw_actor(p: Vector2) -> void:
 	var x := p + Vector2(71, 0)
 	UI.draw_text(hud, _short(actor.name), x + Vector2(0, 9), 10, UI.GOLD)
 	_meter(x + Vector2(0, 14), "Health", "%d/%d" % [actor.hp, actor.max_hp], float(actor.hp) / actor.max_hp, UI.HP_COL)
-	_meter(x + Vector2(0, 31), actor.pool_name, "%d/%d" % [actor.pool, actor.max_pool], float(actor.pool) / maxi(1, actor.max_pool), _pool_col(actor))
-	_meter(x + Vector2(0, 48), "Stress", Cfg.STRESS_STAGES[rules.stress_stage(actor)], 1.0 - float(actor.mind) / actor.max_mind, UI.STRESS_COL)
+	_meter(x + Vector2(0, 31), actor.pool_name, "%d/%d" % [actor.pool, actor.max_pool], float(actor.pool) / maxi(1, actor.max_pool), _pool_col(actor), teach == null or teach.lit("skills"))
+	_meter(x + Vector2(0, 48), "Stress", Cfg.STRESS_STAGES[rules.stress_stage(actor)], 1.0 - float(actor.mind) / actor.max_mind, UI.STRESS_COL, teach == null or teach.lit("stress"))
 
 
-func _meter(p: Vector2, word: String, num: String, part: float, col: Color) -> void:
-	UI.draw_text(hud, word, p + Vector2(0, 8), 8, UI.DIM)
-	UI.draw_text(hud, num, p + Vector2(0, 8), 8, UI.PARCHMENT, 78, 2)
-	UI.draw_bar(hud, p + Vector2(0, 11), Vector2(78, 3), part, col)
+func _meter(p: Vector2, word: String, num: String, part: float, col: Color, lit := true) -> void:
+	UI.draw_text(hud, word, p + Vector2(0, 8), 8, UI.DIM if lit else UI.DIM.darkened(0.55))
+	if lit:                             # (a bar that was not explained yet stays dark)
+		UI.draw_text(hud, num, p + Vector2(0, 8), 8, UI.PARCHMENT, 78, 2)
+	UI.draw_bar(hud, p + Vector2(0, 11), Vector2(78, 3), part, col if lit else col.darkened(0.75))
 
 
 func _draw_party() -> void:
@@ -810,19 +958,22 @@ func _draw_party() -> void:
 			UI.draw_text(hud, "Level %d" % risen[u.who], p + Vector2(12, 50), 9, UI.GOLD)
 			continue
 		UI.draw_text(hud, note, p + Vector2(0, 50), 8, UI.DIM)
-		var marks := _marks_of(u)
+		var sick: Array = Ailments.of(u).slice(0, maxi(1, int((w - 78.0) / 20.0)))
+		for k in sick.size():
+			Ailments.draw(hud, sick[k], p + Vector2(80 + k * 20, 40))
+		var marks := _marks_of(u, false)
 		if marks != "":
 			UI.draw_text(hud, marks, p + Vector2(0, 61), 8, UI.GOLD)
 
 
-# What is upon somebody, in words.
-func _marks_of(u: Dictionary) -> String:
+# What is upon somebody, in words. ails = also what has a picture of its own (ailments.gd).
+func _marks_of(u: Dictionary, ails := true) -> String:
 	var w: Array = []
 	for loc in u.wounds:
 		w.append("%s wound" % Cfg.INJURY_NAMES[loc])
-	if u.stun:
-		w.append("Stunned")
-	for e in [["mute_t", "Silenced"], ["poison_t", "Poisoned"], ["cut_t", "Bleeding"], ["burn_t", "Burning"], ["dream_t", "Bad dream"], ["weak_t", "Brittle" if u.brittle else "Weakened"], ["edge_t", "Strengthened"], ["ward_t", "Hardened"], ["bare_t", "Armour cracked"], ["soak", "Soaked"], ["shown_t", "Lit up"], ["regrow_t", "Growing back"]]:
+	if ails:
+		w += Ailments.of(u).map(func(id): return Ailments.named(u, id))
+	for e in [["soak", "Soaked"], ["shown_t", "Lit up"], ["regrow_t", "Growing back"]]:
 		if u[e[0]] > 0:
 			w.append(e[1])
 	return ", ".join(w.slice(0, 2))
@@ -848,7 +999,23 @@ func _top(f) -> Vector2:
 	return f.get_global_transform().origin - stage.position + Vector2(0, -f.height)
 
 
+# Everyone the lit choice will touch: they get an arrow. (Whom a single blow is for is chosen on the next cards.)
+func _touched() -> Array:
+	if state == "target":
+		var x: Dictionary = choices[mini(cards.pick, choices.size() - 1)]
+		if command == "skill" and rules.skill(actor).kind == "row":
+			return rules.living(true).filter(func(y): return y.row == x.row)
+		return [x]
+	if state != "skills" or cards.pick < 0 or cards.pick >= rules.skills(actor).size():
+		return []
+	var s: Dictionary = rules.skills(actor)[cards.pick]
+	if s.get("self", false) or s.kind == "guard":
+		return [actor]
+	return rules.living(s.kind == "all") if s.kind in ["all", "healall", "wardall", "edgeall", "calm"] else []
+
+
 func _draw_over() -> void:
+	var touched := _touched()
 	for i in rules.units.size():
 		var u: Dictionary = rules.units[i]
 		var f = nodes.get(i)
@@ -860,18 +1027,15 @@ func _draw_over() -> void:
 		if not u.foe:
 			_over.draw_rect(Rect2(p + Vector2(-1, 3), Vector2(28, 2)), Color(0.05, 0.04, 0.04, 0.8))
 			_over.draw_rect(Rect2(p + Vector2(0, 3), Vector2(roundf(26.0 * u.pool / maxi(1, u.max_pool)), 1)), _pool_col(u))
-		if u.guard or u.defend or u.ward_t > 0:
+		if u.guard or u.defend:
 			_over.draw_colored_polygon(PackedVector2Array([p + Vector2(-11, -2), p + Vector2(-4, -2), p + Vector2(-4, 3), p + Vector2(-7.5, 7), p + Vector2(-11, 3)]), UI.GOLD if u.guard else UI.PARCHMENT)
 		if u.raised:                    # the heavy blow comes next
 			_over.draw_colored_polygon(PackedVector2Array([p + Vector2(-9, -3), p + Vector2(-3, 1), p + Vector2(-9, 5)]), HURT_COL)
-		var dot := p + Vector2(29, 0)       # small squares beside the bar: poison, an open cut, fire
-		for e in [["poison_t", HEAL_COL], ["cut_t", CUT_COL], ["burn_t", FIRE_COL]]:
-			if u[e[0]] > 0:
-				_over.draw_rect(Rect2(dot - Vector2(1, 1), Vector2(5, 5)), Color(0.05, 0.04, 0.04, 0.8))
-				_over.draw_rect(Rect2(dot, Vector2(3, 3)), e[1])
-				dot.x += 5.0
-		if state == "target" and is_same(u, choices[mini(cards.pick, choices.size() - 1)]):
-			var y := -6.0 + 1.5 * sin(_t * 6.0)
+		var sick: Array = Ailments.of(u).slice(0, 3)      # a picture over the bar for everything that is upon them
+		for k in sick.size():
+			Ailments.draw(_over, sick[k], p + Vector2(13 - sick.size() * 10 + 2 + k * 20, -22))
+		if touched.any(func(x): return is_same(x, u)):
+			var y := (-6.0 if sick.is_empty() else -28.0) + 1.5 * sin(_t * 6.0)
 			_over.draw_colored_polygon(PackedVector2Array([p + Vector2(7, y - 8), p + Vector2(19, y - 8), p + Vector2(13, y)]), UI.GOLD)
 		elif not actor.is_empty() and is_same(u, actor) and not u.foe and state != "wait":
 			var foot := p + Vector2(13, 6 + f.height)
@@ -887,10 +1051,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		_tap(event.position)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		var k: int = event.physical_keycode
-		if k in [KEY_LEFT, KEY_A, KEY_RIGHT, KEY_D, KEY_UP, KEY_W, KEY_DOWN, KEY_S]:
-			cards.pick = posmod(cards.pick + (-1 if k in [KEY_LEFT, KEY_A, KEY_UP, KEY_W] else 1), cards.list.size())
+		if k == KEY_T and _teaching():
+			_skip_lessons()
+		elif state == "read":
+			if not k in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E]:
+				return
+			_read_on.emit()
+		elif k in [KEY_LEFT, KEY_A, KEY_RIGHT, KEY_D, KEY_UP, KEY_W, KEY_DOWN, KEY_S]:
+			for i in cards.list.size():
+				cards.pick = posmod(cards.pick + (-1 if k in [KEY_LEFT, KEY_A, KEY_UP, KEY_W] else 1), cards.list.size())
+				if teach == null or state != "menu" or cards.list[cards.pick].get("ok", true):
+					break                   # (the lessons step over dark cards)
 		elif k >= KEY_1 and k <= KEY_9:
-			_choose(k - KEY_1)
+			_look_first(k - KEY_1)
 		elif k in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E]:
 			_choose(cards.pick)
 		elif k in [KEY_ESCAPE, KEY_BACKSPACE] and state != "menu":      # there, Esc opens the settings
@@ -904,9 +1077,16 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # A card, or straight on the one to aim at.
 func _tap(at: Vector2) -> void:
+	var note := _note()
+	if _teaching() and _skip_rect(note[1].size()).has_point(at - hud.position):
+		_skip_lessons()
+		return
+	if state == "read":
+		_read_on.emit()
+		return
 	var i: int = cards.at(at - hud.position - cards.position)
 	if i >= 0:
-		_choose(i)
+		_look_first(i)
 		return
 	if state != "target":
 		return

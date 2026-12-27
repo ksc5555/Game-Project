@@ -52,6 +52,7 @@ animations, the phone layout.
 | C, then R | The company screen; R moves someone to the front or back row |
 | H | Hunt demons at a place that is already won (war map) |
 | M, T | The large map; light a torch (Abyss) |
+| T | Skip the lessons (first battles) |
 | O or Esc, or the cog at the top | Settings: sound, brightness, full screen, text and battle speed, save, all keys, quit |
 | F11, or Cmd + F (Ctrl + F) | Full screen on or off |
 

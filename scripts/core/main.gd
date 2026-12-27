@@ -37,6 +37,7 @@ const LabyS = preload("res://scripts/world/labyrinth_scene.gd")
 const Laby = preload("res://scripts/data/labyrinth.gd")
 const StoryS = preload("res://scripts/world/story_scene.gd")
 const FightS = preload("res://scripts/battle/battle.gd")
+const Lessons = preload("res://scripts/battle/lessons.gd")
 const Camp = preload("res://scripts/data/camp.gd")
 const Skills = preload("res://scripts/data/skills.gd")
 const Prologue = preload("res://scripts/data/prologue.gd")
@@ -847,6 +848,7 @@ func _fight(place: String, foes: Array, guests: Array, then: Callable, hurt := 0
 	var b = FightS.new()
 	b.more = more
 	b.may_run = back.is_valid()
+	b.teach = Lessons.due(company, place)
 	_show(b)
 	b.ended.connect(func(r):
 		if screen != b:                      # another company was loaded meanwhile
