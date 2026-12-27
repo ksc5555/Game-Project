@@ -125,6 +125,7 @@ func _show(n: Node, dir := 0) -> void:
 		n.quiet = true
 		PassageS.slide(self, old, n, dir)
 	else:
+		old.process_mode = Node.PROCESS_MODE_DISABLED      # or it opens a page in its last moment, and the game stays paused
 		old.queue_free()
 
 

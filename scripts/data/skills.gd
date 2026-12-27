@@ -52,7 +52,7 @@ const SKILLS := {
 	],
 	"oathsworn": [
 		{"name": "Sworn Shield", "cost": 8, "kind": "guard", "icon": "shield", "text": "Take every blow meant for the others."},
-		{"name": "Shield bash", "deals": "blunt", "cost": 7, "kind": "hit", "icon": "stun", "power": 0.7, "stun": 0.5, "text": "A blow with the shield. It may stun."},
+		{"name": "Shield bash", "deals": "blunt", "cost": 9, "kind": "hit", "icon": "stun", "power": 0.7, "stun": 0.22, "text": "A blow with the shield. It may stun."},
 		{"name": "Rally", "cost": 12, "kind": "edgeall", "icon": "sun", "calms": 11, "text": "Everyone grows calmer and strikes harder."},
 	],
 	"arbalister": [
@@ -87,8 +87,8 @@ const SKILLS := {
 	],
 	"shieldbearer": [
 		{"name": "Mountain Wall", "cost": 7, "kind": "guard", "icon": "shield", "counter": 0.5, "text": "Take every blow meant for the others, and hit back."},
-		{"name": "Rockslide", "cost": 7, "kind": "hit", "icon": "stun", "power": 1.0, "stun": 0.5, "text": "The whole shield, at once. It may stun."},
-		{"name": "Dig in", "cost": 7, "kind": "ward", "icon": "stone", "power": 9, "self": true, "text": "Heels down. Blows hardly land."},
+		{"name": "Rockslide", "cost": 10, "kind": "hit", "icon": "stun", "power": 1.0, "stun": 0.15, "text": "The whole shield, at once. It may stun."},
+		{"name": "Dig in", "cost": 7, "kind": "ward", "icon": "stone", "power": 6, "self": true, "text": "Heels down. Blows hardly land."},
 	],
 	"forgepriest": [
 		{"name": "Stoneskin", "cost": 11, "kind": "wardall", "icon": "stone", "power": 6, "lifts": 1.1, "text": "Everyone's skin turns hard as stone, and they hit harder."},
@@ -106,14 +106,14 @@ const SKILLS := {
 		{"name": "Hook", "cost": 9, "kind": "hit", "icon": "glaive", "power": 1.1, "anyrow": true, "weak": 0.9, "bleed": 0.5, "text": "Reaches past the front row and wounds."},
 	],
 	"tidecaller": [
-		{"name": "Dance of the Wave", "cost": 12, "kind": "row", "icon": "wave", "power": 1.0, "soaks": true, "text": "Water crashes over an enemy row. The next blow hurts them more."},
+		{"name": "Dance of the Wave", "cost": 12, "kind": "row", "icon": "wave", "power": 0.85, "soaks": true, "text": "Water crashes over an enemy row. The next blow hurts them more."},
 		{"name": "Dance of the Undertow", "cost": 10, "kind": "hit", "icon": "wave", "power": 0.9, "stun": 0.6, "text": "A pulling step drags one enemy off its feet."},
-		{"name": "Dance of Dusk Rain", "cost": 14, "kind": "all", "icon": "water", "power": 0.65, "soaks": true, "text": "Cold rain falls on every enemy. The next blow hurts them more."},
+		{"name": "Dance of Dusk Rain", "cost": 14, "kind": "all", "icon": "water", "power": 0.55, "soaks": true, "text": "Cold rain falls on every enemy. The next blow hurts them more."},
 	],
 	"stalker": [
 		{"name": "Frog poison", "deals": "cut", "cost": 8, "kind": "hit", "icon": "poison", "power": 0.9, "poison": 5, "text": "A small cut. The poison does the rest."},
 		{"name": "From the wall", "cost": 11, "kind": "hit", "icon": "daggers", "power": 1.4, "anyrow": true, "text": "Drops behind the front row."},
-		{"name": "Dust in the eyes", "deals": "magic", "cost": 9, "kind": "row", "icon": "stun", "power": 0.3, "weak": 0.65, "text": "A whole row strikes more softly."},
+		{"name": "Dust in the eyes", "deals": "magic", "cost": 9, "kind": "row", "icon": "stun", "power": 0.3, "weak": 0.85, "text": "A whole row strikes more softly."},
 	],
 	"monk": [
 		{"name": "Iron body", "cost": 9, "kind": "guard", "icon": "stone", "counter": 0.85, "text": "Take the blows for others, and hit back."},
@@ -123,15 +123,15 @@ const SKILLS := {
 	"ninja": [
 		{"name": "Silent cut", "cost": 11, "kind": "hit", "icon": "daggers", "power": 1.6, "anyrow": true, "text": "Slip past the front row and strike hard."},
 		{"name": "Twin knives", "cost": 9, "kind": "hit", "icon": "sword", "power": 0.8, "hits": 2, "bleed": 0.3, "text": "Two quick cuts at one enemy. It may bleed."},
-		{"name": "Smoke Veil", "deals": "magic", "cost": 10, "kind": "all", "icon": "dread", "power": 0.25, "weak": 0.55, "text": "Every enemy strikes more softly."},
+		{"name": "Smoke Veil", "deals": "magic", "cost": 10, "kind": "all", "icon": "dread", "power": 0.25, "weak": 0.75, "text": "Every enemy strikes more softly."},
 	],
 	"slinger": [
-		{"name": "Ram's Knock", "cost": 9, "kind": "hit", "icon": "stun", "power": 1.0, "stun": 0.5, "text": "A stone to the head. The enemy may lose its next turn."},
+		{"name": "Ram's Knock", "cost": 9, "kind": "hit", "icon": "stun", "power": 1.0, "stun": 0.35, "text": "A stone to the head. The enemy may lose its next turn."},
 		{"name": "Mountain Stone", "cost": 11, "kind": "hit", "icon": "stone", "power": 1.6, "text": "The big one from the bottom of the bag."},
 		{"name": "Skipping stone", "cost": 12, "kind": "row", "icon": "bone", "power": 0.85, "text": "Bounces along a whole enemy row."},
 	],
 	"talisman": [
-		{"name": "Sealing charm", "cost": 9, "kind": "hit", "icon": "charm", "power": 1.0, "stun": 0.5, "burn": 0.5, "text": "A paper charm that burns and binds."},
+		{"name": "Sealing charm", "cost": 9, "kind": "hit", "icon": "charm", "power": 1.0, "stun": 0.35, "burn": 0.5, "text": "A paper charm that burns and binds."},
 		{"name": "Burning charms", "cost": 13, "kind": "all", "icon": "fire", "power": 0.65, "burn": 0.3, "text": "One for every enemy. They may catch fire."},
 		{"name": "Quiet charm", "cost": 8, "kind": "calm", "icon": "moon", "power": 15, "text": "Everyone grows calmer."},
 	],

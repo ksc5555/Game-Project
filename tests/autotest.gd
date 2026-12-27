@@ -938,6 +938,7 @@ func _dead() -> bool:
 	var fl: Dictionary = main.company.flags
 	var below: bool = fl.get("lab", {}).get("on", false)
 	lost += 1
+	lost_out += 1 if below or fl.get("on_map", false) else 0
 	tries += 1
 	print("dead (%s): %s, on the map at %s, needs %s, %s" % [fl.get("deaths", 1), "Abyss %d" % fl.lab.cell if below else fl.get("stage", ""), fl.get("map_at", "-"), main.company.party.needs, main.company.party.members.map(func(c): return "%s %d" % [c.cls, c.level])])
 	if (below or fl.get("on_map", false)) and lost > 40 and not show:
@@ -954,6 +955,7 @@ func _dead() -> bool:
 	return true
 
 
+var lost_out := 0                   # of those lost: on the war map and in the Abyss, which "fights" does not count
 var tries := 0                      # deaths since we last went back
 
 # A real battle: the first turn is played with the keys, then it plays itself, faster.
@@ -1016,7 +1018,7 @@ var _last := ""
 var _still := 0
 func _watch() -> void:
 	var v = main.screen
-	var now := "step %d stories %s fights %d" % [step, stories, fights + roads]
+	var now := "step %d stories %s fights %d places %d" % [step, stories, fights + roads, place]
 	if v != null and is_instance_valid(v):
 		now += " screen %s" % v.get_script().resource_path.get_file()
 		if v.get("rules") != null:
@@ -1051,7 +1053,7 @@ func _story(dt: float) -> void:
 		print("RESULT: ", "OK" if ok else "FAIL story scenes: %s" % [stories], ", %d fights, %d lost" % [fights, lost])
 		get_tree().quit(0 if ok else 1)
 		return
-	if not v.script_id in stories and not v.script_id.begins_with("m_") and not v.script_id.begins_with("r_"):
+	if not v.script_id in stories and not v.script_id.begins_with("m_") and not v.script_id.begins_with("d_") and not v.script_id.begins_with("r_"):
 		stories += [] if v.script_id.begins_with("q_") or v.script_id.begins_with("e_") else [v.script_id]      # (the guild's quests may be done or not)
 	if not v.talk.talking or v_t < 0.2:
 		return
@@ -1085,7 +1087,7 @@ func _finish() -> void:
 		why = village_why
 	elif int(co.flags.get("prep", -1)) != int(OS.get_environment("DW_CHOICE")):
 		why = "the elder's choice was not saved"
-	elif rooms.size() != 3 or not paid or not has_meta("night"):
+	elif not [8, 9, 10].all(func(r): return r in rooms) or not paid or not has_meta("night"):
 		why = "rooms %s, paid %s" % [rooms, paid]
 	elif OS.get_environment("DW_FROM") in ["", "trek"] and meals == 0:
 		why = "nobody ate or drank on the road"
@@ -1093,7 +1095,7 @@ func _finish() -> void:
 		why = "walked %d streets of the city" % streets
 	elif stories != TALES.slice(TALES.find(FIRST[OS.get_environment("DW_FROM")])):
 		why = "story scenes: %s" % [stories]
-	elif fights - lost != FOUGHT[OS.get_environment("DW_FROM")] or co.flags.beaten.size() != 3:
+	elif fights - (lost - lost_out) != FOUGHT[OS.get_environment("DW_FROM")] or co.flags.beaten.size() != 3:
 		why = "%d fights, %d lost" % [fights, lost]
 	elif not co.flags.get("act1_won", false) or co.flags.map_won.size() != 12:
 		why = "the act was not won: %s" % [co.flags.get("map_won", [])]

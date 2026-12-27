@@ -53,6 +53,12 @@ func _go():
 		p = load(q[1]).new(); root.add_child(p); p.open(co); await process_frame; ok(guide() == null, q[0] + ": only once"); p.close(); await process_frame
 	co.risen = {}
 	main._map(); await create_timer(0.5).timeout
+	await create_timer(0.8).timeout
+	await process_frame                  # the old map must not open the level-up page while it is being replaced
+	co.party.leader().points += 1; co.risen = {"leader": 1}
+	main._map(); await process_frame; await process_frame
+	ok(not paused, "a new map while somebody rose: not frozen")
+	co.risen = {}
 	main.screen._camp(false, true); await shot("camp"); 
 	paused = false
 	main._descend(); await shot("abyss")

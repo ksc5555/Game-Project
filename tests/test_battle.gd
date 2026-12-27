@@ -178,7 +178,7 @@ func _knight() -> void:
 				low = mini(low, r.round_no)
 				high = maxi(high, r.round_no)
 	print("black knight: the leader falls in round %d to %d" % [low, high])
-	ok(low >= 2 and high <= 12, "knight fight length")
+	ok(low >= 2 and high <= 14, "knight fight length")
 
 
 # Wounds, stress, food and water in a fight.
