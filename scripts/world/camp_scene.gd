@@ -17,6 +17,7 @@ const NeedsS = preload("res://scripts/ui/needs_bar.gd")
 const DialogueS = preload("res://scripts/ui/dialogue.gd")
 const SPOTS := [[240.0, false, false], [402.0, false, true], [192.0, true, false], [452.0, true, true], [500.0, false, true]]     # x, back row, looks left
 const LIFT := 66.0
+const Guide = preload("res://scripts/ui/guide.gd")
 const PANEL_Y := 270.0
 
 var company
@@ -74,6 +75,7 @@ func open(co, place: String, kit_: bool, safe_: bool) -> void:
 	get_tree().paused = true
 	create_tween().tween_property(veil, "color:a", 0.0, 0.5)
 	_ask()
+	Guide.tell(self, co, "camp")
 
 
 ######################################### Choosing ###########################################
@@ -239,16 +241,13 @@ func _paint() -> void:
 			var c = asked()
 			UI.draw_text(_panel, c.name, Vector2(12, PANEL_Y + 14), 10, UI.GOLD)
 			UI.draw_text(_panel, "What should they do tonight?", Vector2(20 + UI.text_w(c.name, 10), PANEL_Y + 14), 8, UI.PARCHMENT)
-			if not order.is_empty():
-				UI.draw_text(_panel, "Esc  back", Vector2(12, PANEL_Y + 14), 8, UI.DIM, 616, 2)
 		"fire":
 			UI.draw_text(_panel, "The fire", Vector2(12, PANEL_Y + 14), 10, UI.GOLD)
-			UI.draw_text(_panel, "Esc  back", Vector2(12, PANEL_Y + 14), 8, UI.DIM, 616, 2)
 		"attack", "morning":
 			UI.draw_text(_panel, "Morning" if state == "morning" else "To arms!", Vector2(16, PANEL_Y + 17), 10, UI.GOLD if state == "morning" else UI.BAD_COL.lightened(0.2))
 			for k in mini(words.size(), 4):
 				UI.draw_text(_panel, words[k], Vector2(16, PANEL_Y + 33 + k * 13), 9, UI.PARCHMENT)
-			UI.draw_text(_panel, "Enter", Vector2(12, PANEL_Y + 80), 8, UI.DIM, 616, 2)
+			UI.draw_go_on(_panel, Vector2(588, PANEL_Y + 80))
 
 
 ######################################### Input ##############################################

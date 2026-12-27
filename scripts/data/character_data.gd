@@ -67,6 +67,7 @@ static func start_attrs(cls_: String, gift_: String) -> Dictionary:
 	var r: Dictionary = Cfg.RACES[c.race]
 	for k in r.bonus:
 		a[k] += int(r.bonus[k])
+	a["spd"] = int(c.spd)
 	if r.get("free", false) and gift_ in Cfg.ATTRS:
 		a[gift_] += Cfg.FREE_POINT
 	return a
@@ -156,7 +157,7 @@ func evasion() -> float:
 
 
 func speed() -> float:
-	return maxf(1.0, float(class_def().spd) + Gear.plus(self, "spd")) * mult("speed")
+	return maxf(1.0, float(attr("spd"))) * mult("speed")
 
 
 # Points above the usual in the attribute that this class strikes with.
@@ -302,6 +303,8 @@ static func from_dict(d: Dictionary):
 		c.gift = str(c.class_def().main[0]) if c.gift != "" else ""
 		c.attrs = start_attrs(c.cls, c.gift)
 		c.points = (int(c.level) - 1) * Growth.POINTS
+	if not c.attrs.has("spd"):         # a save from before points could go into Speed
+		c.attrs["spd"] = int(c.class_def().spd)
 	c.gear.weapon = int(c.gear.get("weapon", 0))
 	for k in ["hp", "stamina", "magic", "mind", "level", "points", "xp", "debts"]:
 		c.set(k, int(c.get(k)))

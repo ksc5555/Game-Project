@@ -4,7 +4,7 @@ extends RefCounted
 #
 # NODES  level (how strong its demons are, growth.gd), at (picture px), place (the painted backdrop), kind, goal (words in the panel), foes (faces
 #        in the panel), gold, dark (needs a torch), rest (a hub once it is won), paper (a contract of
-#        the guild: the place opens only with that paper in hand), after (what must be won first)
+#        the guild: Hale pays for it), after (the order the story suggests; nothing is locked)
 # ROADS  [from, to, kind, points]   safe | patrolled (ambushes) | hazardous (tiring)
 # TALES  the scene before the fight, the ways to do it, the scene after it. Steps: see prologue.gd.
 #        way: foes (none = nobody fights here), hurt (they start hurt, 0..1), loud (raises the alert),
@@ -210,6 +210,55 @@ const TALES := {
 			["say", "leader", ["He was carrying orders. Somebody called Rhazul is gathering his packs in the Sect Lands, and the Black Knight has gone ahead of us.", "But not tonight. Tonight, we go home."]]]},
 }
 
+# ---- any order ----
+# Nothing is locked, so some lines have a second version. [place, won or not won yet, the line, what is said then]
+const INSTEAD := [
+	["camp", true, "The war is at the river, half a day east. The camp there needs help tonight. North of here, I'm gathering the main army in the Long Field. The Dawnlit Staff has already gone ahead to the frontier, and she doesn't like to wait.", "You've already been to the river camp, so you know how bad it is. North of here, I'm gathering the main army in the Long Field."],
+	["camp", true, "Go to the camp first. Ask for Sergeant Wyll, and tell him that I haven't forgotten him.", "Sergeant Wyll sent me word about you. He said that you were useful. He has never said that about me."],
+	["bridge", true, "The bridge is just east of here, and it is still ours. Once you cross it, there is nobody left to ask for help.", "You've already been over the bridge? Then you know what we're holding back here."],
+	["mine", true, "But go south first, to the old mine. Demons crawl out of it every night, and the army won't march with that behind its back.", "And thank you for the mine. The army can march now, with nothing behind its back."],
+	["fort", true, "The Dawnlit Staff is a day ahead of us. She took the frontier fort with twenty guards, and now she has to hold it until the rest of us get there.", "The fort is holding, and that was your work. But the soldiers there need bread and arrows, and the demons want to stop our carts here."],
+	["fort", true, "Your holy woman is alone up there! Nobody is coming to help her!", "No bread for your fort! Nobody gets past us!"],
+	["fort", true, "They want to keep the army away from the fort. Where do we stand?", "They want to keep our carts away from the fort. Where do we stand?"],
+	["fort", true, "Captain, there is smoke over the fort! They're attacking her right now!", "Captain, the road is clear! The carts can go through!"],
+	["fort", true, "An army is slow, but you are not. Run ahead and tell her that we're coming.", "Then the fort will eat tonight. Thank you, all of you."],
+	["village", true, "There were eight of us, and now there are three. If you take back that village, we'll hold it for you. We owe you that.", "There were eight of us, and now there are three. We'll go to your village and help to hold it. We owe you that."],
+	["village", false, "Go down to the village. The oak is still standing, and nobody will hurt you there.", "Go back west, and don't stop before the stone bridge. The soldiers there will take you in."],
+]
+# What the war map says about a place: [place, once this is won, words]
+const NEWS := [
+	["mine", "field", "Demons are coming up out of the mine, close behind our own lines. Bring a torch."],
+	["field", "fort", "The fort needs bread and arrows. The demons want to stop our carts here, in the open."],
+	["fort", "captain", "The Dawnlit Staff took this fort with a few guards, and the demons want it back. Help her hold it."],
+	["depot", "captain", "Everything they stole is stored here. Nobody has told these raiders that their Captain is dead."],
+]
+
+static func goal(company, id: String) -> String:
+	for n in NEWS:
+		if n[0] == id and n[1] in won(company):
+			return n[2]
+	return NODES[id].goal
+
+
+# A step of a scene (or any part of it) with the lines that fit what has been done.
+static func _fitting(company, what: Variant) -> Variant:
+	if what is String:
+		for l in INSTEAD:
+			if l[2] == what and (l[0] in won(company)) == l[1]:
+				return l[3]
+		return what
+	if what is Array:
+		return what.map(func(w): return _fitting(company, w))
+	return what
+
+
+# Without their Captain the demons run: the village and the Dead Wood are free, also when we never went there.
+static func scatter(company) -> void:
+	for id in ["village", "deadwood"]:
+		if not id in won(company):
+			company.flags["map_won"] = won(company) + [id]
+
+
 # Where the company stands in every scene.
 const PARTY := {"leader": {"x": 262.0}, "c0": {"x": 206.0, "back": true}, "c1": {"x": 150.0}, "c2": {"x": 94.0, "back": true}, "c3": {"x": 40.0}}
 
@@ -246,21 +295,41 @@ static func hunting(company, id: String) -> bool:
 	return id in won(company) and NODES[id].has("foes")
 
 
-# "" = it can be done now; otherwise why not.
-static func locked(company, id: String) -> String:
-	var n: Dictionary = NODES[id]
-	if id == START or id in won(company):
-		return ""
-	for a in n.get("after", []):
-		if not a in won(company):
-			return "First you must finish: %s." % NODES[a].name
-	if n.has("paper") and company.flags.get("contract", "") != n.paper:
-		return "The guild has a contract for this place. Take the paper from the board first."
-	return ""
+# ---- exploring: black mist lies over everything we have not reached yet ----
+
+# Every place we have stood at. Nothing is locked: any place can be walked to, and passed by.
+static func seen(company) -> Array:
+	var out: Array = [START] + company.flags.get("map_seen", [])
+	for id in won(company) + [company.flags.get("map_at", START)]:
+		if not id in out:
+			out.append(id)
+	return out
 
 
-# The places on the way (without the start). Only won places can be passed through.
-static func path(company, from: String, to: String) -> Array:
+# The unknown places at the end of a road we can see.
+static func edge(company) -> Array:
+	var known := seen(company)
+	var out: Array = []
+	for r in ROADS:
+		for p in [[r[0], r[1]], [r[1], r[0]]]:
+			if p[0] in known and not p[1] in known and not p[1] in out:
+				out.append(p[1])
+	return out
+
+
+# The way to a place as far as we know it: it ends at the first unknown place.
+static func way(company, from: String, to: String) -> Array:
+	var known := seen(company)
+	var out: Array = []
+	for id in path(company, from, to):
+		out.append(id)
+		if not id in known:
+			break
+	return out
+
+
+# The places on the way (without the start).
+static func path(_company, from: String, to: String) -> Array:
 	var come := {from: ""}
 	var next: Array = [from]
 	while not next.is_empty():
@@ -271,8 +340,6 @@ static func path(company, from: String, to: String) -> Array:
 				way.push_front(a)
 				a = come[a]
 			return way
-		if a != from and a != START and not a in won(company):
-			continue
 		for r in ROADS:
 			for p in [[r[0], r[1]], [r[1], r[0]]]:
 				if p[0] == a and not come.has(p[1]):
@@ -390,4 +457,6 @@ static func scene(company, id: String) -> Dictionary:
 		if node == BOSS:
 			place += "_shut"
 		steps += t.after + [["dark", 0.8]]
-	return {"place": place, "cast": cast, "steps": steps}
+		if node == BOSS and not "village" in won(company):      # we came to him first
+			steps.insert(steps.size() - 2, ["say", "niamh", ["Listen! They're running, out of the village and out of the Dead Wood. They have nobody left to follow."]])
+	return {"place": place, "cast": cast, "steps": _fitting(company, steps)}

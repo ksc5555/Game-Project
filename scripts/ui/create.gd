@@ -45,7 +45,6 @@ var stats := false                  # the second page is open
 var pick := 0                       # which attribute, there
 var put := {}                       # attribute -> points put in
 var title: Label
-var foot: Label
 var tabs: Control                   # rebuilt on every change: race, class and bottom rows
 var card: Control                   # rebuilt on every change: the class card
 var hits: Array = []                # [{rect, act}] what a click does
@@ -84,11 +83,6 @@ func _ready() -> void:
 		figures[sx] = s
 	tabs = _layer()
 	card = _layer()
-	foot = UI.label("", 8, DIM)
-	foot.position = Vector2(0, 343)
-	foot.ready.connect(func(): foot.size = Vector2(640, 12))      # only now does it know its own font
-	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_child(foot)
 	get_tree().paused = true
 	_refresh()
 
@@ -157,7 +151,7 @@ func turn(to_stats: bool) -> void:
 
 func add(k: String) -> void:
 	var c = _made()
-	if c.points > 0 and c.attrs[k] < Growth.most(c):
+	if c.points > 0 and c.attrs[k] < Growth.most(c, k):
 		put[k] = int(put.get(k, 0)) + 1
 		Sound.ui("ui_pick")
 	_refresh()
@@ -167,18 +161,6 @@ func take(k: String) -> void:
 	if int(put.get(k, 0)) > 0:
 		put[k] -= 1
 		Sound.ui("ui_pick")
-	_refresh()
-
-
-func for_me() -> void:
-	put = {}
-	var c = _made()
-	var was: Dictionary = c.attrs.duplicate()
-	Growth.auto(c)
-	for k in Cfg.ATTRS:
-		if c.attrs[k] > was[k]:
-			put[k] = c.attrs[k] - was[k]
-	Sound.ui("ui_pick")
 	_refresh()
 
 
@@ -198,8 +180,6 @@ func _refresh() -> void:
 			n.queue_free()
 	hits.clear()
 	title.text = "Your stats" if stats else "Create your character"
-	foot.text = "Up / Down  choose      Right  add      Left  take back      F  choose for me      Enter  begin      Esc  back" if stats \
-		else "Up / Down  choose      Left / Right  change      type your name      Enter  next      O  settings"
 	if stats:
 		_stats_page()
 		return
@@ -305,24 +285,23 @@ func _stats_page() -> void:
 			_text("+" + _short(snappedf(b - a, 0.1)), Vector2(258, y), 38, UI.GOOD_COL, 9).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		y += 19.0
 	var head := "%d point%s to spend" % [c.points, "" if c.points == 1 else "s"] if c.points > 0 else "All points are spent"
-	_text(head, Vector2(CARD.position.x, CARD.position.y + 5), CARD.size.x, GOLD if c.points > 0 else DIM, 11).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_text(head, Vector2(CARD.position.x, CARD.position.y + 3), CARD.size.x, GOLD if c.points > 0 else DIM, 11).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	for i in Cfg.ATTRS.size():
 		var k: String = Cfg.ATTRS[i]
-		var r := Rect2(CARD.position + Vector2(7, 25 + i * 30), Vector2(CARD.size.x - 14, 28))
+		var r := Rect2(CARD.position + Vector2(7, 23 + i * 27), Vector2(CARD.size.x - 14, 26))
 		_box(r, GOLD if i == pick else UI.BRONZE.darkened(0.55), Color(0.19, 0.135, 0.095) if i == pick else Color(0.1, 0.082, 0.077))
 		_text(Cfg.ATTR_NAMES[k], r.position + Vector2(7, 5), 60, GOLD if i == pick else TEXT, 10)
 		var words := _text(Cfg.ATTR_WORDS[k], r.position + Vector2(66, 0), 158, DIM)
 		words.position.y = r.position.y + roundf((r.size.y - _height(words)) / 2.0) - 1
-		var minus := Rect2(r.position + Vector2(229, 5), Vector2(17, 17))
-		var plus := Rect2(r.position + Vector2(276, 5), Vector2(17, 17))
+		var minus := Rect2(r.position + Vector2(229, 4), Vector2(17, 17))
+		var plus := Rect2(r.position + Vector2(276, 4), Vector2(17, 17))
 		_sign(minus, false, int(put.get(k, 0)) > 0)
-		_sign(plus, true, c.points > 0 and c.attrs[k] < Growth.most(c))
+		_sign(plus, true, c.points > 0 and c.attrs[k] < Growth.most(c, k))
 		_text(str(c.attrs[k]), Vector2(minus.end.x, r.position.y + 3), 30, UI.GOOD_COL if int(put.get(k, 0)) > 0 else TEXT, 12).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		hits.append({"rect": minus, "act": func(): pick = i; take(k)})
 		hits.append({"rect": plus, "act": func(): pick = i; add(k)})
 		hits.append({"rect": r, "act": func(): pick = i; _refresh()})
 	_button(Rect2(14, 308, 100, 20), "Back", false, false, turn.bind(false))
-	_button(Rect2(312, 308, 110, 20), "Choose for me", false, false, for_me)
 	_button(Rect2(526, 308, 100, 20), "Begin", true, false, _begin)
 
 
@@ -448,8 +427,6 @@ func _stats_key(k: int, echo: bool) -> bool:
 			add(Cfg.ATTRS[pick])
 		KEY_LEFT, KEY_A, KEY_MINUS, KEY_KP_SUBTRACT:
 			take(Cfg.ATTRS[pick])
-		KEY_F:
-			for_me()
 		KEY_ESCAPE, KEY_BACKSPACE:
 			turn(false)
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:

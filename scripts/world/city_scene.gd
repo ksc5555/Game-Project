@@ -6,10 +6,16 @@ extends "res://scripts/world/forest_scene.gd"
 signal company_wanted
 signal enter(part: int, at: float)  # through a door (at below 0 = stand at the room's own door)
 signal slept                        # to the bedroom upstairs
+signal war_map                      # a look at the war map, from where we stand
 signal out                          # through the city gate, onto the war map
 
 const City = preload("res://scripts/data/city.gd")
 const Ending = preload("res://scripts/data/ending.gd")
+const Advice = preload("res://scripts/data/advice.gd")
+const ShopS = preload("res://scripts/ui/shop.gd")
+const BoardS = preload("res://scripts/ui/board.gd")
+const MAP := Rect2(584, 47, 52, 17)  # the map button
+const PlacesS = preload("res://scripts/ui/places.gd")
 const Passage = preload("res://scripts/ui/passage.gd")
 const Stroller = preload("res://scripts/world/stroller.gd")
 const FAR := 9.0                    # px further back, but still on the stones: those who stroll behind the others
@@ -31,6 +37,9 @@ func world():
 
 func open(co, part_: int, side: int, at := -1.0) -> void:
 	super(co, part_, side, at)
+	_map_button = Node2D.new()
+	_map_button.draw.connect(func(): UI.draw_button(_map_button, MAP, "Map"))
+	stage.add_child(_map_button)
 	crowd(self, City.PARTS[part].place)
 	if part == City.CATHEDRAL:
 		_lay_out()
@@ -69,6 +78,59 @@ func _ways() -> Array:
 	if part < City.STREETS - 1:
 		w.append(1)
 	return w
+
+
+func next() -> Dictionary:
+	return Advice.city(company)
+
+
+# Through a door if it is in a room, and out again if we are in one.
+func _toward(to: Dictionary) -> Array:
+	if to.part == part:
+		return [to.id, 0]
+	if not _room_def().is_empty():
+		return ["", 1]
+	if to.part < City.STREETS:
+		return ["", signi(to.part - part)]
+	var street: int = City.PARTS[to.part].out[0]
+	if street != part:
+		return ["", signi(street - part)]
+	for id in City.PEOPLE:
+		if City.PEOPLE[id].get("does", "") == "door" and City.PEOPLE[id].to == to.part:
+			return [id, 0]
+	return ["", 0]
+
+
+func _over(id: String) -> Vector2:
+	if _signs.has(id):
+		return _signs[id].node.global_position - stage.position + Vector2(0, -20)
+	return super(id)
+
+
+func open_places() -> void:
+	if talk.talking or leaving or arriving:
+		return
+	_forget_goal()
+	pack = PlacesS.new()
+	add_child(pack)
+	pack.open(company, part)
+	pack.chosen.connect(func(p):
+		leaving = true
+		enter.emit(p, -1.0))
+	pack.war.connect(func():
+		leaving = true
+		war_map.emit())
+
+
+var _map_button: Node2D
+func _tap(at: Vector2) -> void:
+	if not talk.talking and _map_button.visible and MAP.has_point(at - stage.position):
+		open_places()
+		return
+	if not talk.talking and _line != null and _line.visible and _line_rect().has_point(at - stage.position):
+		open_places()
+		return
+	super(at)
 
 
 func _way_name(dir: int) -> String:
@@ -131,9 +193,10 @@ func _marks(free: bool) -> void:
 		if City.PEOPLE[id].get("does", "") == "door":
 			_cues[id].visible = false
 	var near := nearest() if free else ""
-	for id in _signs:                   # the sign itself says when E opens the door
+	for id in _signs:                   # the sign over a door lights up when we stand at it
 		_signs[id].node.visible = not talk.talking
-		_signs[id].label.text = City.PEOPLE[id].name + ("   E" if id == near else "")
+		_signs[id].label.text = City.PEOPLE[id].name
+		_signs[id].label.modulate = Color.WHITE if id == near else Color(0.72, 0.72, 0.72)
 	if _signs.has(near):
 		_name.visible = false
 
@@ -180,7 +243,9 @@ func speak(id: String) -> void:
 			d = d.duplicate()
 			d.first = Greetings.first(id, company.party.leader(), d.first)
 	if does == "shop":
-		_shop(id, f, d.first if first else [d.again[-1]])
+		talk.open(f, name_of(id), d.first if first else [d.again[-1]], _texts(["Show me what you have.", "I'm only passing through."]), func(i):
+			if i == 0:
+				_shop.call_deferred(id))
 	elif does == "smith":
 		talk.open(f, name_of(id), d.first if first else [d.again[randi() % d.again.size()]], _texts(["Show me what you have.", "I'm only passing through."]), func(i):
 			if i == 0:
@@ -299,18 +364,15 @@ func _pick(f, words: String, list: Array, from: int, then: Callable) -> void:
 
 ######################################### Work and Rest ######################################
 
-# A shop's table. It stays open until they are done.
-func _shop(id: String, f, lines: Array) -> void:
-	var goods: Array = City.GOODS[id]
-	var list: Array = goods.map(func(g): return {"text": "%s, %d gold" % [g[3], g[2]], "ok": company.gold >= g[2]})
-	talk.open(f, name_of(id), lines, list + [{"text": "That is all, thank you."}], func(i):
-		if i < 0 or i >= goods.size() or company.gold < int(goods[i][2]):
-			return
-		var g: Array = goods[i]
-		company.gold -= int(g[2])
-		company.party.supplies[g[0]] = int(company.party.supplies[g[0]]) + int(g[1])
-		company.save()
-		_shop(id, f, ["Sold: %s. You carry %d now. Would you like anything else?" % [g[3].capitalize(), company.party.supplies[g[0]]]]))
+# A shop's table (shop.gd).
+func _shop(id: String) -> void:
+	if talk.talking or leaving or arriving:
+		return
+	_forget_goal()
+	pack = ShopS.new()
+	add_child(pack)
+	pack.open(company, id)
+	pack.closed.connect(func(): needs.gold = company.gold)
 
 
 func _mendable() -> Array:
@@ -429,43 +491,12 @@ func _contract() -> String:
 
 # The quest board: one paper at a time; paid work comes off the board.
 func _board() -> void:
-	var jobs: Array = City.CONTRACTS.keys().filter(func(k): return not k in company.flags.get("contracts_done", []))
-	if _contract() != "" or jobs.is_empty():
-		_bounties()
+	if talk.talking or leaving or arriving:
 		return
-	var list := jobs.map(func(k): return "%s, %d gold, %d XP" % [City.CONTRACTS[k].name, City.CONTRACTS[k].gold, City.CONTRACTS[k].xp])
-	talk.read(leader, "The quest board", ["Which job should we take?"], _texts(list + ["Show me the bounties.", "None of them yet."]), func(i):
-		if i == jobs.size():
-			_bounties()
-		if i < 0 or i >= jobs.size():
-			return
-		company.flags["contract"] = jobs[i]
-		company.flags["contract_won"] = false
-		company.save()
-		aloud(City.CONTRACTS[jobs[i]].take))
-
-
-# The small papers: so many demons, so much gold. Two at a time on the board, three in the pocket.
-func _bounties(from := 0, words := "") -> void:
-	var mine: Array = Bounties.taken(company)
-	var now := " ".join(mine.map(func(b): return Bounties.line(b) + "."))
-	if mine.size() >= Bounties.SLOTS:
-		talk.read(leader, "Bounties", [("" if words == "" else words + " ") + "We carry three papers, and that is the limit.", now], _texts(mine.map(func(b): return "Put back: " + Bounties.LIST[b.id].name) + ["Keep them all."]), func(i):
-			if i >= 0 and i < mine.size():
-				Bounties.give_back(company, mine[i].id)
-				company.save()
-				_bounties())
-		return
-	var list: Array = Bounties.open_(company)
-	var some := list.slice(from, from + 2)
-	var ask := words if words != "" else ("Hale pays for every paper that is done." if mine.is_empty() else now)
-	talk.read(leader, "Bounties", [ask], _texts(some.map(func(id): return Bounties.offer(company, id)) + ["Look at the other papers.", "That is enough."]), func(i):
-		if i >= 0 and i < some.size():
-			Bounties.take(company, some[i])
-			company.save()
-			_bounties(0, "%s: taken." % Bounties.LIST[some[i]].name)
-		elif i == some.size():
-			_bounties(from + 2 if from + 2 < list.size() else 0, words))
+	_forget_goal()
+	pack = BoardS.new()
+	add_child(pack)
+	pack.open(company)
 
 
 # Down the stair between the hands. The Unbound Tome lets nobody down who has done no work yet.
@@ -561,13 +592,17 @@ func _may_camp() -> bool:
 
 
 func _hint() -> String:
-	return "%s      Arrows  walk      E  talk, look, enter      I  pack      Q  quests      G  gear      C  company      O  settings" % City.PARTS[part].name
+	return ""
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_C and not talk.talking and not leaving:
 		company.save()
 		company_wanted.emit()
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_M:
+		open_places()
 		get_viewport().set_input_as_handled()
 		return
 	super(event)

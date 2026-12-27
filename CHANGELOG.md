@@ -1,18 +1,51 @@
 # Changelog
 
+## 26 December 2026: Version 0.6.4
+
+- Everything below down to version 0.6.3 is in this version.
+- Six more short lessons, each shown once: the level-up page, your gear, the quest board, the camp, the torch in the Abyss
+  and locked chests. The lesson about the pack says that everyone shares it.
+- The level-up page says what each attribute does and what one more point would bring. "Choose for me" is gone, here and
+  when you make a new hero.
+- The signs for ailments have no dark box behind them any more, and weak and broken armour have clearer pictures.
+- The bars over the heads stay plain: no gold frame, and no preview of the health a blow would take. An arrow shows who is
+  aimed at, and the cards say the chance to hit and the damage.
+
 ## 26 December 2026: First battles
 
-- The first battles teach the game one thing at a time: attacking, health, Stamina (or Mana, Faith, Qi), skills, defending, the pack and what is in it, keeping
+- The first battles teach the game one thing at a time: the order of turns, attacking, health, Stamina (or Mana, Faith, Qi), skills, defending, the pack and what is in it, keeping
   your hero alive, stress, and which weapons suit which demons. Whatever was not explained yet stays dark.
 - Every skill of every class says in plain words, and with its real numbers, whom it touches, how much it does, and what
   it means to be stunned, weak or on fire. Until you have used a skill, you are also told when it is good.
-- Whatever you are about to choose lights up the bar it changes, in a gold frame: what a skill costs, what defending gives
-  back, how much health a blow would take from an enemy, and how much a friend would get back.
-- Ailments are easy to see: a small picture over the head of everyone who is poisoned, bleeding, burning, stunned, weak,
+- Whatever you are about to choose lights up your own bar that it changes, in a gold frame: what a skill costs, and what
+  defending gives back. In the order of turns, the
+  faces of those you aim at are marked, so you see whether they act soon.
+- Speed can be raised with level-up points like the other attributes: up to 5 points, one Speed each. It lets you act
+  earlier in a round and flee more easily; nobody ever gets an extra turn.
+- Nell, Dalisay and Hob have shops of their own you can walk into. When you buy, they stand behind the counter with the
+  goods in front of them, and the smithy shows the forge with its real fire. A small paper note asks before gold is spent.
+- Shops have a page of their own: what you need is marked, with what it is for and how much you carry. The smithy shows
+  with an arrow whom an armour would help, which one is the best buy, and by their faces who can wear it. It asks before
+  gold is spent, offers to put new things on at once, and old ones go into the bag.
+- The map opens from any street (M, or the button "Map"): the whole city, and the war map beside it. Set out from
+  there at once, or go back to where you stood.
+- The war map lies under black mist until you have been there. No place is locked: walk to any unknown place, look at it,
+  then go in or take another road. Even the Raid Captain can come first, and the story fits the order you choose.
+- The quest board is a real board now: rough wood, lanterns, and torn papers with the demon drawn in ink.
+- The quest page is a book: what is active, what is finished, who asked for it and why, and only the next step. The quest
+  you choose has a gold pin on both maps (Settings: Quest pin).
+- A gold line says what to do next, "Next" stands over the way there, in the streets and on the war map. M in the city
+  lists all places and goes there at once.
+- Far fewer words: every lesson is one short sentence now, and the first shop, street and map have one too.
+- Hunger, thirst, tiredness and stress say what they do to the party: a word or two under the bar when they get bad, all
+  of it in the pack and when it happens, and a table in the first battles.
+- Ailments are easy to see: a small sign on the health bar of everyone who is poisoned, bleeding, burning, stunned, weak,
   silenced and so on, enemies too. A line above the cards says what it does and what cures it. The first fights show them
   all, and each is explained the first time it happens.
 - The cards say whom and how much ("One enemy, 12 damage, may stun") instead of "Damage 12, Stun 54%". An arrow stands over
   everyone a skill will touch, and healing shows how much health comes back.
+- No key names on the screens any more. They are all in the settings, under Controls, and the first lesson shows where that is.
+- Hit or miss: on your second attack the first fight explains the chance to hit, shown in gold on the cards.
 - T (or a tap on the words) skips the lessons. What you have learned stays learned, also after a death.
 
 ## 26 December 2026: Death
@@ -174,7 +207,7 @@
 ## 25 December 2026: The level-up screen
 
 - A new level is shown now: after the fight a screen says who rose, from which level to which, and what it brought.
-- The player chooses where the points go, one by one, and sees every number change. A point can be taken back until the screen is closed, and "Choose for me" does it sensibly.
+- The player chooses where the points go, one by one, and sees every number change. A point can be taken back until the screen is closed.
 - The moment the fight is won, a warm light opens under everybody who rises, and the strip below says "Level 3". The company screen marks everybody who has points left with a golden arrow.
 - A golden "Level up" button at the top shows how many points are left. The equipment screen (G) can still spend them too.
 

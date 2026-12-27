@@ -193,7 +193,7 @@ func _may_camp() -> bool:
 
 
 func _hint() -> String:
-	return "%s      Arrows  walk      E  look      M  map      T  torch      I  pack      Q  quests      G  gear      O  settings" % rooms.PARTS[part].name
+	return rooms.PARTS[part].name
 
 
 ######################################### Walking ############################################
@@ -203,6 +203,8 @@ func _process(dt: float) -> void:
 	if leader == null or _veil == null:
 		return
 	_shine()
+	if _calm > 0.5 and not leaving and int(company.party.supplies.torches) > 0:      # not while somebody talks
+		Guide.tell(self, company, "abyss", Rect2(map.position + Vector2(35, L.H * map.size + 1), Vector2(54, 18)))
 	if _low != null:
 		_low.position.y = 326.0 + 2.0 * sin(_t * 3.0)
 		_low.visible = not talk.talking
@@ -391,6 +393,7 @@ func _chest(l: Dictionary) -> void:
 		_aloud(["The lock is jammed. Maybe we will have more luck on our next trip down."], "The chest")
 		return
 	_ask_lock(hands, "The chest is locked. Quick hands and a little luck might open it." if L.tried(company, part).is_empty() else "Still locked. Somebody else can try.")
+	Guide.tell(self, company, "chest")
 
 
 # Who tries the lock? Everybody's chance is shown.

@@ -101,5 +101,21 @@ func _init() -> void:
 		hunts += 1
 	print("level %d after every mission; %d hunts more to level %d" % [after, hunts, M.level(M.BOSS)])
 	ok(after >= 4 and after < M.level(M.BOSS) and hunts >= 4 and hunts <= 14, "the length of the grind")
+	# Speed: from the class's own, at most five points more, and only by choice
+	for cls in Cfg.CLASSES:
+		var h = CompanyS.found({"name": "T", "cls": cls, "sex": "m"}).party.leader()
+		var own := int(Cfg.CLASSES[cls].spd)
+		ok(h.speed() == own, cls + ": starts at the speed of the class")
+		h.points = 9
+		for i in 9:
+			Growth.spend(h, "spd")
+		ok(h.speed() == own + Cfg.SPEED_MOST and h.points == 9 - Cfg.SPEED_MOST, cls + ": five points of speed at most")
+		var old: Dictionary = h.to_dict()
+		ok(h.from_dict(old).speed() == h.speed(), cls + ": saved")
+		old.attrs.erase("spd")
+		ok(h.from_dict(old).speed() == own, cls + ": an older save gets the speed of the class")
+		h.attrs.spd = own
+		Growth.auto(h)
+		ok(h.speed() == own and h.points == 0, cls + ": never chosen for anybody")
 	print("ALL PASSED (%d checks)" % n if bad == 0 else "%d FAILED" % bad)
 	quit(0 if bad == 0 else 1)

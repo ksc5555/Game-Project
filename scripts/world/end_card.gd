@@ -46,7 +46,7 @@ func _draw_lines() -> void:
 		var l: Array = lines[i]
 		UI.draw_text(_on, l[0], Vector2(0, l[3]), l[1], Color(l[2], a), VIEW.x, 1)
 	if ready_():
-		UI.draw_text(_on, "Enter  go on", Vector2(0, 344), 8, Color(UI.DIM, 0.6 + 0.4 * sin(_t * 3.0)), VIEW.x, 1)
+		UI.draw_text(_on, "Go on", Vector2(0, 344), 8, Color(UI.DIM, 0.6 + 0.4 * sin(_t * 3.0)), VIEW.x, 1)
 
 
 # The first press shows everything, the second goes on.

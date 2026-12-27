@@ -59,7 +59,7 @@ func _go() -> void:
 			ok(c.put.is_empty(), "another class starts again")
 			key(KEY_ENTER)
 			key(KEY_F)
-			ok(c._made().points == 0, "chosen for me")
+			ok(c._made().points == free, "nothing is chosen for the player")
 			key(KEY_LEFT)
 			c.put = {"lck": 1}
 			var plain = CompanyS.found({"name": "X", "cls": cls, "sex": "m"}).party.leader()

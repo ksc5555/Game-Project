@@ -24,8 +24,6 @@ const LIFT := 58.0                  # the scene moves up this far, so the feet s
 const DARK := Color(0.42, 0.42, 0.5)    # the scene without a torch
 const STRIP := 10                    # faces in the turn order
 const HIT_COL := Color(0.95, 0.72, 0.5)
-const CUT_COL := Color(0.74, 0.2, 0.17)
-const FIRE_COL := Color(0.95, 0.56, 0.22)
 const DREAM_COL := Color(0.72, 0.6, 0.9)     # calm that is lost
 const HURT_COL := Color(0.9, 0.36, 0.28)
 const HEAL_COL := Color(0.62, 0.8, 0.42)
@@ -571,7 +569,7 @@ func _teaching() -> bool:
 
 
 func _note_rect(lines: int) -> Rect2:
-	return Rect2(320 - NOTE_W / 2.0, 44, NOTE_W, 40 + lines * 13 + (42 if teach != null and teach.now.get("pictures", false) and state == "read" else 0))
+	return Rect2(320 - NOTE_W / 2.0, 44, NOTE_W, 40 + lines * 13 + (42 if teach != null and teach.now.get("pictures", false) and state == "read" else 0) + (74 if teach != null and teach.now.get("table", false) and state == "read" else 0))
 
 
 func _skip_rect(lines: int) -> Rect2:
@@ -598,20 +596,31 @@ func _draw_note() -> void:
 	for i in n[1].size():
 		UI.draw_text(hud, n[1][i], r.position + Vector2(12, 31 + i * 13), 10, UI.PARCHMENT)
 	if state == "read" and teach.now.has("picture"):
-		Ailments.draw(hud, teach.now.picture, r.position + Vector2(NOTE_W - 26, 8))
+		Ailments.draw(hud, teach.now.picture, r.position + Vector2(NOTE_W - 26, 8), 2.0)
 	if state == "read" and teach.now.get("pictures", false):
 		var k := 0
 		for id in Ailments.SHOWN:
 			var at := Vector2(r.position.x + 12 + k * 64.0, r.position.y + 28 + n[1].size() * 13)
-			Ailments.draw(hud, id, at + Vector2(20, 0))
+			Ailments.draw(hud, id, at + Vector2(21, 2), 2.0)
 			UI.draw_text(hud, Ailments.SHOWN[id], at + Vector2(0, 28), 8, UI.PARCHMENT, 56, 1)
 			k += 1
+	if state == "read" and teach.now.get("table", false):       # what each need does to everybody
+		var y: float = r.position.y + 28 + n[1].size() * 13
+		for q in Cfg.NEED_ORDER:
+			_need_row(y, needs.ICONS[q], Cfg.NEEDS[q].stages[1], UI.cap(needs.HURTS[q][1]))
+			y += 18.0
+		_need_row(y, "dread", Cfg.STRESS_STAGES[2], UI.cap(needs.HURTS.stress[2]))
 	if state == "read":
-		UI.draw_text(hud, "Enter  go on", Vector2(r.position.x + 12, r.end.y - 5), 9, UI.GOLD)
-	elif state == "skills":
-		UI.draw_text(hud, "Left, Right  the other skills      Enter  use it", Vector2(r.position.x + 12, r.end.y - 5), 8, UI.GOLD)
+		UI.draw_go_on(hud, Vector2(r.position.x + 12, r.end.y - 5))
 	if _teaching():
-		UI.draw_text(hud, "T  skip the lessons", Vector2(r.position.x, r.end.y - 5), 8, UI.DIM, NOTE_W - 10, 2)
+		UI.draw_text(hud, "Skip the lessons", Vector2(r.position.x, r.end.y - 5), 8, UI.DIM, NOTE_W - 10, 2)
+
+
+func _need_row(y: float, icon: String, word: String, what: String) -> void:
+	var x := 320 - NOTE_W / 2.0 + 14
+	hud.draw_texture(UI.icon(icon, true), Vector2(x, y))
+	UI.draw_text(hud, word, Vector2(x + 24, y + 12), 9, UI.GOLD)
+	UI.draw_text(hud, what, Vector2(x + 84, y + 12), 9, UI.PARCHMENT)
 
 
 # The four commands, and the way out if there is one.
@@ -674,7 +683,7 @@ func _left(kinds: Array) -> int:
 
 
 func _back_card() -> Dictionary:
-	return {"icon": null, "title": "Back", "text": "", "key": "Esc"}
+	return {"icon": null, "title": "Back", "text": ""}
 
 
 # One card per person who can be aimed at.
@@ -696,6 +705,9 @@ func _aim(what: String) -> void:
 		if x.foe:
 			var p: Dictionary = rules.preview(actor, x, s)
 			c["text"] = "Hit %d%%   %d damage" % [p.hit, p.dmg]
+			if teach != null:
+				teach.hit()
+				c["gold"] = teach.now.get("id", "") == "hit"
 			if teach == null or teach.bodies():
 				c["sub"] += "   " + Skills.BODY[rules.body(x)].name
 				if p.suits != 1.0:
@@ -906,11 +918,11 @@ func _draw_ailing() -> void:
 	var list: Array = (Ailments.of(u) if state == "target" else Ailments.bad(u)).slice(0, 2)
 	for i in list.size():
 		var words := Ailments.tell(u, list[i], teach == null or teach.lit("pack"))
-		var w := UI.text_w(words, 9) + 34.0
-		var y := PANEL_Y - 21.0 * (list.size() - i)
-		hud.draw_rect(Rect2(320 - w / 2.0, y - 1, w, 20), Color(0.03, 0.025, 0.025, 0.8))
-		Ailments.draw(hud, list[i], Vector2(323 - w / 2.0, y + 1))
-		UI.draw_text(hud, words, Vector2(345 - w / 2.0, y + 12), 9, UI.PARCHMENT)
+		var w := UI.text_w(words, 8) + 22.0
+		var y := PANEL_Y - 13.0 * (list.size() - i)
+		hud.draw_rect(Rect2(320 - w / 2.0, y - 1, w, 12), Color(0.05, 0.04, 0.04, 0.75))
+		Ailments.draw(hud, list[i], Vector2(324 - w / 2.0, y + 1))
+		UI.draw_text(hud, words, Vector2(336 - w / 2.0, y + 8), 8, UI.PARCHMENT)
 
 
 func _draw_actor(p: Vector2) -> void:
@@ -920,6 +932,9 @@ func _draw_actor(p: Vector2) -> void:
 		hud.draw_texture_rect(face, Rect2(p, Vector2(64, 64)), false)
 	var x := p + Vector2(71, 0)
 	UI.draw_text(hud, _short(actor.name), x + Vector2(0, 9), 10, UI.GOLD)
+	var sick: Array = Ailments.of(actor).slice(0, 3)      # beside the name, over the bars
+	for k in sick.size():
+		Ailments.draw(hud, sick[k], x + Vector2(79 - Ailments.STEP * (sick.size() - k), 2))
 	_meter(x + Vector2(0, 14), "Health", "%d/%d" % [actor.hp, actor.max_hp], float(actor.hp) / actor.max_hp, UI.HP_COL, true, _shown("health"), _gain("health") / maxf(1.0, actor.max_hp))
 	_meter(x + Vector2(0, 31), actor.pool_name, "%d/%d" % [actor.pool, actor.max_pool], float(actor.pool) / maxi(1, actor.max_pool), _pool_col(actor), teach == null or teach.lit("pool_" + str(actor.pool_name)), _shown("pool_" + str(actor.pool_name)), _gain("pool") / maxf(1.0, actor.max_pool))
 	_meter(x + Vector2(0, 48), "Stress", Cfg.STRESS_STAGES[rules.stress_stage(actor)], 1.0 - float(actor.mind) / actor.max_mind, UI.STRESS_COL, teach == null or teach.lit("stress"), _shown("stress"), -_gain("mind") / maxf(1.0, actor.max_mind))
@@ -958,33 +973,6 @@ func _gain(bar: String) -> float:
 		elif mine and bar == "mind" and (s.kind == "calm" or s.has("calms")):
 			gain = Tells.calms(actor, s)
 	return minf(gain, {"health": actor.max_hp - actor.hp, "pool": actor.max_pool - actor.pool, "mind": actor.max_mind - actor.mind}[bar])
-
-
-# Everyone a blow could still be aimed at while the lit card is only Attack, or a skill for one or for a row.
-func _within_reach() -> Array:
-	if state == "menu" and cards.pick == 0 and cards.list[0].get("ok", true):
-		return rules.targets(actor, "attack")
-	if state != "skills" or cards.pick < 0 or cards.pick >= rules.skills(actor).size():
-		return []
-	var was: int = actor.use
-	actor.use = cards.pick
-	var list: Array = rules.targets(actor, "skill")
-	actor.use = was
-	return list
-
-
-# The same for the bars over the heads: the health somebody would lose or get back.
-func _change(x: Dictionary) -> int:
-	var s := {}
-	if state == "skills":
-		s = rules.skills(actor)[cards.pick]
-	elif command == "skill":
-		s = rules.skill(actor)
-	elif command == "item":
-		return mini(int(Skills.ITEMS[actor.item].get("heal", 0)), x.max_hp - x.hp)
-	if x.foe:
-		return -mini(x.hp, rules.preview(actor, x, s).dmg) if s.get("kind", "hit") in ["hit", "row", "all"] else 0
-	return mini(Tells.heals(actor, s), x.max_hp - x.hp)
 
 
 func _meter(p: Vector2, word: String, num: String, part: float, col: Color, lit := true, shown := false, change := 0.0) -> void:
@@ -1027,9 +1015,9 @@ func _draw_party() -> void:
 			UI.draw_text(hud, "Level %d" % risen[u.who], p + Vector2(12, 50), 9, UI.GOLD)
 			continue
 		UI.draw_text(hud, note, p + Vector2(0, 50), 8, UI.DIM)
-		var sick: Array = Ailments.of(u).slice(0, maxi(1, int((w - 78.0) / 20.0)))
+		var sick: Array = Ailments.of(u).slice(0, maxi(1, int((w - 78.0) / Ailments.STEP)))
 		for k in sick.size():
-			Ailments.draw(hud, sick[k], p + Vector2(80 + k * 20, 40))
+			Ailments.draw(hud, sick[k], p + Vector2(80 + k * Ailments.STEP, 43))
 		var marks := _marks_of(u, false)
 		if marks != "":
 			UI.draw_text(hud, marks, p + Vector2(0, 61), 8, UI.GOLD)
@@ -1053,7 +1041,15 @@ func _draw_order() -> void:
 	var list: Array = ([] if actor.is_empty() else [actor]) + rules.order.filter(func(u): return u.hp > 0)
 	list = list.slice(0, STRIP)
 	var x := 634.0 - list.size() * 28.0
-	UI.draw_text(hud, ("Round %d of %d" % [rules.round_no, rules.hold]) if rules.hold > 0 else "Round %d" % rules.round_no, Vector2(x - 60, 20), 8, UI.DIM, 54, 2)
+	UI.draw_text(hud, ("Round %d of %d" % [rules.round_no, rules.hold]) if rules.hold > 0 else "Round %d" % rules.round_no, Vector2(x - 63, 20), 8, UI.DIM, 54, 2)
+	if state == "read" and teach.now.get("id", "") == "needs":       # ... and this one about the party's own bars
+		hud.draw_rect(Rect2(3, 2, 268, 33), Color(UI.GOLD, 0.16))
+		hud.draw_rect(Rect2(3, 2, 268, 33), UI.GOLD, false, 1.0)
+	if state == "read" and teach.now.get("id", "") == "welcome":               # the first lesson is about these faces
+		var all := Rect2(x - 4, 1, list.size() * 28.0 + 5, 33)
+		hud.draw_rect(all, Color(UI.GOLD, 0.16))
+		hud.draw_rect(all, UI.GOLD, false, 1.0)
+	var touched := _touched()
 	for i in list.size():
 		var u: Dictionary = list[i]
 		var r := Rect2(x + i * 28.0, 5, 25, 25)
@@ -1062,6 +1058,9 @@ func _draw_order() -> void:
 		var face := UI.portrait(node_of(u).file)
 		if face != null:
 			hud.draw_texture_rect_region(face, r.grow(-1), Rect2(5, 1, 23, 23))
+		if touched.any(func(q): return is_same(q, u)):       # when will the one we aim at act?
+			hud.draw_rect(Rect2(r.position + Vector2(0.5, 0.5), r.size - Vector2.ONE), UI.GOLD, false, 1.0)
+			hud.draw_rect(Rect2(r.position + Vector2(4, 27), Vector2(17, 2)), UI.GOLD)
 
 
 func _top(f) -> Vector2:
@@ -1084,7 +1083,6 @@ func _touched() -> Array:
 
 
 func _draw_over() -> void:
-	var near := _within_reach()
 	var touched := _touched()
 	for i in rules.units.size():
 		var u: Dictionary = rules.units[i]
@@ -1094,15 +1092,6 @@ func _draw_over() -> void:
 		var p := (_top(f) + Vector2(-13, -6)).round()
 		_over.draw_rect(Rect2(p - Vector2(1, 1), Vector2(28, 4)), Color(0.05, 0.04, 0.04, 0.8))
 		_over.draw_rect(Rect2(p, Vector2(roundf(26.0 * u.hp / u.max_hp), 2)), UI.HP_COL)
-		if touched.any(func(x): return is_same(x, u)):      # in a gold frame, with the piece that would go or come
-			var n := _change(u)
-			_over.draw_rect(Rect2(p + Vector2(-2.5, -2.5), Vector2(31, 7)), UI.GOLD, false, 1.0)
-			if n != 0:
-				var from := roundf(26.0 * (u.hp + mini(n, 0)) / u.max_hp)
-				var to := roundf(26.0 * (u.hp + maxi(n, 0)) / u.max_hp)
-				_over.draw_rect(Rect2(p + Vector2(from, 0), Vector2(maxf(1.0, to - from), 2)), UI.PARCHMENT if n < 0 else HEAL_COL)
-		elif near.any(func(x): return is_same(x, u)):       # could be chosen
-			_over.draw_rect(Rect2(p + Vector2(-2.5, -2.5), Vector2(31, 7)), Color(UI.GOLD, 0.75), false, 1.0)
 		if not u.foe:
 			_over.draw_rect(Rect2(p + Vector2(-1, 3), Vector2(28, 2)), Color(0.05, 0.04, 0.04, 0.8))
 			_over.draw_rect(Rect2(p + Vector2(0, 3), Vector2(roundf(26.0 * u.pool / maxi(1, u.max_pool)), 1)), _pool_col(u))
@@ -1110,11 +1099,11 @@ func _draw_over() -> void:
 			_over.draw_colored_polygon(PackedVector2Array([p + Vector2(-11, -2), p + Vector2(-4, -2), p + Vector2(-4, 3), p + Vector2(-7.5, 7), p + Vector2(-11, 3)]), UI.GOLD if u.guard else UI.PARCHMENT)
 		if u.raised:                    # the heavy blow comes next
 			_over.draw_colored_polygon(PackedVector2Array([p + Vector2(-9, -3), p + Vector2(-3, 1), p + Vector2(-9, 5)]), HURT_COL)
-		var sick: Array = Ailments.of(u).slice(0, 3)      # a picture over the bar for everything that is upon them
+		var sick: Array = Ailments.of(u).slice(0, 3)      # small signs that stand on the bar
 		for k in sick.size():
-			Ailments.draw(_over, sick[k], p + Vector2(13 - sick.size() * 10 + 2 + k * 20, -22))
+			Ailments.draw(_over, sick[k], p + Vector2(k * Ailments.STEP, -10))
 		if touched.any(func(x): return is_same(x, u)):
-			var y := (-6.0 if sick.is_empty() else -28.0) + 1.5 * sin(_t * 6.0)
+			var y := (-6.0 if sick.is_empty() else -13.0) + 1.5 * sin(_t * 6.0)
 			_over.draw_colored_polygon(PackedVector2Array([p + Vector2(7, y - 8), p + Vector2(19, y - 8), p + Vector2(13, y)]), UI.GOLD)
 		elif not actor.is_empty() and is_same(u, actor) and not u.foe and state != "wait":
 			var foot := p + Vector2(13, 6 + f.height)

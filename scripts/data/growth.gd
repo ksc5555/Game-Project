@@ -9,6 +9,8 @@ extends RefCounted
 #   toughness() how strong the demons of a place are, by its level (missions.gd NODES.level)
 
 const Cfg = preload("res://scripts/core/cfg.gd")
+const Skills = preload("res://scripts/data/skills.gd")
+const Gear = preload("res://scripts/data/gear.gd")
 const MAX := 10
 const NEED := [30, 50, 75, 105, 140, 180, 225, 275, 330]
 # [Health, Attack] each level, besides the points. Somebody with two roles gets the middle of both.
@@ -53,7 +55,9 @@ static func points_at(level: int) -> int:
 	return POINTS if level <= EARLY else 1
 
 
-static func most(c) -> int:
+static func most(c, k: String) -> int:
+	if k == "spd":
+		return int(c.class_def().spd) + Cfg.SPEED_MOST
 	return Cfg.ATTR_MOST if c.level <= EARLY else MOST_LATE
 
 
@@ -109,10 +113,10 @@ static func _teach(company, how_much: Callable) -> Array:
 			up.append(c)
 	var out: Array = ["Experience: %d." % most] if most > 0 else []
 	if up.size() == company.party.living().size() and up.size() > 1 and up.all(func(c): return c.level == up[0].level):
-		out.append("Everyone reaches level %d! Press L to spend the points." % up[0].level)
+		out.append("Everyone reaches level %d! There are points to spend." % up[0].level)
 	else:
 		for c in up:
-			out.append("%s reaches level %d! Press L to spend the points." % [c.name, c.level])
+			out.append("%s reaches level %d! There are points to spend." % [c.name, c.level])
 	return out
 
 
@@ -141,7 +145,7 @@ static func _raise(c) -> void:
 
 # One point into an attribute. What it adds to Health and the rest is there at once.
 static func spend(c, k: String) -> bool:
-	if c.points <= 0 or not c.attrs.has(k) or c.attrs[k] >= most(c):
+	if c.points <= 0 or not c.attrs.has(k) or c.attrs[k] >= most(c, k):
 		return false
 	var was := [c.max_hp(), c.max_stamina(), c.max_magic(), c.max_mind()]
 	c.points -= 1
@@ -160,7 +164,30 @@ static func catch_up(c, level: int) -> void:
 	c.restore()
 
 
-# A sensible way to spend every point (tests, and anybody who does not want to choose).
+# What one more point would bring: ["Health +4", ...]. Only what is true for this class.
+static func brings(c, k: String) -> Array:
+	var was: Dictionary = Gear.sheet(c)
+	c.attrs[k] += 1
+	var now: Dictionary = Gear.sheet(c)
+	c.attrs[k] -= 1
+	var out: Array = []
+	for n in now:
+		var d := snappedf(now[n] - was[n], 0.01)
+		if d != 0.0:
+			d = maxf(0.1, snappedf(d, 0.1))
+			out.append("%s +%s%s" % [n, str(int(d)) if d == floorf(d) else str(d), "%" if n in ["Accuracy", "Dodge", "Critical"] else ""])
+	var skills: Array = Skills.SKILLS.get(c.cls, [])
+	if k == "int" and skills.any(func(s): return s.kind in ["heal", "healall"] or s.has("mends")):
+		out.append("Healing +%d%%" % roundi(Cfg.MIGHT * 100.0))
+	if k == "wil":
+		out.append("Resist +%d%%" % roundi(Cfg.RESIST * 100.0))
+	if Cfg.ATTR_ALSO.has(k):
+		out.append(Cfg.ATTR_ALSO[k])
+	return out
+
+
+# A sensible way to spend every point (only for tests: the player always chooses).
+# Never Speed: that is for the player to want.
 static func auto(c) -> void:
 	while c.points > 0:
 		var wish: Array = [c.class_def().main[0], "end", c.class_def().main[1], c.class_def().main[0]]
@@ -168,5 +195,5 @@ static func auto(c) -> void:
 		for q in [k, c.class_def().main[0], "end", c.class_def().main[1], "wil", "lck", "dex", "str", "int"]:
 			if spend(c, q):
 				break
-		if c.attrs.values().min() >= most(c):      # nothing left to learn
+		if Cfg.ATTRS.all(func(q): return q == "spd" or c.attrs[q] >= most(c, q)):      # nothing left to learn
 			return

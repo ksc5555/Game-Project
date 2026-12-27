@@ -12,22 +12,22 @@ extends RefCounted
 
 const SLOTS := 3
 const LIST := {
-	"imps": {"name": "Kill 3 imps", "kill": {"imp": 3}, "gold": 18, "xp": 15},
-	"hounds": {"name": "Kill 3 hounds", "kill": {"hound": 3}, "gold": 24, "xp": 18},
-	"goblins": {"name": "Kill 3 goblins", "kill": {"goblin": 3}, "gold": 30, "xp": 22},
-	"slimes": {"name": "Abyss: kill 4 dregs", "kill": {"dreg": 4}, "gold": 24, "xp": 20, "needs": "queen"},
-	"rats": {"name": "Abyss: kill 4 rats", "kill": {"rat": 4}, "gold": 20, "xp": 18, "needs": "queen"},
-	"snuffers": {"name": "Abyss: kill 2 Snuffers", "kill": {"snuffer": 2}, "gold": 26, "xp": 25, "needs": "queen"},
-	"raiders": {"name": "Kill 2 goblins and an orc", "kill": {"goblin": 2, "orc": 1}, "gold": 36, "xp": 35, "after": "camp"},
-	"orcs": {"name": "Kill 3 orcs", "kill": {"orc": 3}, "gold": 40, "xp": 50, "after": "bridge"},
-	"cleavers": {"name": "Kill 2 orc cleavers", "kill": {"cleaver": 2}, "gold": 34, "xp": 50, "after": "bridge"},
-	"ogre": {"name": "Kill an ogre", "kill": {"ogre": 1}, "gold": 28, "xp": 55, "after": "mine"},
-	"drummer": {"name": "Kill a war drummer", "kill": {"drummer": 1}, "gold": 20, "xp": 45, "after": "field"},
-	"warband": {"name": "Kill an ogre and 2 orcs", "kill": {"ogre": 1, "orc": 2}, "gold": 55, "xp": 85, "after": "fort"},
-	"mother": {"name": "Abyss: kill the Gnaw-mother", "kill": {"mother": 1}, "gold": 40, "xp": 80, "needs": "queen", "once": true, "gone": "lab_mother"},
-	"weepers": {"name": "Abyss: kill 2 Weepers", "kill": {"weeper": 2}, "gold": 34, "xp": 75, "needs": "lab_gate"},
-	"hollows": {"name": "Abyss: kill 2 hollow faces", "kill": {"hollow": 2}, "gold": 40, "xp": 85, "needs": "lab_gate"},
-	"unremembered": {"name": "Abyss: kill the Unremembered", "kill": {"unremembered": 1}, "gold": 80, "xp": 150, "needs": "lab_gate", "once": true, "gone": "lab_two"},
+	"imps": {"name": "Kill 3 imps", "about": "Imps steal from the farms at night, and they laugh about it.", "kill": {"imp": 3}, "gold": 18, "xp": 15},
+	"hounds": {"name": "Kill 3 hounds", "about": "Horned hounds chase the farmers' sheep, and sometimes the farmers.", "kill": {"hound": 3}, "gold": 24, "xp": 18},
+	"goblins": {"name": "Kill 3 goblins", "about": "War goblins rob the carts on the road to the city.", "kill": {"goblin": 3}, "gold": 30, "xp": 22},
+	"slimes": {"name": "Abyss: kill 4 dregs", "about": "Dregs lie in the first halls, and the delvers can't get past them.", "kill": {"dreg": 4}, "gold": 24, "xp": 20, "needs": "queen"},
+	"rats": {"name": "Abyss: kill 4 rats", "about": "The rats eat the delvers' food faster than the guild can send it down.", "kill": {"rat": 4}, "gold": 20, "xp": 18, "needs": "queen"},
+	"snuffers": {"name": "Abyss: kill 2 Snuffers", "about": "Snuffers put out the torches. The delvers want to see where they walk.", "kill": {"snuffer": 2}, "gold": 26, "xp": 25, "needs": "queen"},
+	"raiders": {"name": "Kill 2 goblins and an orc", "about": "A small band is watching the river. Stop them before they call for more.", "kill": {"goblin": 2, "orc": 1}, "gold": 36, "xp": 35, "after": "camp"},
+	"orcs": {"name": "Kill 3 orcs", "about": "Orcs walk the eastern roads as if they owned them.", "kill": {"orc": 3}, "gold": 40, "xp": 50, "after": "bridge"},
+	"cleavers": {"name": "Kill 2 orc cleavers", "about": "The axes of the orc cleavers have cost the army too many shields.", "kill": {"cleaver": 2}, "gold": 34, "xp": 50, "after": "bridge"},
+	"ogre": {"name": "Kill an ogre", "about": "An ogre keeps knocking over the army's wagons.", "kill": {"ogre": 1}, "gold": 28, "xp": 55, "after": "mine"},
+	"drummer": {"name": "Kill a war drummer", "about": "Demons fight harder when they hear a war drum. Silence one.", "kill": {"drummer": 1}, "gold": 20, "xp": 45, "after": "field"},
+	"warband": {"name": "Kill an ogre and 2 orcs", "about": "An ogre and its orcs hunt together. The guild pays well for all three.", "kill": {"ogre": 1, "orc": 2}, "gold": 55, "xp": 85, "after": "fort"},
+	"mother": {"name": "Abyss: kill the Gnaw-mother", "about": "She sits in the nest on floor 1, and every rat down there is her child.", "kill": {"mother": 1}, "gold": 40, "xp": 80, "needs": "queen", "once": true, "gone": "lab_mother"},
+	"weepers": {"name": "Abyss: kill 2 Weepers", "about": "Something is crying on floor 2. It isn't a person, and it isn't alone.", "kill": {"weeper": 2}, "gold": 34, "xp": 75, "needs": "lab_gate"},
+	"hollows": {"name": "Abyss: kill 2 hollow faces", "about": "From behind, they look like people. The guild wants two of them gone.", "kill": {"hollow": 2}, "gold": 40, "xp": 85, "needs": "lab_gate"},
+	"unremembered": {"name": "Abyss: kill the Unremembered", "about": "It waits at the end of floor 2. Nobody remembers what it looked like.", "kill": {"unremembered": 1}, "gold": 80, "xp": 150, "needs": "lab_gate", "once": true, "gone": "lab_two"},
 }
 
 

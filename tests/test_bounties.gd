@@ -81,16 +81,39 @@ func _screens(co) -> void:
 	main.company = co
 	co.flags.merge({"stage": "act1", "met": ["master"], "bounties": [], "contracts_done": main.CityS.City.CONTRACTS.keys(), "contract": "", "map_at": "bridge", "map_from": "city"}, true)
 	main._streets(8, 1)
+	while main.screen.arriving:
+		await process_frame
 	main.screen.speak("quests")
-	var first: String = B.open_(co)[0]
-	main.screen.talk.auto_answer(0)
-	ok(B.taken(co).size() == 1 and B.taken(co)[0].id == first, "taken at the board")
-	main.screen.talk.auto_answer(2)
-	ok(main.screen.talk.talking and main.screen.talk.options.size() == 4, "other papers")
-	main.screen.talk.auto_answer(0)
-	main.screen.talk.auto_answer(0)
-	ok(B.taken(co).size() == 3 and main.screen.talk.options.size() == 4, "three taken; now they can be put back")
-	main.screen.talk.auto_answer(3)
+	var board = main.screen.pack
+	ok(board != null and paused, "the board opens, the game waits")
+	for i in 3:
+		var free_: Array = range(board.papers.size()).filter(func(k): return board.papers[k].state == "open")
+		board.choose(free_[0])
+		var id: String = board.papers[board.pick].id
+		board.act()
+		ok(B.taken(co).size() == i + 1 and B.taken(co)[i].id == id, "taken at the board")
+	ok(not board.papers.any(func(p): return p.state == "open") and board.deed() == "Put back", "three taken; now they can be put back")
+	board.close()
+	await process_frame
+	ok(not paused, "and goes on")
+
+	# ---- the war map from inside the city, and back to the same spot ----
+	co.risen = {}                       # nobody waits to level up: that page would stop the fight below
+	co.flags["map_at"] = "city"
+	var street = main.screen
+	var x: float = street._x(street.leader)
+	street.open_places()
+	street.pack.to_war()
+	ok(main.screen != street and main.screen.home.is_valid() and not paused, "the war map from the guild")
+	main.screen.back()
+	ok(main.screen.get("part") == 8 and absf(main.screen._x(main.screen.leader) - x) < 2.0 and not co.flags.on_map, "back where we stood")
+	while main.screen.arriving:
+		await process_frame
+	main.screen.open_places()
+	main.screen.pack.to_war()
+	main.screen._travel("meadow")
+	ok(not main.screen.home.is_valid(), "once on the road, the city is entered by its gate")
+	co.flags.merge({"map_at": "bridge", "map_goal": ""}, true)
 	co.flags["bounties"] = [{"id": "goblins", "got": {"goblin": 1}}]
 	var gold: int = co.gold
 	main._fight("stone_bridge", ["goblin", "goblin"], [], func(): main._map(main._spoils(["goblin", "goblin"])))

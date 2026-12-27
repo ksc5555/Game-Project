@@ -6,7 +6,7 @@ const TEXT := {"Slow": 0.6, "Normal": 1.0, "Fast": 2.0, "At once": 9999.0}      
 const BATTLE := {"Normal": 1.0, "Fast": 1.5, "Very fast": 2.25}                 # how fast battles move
 const MIDDLE := 5                   # brightness 1 to 9; in the middle nothing is laid over the picture
 
-static var _all := {"brightness": MIDDLE, "full": true, "text": "Normal", "battle": "Normal"}
+static var _all := {"brightness": MIDDLE, "full": true, "pins": true, "text": "Normal", "battle": "Normal"}
 static var _read := false
 
 

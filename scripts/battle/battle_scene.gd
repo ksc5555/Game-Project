@@ -13,7 +13,6 @@ signal go(step: int)             # another place (look test only)
 const Cfg = preload("res://scripts/core/cfg.gd")
 const FighterS = preload("res://scripts/battle/fighter.gd")
 const UI = preload("res://scripts/ui/ui_theme.gd")
-const PORTAL := preload("res://assets/shaders/portal_swirl.gdshader")
 const MIST := preload("res://assets/shaders/mist.gdshader")
 
 const VIEW := Vector2(640, 360)
@@ -30,9 +29,7 @@ var turn := 0
 var busy := false
 var hint: Label
 var mid_index := 0                   # which of the layers holds the buildings or trees
-var swirl: ShaderMaterial           # the inside of the portal, where there is one
 var fire: Sprite2D                  # a campfire in the picture, where there is one
-var _glow: Sprite2D
 var lean := 0.0                     # 0..1 how far the camera has moved in
 var lean_to := 0.0                  # -1 towards the party, 1 towards the enemy
 var shake := 0.0
@@ -51,7 +48,6 @@ const Sound = preload("res://scripts/core/sound.gd")
 func setup(place: String, hero_list: Array, foe_list: Array) -> void:
 	layer = 2
 	Sound.place(place)
-	var shut := place.ends_with("_shut")      # the same place after its summoning stones have gone dark
 	scene = Cfg.BATTLE_SCENES[place] if Cfg.BATTLE_SCENES.has(place) else Cfg.BATTLE_SCENES[place.trim_suffix("_shut")]
 	place = place.trim_suffix("_shut")
 	UI.veil(self, Color.BLACK)
@@ -60,13 +56,8 @@ func setup(place: String, hero_list: Array, foe_list: Array) -> void:
 	var dir: String = Cfg.BATTLE_LAYER_DIR + scene.get("layers", place) + "/"
 	if ResourceLoader.exists(dir + "far.png"):      # rooms have no sky behind them
 		_layer(dir + "far.png", 0.12)
-	var bone: bool = scene.get("gate", "") == "bone"
-	if scene.has("portal") and not shut and not bone:
-		_portal(scene.portal)
 	var mid := _layer(dir + "mid.png", 0.5)
 	mid_index = layers.size() - 1
-	if bone:
-		_portal(scene.portal, "bone", not shut)
 	for d in scene.get("props", []):
 		var s := Sprite2D.new()
 		s.texture = load(d.file)
@@ -176,54 +167,6 @@ func _layer(file: String, depth: float) -> Node2D:
 	return n
 
 
-# The demon portal: the gate, its moving inside and its light, its foot at `at` (picture pixels,
-# the middle of the lowest step). Two gates: the one in the forest stands behind the trees' layer;
-# the Raid Captain's ("bone") stands on the ground in front of the stones, and stays there, dead
-# and dark, when its light has gone out (lit = false).
-const GATES := {
-	"horn": {"file": "res://assets/sprites/props/portal_gate.png", "gate": -124.0, "hole": Vector2(116, 164), "hole_at": Vector2(0, -127), "deep": 0.0, "glow": 1.0},
-	"bone": {"file": "res://assets/sprites/props/portal_bone.png", "gate": -107.0, "hole": Vector2(116, 134), "hole_at": Vector2(1, -103), "deep": 1.0, "glow": 0.8},
-}
-
-func _portal(at: Vector2, kind := "horn", lit := true) -> void:
-	var d: Dictionary = GATES[kind]
-	var n := Node2D.new()
-	stage.add_child(n)
-	layers.append({"node": n, "depth": 0.42 if kind == "horn" else 0.5, "size": ART})
-	if kind == "bone":                  # its weight on the ground
-		var dark := Sprite2D.new()
-		dark.texture = UI.round_light([Color(0.05, 0.02, 0.03, 0.85), Color(0.05, 0.02, 0.03, 0.5), Color(0.05, 0.02, 0.03, 0.0)])
-		dark.position = at + Vector2(6, -2)
-		dark.scale = Vector2(1.95, 0.24)
-		n.add_child(dark)
-	if lit:
-		_glow = Sprite2D.new()
-		_glow.texture = UI.round_light([Color(0.75, 0.2, 0.09, 0.5), Color(0.5, 0.1, 0.05, 0.2), Color(0.3, 0.04, 0.02, 0.0)])
-		_glow.position = at + d.hole_at + Vector2(0, -5)
-		_glow.scale = Vector2(4.2, 3.4) * d.glow
-		var add := CanvasItemMaterial.new()
-		add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-		_glow.material = add
-		n.add_child(_glow)
-		var im := Image.create(int(d.hole.x), int(d.hole.y), false, Image.FORMAT_RGBA8)      # only a canvas for the shader
-		im.fill(Color.WHITE)
-		var s := Sprite2D.new()
-		s.texture = ImageTexture.create_from_image(im)
-		s.position = at + d.hole_at
-		swirl = ShaderMaterial.new()
-		swirl.shader = PORTAL
-		swirl.set_shader_parameter("size", d.hole)
-		swirl.set_shader_parameter("deep", d.deep)
-		s.material = swirl
-		n.add_child(s)
-	var gate := Sprite2D.new()
-	gate.texture = load(d.file)
-	gate.position = at + Vector2(0, d.gate)
-	if not lit:
-		gate.modulate = Color(0.66, 0.62, 0.66)
-	n.add_child(gate)
-
-
 func _fighter(file: String, foe: bool, back: bool, x: float, row: Node, shadows: Node):
 	var f = FighterS.new()
 	var feet: Vector2 = scene.get("feet", Vector2.ZERO)
@@ -298,8 +241,6 @@ func _process(dt: float) -> void:
 	_dust_node.queue_redraw()
 	if fire != null:
 		fire.frame = int(_t * 9.0) % 8
-	if _glow != null:
-		_glow.modulate.a = 0.85 + 0.15 * sin(_t * 2.1)
 	_camera()
 
 

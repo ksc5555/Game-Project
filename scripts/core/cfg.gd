@@ -10,13 +10,18 @@ extends RefCounted
 
 # Six attributes (GDD 3.2). Every character starts at ATTR_BASE in each, then adds their
 # class's main attributes, their race's bonuses and (Lowlanders) one free point.
-const ATTRS := ["str", "end", "dex", "int", "wil", "lck"]
+# Speed is the seventh: it starts at the class's own (spd), only says who acts first and helps to run away.
+const ATTRS := ["str", "end", "dex", "int", "wil", "lck", "spd"]
 const ATTR_NAMES := {"str": "Strength", "end": "Endurance", "dex": "Dexterity", "int": "Intellect",
-	"wil": "Will", "lck": "Luck"}
-# What a point does, for the player.
-const ATTR_WORDS := {"str": "More harm with swords, hammers, spears and fists.", "end": "More Health, Stamina and Qi.",
-	"dex": "More harm with bows, slings and knives. More Accuracy. Opens locks.", "int": "Stronger magic and healing. More Mana and Faith.",
-	"wil": "More Calm, stronger shields. Resists more.", "lck": "More critical hits, dodging and loot."}
+	"wil": "Will", "lck": "Luck", "spd": "Speed"}
+const SPEED_MOST := 5              # so many points may go into Speed
+# What each one is for, in a few words.
+const ATTR_WORDS := {"str": "Hit harder with swords, hammers, spears and fists.", "end": "Survive longer in a fight.",
+	"dex": "Miss less. Hit harder with bows, slings and knives.", "int": "Stronger magic and healing.",
+	"wil": "Stay calm. Stronger shields.", "lck": "More critical hits. Find more loot.",
+	"spd": "Act earlier in every round."}
+# What else a point does that is not a number on the sheet (Growth.brings).
+const ATTR_ALSO := {"dex": "Easier locks", "lck": "More loot", "spd": "Easier to flee"}
 const ATTR_BASE := 5
 const ATTR_MOST := 15               # points cannot lift an attribute above this (gear can)
 const MIGHT := 0.05                 # each point above ATTR_BASE: this much more damage, healing (Intellect) or shielding and calming (Will)
@@ -57,11 +62,11 @@ const RACE_ORDER := ["lowlander", "sylvan", "mountain_dweller", "tideborn", "bea
 # magic   = the pool its skills spend: "" (Stamina only), "mana", "faith" or "qi"
 # row     = where they stand by default; either_row = at home in both
 # hp      = extra maximum health on top of the Endurance formula (tune)
-# spd     = who acts first; only gear changes it.   pool = extra Mana, Faith or Qi
+# spd     = who acts first; points and gear add to it.   pool = extra Mana, Faith or Qi
 # dmg     = weapon damage (tune); armour = the weight they start in, also the heaviest they can wear
 # shield  = can Defend better; two_hand = an arm injury stops the weapon; reach = strikes from the back row
 # text (who you are), fight (what you do in a battle), weapon, weak = the class card the player reads (the weapon is in the picture): plain sentences, and only what the game really does
-# role: what the class is for (never shown; it guides "Choose for me", growth.gd). One word = the best there is at it; two = good at the first, decent at the second.
+# role: what the class is for (never shown; it guides Growth.auto, for tests). One word = the best there is at it; two = good at the first, decent at the second.
 const CLASSES := {
 	# --- Lowlanders
 	"oathsworn": {"role": "Damage / Tank", "name": "Oathsworn", "race": "lowlander", "lineage": "", "main": ["str", "end"],
@@ -300,7 +305,7 @@ const DEFAULT_NAMES := {
 const NAME_MAX := 14
 
 # --- Founding companions (GDD 2.5): human villagers (at: village), and refugees of other
-#     peoples in Morrowgard's guild and tavern. The four "Hired" ones are not in the game yet.
+#     peoples in Morrowgard's guild and tavern.
 #     id, name, class (which decides the race), sex, origin, what they say when asked.
 const COMPANIONS_MAX := 3           # how many you can ask along in the prologue (tune)
 const CANDIDATES := [
@@ -326,14 +331,6 @@ const CANDIDATES := [
 		"lines": ["I am Shi Yue. You have earned my ear.", "I eat a lot, I sleep early, and I do not step back. Is that what you need?"]},
 	{"id": "feldor", "at": "labyrinth", "name": "Anurak", "cls": "lamplighter", "sex": "m", "origin": "Expedition camp",
 		"lines": ["Where to? I only need to know how much oil to bring."]},
-	{"id": "bailian", "at": "guild", "name": "Bai Lian", "cls": "talisman", "sex": "f", "origin": "Hired",
-		"lines": ["I am Bai Lian. I write charms for doors, cradles and coffins. Lately it has mostly been coffins.", "My price is fair, and my ink is better than my handwriting. Shall we go?"]},
-	{"id": "hiraya", "at": "guild", "name": "Hiraya", "cls": "tidespear", "sex": "f", "origin": "Hired",
-		"lines": ["I'm Hiraya. I guarded river boats for thirty years, until there were no more boats.", "I'm slow, and I'm not cheap, but nobody has ever robbed a boat of mine. Do you want that or not?"]},
-	{"id": "brigid", "at": "guild", "name": "Brigid", "cls": "druid", "sex": "f", "origin": "Hired",
-		"lines": ["I am Brigid. The gold is not for me. Seeds cost money now, and somebody will have to plant all of this again.", "I can close a wound and stand in front of you while I do it. Will you have me?"]},
-	{"id": "dawit", "at": "guild", "name": "Dawit", "cls": "forgepriest", "sex": "m", "origin": "Hired",
-		"lines": ["I am Father Dawit, a priest of the Hammer. The fort needs new gates, and gates cost gold. So do I.", "Pay for the gates, and I will keep your people standing. That is a good trade."]},
 ]
 
 ##################################### Character Sprites ########################################
@@ -380,8 +377,7 @@ const MUTED := ["/roster/", "/village/", "niamh", "saintess"]      # who it is f
 static var FOE_EARTH := 0.6          # how much of the place is in the grey of the demons (0 = as painted)
 static var FOE_ASH := Color(1.07, 0.985, 0.92)      # the colour of their skin: ash grey with a little warmth (user: not brown)
 static var DREAM_MUTE := 0.0         # extra muting of the creatures of the Abyss (0 = as painted; every picture already keeps the same 60% of its colour)
-const OF_DREAMS := ["dreg", "swallower", "gnaw", "lamp", "snuffer", "borrowed", "hollow", "weeper", "unremembered",
-	"mirror_kin", "weeping_eye", "lullaby_crawler", "choir_of_hands", "moth_choir", "sleepwalker", "unfinished", "keymouth"]      # creatures of the Abyss: muted, never brown
+const OF_DREAMS := ["dreg", "swallower", "gnaw", "lamp", "snuffer", "borrowed", "hollow", "weeper", "unremembered"]      # creatures of the Abyss: muted, never brown
 const BATTLE_HERO_X := [272.0, 214.0, 156.0, 100.0, 46.0]
 const BATTLE_HERO_X6 := [286.0, 240.0, 192.0, 144.0, 94.0, 42.0]      # closer together when a story character joins a full party
 const BATTLE_FOE_X := [372.0, 440.0, 510.0, 584.0]
@@ -657,6 +653,30 @@ const BATTLE_SCENES := {
 	},
 	"tavern": {
 		"name": "Tavern",
+		"tint": Color8(190, 134, 88), "tint_amount": 0.34, "brightness": 0.9, "ink": Color8(28, 19, 16),
+		"rim_color": Color8(255, 172, 92), "rim_amount": 0.55, "light_side": 0,
+		"shade_color": Color8(24, 14, 12), "shade_amount": 0.26,
+		"shadow_amount": 0.7, "shadow_length": 0.3, "shadow_lean": 0.1,
+		"mist": Color8(92, 64, 46), "haze": 0.14, "dust": Color8(255, 190, 110), "front": "",
+	},
+	"shop_nell": {
+		"name": "Nell's Goods",
+		"tint": Color8(190, 134, 88), "tint_amount": 0.34, "brightness": 0.9, "ink": Color8(28, 19, 16),
+		"rim_color": Color8(255, 172, 92), "rim_amount": 0.55, "light_side": 0,
+		"shade_color": Color8(24, 14, 12), "shade_amount": 0.26,
+		"shadow_amount": 0.7, "shadow_length": 0.3, "shadow_lean": 0.1,
+		"mist": Color8(92, 64, 46), "haze": 0.14, "dust": Color8(255, 190, 110), "front": "",
+	},
+	"shop_ottla": {
+		"name": "Dalisay's herb shop",
+		"tint": Color8(190, 134, 88), "tint_amount": 0.34, "brightness": 0.9, "ink": Color8(28, 19, 16),
+		"rim_color": Color8(255, 172, 92), "rim_amount": 0.55, "light_side": 0,
+		"shade_color": Color8(24, 14, 12), "shade_amount": 0.26,
+		"shadow_amount": 0.7, "shadow_length": 0.3, "shadow_lean": 0.1,
+		"mist": Color8(92, 64, 46), "haze": 0.14, "dust": Color8(255, 190, 110), "front": "",
+	},
+	"shop_hob": {
+		"name": "Hob's delving shop",
 		"tint": Color8(190, 134, 88), "tint_amount": 0.34, "brightness": 0.9, "ink": Color8(28, 19, 16),
 		"rim_color": Color8(255, 172, 92), "rim_amount": 0.55, "light_side": 0,
 		"shade_color": Color8(24, 14, 12), "shade_amount": 0.26,

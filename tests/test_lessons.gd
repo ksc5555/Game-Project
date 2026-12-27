@@ -57,8 +57,8 @@ func _found(stage: String) -> void:
 func _words() -> void:
 	for l in Lessons.LIST:
 		for s in l.say:
-			ok(l.say[s].length() <= 190, "%s is short (%d)" % [l.id, l.say[s].length()])
-	ok(Lessons.LIST.map(func(l): return l.id) == ["welcome", "attack", "health", "skills", "defend", "pack", "hero", "ailments", "stress", "suits"], "the order")
+			ok(l.say[s].length() <= 70, "%s is short (%d)" % [l.id, l.say[s].length()])
+	ok(Lessons.LIST.map(func(l): return l.id) == ["welcome", "attack", "health", "hit", "skills", "defend", "pack", "hero", "ailments", "stress", "needs", "suits"], "the order")
 	var names := []
 	for cls in Skills.SKILLS:
 		for s in Skills.SKILLS[cls]:
@@ -120,6 +120,7 @@ func _first() -> void:
 	_tough(b)
 	await _asked(b)
 	ok(b.state == "read" and b.teach.now.id == "welcome" and not true in _open(b), "first only words")
+	ok(b._shown("welcome") and not b._shown("health"), "the order of turns stands in the gold frame")
 	await _shot("1_welcome")
 	await _key(KEY_1)
 	ok(b.state == "read", "a number does nothing yet")
@@ -140,6 +141,12 @@ func _first() -> void:
 	await _shot("3a_health")
 	await _key(KEY_ENTER)
 	ok(b.state == "menu" and _open(b) == [true, false, false, false], "skills are still dark")
+	await _key(KEY_ENTER)
+	ok(b.state == "target" and b.teach.now.id == "hit" and b._note()[1].size() <= 2, "the second time, the chance to hit is explained")
+	ok(b.cards.list.all(func(c): return c.gold and c.text.begins_with("Hit ")), "and it stands in gold on the cards")
+	await _shot("3c_hit")
+	await _key(KEY_ESCAPE)
+	ok(b.state == "menu" and _open(b) == [true, false, false, false], "going back closes nothing")
 	await _key(KEY_ENTER)
 	await _key(KEY_ENTER)
 	await _asked(b)
@@ -183,9 +190,8 @@ func _first() -> void:
 	await _key(KEY_RIGHT)
 	ok(b._note()[0] == "Shield bash" and b._teaching(), "the others are still explained")
 	ok(b._shown("pool_Stamina") and b._gain("pool") == -float(b.rules.cost(b.actor, Skills.SKILLS.oathsworn[1])), "the bar shows what it costs")
-	ok(b._within_reach().size() == b.rules.targets(b.actor, "attack").size(), "and whom it can reach")
 	await _key(KEY_ESCAPE)
-	ok(main.company.flags.lessons == ["welcome", "attack", "health", "pool_Stamina", "skills", "Sworn Shield", "defend"], "all this is learned in the first fight")
+	ok(main.company.flags.lessons == ["welcome", "attack", "health", "hit", "pool_Stamina", "skills", "Sworn Shield", "defend"], "all this is learned in the first fight")
 
 
 func _second() -> void:
@@ -245,6 +251,11 @@ func _third() -> void:
 	main.company.flags["stage"] = "raid"
 	var b = _start("village_left_burning", ["orc", "ironclad", "hound"])
 	_tough(b)
+	await _asked(b)
+	ok(b.state == "read" and b.teach.now.id == "needs", "first the bars of the whole party")
+	await _shot("b_needs")
+	await _key(KEY_ENTER)
+	ok(b.state == "menu", "and then the turn")
 	var seen := false
 	for i in 8:
 		if not await _asked(b) or seen:

@@ -9,7 +9,6 @@ extends RefCounted
 const L = preload("res://scripts/data/labyrinth.gd")
 const Camp = preload("res://scripts/data/camp.gd")
 const Greetings = preload("res://scripts/data/greetings.gd")
-const Cfg = preload("res://scripts/core/cfg.gd")
 
 # Chances by storey: the halls, the rat runs, the empty cells.
 const STEP := [0.1, 0.22, 0.4]              # each time we stop

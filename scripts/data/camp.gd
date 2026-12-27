@@ -113,30 +113,6 @@ const TALKS := {
 		{"say": ["My teacher could break a stone with one finger. Then the demons came, and one finger was not enough.", "I hit things with my whole hand now."],
 			"answers": [["Do you miss your teacher?", "Every morning, at the first breath. Then I breathe out."], ["Show me how to break a stone.", "First carry it up a hill for ten years. Then we will talk."]]},
 	],
-	"bailian": [
-		{"say": ["I wrote a charm for each of you. Do not read them. If you can read them, they have stopped working."],
-			"answers": [["What does mine say?", "It says that you are not home. Death is very polite. It leaves a note and goes away."], ["Thank you, Bai Lian.", "Thank me when it burns. That means it did its work."]]},
-		{"say": ["In the city I was paid by the coffin. I was getting rich, {name}.", "That is why I left."],
-			"answers": [["You asked us for sixty gold.", "Yes. Leaving is expensive."], ["Then help us make fewer coffins.", "That is the first good order I have had all year."]]},
-	],
-	"hiraya": [
-		{"say": ["The river is quiet tonight. I don't like a quiet river. It means that something is lying in it."],
-			"answers": [["Do you want to move the camp?", "No. I want it to come out."], ["Try to sleep, Hiraya.", "I'm a turtle. I can sleep and be angry at the same time."]]},
-		{"say": ["I had a boat once. She was called Patience. The demons burned her while I was asleep."],
-			"answers": [["We'll find you another boat.", "I don't want another one. I want theirs."], ["Is that why you don't sleep much?", "That, and all of you snore."]]},
-	],
-	"brigid": [
-		{"say": ["There is a mouse living in my shoulder. In the bark, here. Please do not wake it."],
-			"answers": [["Doesn't it bother you?", "It pays its rent in seeds. That is more than most guests do."], ["What is it called?", "It has not told me yet. You must not rush a mouse."]]},
-		{"say": ["You all look at the burned trees and see the end of something. I see a great deal of ash, and ash is where a forest begins."],
-			"answers": [["Will it grow back in our time?", "No. But somebody will sit in its shade and not know our names. I like that."], ["Save some of your seeds for my village.", "I put them aside the day we met."]]},
-	],
-	"dawit": [
-		{"say": ["Come and sit closer to the fire, {name}. A fire is a small forge, and a forge is a small church."],
-			"answers": [["Do you pray to the fire?", "No, my friend. I pray near it, because my knees are old."], ["What are you making?", "Hinges, for the fort. A prayer is good, but a hinge holds the door."]]},
-		{"say": ["I have buried two apprentices and a brother. I sang for each of them with a hammer in my hand.", "I am tired of that song."],
-			"answers": [["Then teach us a better one.", "It has only three notes, and you must sing it badly. Listen."], ["We'll bring everyone home.", "Do not promise it. Only do it."]]},
-	],
 	"feldor": [
 		{"say": ["You can put that fire out if you like. I have the lantern. I am not saying it is better than a fire. I am only saying it has never burnt anybody's boots."],
 			"answers": [["We like the fire.", "Everybody does. Nobody writes a song about a lantern."], ["Does it ever go out?", "Twice. I got new fingers both times."]]},

@@ -22,7 +22,8 @@ var can_camp := false
 var cards
 var needs
 var sheet: Node2D
-var line := ""
+var line := ""                      # what was just done
+var _lit := 0
 
 
 func open(co, can_camp_: bool) -> void:
@@ -45,7 +46,7 @@ func open(co, can_camp_: bool) -> void:
 	cards.max_card = 153.0
 	cards.position = Vector2(8, 274)
 	sheet.add_child(cards)
-	line = "What does the party need?"
+	line = ""
 	_fill()
 	get_tree().paused = true
 
@@ -89,6 +90,22 @@ func choose(i: int) -> void:
 	_fill()
 
 
+# What the lit card would help against: what it does to the party now.
+func _burden() -> String:
+	match cards.pick:
+		0: return party.burden("hunger")
+		1: return party.burden("thirst")
+		3: return "   ".join([party.burden("tiredness"), party.burden("stress")].filter(func(w): return w != ""))
+	return ""
+
+
+func _process(_dt: float) -> void:
+	if cards.pick != _lit:              # another card: what was just done is said, now the next thing
+		_lit = cards.pick
+		line = ""
+		sheet.queue_redraw()
+
+
 func close() -> void:
 	get_tree().paused = false
 	closed.emit()
@@ -97,10 +114,10 @@ func close() -> void:
 
 # Everybody in a row each: face, bars, wounds.
 func _paint() -> void:
-	UI.draw_panel(sheet, Rect2(8, 32, 624, 220))
+	UI.draw_panel(sheet, Rect2(8, 35, 624, 217))
 	var n: int = party.members.size()
 	var h := 42.0
-	var y := 32.0 + (220.0 - h * n) / 2.0
+	var y := 35.0 + (217.0 - h * n) / 2.0
 	for c in party.members:
 		var p := Vector2(18, y)
 		sheet.draw_rect(Rect2(p + Vector2(0, 3), Vector2(34, 34)), Color(0.03, 0.025, 0.025))
@@ -126,10 +143,10 @@ func _paint() -> void:
 		for k in maxi(1, mini(3, w.size())):
 			UI.draw_text(sheet, "No wounds" if w.is_empty() else w[k], p + Vector2(478, 23 if w.size() < 2 else 14 + k * 10), 8, UI.DIM if w.is_empty() else UI.BAD_COL.lightened(0.2))
 		y += h
-	UI.draw_text(sheet, line, Vector2(8, 265), 9, UI.PARCHMENT, 624, 1)
+	var bad := _burden() if line == "" else ""
+	UI.draw_text(sheet, bad if bad != "" else (line if line != "" else "What does the party need?"), Vector2(8, 265), 9, UI.PARCHMENT if bad == "" else UI.BAD_COL.lightened(0.3), 624, 1)
 	var cures: Array = Cfg.CURES.map(func(k): return "%s %d" % [Cfg.SUPPLY_NAMES[k], int(party.supplies[k])])
 	UI.draw_text(sheet, "For fights:  " + ",  ".join(cures), Vector2(8, 352), 8, UI.DIM)
-	UI.draw_text(sheet, "1-4  choose      I  close", Vector2(0, 352), 8, UI.DIM, 632, 2)
 
 
 func _meter(p: Vector2, word: String, v: int, top: int, col: Color) -> void:

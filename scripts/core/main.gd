@@ -4,7 +4,7 @@ extends Node2D
 #
 #   saved company?  ->  Continue / New company
 #   New company     ->  character creation  ->  the village (meet people, ask companions)
-#                       ->  the forest (two fights, the portal)
+#                       ->  the forest (two fights, the war camp)
 #                       ->  the warning  ->  the raid (three waves, the black knight)
 #                       ->  the black scene  ->  the same morning again, the escape
 #                       ->  the road to the capital  ->  the streets of Morrowgard
@@ -277,7 +277,7 @@ func _save_now(really: bool) -> String:
 	return "Saved" if company.save() else "Could not save!"
 
 
-# Through the woods to the portal, with demons on the road.
+# Through the woods to the war camp, with demons on the road.
 func _forest(part: int, side: int, at := -1.0) -> void:
 	var f = ForestS.new()
 	_walk_screen(f, part, side, at, _forest)
@@ -429,6 +429,11 @@ func _streets(part: int, side: int, at := -1.0, words := "") -> void:
 	f.go.connect(func(d): _streets(part + d, -d))
 	f.enter.connect(func(p, x): _streets(p, 1, x))
 	f.out.connect(func(): _map())
+	f.war_map.connect(func():               # only a look: back to this very spot, unless we set out
+		var x: float = f._x(f.leader)
+		_map([], func():
+			company.flags["on_map"] = false
+			_streets(part, 1, x)))
 	f.below.connect(_descend)
 	f.errand.connect(_errand)
 	f.slept.connect(_night)
@@ -507,7 +512,7 @@ func _spoils(foes: Array) -> Array:
 	var id: String = Gear.BOSS_PRIZE if "captain" in foes else Gear.drop(company, "map", _dice, lvl)
 	if id != "":
 		company.stash.append(id)
-		words.append("Found: %s. Press G to put it on." % Gear.ITEMS[id].name)
+		words.append("Found: %s. It is in the bag." % Gear.ITEMS[id].name)
 	var n := Gear.iron_on(foes, _dice)
 	if n > 0:
 		company.iron += n
@@ -600,7 +605,7 @@ func _lab_fight(cell: int, side: int, x: float, foes: Array) -> void:
 		if found:
 			company.flags["lab_mulu"] = true
 			thanks = Growth.reward(company, Laby.RESCUE)
-		_below(cell, side, x, (["They left something behind: %s. It goes into the bag." % left] if left != "" else ["It is quiet again."]) + paper + learnt.slice(1) + (["The torch has gone out. Press T to light another."] if l.torch == 0 else []))
+		_below(cell, side, x, (["They left something behind: %s. It goes into the bag." % left] if left != "" else ["It is quiet again."]) + paper + learnt.slice(1) + (["The torch has gone out. Light another one."] if l.torch == 0 else []))
 		if "swallower" in list:
 			screen.other_arm()
 		elif boss == "mother":
@@ -619,12 +624,17 @@ func _back_up(with_bag: bool, words: String) -> void:
 ######################################### War Map ############################################
 
 # The Borderlands. words: what has just happened, said once at the top.
-func _map(words := []) -> void:
+# home = where "Back to the city" leads, when the map was opened inside it.
+func _map(words := [], home := Callable()) -> void:
 	company.flags["on_map"] = true
 	company.save()
 	var m = MapS.new()
+	m.home = home
 	_show(m)
 	m.city.connect(func():
+		if m.home.is_valid():
+			m.home.call()
+			return
 		company.party.rest_from_road()
 		_streets(0, -1))
 	m.arrived.connect(_mission)
@@ -700,7 +710,12 @@ func _mission_won(id: String, way: Dictionary) -> void:
 		company.iron += int(n.iron)
 		words.append("Demon iron: %d." % n.iron)
 	if n.has("paper"):
-		fl["contract_won"] = true
+		if fl.get("contract", "") in ["", n.paper]:      # also when we never took the paper: Hale pays for the work
+			fl["contract"] = n.paper
+			fl["contract_won"] = true
+		else:
+			fl["contracts_done"] = fl.get("contracts_done", []) + [n.paper]
+			words += Guild.owe(company, id, n.name, int(CityS.City.CONTRACTS[n.paper].gold), 0)
 		words.append("%s: done. Go to Guildmaster Hale for your pay." % n.name)
 	for gain in [way.get("gain", {}), Missions.TALES[id].get("gain", {})]:
 		for k in gain:
@@ -717,6 +732,7 @@ func _mission_won(id: String, way: Dictionary) -> void:
 	if fl.alert > was:
 		words.append("They heard us. Alert: %s." % Missions.ALERTS[fl.alert].to_lower())
 	if id == Missions.BOSS:
+		Missions.scatter(company)
 		fl["act1_won"] = true
 		_ending()
 		return

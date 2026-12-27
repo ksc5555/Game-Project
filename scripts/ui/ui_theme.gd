@@ -27,6 +27,36 @@ static func body() -> FontVariation:
 	return _body
 
 
+# What is written on paper: the quest book and the board.
+const HAND_FONT := preload("res://assets/fonts/unclaimed_hand.ttf")      # Almendra Bold with our figures, free under the OFL (unclaimed_hand_OFL.txt)
+
+static var _hand: FontVariation
+
+static func hand() -> Font:
+	if _hand == null:
+		var f: FontFile = HAND_FONT
+		f.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
+		f.hinting = TextServer.HINTING_NONE
+		f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_ONE_QUARTER
+		_hand = FontVariation.new()
+		_hand.base_font = f
+		_hand.set_spacing(TextServer.SPACING_SPACE, 1)
+	return _hand
+
+
+# A layer for words that soak into the paper (ink.gdshader). list = [[words, at, size, colour, width, align]], filled anew
+# whenever the page below is painted.
+static func ink_layer(over: Node2D, list: Array) -> Node2D:
+	var n := Node2D.new()
+	n.material = ShaderMaterial.new()
+	n.material.shader = preload("res://scripts/ui/ink.gdshader")
+	n.draw.connect(func():
+		for l in list:
+			n.draw_string(hand(), l[1], l[0], l[5], l[4], l[2], l[3]))
+	over.add_child(n)
+	return n
+
+
 ########################################### Colours ############################################
 const PARCHMENT := Color(0.86, 0.78, 0.64)     # body text
 const GOLD := Color(0.88, 0.74, 0.5)           # titles, selected rows, numbers
@@ -167,6 +197,18 @@ static func draw_panel(on: CanvasItem, r: Rect2, edge := EDGE, fill := Color(0.0
 	on.draw_rect(Rect2(r.position + Vector2(1, 1), Vector2(r.size.x - 2, 1)), Color(1, 0.9, 0.75, 0.07))
 
 
+# "Go on" with a small arrow, at the foot of a box. A tap or Enter does it.
+static func draw_go_on(on: CanvasItem, at: Vector2) -> void:
+	draw_text(on, "Go on", at, 9, GOLD)
+	var p := at + Vector2(text_w("Go on", 9) + 5.0, -7.0)
+	on.draw_colored_polygon(PackedVector2Array([p, p + Vector2(5, 3.5), p + Vector2(0, 7)]), GOLD)
+
+
+static func draw_button(on: CanvasItem, r: Rect2, text: String, lit := false) -> void:
+	draw_panel(on, r, GOLD if lit else EDGE, Color(0.19, 0.135, 0.095) if lit else Color(0.075, 0.062, 0.06))
+	draw_text(on, text, r.position + Vector2(0, r.size.y / 2.0 + 4.0), 10, GOLD if lit else PARCHMENT, r.size.x, 1)
+
+
 # The bottom of the screen: no frame, the picture just sinks into the dark. y = where it is fully dark.
 static func draw_tray(on: CanvasItem, y: float, x0 := 0.0, x1 := 640.0) -> void:
 	shade(on, Rect2(x0, y - 12.0, x1 - x0, 12.0), 0.0, 1.0)
@@ -236,12 +278,13 @@ static func text_w(text: String, size: int) -> float:
 
 
 # Words broken into lines that fit.
-static func wrap(text: String, size: int, w: float) -> Array:
+static func wrap(text: String, size: int, w: float, by_hand := false) -> Array:
 	var out: Array = []
 	var line := ""
 	for word in text.split(" "):
 		var longer := word if line == "" else line + " " + word
-		if line != "" and text_w(longer, size) > w:
+		var long: float = hand().get_string_size(longer, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x if by_hand else text_w(longer, size)
+		if line != "" and long > w:
 			out.append(line)
 			line = word
 		else:

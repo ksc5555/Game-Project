@@ -6,18 +6,19 @@ extends CanvasLayer
 const UI = preload("res://scripts/ui/ui_theme.gd")
 const Sound = preload("res://scripts/core/sound.gd")
 const Settings = preload("res://scripts/core/settings.gd")
-const SIZE := Vector2(330, 314)
+const SIZE := Vector2(330, 332)
 const ROW := 18.0
 # [title, kind, what]   kinds: head, volume, level, switch, list, page
 const ROWS := [
 	["Sound", "head", ""], ["Music", "volume", "Music"], ["Sounds", "volume", "Sounds"], ["Voices", "volume", "Voices"],
 	["Picture", "head", ""], ["Brightness", "level", "brightness"], ["Full screen", "switch", "full"],
-	["Game", "head", ""], ["Text speed", "list", "text"], ["Battle speed", "list", "battle"],
+	["Game", "head", ""], ["Text speed", "list", "text"], ["Battle speed", "list", "battle"], ["Quest pin", "switch", "pins"],
 	["Save the game", "save", ""], ["Controls", "page", "keys"], ["Credits", "page", "credits"], ["Quit the game", "page", "quit"]]
 const LISTS := {"text": Settings.TEXT, "battle": Settings.BATTLE}
-const KEYS := [["Arrows or WASD", "walk, choose"], ["E or Enter", "talk, look, enter, confirm"], ["1 to 6", "pick a card or an answer"], ["Esc", "back, settings"],
-	["I", "the pack"], ["Q", "quests"], ["G", "gear"], ["L", "level up"], ["C", "the company, then R: front or back row"], ["H", "hunt (war map)"],
-	["M, T", "large map, light a torch (Abyss)"], ["O", "settings"], ["F11, Cmd + F, Ctrl + F", "full screen"]]
+const KEYS := [["Arrows or WASD", "walk, choose"], ["E or Enter", "talk, look, enter, confirm"], ["1 to 6", "pick a card or an answer"], ["Esc", "back, or the settings"],
+	["I", "the pack"], ["Q", "quests"], ["G", "gear"], ["C", "the company"], ["R", "front or back row (in the company)"],
+	["L", "level up"], ["M", "the map"], ["H", "hunt (on the war map)"],
+	["T", "light a torch, or skip a lesson"], ["O", "settings"], ["F11, Cmd + F, Ctrl + F", "full screen"]]
 const CREDITS := ["Music by Chris \"Torone\" CB (CC BY 4.0)", "Sounds: Kenney and rubberduck (CC0)", "All the names and links are in CREDITS.md."]
 const DARKER := 0.09                # for each step below the middle
 const LIGHTER := 0.022              # and above it
@@ -51,6 +52,14 @@ func _light() -> void:
 	var n: int = int(Settings.value("brightness")) - Settings.MIDDLE
 	light.visible = n != 0
 	light.color = Color(0, 0, 0, -n * DARKER) if n < 0 else Color(1.0, 0.97, 0.92, n * LIGHTER)
+
+
+# Open on the page with all the keys: the first lesson leads there.
+func show_keys() -> void:
+	if not is_open:
+		toggle()
+	page = "keys"
+	sheet.queue_redraw()
 
 
 func toggle() -> void:
@@ -88,7 +97,10 @@ func change(by: int, part := -1.0) -> void:
 			Settings.put(what, clampi(1 + roundi(part * 8.0) if part >= 0.0 else int(Settings.value(what)) + by, 1, 9))
 			_light()
 		"switch":
-			full_screen()
+			if what == "full":
+				full_screen()
+			else:
+				Settings.put(what, not Settings.value(what))
 		"list":
 			var names: Array = LISTS[what].keys()
 			Settings.put(what, names[posmod(names.find(Settings.value(what)) + by, names.size())])
@@ -165,8 +177,8 @@ func _paint() -> void:
 				_paint_row(i)
 		"keys":
 			for i in KEYS.size():
-				UI.draw_text(sheet, KEYS[i][0], o + Vector2(20, 48 + i * 17), 9, UI.GOLD)
-				UI.draw_text(sheet, UI.cap(KEYS[i][1]), o + Vector2(134, 48 + i * 17), 9, UI.PARCHMENT)
+				UI.draw_text(sheet, KEYS[i][0], o + Vector2(20, 48 + i * 16.5), 9, UI.GOLD)
+				UI.draw_text(sheet, UI.cap(KEYS[i][1]), o + Vector2(134, 48 + i * 16.5), 9, UI.PARCHMENT)
 		"credits":
 			for i in CREDITS.size():
 				UI.draw_text(sheet, CREDITS[i], o + Vector2(0, 70 + i * 18), 9, UI.PARCHMENT, SIZE.x, 1)
@@ -201,7 +213,7 @@ func _paint_row(i: int) -> void:
 		"save":
 			UI.draw_text(sheet, _said, b.position + Vector2(0, 8), 10, UI.PARCHMENT, b.size.x, 1)
 		"switch", "list":
-			var word: String = Settings.value(what) if ROWS[i][1] == "list" else ("On" if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN else "Off")
+			var word: String = Settings.value(what) if ROWS[i][1] == "list" else ("On" if (DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN if what == "full" else Settings.value(what)) else "Off")
 			UI.draw_text(sheet, word, b.position + Vector2(0, 8), 10, col, b.size.x, 1)
 			for side in 2:                  # little arrows: it can be changed
 				var x := b.position.x + (2.0 if side == 0 else b.size.x - 2.0)

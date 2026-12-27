@@ -76,3 +76,8 @@ https://commons.wikimedia.org/wiki/File:Wolf_howls.ogg
 
 The talking notes, the murmur of gods and demons, the choir, bells, flute, magic, drums, heartbeat and the backgrounds
 in `assets/audio/places` were made for this game.
+
+## Fonts
+- **Grenze** by Renata Polastri and the Grenze Project Authors (Omnibus-Type), under the [SIL Open Font License 1.1](https://openfontlicense.org).
+- **Unclaimed Hand** (quest book and quest board) is a changed version of **Almendra** by Ana Sanfelippo, under the
+  [SIL Open Font License 1.1](https://openfontlicense.org).

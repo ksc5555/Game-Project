@@ -39,7 +39,7 @@ func _until(what: Callable, pick := 0) -> bool:
 					RenderingServer.force_draw(false)
 					root.get_texture().get_image().save_png(out + "mulu_%02d.png" % said.size())
 			s.talk.auto_answer(pick)
-		if main.screen != null and is_instance_valid(main.screen.get("pack")) and main.screen.pack.has_method("for_me"):      # a new level: close it, as a player would
+		if main.screen != null and is_instance_valid(main.screen.get("pack")) and main.screen.pack.has_method("take"):      # a new level: close it, as a player would
 			levels += 1
 			main.screen.pack.close()
 		await process_frame

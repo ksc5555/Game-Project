@@ -17,6 +17,7 @@ const NeedsS = preload("res://scripts/ui/needs_bar.gd")
 const CampS = preload("res://scripts/world/camp_scene.gd")
 const GearS = preload("res://scripts/ui/gear_screen.gd")
 const Gear = preload("res://scripts/data/gear.gd")
+const Guide = preload("res://scripts/ui/guide.gd")
 const PackS = preload("res://scripts/ui/pack.gd")
 const QuestLogS = preload("res://scripts/ui/quest_log.gd")
 const LevelS = preload("res://scripts/ui/level_up.gd")
@@ -132,10 +133,7 @@ func met(id: String) -> bool:
 
 
 func _hint() -> String:
-	var todo := "Speak with the elder at the longhouse"
-	if met(Village.ELDER):
-		todo = "Ask who will come with you, then leave by the east gate"
-	return "%s      Arrows  walk      E  talk      I  pack      Q  quests      O  settings" % todo
+	return ""
 
 
 # What stands under an arrow.
@@ -172,6 +170,82 @@ func _arrow(dir: int) -> void:
 		stage.add_child(n)
 	n.modulate.a = 0.85
 	_arrows.append({"node": n, "dir": dir, "at": n.position, "way": Vector2.from_angle(turn_to), "gate": gate})
+
+
+######################################### Where Next #########################################
+# A gold line at the top says what to do next, and "Next" stands over the way there: an arrow at the
+# edge, a door, or somebody in this street. The city has its own next(): scripts/data/advice.gd.
+
+var _next := {}                     # {part, id, words}
+var _next_t := 0.0
+var _line: Node2D                   # the gold line at the top
+var _flag: Node2D                   # "Next", over the way there
+const LINE := Rect2(346, 27, 290, 17)
+
+
+# {part, id, words}: where the story goes on. {} = nothing to show.
+func next() -> Dictionary:
+	if world() != Village:
+		return {}
+	if not met(Village.ELDER):
+		return {"part": Village.PEOPLE[Village.ELDER].part, "id": Village.ELDER, "words": "Speak with the elder"}
+	return {"part": world().PARTS.size(), "id": "", "words": "Find companions, then leave by the gate"}
+
+
+func _line_rect() -> Rect2:
+	var w: float = UI.text_w("Next: " + _next.get("words", ""), 9) + 14.0
+	return Rect2(LINE.end.x - w, LINE.position.y, w, LINE.size.y)
+
+
+# From here to there: "" and a direction, or the id of what to go to.
+func _toward(to: Dictionary) -> Array:
+	return [to.id, 0] if to.part == part else ["", signi(to.part - part)]
+
+
+func _show_next(dt: float, free: bool) -> void:
+	_next_t -= dt
+	if _next_t <= 0.0:
+		_next_t = 0.4
+		_next = next()
+		if _line == null and not _next.is_empty():
+			_line = Node2D.new()
+			_line.draw.connect(func():
+				var r := _line_rect()
+				_line.draw_rect(r, Color(0.04, 0.03, 0.03, 0.78))
+				UI.draw_text(_line, "Next: " + _next.get("words", ""), r.position + Vector2(7, 12), 9, UI.GOLD))
+			stage.add_child(_line)
+			_flag = Node2D.new()
+			_flag.draw.connect(func():
+				_flag.draw_rect(Rect2(-17, -9, 34, 12), Color(0.04, 0.03, 0.03, 0.8))
+				UI.draw_text(_flag, "Next", Vector2(-17, 0), 9, UI.GOLD, 34, 1)
+				for i in 4:
+					_flag.draw_rect(Rect2(Vector2(-3 + i, 4 + i), Vector2(7 - i * 2, 1)), UI.GOLD))
+			stage.add_child(_flag)
+		if _line != null:
+			_line.queue_redraw()
+	if _line == null:
+		return
+	_line.visible = free and not _next.is_empty()
+	_flag.visible = false
+	if not _line.visible:
+		return
+	var way := _toward(_next)
+	var bob := Vector2(0, 2.0 * sin(_t * 3.0))
+	for a in _arrows:
+		var on: bool = a.dir == way[1]
+		a.node.modulate.a = 1.0 if on or way[1] == 0 else 0.5
+		if on:
+			_flag.visible = true
+			_flag.position = (a.node.global_position - stage.position + Vector2(0, -24) + bob).round()
+	if way[0] != "" and people.has(way[0]):
+		_flag.visible = true
+		_flag.position = (_over(way[0]) + bob).round()
+
+
+# Where "Next" stands over somebody: above the name.
+func _over(id: String) -> Vector2:
+	var f = people[id]
+	return f.get_global_transform().origin - stage.position + Vector2(0, -f.height - 42.0)
 
 
 ######################################### Walking ############################################
@@ -220,6 +294,10 @@ func _process(dt: float) -> void:
 		_phase = 0.0
 	leader.step(_phase)
 	_marks(free)
+	_show_next(dt, free)
+	if _calm > 0.5 and not _next.is_empty():
+		if not Guide.tell(self, company, "keys", Rect2(needs.position + needs.cog().position, needs.cog().size)):
+			Guide.tell(self, company, "village" if world() == Village else "city", _line_rect())
 
 
 # Where something is along the path, whichever layer it stands in.
@@ -309,7 +387,7 @@ func _marks(free: bool) -> void:
 	_name.visible = near != ""
 	if near != "":
 		var f = people[near]
-		_name.text = "%s   E" % name_of(near)
+		_name.text = name_of(near)
 		_name.position = (f.get_global_transform().origin - stage.position + Vector2(-80, -f.height - (30.0 if not met(near) else 18.0))).round()
 
 

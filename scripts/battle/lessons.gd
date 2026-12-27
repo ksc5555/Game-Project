@@ -11,30 +11,34 @@ extends RefCounted
 # TIPS say when a skill is good, until it was used once: all game long, so newcomers are explained too.
 
 const LIST := [
-	{"id": "welcome", "from": 1, "read": true, "on": true, "title": "Your first battle", "say": {
-		"read": "Everyone acts in turns. The small faces at the top right show who is next. Now it is %s's turn."}},
+	{"id": "welcome", "from": 1, "read": true, "on": true, "title": "Turns", "say": {
+		"read": "Everyone acts in turn, from left to right. Now it is %s."}},
 	{"id": "attack", "from": 1, "must": "attack", "title": "Attack", "say": {
-		"menu": "This is an attack. It costs nothing. Press Enter, or click on the card.",
-		"target": "Which demon do you want to hit? Choose with Left and Right, then press Enter. \"Hit\" is your chance to hit. \"Damage\" is how much health it takes."}},
+		"menu": "Free to use.",
+		"target": "Pick a demon."}},
 	{"id": "health", "from": 1, "read": true, "title": "Health", "say": {
-		"read": "The red bar is health. Every blow takes some of it away, and whoever has none left falls. Everyone has a red bar over their head, demons too."}},
+		"read": "The red bar is health. At zero, you fall."}},
+	{"id": "hit", "from": 1, "title": "Hit or miss", "say": {
+		"target": "The % is your chance to hit. A miss does no damage."}},
 	{"id": "skills", "from": 1, "must": "skills", "title": "Skills", "say": {
-		"menu": "These are skills: special moves that only %s knows. Each one costs some %p. Open them and have a look.",
-		"target": "Now choose who it is for."}},
+		"menu": "Strong moves. They cost %p.",
+		"target": "Choose who it is for."}},
 	{"id": "defend", "from": 1, "must": "defend", "title": "Defend", "say": {
-		"menu": "This is defending. Until your next turn you take less damage, and you get some %p back. It is good when you are hurt or tired."}},
+		"menu": "Take less damage, and get %p back."}},
 	{"id": "pack", "from": 2, "must": "pack", "title": "The pack", "say": {
-		"menu": "This is your pack. The whole party shares it. Open it and look inside.",
-		"items": "Medicine heals a friend. Cures end things like poison and bleeding. Rations heal a little, and water gives strength back. Use one, or press Esc to go back.",
-		"target": "Now choose who gets it."}},
+		"menu": "Everyone shares it: medicine, food and water.",
+		"items": "Use one, or go back.",
+		"target": "Choose who gets it."}},
 	{"id": "hero", "from": 2, "read": true, "title": "Keep %h alive", "say": {
-		"read": "%h is your own hero. A friend who falls can be helped up again. But if %h dies, the battle is lost."}},
+		"read": "If %h dies, the battle is lost."}},
 	{"id": "ailments", "from": 2, "read": true, "pictures": true, "title": "Ailments", "say": {
-		"read": "A small picture over somebody's head means that something is wrong with them. The line above the cards says what it does, and what in your pack cures it."}},
+		"read": "These show over somebody's head. Your pack has the cures."}},
 	{"id": "stress", "from": 2, "read": true, "title": "Stress", "say": {
-		"read": "The third bar on the left is stress. Fear and pain fill it. When it is nearly full, people may panic or stop listening to you."}},
+		"read": "When this bar is full, people may panic."}},
+	{"id": "needs", "from": 3, "read": true, "on": true, "table": true, "title": "The whole party", "say": {
+		"read": "Everyone shares these. When they get bad:"}},
 	{"id": "suits", "from": 3, "title": "Strong and weak", "say": {
-		"target": "Some weapons suit some demons better. \"Strong\" means that you do more damage to this one. \"Weak\" means that you do less."}},
+		"target": "\"Strong\" does more damage. \"Weak\" does less."}},
 ]
 # When each skill is good. What it does stands before it, with real numbers (tells.gd).
 const TIPS := {
@@ -135,7 +139,7 @@ func next(closed: Array) -> void:
 	tried = false
 	now = {}
 	for l in LIST:
-		if not knows(l.id) and l.from <= fight and l.id != "suits" and not l.id in closed:
+		if not knows(l.id) and l.from <= fight and not l.id in ["hit", "suits"] and not l.id in closed:
 			now = l
 			return
 
@@ -158,6 +162,12 @@ func ail(id: String, called: String, tells: String) -> bool:
 		return false
 	now = {"id": "ail_" + id, "read": true, "picture": id, "title": called, "say": {"read": tells}}
 	return true
+
+
+# Whom to hit, for the second time: now the chance on the cards is explained.
+func hit() -> void:
+	if now.is_empty() and knows("attack") and not knows("hit"):
+		now = LIST.filter(func(l): return l.id == "hit")[0]
 
 
 # "Strong" or "weak" stands on a card for the first time.

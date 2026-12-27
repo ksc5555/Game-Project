@@ -118,8 +118,6 @@ func _screens() -> void:
 	co.flags.merge({"stage": "act1", "queen": true, "met": [], "map_won": []}, true)
 	main.company = co
 	var guild: int = main.CityS.City.GUILD
-	for id in ["bailian", "hiraya", "brigid", "dawit"]:
-		ok(not main.CityS.City.PEOPLE.has(id), id + " is not for sale")
 	_at("tomas")
 	main.screen.speak("tomas")
 	ok(main.screen.talk.options.size() == 2, "Tekle asks from the first day")

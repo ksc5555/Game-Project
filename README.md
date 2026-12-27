@@ -47,7 +47,7 @@ animations, the phone layout.
 | Esc | Back; where there is nothing to go back from, the settings |
 | I | The pack: eat, drink, treat wounds, make camp |
 | L | Level up: spend the points of a new level |
-| Q | The quest page: what to do next, how far it is, what it pays |
+| Q | The quest book: what to do next, for whom, what it pays |
 | G | Gear, levels and attribute points |
 | C, then R | The company screen; R moves someone to the front or back row |
 | H | Hunt demons at a place that is already won (war map) |
@@ -99,5 +99,6 @@ DW_AUTOTEST=1 DW_FROM=act1 DW_LAB=1 godot --headless --fixed-fps 30 --path .  # 
 `tests/autotest.gd`.
 
 ## Credits
-The font Grenze is used under the SIL Open Font License (`assets/fonts/grenze_OFL.txt`).
+The font Grenze is used under the SIL Open Font License (`assets/fonts/grenze_OFL.txt`). The quest book and the board use
+a changed copy of Almendra Bold under the same licence (`assets/fonts/unclaimed_hand_OFL.txt`).
 Music and recorded sounds, with their authors and licences, are listed in [CREDITS.md](CREDITS.md).

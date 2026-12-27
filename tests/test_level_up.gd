@@ -4,6 +4,7 @@ extends SceneTree
 const Cfg = preload("res://scripts/core/cfg.gd")
 const CompanyS = preload("res://scripts/data/company.gd")
 const Growth = preload("res://scripts/data/growth.gd")
+const Gear = preload("res://scripts/data/gear.gd")
 const LevelS = preload("res://scripts/ui/level_up.gd")
 var bad := 0
 var n := 0
@@ -59,16 +60,24 @@ func _run() -> void:
 			p.take(k)
 			p.take(k)
 		ok([me.attrs, me.points, me.hp, me.max_hp(), me.stamina, me.magic, me.mind] == before, cls + ": taken back, everything is as it was")
-		p.for_me()
-		var sum := 0
-		for k in p._put[0]:
-			sum += p._put[0][k]
-		ok(me.points == 0 and sum == before[1], "chosen for me")
+		_key(p, KEY_F)
+		ok(me.points == before[1] and not p.has_method("for_me"), "nothing is chosen for the player")
+		for k in Cfg.ATTRS:                 # what the page promises is what one more point then does
+			var says: Array = Growth.brings(me, k)
+			ok(me.attrs == before[0] and (not says.is_empty() or k in ["str", "int"]), cls + ": " + k + " says something, and changes nothing")
+			var was: Dictionary = Gear.sheet(me)
+			p.add(k)
+			var now: Dictionary = Gear.sheet(me)
+			for q in now:
+				ok(says.any(func(w): return w.begins_with(q + " +")) == (snappedf(now[q] - was[q], 0.01) != 0.0), "%s: %s and %s %s" % [cls, k, q, says])
+			p.take(k)
+		while me.points > 0:
+			p.add("lck")
 		_key(p, KEY_ENTER)
 		ok(p.who == 1, "on to the next one")
 		p.add("end")
 		p.set_who(0)
-		p.take(p._put[0].keys()[0])
+		p.take("lck")
 		ok(me.points == 1, "still possible for the first")
 		_key(p, KEY_ESCAPE)
 		ok(not paused and co.risen.is_empty() and me.points == 1 and co.party.members[1].points == before[1] - 1, "later: the points stay")

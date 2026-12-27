@@ -10,6 +10,8 @@ const UI = preload("res://scripts/ui/ui_theme.gd")
 const Cfg = preload("res://scripts/core/cfg.gd")
 const CELL := 66.0
 const ICONS := {"hunger": "meat", "thirst": "water", "tiredness": "moon"}
+# What it does to everyone, in a word or two under the bar, by stage (the whole of it: party_state.effects, in the pack).
+const HURTS := {"hunger": ["", "less damage", "far less damage"], "thirst": ["", "slow recovery", "hits less often"], "tiredness": ["", "slow, hits less", "may lose a turn"], "stress": ["", "", "may panic"]}
 const COLS := [Color(0.4, 0.47, 0.27), Color(0.76, 0.56, 0.25), Color(0.74, 0.22, 0.16)]
 const SUPPLY_ICONS := {"rations": "bread", "water": "water", "medicine": "medicine", "camp_kits": "tent", "torches": "torch"}
 
@@ -89,11 +91,11 @@ func _draw() -> void:
 	var i := 0
 	for n in Cfg.NEED_ORDER:
 		var at: Array = Cfg.NEEDS[n].at
-		_cell(i, ICONS[n], party.stage_name(n), 1.0 - float(party.needs[n]) / float(at[1]), 1.0 - float(at[0]) / float(at[1]), party.stage(n))
+		_cell(i, ICONS[n], party.stage_name(n), 1.0 - float(party.needs[n]) / float(at[1]), 1.0 - float(at[0]) / float(at[1]), party.stage(n), HURTS[n][party.stage(n)])
 		i += 1
 	var s: float = party.stress() if stress < 0.0 else stress
 	var k: int = party.stress_stage(s)
-	_cell(i, "dread", Cfg.STRESS_STAGES[k], 1.0 - s, 1.0 - Cfg.STRESS_AT[1], k)
+	_cell(i, "dread", Cfg.STRESS_STAGES[k], 1.0 - s, 1.0 - Cfg.STRESS_AT[1], k, HURTS.stress[k])
 	draw_texture(UI.icon("cog", true), cog().position + Vector2(5, 5))
 	if gold >= 0:
 		draw_texture(UI.icon("book", true), book().position + Vector2(5, 5))
@@ -104,7 +106,7 @@ func _draw() -> void:
 			draw_rect(r, Color(0.09, 0.06, 0.04, 0.9))
 			draw_rect(r.grow(-0.5), gold_now, false, 1.0)
 			UI.draw_arrow_up(self, r.position + Vector2(9, 5 + roundf(sin(_t * 4.0))), gold_now)
-			UI.draw_text(self, "L  Level up", r.position + Vector2(18, 12), 9, gold_now)
+			UI.draw_text(self, "Level up", r.position + Vector2(18, 12), 9, gold_now)
 			UI.draw_text(self, str(_points()), r.position + Vector2(0, 12), 9, UI.PARCHMENT, r.size.x - 5, 2)
 		var x := 634.0
 		for e in [["coin", gold]] + SUPPLY_ICONS.keys().map(func(q): return [SUPPLY_ICONS[q], int(party.supplies[q])]):
@@ -116,10 +118,10 @@ func _draw() -> void:
 			x -= 7.0
 	if _said_t > 0.0:
 		for q in _said.size():
-			UI.draw_text(self, _said[q], Vector2(8, 38 + q * 11), 9, Color(UI.GOLD, minf(1.0, _said_t)))
+			UI.draw_text(self, _said[q], Vector2(8, 43 + q * 11), 9, Color(UI.GOLD, minf(1.0, _said_t)))
 
 
-func _cell(i: int, icon: String, word: String, part: float, mark: float, stage: int) -> void:
+func _cell(i: int, icon: String, word: String, part: float, mark: float, stage: int, hurts: String) -> void:
 	var p := Vector2(7 + CELL * i, 7)
 	var c: Color = COLS[stage]
 	_worst = _worst or stage == 2
@@ -129,3 +131,5 @@ func _cell(i: int, icon: String, word: String, part: float, mark: float, stage: 
 	UI.draw_text(self, word, p + Vector2(18, 8), 8, UI.PARCHMENT if stage == 0 else c.lightened(0.25))
 	UI.draw_bar(self, p + Vector2(19, 11), Vector2(42, 3), maxf(part, 0.0), c)
 	draw_rect(Rect2(p + Vector2(19 + roundf(42 * mark), 11), Vector2(1, 3)), Color(0.02, 0.015, 0.015))
+	if hurts != "":
+		UI.draw_text(self, hurts, p + Vector2(1, 24), 8, c.lightened(0.35))

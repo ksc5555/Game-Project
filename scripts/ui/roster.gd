@@ -91,11 +91,6 @@ func _build_ui() -> void:
 	details.position = Vector2(406, 20)
 	details.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(details)
-	var foot := UI.label("Left / Right  choose      R  change row      G  equipment      Enter  back to the city      L  places", 8, UI.DIM)
-	foot.position = Vector2(0, 347)
-	foot.ready.connect(func(): foot.size = Vector2(640, 12))      # only now does it know its own font
-	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ui.add_child(foot)
 
 
 # One figure per member, back row first (left), then the front row (right), centred.
@@ -192,7 +187,7 @@ func _details(c) -> void:
 	for i in Cfg.ATTRS.size():
 		var k: String = Cfg.ATTRS[i]
 		_text("%s  %d" % [Cfg.ATTR_NAMES[k], c.attr(k)], Vector2((i % 3) * 72, y + (i / 3) * 11), UI.PARCHMENT)
-	y += 28
+	y += 39
 	var inj: Array = []
 	for loc in c.injuries:
 		inj.append("%s (%s)" % [Cfg.INJURY_NAMES[loc], c.injuries[loc]])

@@ -266,7 +266,32 @@ func _stages() -> Dictionary:
 func _report_stages(before: Dictionary, notes: Array) -> void:
 	for n in Cfg.NEED_ORDER:
 		if stage(n) != before[n]:
-			notes.append("The party is now %s." % stage_name(n).to_lower())
+			var e := effects(n, stage(n))
+			notes.append("The party is now %s%s." % [stage_name(n).to_lower(), "" if e.is_empty() else ": " + ", ".join(e)])
+
+
+# What a stage of a need does to everybody, in words, straight from the rules (Cfg.NEED_EFFECTS).
+static func effects(n: String, st: int) -> Array:
+	var e: Dictionary = Cfg.NEED_EFFECTS[n][st]
+	var w: Array = []
+	for k in [["phys_dmg", "%d%% less damage"], ["max_stamina", "%d%% less Stamina"], ["max_mana", "%d%% less Mana, Faith and Qi"], ["speed", "%d%% less Speed"],
+			["accuracy", "%d%% less Accuracy"], ["evasion", "%d%% less Dodge"], ["stamina_regen", "%d%% slower recovery" if e.has("mana_regen") else "%d%% slower Stamina recovery"]]:
+		if e.has(k[0]):
+			w.append(k[1] % roundi((1.0 - float(e[k[0]])) * 100.0))
+	if e.has("spell_cost"):
+		w.append("magic costs %d%% more" % roundi((float(e.spell_cost) - 1.0) * 100.0))
+	if e.has("lose_turn"):
+		w.append("%d%% chance to lose a turn" % roundi(float(e.lose_turn) * 100.0))
+	if e.has("stress"):
+		w.append("%d%% more stress" % roundi((float(e.stress) - 1.0) * 100.0))
+	return w
+
+
+# What a need (or "stress") does to the party now: "Hungry: 15% less damage, ...", or "" while all is well.
+func burden(n: String) -> String:
+	if n == "stress":
+		return "Breaking: may panic and lose a turn." if stress_stage(stress()) == 2 else ""
+	return "" if stage(n) == 0 else "%s: %s." % [stage_name(n), ", ".join(effects(n, stage(n)))]
 
 
 # Stage 2 hunger or thirst: health slowly drains, but never kills (GDD 4.1).

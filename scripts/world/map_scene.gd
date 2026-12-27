@@ -3,6 +3,7 @@ extends CanvasLayer
 # and the company's banner that slides along them.
 #
 #   arrows / tap    choose a place          Enter / E / tap again   go there (or in, or rest)
+#   M / Esc / the button at the top   back to the city, when the map was opened inside it
 #   H  hunt (at a place already won)      I  pack         C  company
 # Places and rules of the roads: scripts/data/missions.gd. Every road eats a ration each
 # (party_state.gd road()); patrolled ones can end in an ambush. main.gd plays what happens there.
@@ -29,15 +30,21 @@ const Sound = preload("res://scripts/core/sound.gd")
 const NeedsS = preload("res://scripts/ui/needs_bar.gd")
 const CardsS = preload("res://scripts/ui/cards.gd")
 const GearS = preload("res://scripts/ui/gear_screen.gd")
+const Advice = preload("res://scripts/data/advice.gd")
+const Guide = preload("res://scripts/ui/guide.gd")
 const PackS = preload("res://scripts/ui/pack.gd")
 const QuestLogS = preload("res://scripts/ui/quest_log.gd")
+const PIN := preload("res://assets/sprites/ui/pin.png")
 const LevelS = preload("res://scripts/ui/level_up.gd")
 const CampS = preload("res://scripts/world/camp_scene.gd")
 const VIEW := Vector2(640, 360)
 const ART := Vector2(688, 384)
 const PANEL_Y := 284.0
 const HUNT := Rect2(138, PANEL_Y + 44, 314, 24)       # the hunt button
+const BACK := Rect2(8, 44, 116, 18)
 const MARKS := [Vector2(586, 78), Vector2(586, 79), Vector2(586, 80), Vector2(587, 80), Vector2(588, 80), Vector2(596, 77), Vector2(596, 90), Vector2(596, 91), Vector2(597, 80), Vector2(597, 88), Vector2(597, 89), Vector2(597, 90), Vector2(597, 91), Vector2(598, 78), Vector2(598, 89), Vector2(599, 82), Vector2(600, 73), Vector2(600, 74), Vector2(600, 75), Vector2(600, 77), Vector2(607, 80), Vector2(607, 81), Vector2(608, 78), Vector2(608, 79), Vector2(608, 80), Vector2(608, 81), Vector2(609, 79)]      # the red marks of the summoning stones in the painting
+const MIST := preload("res://assets/sprites/warmap/mist.png")
+const CELLS := Vector2i(172, 96)    # the mist is kept in cells of 4 px
 const PASS := Vector2(393, 264)      # the road into the southern mountains, where Act 2 begins
 const SPEED := 70.0                 # px of road per second
 const OPEN := Color(0.94, 0.78, 0.45)
@@ -47,6 +54,7 @@ const EVIL := Color(0.82, 0.24, 0.18)
 
 var company
 var pick := M.START
+var home := Callable()              # opened from inside the city, and we have not left yet
 var going := false                  # the banner is on the road
 var marks: Node2D                   # moves with the map
 var hud: Node2D
@@ -76,6 +84,7 @@ func open(co, words := []) -> void:
 	_root.add_child(_map)
 	marks = Node2D.new()
 	marks.draw.connect(_draw_marks)
+	_make_mist()
 	_map.add_child(marks)
 	hud = Node2D.new()
 	hud.draw.connect(_draw_hud)
@@ -99,6 +108,8 @@ func open(co, words := []) -> void:
 		_next_pick()
 	_fill()
 	needs.say(words)
+	if goal == "":
+		Guide.tell(self, company, "map")
 
 
 func at() -> String:
@@ -107,8 +118,16 @@ func at() -> String:
 
 # Start on the first place that can be done now.
 func _next_pick() -> void:
-	for id in M.NODES:
-		if id != M.START and not id in M.won(company) and M.locked(company, id) == "" and not M.path(company, at(), id).is_empty():
+	if at() != M.START and not at() in M.won(company):      # we stand before it
+		pick = at()
+		return
+	var main_: String = Advice.place(company)
+	if main_ != "":
+		var to: Array = M.way(company, at(), main_)
+		pick = at() if to.is_empty() else to[-1]
+		return
+	for id in M.edge(company) + M.seen(company):
+		if id != M.START and not id in M.won(company):
 			pick = id
 			return
 
@@ -176,7 +195,7 @@ func action() -> String:
 		if Guild.at(company, pick) != "":
 			return "quest"
 		return "rest" if M.NODES[pick].get("rest", false) and pick in M.won(company) else ""
-	return "go" if M.locked(company, pick) == "" and not M.path(company, at(), pick).is_empty() else ""
+	return "go"
 
 
 func act() -> void:
@@ -198,6 +217,7 @@ func act() -> void:
 
 # Along every road to the goal. Emits arrived / city, or ambush on the way.
 func _travel(goal: String) -> void:
+	home = Callable()
 	going = true
 	Sound.ui("ui_pick")
 	cards.visible = false
@@ -207,6 +227,8 @@ func _travel(goal: String) -> void:
 		for k in r[1].size() - 1:
 			var tw := create_tween()
 			tw.tween_property(self, "_banner", r[1][k + 1], r[1][k].distance_to(r[1][k + 1]) / SPEED)
+			if not id in M.seen(company):       # the mist opens in front of us
+				tw.parallel().tween_method(func(_x): _wipe(_banner, 7.0), 0.0, 1.0, r[1][k].distance_to(r[1][k + 1]) / SPEED)
 			await tw.finished
 		var notes: Array = company.party.walked("forest") if r[0] == "safe" else company.party.road()
 		if r[0] != "safe":
@@ -215,7 +237,14 @@ func _travel(goal: String) -> void:
 		if r[0] == "hazardous":
 			company.party.ease_need("tiredness", -M.HARD_ROAD)
 		company.flags["map_from"] = at()
+		var found: bool = not id in M.seen(company)
 		company.flags["map_at"] = id
+		if found:                           # we stop before it, look at it, and decide
+			company.flags["map_seen"] = company.flags.get("map_seen", []) + [id]
+			company.flags["map_goal"] = ""
+			goal = id
+			pick = id
+			_wipe(M.NODES[id].at, 13.0)
 		company.save()
 		needs.say(notes)
 		if r[0] == "patrolled" and randf() < M.AMBUSH[M.alert(company)]:
@@ -224,6 +253,11 @@ func _travel(goal: String) -> void:
 		var who: String = Meetings.pick(company, M.side(id)) if id != M.START else ""
 		if who != "":
 			meet.emit(who)
+			return
+		if found:
+			needs.say(["Found: %s." % M.NODES[id].name])
+			going = false
+			_fill()
 			return
 	company.flags["map_goal"] = ""
 	if goal == M.START:
@@ -277,19 +311,24 @@ func _fill() -> void:
 				"text": "Eats %d of %d rations." % [rations(pick), company.party.supplies.rations] if rations(pick) > 0 else "A short, guarded road. No rations needed."}
 			if int(company.party.supplies.rations) < rations(pick):
 				c.sub_col = UI.BAD_COL
+			if not pick in M.seen(company):
+				c.title = "Explore"
+			if pick == at():                # we stand before it
+				c.title = "Go in"
+				c.sub = UI.cap(M.NODES[pick].kind)
+				c.text = "Or choose another road."
 			var worn := on_arrival(pick)
 			if worn != "" and not pick in M.won(company) and M.NODES[pick].has("foes"):      # a fight waits there
 				c.text = "We would arrive %s. Rest and drink on the way." % worn
 				c.sub = "%d roads, %d rations" % [roads, rations(pick)]
 		"in":
-			c = {"icon": UI.icon("tent"), "title": "Enter the city", "text": "Shop, guild, tavern, healers."}
+			c = {"icon": UI.icon("tent"), "title": "Back to the city" if home.is_valid() else "Enter the city", "text": "Shop, guild, tavern, healers."}
 		"quest":
 			c = {"icon": UI.icon("sword"), "title": Guild.QUESTS[Guild.at(company, pick)].card, "sub": "a hard fight", "text": "Hold out for %d rounds." % Guild.QUESTS[Guild.at(company, pick)].hold}
 		"rest":
 			c = {"icon": UI.icon("moon"), "title": "Rest here", "sub": "%d rations" % company.party.ration_cost(), "text": "Health and calm return. The alert falls."}
 		_:
 			c = {"title": "We are here" if pick == at() else "Not yet", "text": "", "ok": false}
-	c["key"] = "Enter"
 	cards.show_cards([c], 0)
 	cards.visible = not going
 	hud.queue_redraw()
@@ -298,15 +337,19 @@ func _fill() -> void:
 func _colour(id: String) -> Color:
 	if id == M.START or id in M.won(company):
 		return DONE
-	if M.locked(company, id) != "" or M.path(company, at(), id).is_empty():
+	if not id in M.seen(company):
 		return SHUT
 	return EVIL if id == M.BOSS else OPEN
 
 
 func _draw_marks() -> void:
+	var known_ := M.seen(company)
+	var edge_ := M.edge(company)
 	for r in M.ROADS:
 		var pts: Array = [M.NODES[r[0]].at] + r[3] + [M.NODES[r[1]].at]
-		var known: bool = M.locked(company, r[0]) == "" and M.locked(company, r[1]) == "" or r[1] in M.won(company)
+		if not r[0] in known_ and not r[1] in known_:
+			continue
+		var known: bool = r[0] in known_ and r[1] in known_
 		var col: Color = {"safe": Color(0.75, 0.78, 0.5), "patrolled": Color(0.88, 0.72, 0.46), "hazardous": Color(0.78, 0.45, 0.32)}[r[2]]
 		col.a = 0.9 if known else 0.3
 		var rest := 0.0
@@ -328,7 +371,7 @@ func _draw_marks() -> void:
 		marks.draw_rect(Rect2(at + Vector2(-3, -6), Vector2(UI.text_w(sign_, 8) + 6, 12)), Color(0.04, 0.03, 0.03, 0.72))
 		UI.draw_text(marks, sign_, at + Vector2(0, 3), 8, Color(0.74, 0.8, 0.88))
 	var taken: Array = []               # labels already written; a name that would cover one is left out
-	for id in [pick] + M.NODES.keys().filter(func(k): return k != pick):
+	for id in [pick] + (known_ + edge_).filter(func(k): return k != pick):
 		var p: Vector2 = M.NODES[id].at
 		var col := _colour(id)
 		var on: bool = id == pick and not going
@@ -337,6 +380,11 @@ func _draw_marks() -> void:
 			marks.draw_circle(p, s + 5.0, Color(col, 0.14 + 0.07 * sin(_t * 3.0)))
 		_diamond(p, s + 2.0, Color(0.05, 0.04, 0.04, 0.95))
 		_diamond(p, s, col)
+		if not id in known_:                # somebody has to go and look
+			_diamond(p, s + 3.0, UI.GOLD if on else Color(0.55, 0.46, 0.34))
+			_diamond(p, s + 1.5, Color(0.1, 0.08, 0.07))
+			UI.draw_text(marks, "?", p + Vector2(-10, 4), 10, UI.GOLD if on else UI.PARCHMENT, 20, 1)
+			continue
 		_diamond(p, s - 3.0, Color(0.1, 0.08, 0.07) if col != DONE or id == M.START else col.darkened(0.45))
 		if on or col == OPEN or col == EVIL or id == M.START:
 			var w := UI.text_w(M.NODES[id].name, 8)
@@ -349,8 +397,76 @@ func _draw_marks() -> void:
 			taken.append(box)
 			marks.draw_rect(box, Color(0.04, 0.03, 0.03, 0.72))
 			UI.draw_text(marks, M.NODES[id].name, q, 8, UI.GOLD if on else UI.PARCHMENT)
+	if not going:
+		_pins()
 	var flag: Texture2D = preload("res://assets/sprites/warmap/nodes/party_banner.png")
 	marks.draw_texture(flag, (_banner - Vector2(32, 57 + (absf(sin(_t * 9.0)) * 2.0 if going else 0.0))).round())
+
+
+# The quest that is chosen in the quest book: a gold pin over the place.
+func _pins() -> void:
+	var at_ := {}
+	for q in Advice.pinned(company):
+		var id: String = Advice.spot(company, q)
+		if id != "":
+			at_[id] = [q.name] + at_.get(id, [])
+	for id in at_:
+		var tip: Vector2 = M.NODES[id].at + Vector2(0, -10.0 + 1.5 * sin(_t * 3.0))
+		if M.NODES[id].at.distance_to(_banner) < 24.0:      # our banner stands there
+			tip.x += 22.0
+		marks.draw_texture(PIN, (tip - Vector2(5, 14)).round())
+		if id != pick:
+			continue
+		var names: Array = at_[id].slice(0, 3)
+		for k in names.size():
+			var w := UI.text_w(names[k], 8)
+			var x := clampf(tip.x - w / 2.0, 4.0 - _map.position.x, VIEW.x - 4.0 - w - _map.position.x)
+			var y: float = M.NODES[id].at.y - 29.0 - k * 11.0
+			marks.draw_rect(Rect2(x - 3, y - 9, w + 6, 12), Color(0.04, 0.03, 0.03, 0.72))
+			UI.draw_text(marks, names[k], Vector2(x, y), 8, UI.GOLD)
+
+
+######################################### The Mist ###########################################
+
+var _clear: Image                    # white = explored
+var _clear_tex: ImageTexture
+
+func _make_mist() -> void:
+	_clear = Image.create(CELLS.x, CELLS.y, false, Image.FORMAT_L8)
+	_clear_tex = ImageTexture.create_from_image(_clear)
+	var known := M.seen(company)
+	for id in known:
+		_wipe(M.NODES[id].at, 22.0 if id == M.START else 13.0, false)
+	for r in M.ROADS:
+		if r[0] in known and r[1] in known:
+			var pts: Array = M.road(r[0], r[1])[1]
+			for k in pts.size() - 1:
+				for i in int(pts[k].distance_to(pts[k + 1]) / 10.0) + 1:
+					_wipe(pts[k].move_toward(pts[k + 1], i * 10.0), 7.0, false)
+	_clear_tex.update(_clear)
+	var fog := TextureRect.new()
+	fog.texture = MIST
+	fog.size = ART
+	fog.stretch_mode = TextureRect.STRETCH_SCALE
+	fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://scripts/world/war_mist.gdshader")
+	mat.set_shader_parameter("clouds", MIST)
+	mat.set_shader_parameter("clear", _clear_tex)
+	fog.material = mat
+	_map.add_child(fog)
+
+
+# Opens the mist round a point of the map. r in cells: half of it is quite clear, then it thickens.
+func _wipe(at_: Vector2, r: float, show_ := true) -> void:
+	var c := at_ / 4.0
+	for y in range(maxi(0, int(c.y - r)), mini(CELLS.y, int(c.y + r) + 1)):
+		for x in range(maxi(0, int(c.x - r)), mini(CELLS.x, int(c.x + r) + 1)):
+			var v := clampf(2.0 - 2.0 * Vector2(x, y).distance_to(c) / r, 0.0, 1.0)
+			if v > _clear.get_pixel(x, y).r:
+				_clear.set_pixel(x, y, Color(v, v, v))
+	if show_:
+		_clear_tex.update(_clear)
 
 
 func _diamond(p: Vector2, s: float, col: Color) -> void:
@@ -371,18 +487,23 @@ func _draw_hud() -> void:
 	for b in Bounties.taken(company):      # the papers in the pocket
 		UI.draw_text(hud, Bounties.line(b), Vector2(0, y), 8, DONE if Bounties.done(b) else UI.PARCHMENT, 634, 2)
 		y += 10.0
-	UI.draw_text(hud, "Arrows  choose      Enter  go      I  pack      Q  quests      G  gear      C  company      O  settings", Vector2(0, PANEL_Y - 9), 8, UI.PARCHMENT, 640, 1)
+	if home.is_valid():
+		UI.draw_button(hud, BACK, "Back to the city")
 	UI.draw_tray(hud, PANEL_Y)
+	if not pick in M.seen(company):
+		hud.draw_rect(Rect2(8, PANEL_Y + 2, 122, 70), UI.EDGE)
+		hud.draw_texture_rect_region(MIST, Rect2(9, PANEL_Y + 3, 120, 68), Rect2(40, 40, 120, 68), Color(1.5, 1.5, 1.5, 1.0))
+		UI.draw_text(hud, "?", Vector2(9, PANEL_Y + 47), 24, UI.DIM, 120, 1)
+		UI.draw_text(hud, "Unexplored", Vector2(138, PANEL_Y + 14), 10, UI.GOLD)
+		UI.draw_text(hud, "Nobody knows what waits here.", Vector2(138, PANEL_Y + 27), 8, UI.PARCHMENT)
+		return
 	var pic: Texture2D = _picture(n.place)
 	hud.draw_rect(Rect2(8, PANEL_Y + 2, 122, 70), UI.EDGE)
 	hud.draw_texture(pic, Vector2(9, PANEL_Y + 3))
 	var x := 138.0
 	UI.draw_text(hud, n.name, Vector2(x, PANEL_Y + 14), 10, UI.GOLD)
 	UI.draw_text(hud, "Won" if done else UI.cap(n.kind), Vector2(x + UI.text_w(n.name, 10) + 8, PANEL_Y + 14), 8, DONE if done else UI.DIM)
-	var why := M.locked(company, pick)
-	var text: String = why if why != "" else ("It is ours now." if done else n.goal)
-	if why == "" and pick != at() and M.path(company, at(), pick).is_empty():
-		text = "No road leads there yet."
+	var text: String = "It is ours now." if done else M.goal(company, pick)
 	var lines := UI.wrap(text, 8, 314.0)
 	for k in mini(lines.size(), 2):
 		UI.draw_text(hud, lines[k], Vector2(x, PANEL_Y + 27 + k * 10), 8, UI.PARCHMENT)
@@ -397,7 +518,7 @@ func _draw_hud() -> void:
 			var r := HUNT
 			UI.draw_panel(hud, r, UI.GOLD if here else UI.EDGE)
 			hud.draw_texture(UI.icon("sword", true), r.position + Vector2(6, 4))
-			UI.draw_text(hud, "H   Hunt the demons that still roam here" if here else "Demons still roam here. Go there to hunt them.", r.position + Vector2(28, 15), 9, UI.PARCHMENT if here else UI.DIM)
+			UI.draw_text(hud, "Hunt the demons that still roam here" if here else "Demons still roam here. Go there to hunt them.", r.position + Vector2(28, 15), 9, UI.PARCHMENT if here else UI.DIM)
 			if here:
 				UI.draw_text(hud, "%d rations" % company.party.ration_cost(), r.position + Vector2(0, 15), 8, UI.DIM, r.size.x - 8, 2)
 		return
@@ -411,7 +532,11 @@ func _draw_hud() -> void:
 		if face != null:
 			hud.draw_texture_rect_region(face, r.grow(-1), Rect2(4, 1, 24, 24))
 	var pay := "%d gold at the guild" % n.gold if int(n.get("gold", 0)) > 0 else ("paid by the guild" if n.has("paper") else "for ourselves")
-	UI.draw_text(hud, pay + ("      dark: 1 torch" if n.get("dark", false) else ""), Vector2(x + n.foes.size() * 30.0 + 6, PANEL_Y + 61), 8, UI.GOLD)
+	var px: float = x + n.foes.size() * 30.0 + 6
+	UI.draw_text(hud, pay, Vector2(px, PANEL_Y + 61), 8, UI.GOLD)
+	if n.get("dark", false):
+		var none: bool = int(company.party.supplies.torches) < 1
+		UI.draw_text(hud, "needs a torch" if none else "1 torch", Vector2(px + UI.text_w(pay, 8) + 16, PANEL_Y + 61), 8, UI.BAD_COL if none else UI.GOLD)
 
 
 var _pics := {}
@@ -432,7 +557,7 @@ func choose(id: String) -> void:
 func _step(dir: Vector2) -> void:
 	var best := ""
 	var far := 1e9
-	for id in M.NODES:
+	for id in M.seen(company) + M.edge(company):
 		var d: Vector2 = M.NODES[id].at - M.NODES[pick].at
 		var along := d.dot(dir)
 		if id == pick or along <= 4.0:
@@ -443,6 +568,13 @@ func _step(dir: Vector2) -> void:
 			best = id
 	if best != "":
 		choose(best)
+
+
+# Back to the street where the map was opened.
+func back() -> void:
+	if home.is_valid() and not going:
+		going = true
+		city.emit()
 
 
 func open_gear() -> void:
@@ -495,6 +627,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				_step(Vector2.DOWN)
 			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E:
 				act()
+			KEY_M, KEY_ESCAPE when home.is_valid():
+				back()
 			KEY_H:
 				go_hunting()
 			KEY_I:
@@ -519,6 +653,9 @@ func _tap(p: Vector2) -> void:
 	if needs.rise().has_point(p):
 		open_levels()
 		return
+	if home.is_valid() and BACK.has_point(p):
+		back()
+		return
 	if needs.book().has_point(p):
 		open_quests()
 		return
@@ -531,7 +668,7 @@ func _tap(p: Vector2) -> void:
 		elif HUNT.has_point(p):
 			go_hunting()
 		return
-	for id in M.NODES:
+	for id in M.seen(company) + M.edge(company):
 		if (M.NODES[id].at + _map.position).distance_to(p) < 16.0:
 			if id == pick:
 				act()

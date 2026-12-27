@@ -3,7 +3,7 @@ extends RefCounted
 # They stand where they work, all over the city (scripts/data/city.gd, PEOPLE); names, classes and first words are in
 # Cfg.CANDIDATES (same id). Run by city_scene.gd (talk) and main.gd (_errand).
 #
-# Nobody is hired for gold. Bai Lian, Hiraya, Brigid and Dawit stay in Cfg.CANDIDATES, for later.
+# Nobody is hired for gold.
 #
 # QUESTS  id -> xp (for the whole company, beside the fight),
 #         at (where it happens: once accepted they wait there on the war map, and nothing

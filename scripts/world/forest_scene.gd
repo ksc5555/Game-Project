@@ -1,10 +1,10 @@
 extends "res://scripts/world/village_scene.gd"
-# The walk through the forest to the portal (GDD 6.8): the village's walking, arrows and
+# The walk through the forest to the war camp (GDD 6.8): the village's walking, arrows and
 # talking, but with things to look at instead of people, and the companions walking behind
 # the leader. Demons run in from the trees ahead and have to be fought. Ends when the leader gets close
-# enough to the portal to overhear the two beside it. Texts and places: scripts/data/forest.gd.
+# enough to the war camp to overhear the two beside it. Texts and places: scripts/data/forest.gd.
 
-signal done                         # close enough to overhear the talk at the portal
+signal done                         # close enough to overhear the talk at the war camp
 signal fight(foes: Array)           # walked into the demons on the road
 
 const Forest = preload("res://scripts/data/forest.gd")
@@ -117,7 +117,7 @@ func _may_camp() -> bool:
 
 
 func _hint() -> String:
-	return "%s      Arrows  walk      E  look      I  pack      Q  quests" % world().PARTS[part].name
+	return world().PARTS[part].name
 
 
 ######################################### Walking ############################################

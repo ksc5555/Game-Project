@@ -58,6 +58,8 @@ func _go() -> void:
 			c.queue_free()
 	await process_frame
 	var o = get_first_node_in_group("settings")
+	_no_keys()
+	await _first_lesson(o)
 	# --- the menu, in a battle ---
 	_found()
 	main._fight("forest_road", ["goblin", "goblin"], [], func(): pass)
@@ -161,3 +163,44 @@ func _go() -> void:
 	ok(co.flags.map_at == "meadow" and co.flags.alert == 1, "back where we came from, and they are warned")
 	print("ALL PASSED (%d checks)" % n if bad == 0 else "%d of %d FAILED" % [bad, n])
 	quit(1 if bad > 0 else 0)
+
+
+# The names of the keys stand in the settings, and nowhere else.
+func _no_keys() -> void:
+	var name := RegEx.create_from_string("\"[^\"]*(\\b(Enter|Esc|Arrows)  |[Pp]ress [A-Z]|\\b[A-Z]  [a-z]|   E\\b)[^\"]*\"")
+	var found := []
+	for dir in ["battle", "core", "data", "ui", "world"]:
+		for f in DirAccess.get_files_at("res://scripts/" + dir):
+			if not f.ends_with(".gd") or f in ["options.gd", "battle_scene.gd"]:      # (the second is only the art test)
+				continue
+			for l in FileAccess.get_file_as_string("res://scripts/%s/%s" % [dir, f]).split("\n"):
+				if not l.strip_edges().begins_with("#") and name.search(l) != null and not "Tap the cog" in l:      # (the first lesson may)
+					found.append("%s: %s" % [f, l.strip_edges()])
+	ok(found.is_empty(), "no key is named on a screen: %s" % [found])
+
+
+# The very first lesson leads to them, and then comes the way.
+func _first_lesson(o) -> void:
+	main.company = main.CompanyS.found({"name": "Edda", "cls": "oathsworn", "sex": "f"})
+	main.company.flags["stage"] = "village"
+	main._village(0, 1)
+	paused = false
+	ok(await _guide() == "keys", "first: where the keys are")
+	await _key(KEY_ESCAPE)
+	ok(o.is_open and o.page == "keys" and paused, "Esc leads straight to them")
+	await _key(KEY_ESCAPE)
+	await _key(KEY_ESCAPE)
+	ok(not o.is_open and (not paused or get_first_node_in_group("guide") != null), "closed, and the game waits only for the next lesson")
+	ok(await _guide() == "village", "then the way")
+	await _key(KEY_ENTER)
+	ok(not paused and main.company.flags.lessons == ["keys", "village"], "both are learned")
+
+
+func _guide() -> String:
+	for i in 300:
+		await process_frame
+		var g = get_first_node_in_group("guide")
+		if g != null:
+			g._t = 1.0                      # nobody presses a key in the first moment (guide.gd)
+			return g.id
+	return ""

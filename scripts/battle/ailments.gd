@@ -1,9 +1,8 @@
 extends RefCounted
-# What can be wrong (or well) with somebody in a fight: its little picture over the head, its name, what it
+# What can be wrong (or well) with somebody in a fight: its small sign on the health bar, its name, what it
 # does in plain words, and what cures it. The rules themselves are in rules.gd.
 #
-#   key    the field in a unit that says it is there           icon   in assets/sprites/ui/icons (the small one)
-#   mark   down (red arrow), up (gold arrow), cross (struck out)            good   it helps
+#   key    the field in a unit that says it is there           good   it helps
 #   is     "Edda is ..."                                       cure   what to do about it, for our own people
 
 const Skills = preload("res://scripts/data/skills.gd")
@@ -11,20 +10,20 @@ const Rules = preload("res://scripts/battle/rules.gd")
 const UI = preload("res://scripts/ui/ui_theme.gd")
 
 const LIST := {
-	"stun":    {"key": "stun", "icon": "stun", "name": "Stunned", "is": "stunned", "cure": "Salts wake them."},
-	"poison":  {"key": "poison_t", "icon": "poison", "name": "Poisoned", "is": "poisoned", "cure": "An antidote ends it."},
-	"cut":     {"key": "cut_t", "icon": "blood", "name": "Bleeding", "is": "bleeding", "cure": "A bandage or medicine stops it."},
-	"burn":    {"key": "burn_t", "icon": "fire", "name": "Burning", "is": "on fire", "cure": "Water, medicine or defending puts it out."},
-	"mute":    {"key": "mute_t", "icon": "book", "mark": "cross", "name": "Silenced", "is": "silenced", "cure": "Salts end it."},
-	"weak":    {"key": "weak_t", "icon": "sword", "mark": "down", "name": "Weak", "is": "weak", "cure": "Herbs end it."},
-	"dream":   {"key": "dream_t", "icon": "moon", "mark": "down", "name": "Bad dream", "is": "caught in a bad dream", "cure": "Herbs end it."},
-	"bare":    {"key": "bare_t", "icon": "shield", "mark": "cross", "name": "Armour broken", "is": "", "cure": ""},
-	"edge":    {"key": "edge_t", "icon": "sword", "mark": "up", "good": true, "name": "Stronger", "is": "stronger", "cure": ""},
-	"ward":    {"key": "ward_t", "icon": "shield", "mark": "up", "good": true, "name": "Hardened", "is": "hardened", "cure": ""},
+	"stun":    {"key": "stun", "name": "Stunned", "is": "stunned", "cure": "Salts wake them."},
+	"poison":  {"key": "poison_t", "name": "Poisoned", "is": "poisoned", "cure": "An antidote ends it."},
+	"cut":     {"key": "cut_t", "name": "Bleeding", "is": "bleeding", "cure": "A bandage or medicine stops it."},
+	"burn":    {"key": "burn_t", "name": "Burning", "is": "on fire", "cure": "Water, medicine or defending puts it out."},
+	"mute":    {"key": "mute_t", "name": "Silenced", "is": "silenced", "cure": "Salts end it."},
+	"weak":    {"key": "weak_t", "name": "Weak", "is": "weak", "cure": "Herbs end it."},
+	"dream":   {"key": "dream_t", "name": "Bad dream", "is": "caught in a bad dream", "cure": "Herbs end it."},
+	"bare":    {"key": "bare_t", "name": "Armour broken", "is": "", "cure": ""},
+	"edge":    {"key": "edge_t", "good": true, "name": "Stronger", "is": "stronger", "cure": ""},
+	"ward":    {"key": "ward_t", "good": true, "name": "Hardened", "is": "hardened", "cure": ""},
 }
 # The six in the lesson, and what each one means there in a few words.
 const SHOWN := {"poison": "Poison", "cut": "Bleeding", "burn": "Fire", "stun": "Stunned", "weak": "Weak", "mute": "Silenced"}
-const SIZE := 16.0
+const SIZE := 7.0
 
 
 # What somebody has, the worst first.
@@ -70,20 +69,40 @@ static func tell(u: Dictionary, id: String, cures: bool) -> String:
 	return line + (" " + a.cure if cures and not u.foe and a.cure != "" else "")
 
 
-# The little picture on its dark plate: red edge = bad, gold edge = good.
-static func draw(on: CanvasItem, id: String, at: Vector2) -> void:
-	var a: Dictionary = LIST[id]
-	var r := Rect2(at.round(), Vector2(SIZE, SIZE))
-	on.draw_rect(r.grow(2), Color(0.03, 0.025, 0.025, 0.9))
-	on.draw_rect(r.grow(1), UI.GOLD.darkened(0.25) if a.get("good", false) else Color(0.62, 0.2, 0.16))
-	on.draw_rect(r, Color(0.11, 0.09, 0.085))
-	on.draw_texture(UI.icon(a.icon, true), r.position, Color.WHITE)
-	var p := r.position + Vector2(9, 8)
-	match a.get("mark", ""):
-		"down":
-			on.draw_colored_polygon(PackedVector2Array([p, p + Vector2(7, 0), p + Vector2(3.5, 7)]), Color(0.95, 0.3, 0.22))
-		"up":
-			on.draw_colored_polygon(PackedVector2Array([p + Vector2(0, 7), p + Vector2(7, 7), p + Vector2(3.5, 0)]), UI.GOLD.lightened(0.2))
-		"cross":
-			on.draw_line(r.position + Vector2(14, 2), r.position + Vector2(2, 14), Color(0.05, 0.03, 0.03), 4.0)
-			on.draw_line(r.position + Vector2(14, 2), r.position + Vector2(2, 14), Color(0.95, 0.3, 0.22), 2.0)
+# The little sign: 7 x 7, in the same pixels as the health bar it stands on. # = its colour, + = light, x = struck out,
+# k = a crack, h = the hilt.
+const SIGNS := {
+	"stun":   ["...#...", "...#...", "#######", ".#####.", "..###..", ".##.##.", ".#...#."],
+	"poison": [".#####.", "#######", "#..#..#", "#######", ".##.##.", ".#####.", ".#.#.#."],
+	"cut":    ["...#...", "...#...", "..###..", ".#####.", ".#+###.", ".#####.", "..###.."],
+	"burn":   ["...#...", "..##...", "..###.#", ".#####.", ".##++#.", ".#+++#.", "..+++.."],
+	"mute":   [".#####.", "#####x#", "####x##", "###x###", "##x####", ".x####.", "##....."],
+	"weak":   [".....++", "....+#+", "....#+.", "h.+....", ".h#+...", ".hh....", "h..h..."],
+	"dream":  ["..###..", ".##....", "##.....", "##.....", "##....#", ".##..##", "..###.."],
+	"bare":   ["###k+++", "###k+##", "##kk+##", "###kk##", ".##k##.", "..#k#..", "...#..."],
+	"edge":   [".....##", "....##.", "#..##..", ".###...", "..#....", ".#.#...", "#......"],
+	"ward":   ["#######", "#+++++#", "#+###+#", ".#####.", ".#####.", "..###..", "...#..."],
+}
+const COLOURS := {"stun": Color("d8b04a"), "poison": Color("7fa84a"), "cut": Color("b8392c"), "burn": Color("d9702c"), "mute": Color("a89c8c"),
+	"weak": Color("a3a5a3"), "dream": Color("8f7bb0"), "bare": Color("8d9091"), "edge": Color("d8b04a"), "ward": Color("d8b04a")}
+const INK := Color(0.09, 0.06, 0.06)
+const STEP := 8.0                   # from one sign to the next
+
+
+static func _full(id: String, x: int, y: int) -> bool:
+	return x >= 0 and x < 7 and y >= 0 and y < 7 and SIGNS[id][y][x] != "."
+
+
+# big = for the lesson, where one looks at them for the first time.
+static func draw(on: CanvasItem, id: String, at: Vector2, big := 1.0) -> void:
+	at = at.round()
+	for y in range(-1, 8):                  # a thin dark edge that follows its shape, and nothing behind it
+		for x in range(-1, 8):
+			if not _full(id, x, y) and (_full(id, x - 1, y) or _full(id, x + 1, y) or _full(id, x, y - 1) or _full(id, x, y + 1)):
+				on.draw_rect(Rect2(at + Vector2(x, y) * big, Vector2(big, big)), INK)
+	var col: Color = COLOURS[id]
+	for y in 7:
+		for x in 7:
+			var c: String = SIGNS[id][y][x]
+			if c != ".":
+				on.draw_rect(Rect2(at + Vector2(x, y) * big, Vector2(big, big)), {"#": col, "+": col.lightened(0.4), "x": Color("b8392c"), "k": INK, "h": Color("a8743e")}[c])

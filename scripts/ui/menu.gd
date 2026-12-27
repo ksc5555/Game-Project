@@ -84,10 +84,7 @@ func _refresh() -> void:
 		lines.append("%d   %s%s" % [i + 1, o.text, off])
 	opts_l.text = "\n".join(lines)
 	opts_l.visible = not options.is_empty()
-	if options.is_empty():
-		foot_l.text = "Enter to continue"
-	else:
-		foot_l.text = "Press a number to choose      O  settings"
+	foot_l.text = "Go on" if options.is_empty() else ""
 
 
 ############################################ Input #############################################

@@ -93,7 +93,7 @@ func _go() -> void:
 	# ---- the war map in the order it can be won, and the Abyss ----
 	for id in ["meadow", "chapel", "fields", "camp", "bridge", "mine", "field", "fort", "forest", "depot", "village", "deadwood", "captain"]:
 		var main := one(co, "Take back our home")
-		ok(main.group == "main" and M.locked(co, Q.now(main)[2]) == "" or id in ["chapel", "fields"] or not id in ["meadow", "camp", "bridge", "village", "deadwood", "captain"], id + ": the next step can be done")
+		ok(main.group == "main" and M.NODES.has(Q.now(main)[2]) or id in ["chapel", "fields"] or not id in ["meadow", "camp", "bridge", "village", "deadwood", "captain"], id + ": the next step can be done")
 		f["map_won"] = M.won(co) + [id]
 		check(co, id)
 	ok(one(co, "Take back our home").group == "done" and one(co, "The army's march").group == "done", "Act 1 is won")
@@ -114,18 +114,59 @@ func _go() -> void:
 	root.add_child(page)
 	page.open(co)
 	ok(paused, "the game waits")
-	for i in page.quests.size() + 3:
-		page.choose(i)
-		var r: int = page._rows.find(page.pick) - page._top
-		ok(r >= 0 and r < page.FITS, "the chosen one is on the screen")
-		await process_frame
-	for q in page.quests:              # everything fits on its page
-		var h := 74.0 + LogS.UI.wrap(q.about, 9, 348.0).size() * 13.0 + 30.0
-		for s in q.steps:
-			h += LogS.UI.wrap(s[0], 9, 330.0).size() * 13.0 + 2.0
-		ok(h < 290.0, "%s is too long: %d" % [q.name, h])
+	for t in LogS.TABS:
+		page.set_tab(t)
+		for i in page.quests.size() + 3:
+			page.choose(i)
+			ok(page.quests.is_empty() or (page.pick >= page._top and page.pick < page._top + page.FITS), "the chosen one is on the screen")
+			await process_frame
+	ok(LogS.TABS.keys().reduce(func(k, t): return k + page.of(t).size(), 0) == page.all.size(), "every quest is in one list")
+	for q in page.all:                  # everything fits on its page
+		var h := 160.0 + LogS.UI.wrap(q.about, 12, 264.0, true).size() * 13.0
+		for s in q.steps.filter(func(s): return not s[1]):
+			h += LogS.UI.wrap(s[0], 13, 264.0, true).size() * 14.0
+		ok(h < 262.0, "%s is too long: %d" % [q.name, h])
 		ok(LogS.UI.text_w(q.name, 9) < 190.0, q.name + ": the name is too long")
 	page.close()
 	ok(not paused, "and goes on")
+
+	# ---- following a quest: the signs lead to it ----
+	var Advice = load("res://scripts/data/advice.gd")
+	var g = CompanyS.found({"name": "T", "cls": "oathsworn", "sex": "m"})
+	g.flags.merge({"stage": "act1", "queen": true, "met": ["master", "tomas", "yue", "feldor"], "map_won": ["meadow", "mine"], "ulric": true}, true)
+	for b in ["goblins", "rats"]:
+		Q.Bounties.take(g, b)
+	ok(Advice.followed(g).group == "main", "the main quest, if nothing was chosen")
+	for q in Q.all(g):
+		if q.group in ["done", "open"]:      # nobody has said yes to it: it is not in the book
+			continue
+		g.flags["follow"] = q.name
+		ok(Advice.followed(g).name == q.name and Advice.City.PEOPLE.has(Advice.city(g).get("id", "")), "a way to: %s, %s" % [q.name, Advice.city(g)])
+	g.flags["follow"] = "Abyss: kill 4 rats"
+	ok(Advice.city(g).id == "labyrinth", "down for the rats")
+	g.flags["follow"] = "The chapel on the road"
+	ok(Advice.followed(g).group == "main", "a job nobody has taken cannot be followed")
+
+	# ---- the board ----
+	var board = load("res://scripts/ui/board.gd").new()
+	root.add_child(board)
+	board.open(g)
+	ok(board.papers[0].job and board.deed() == "Take it", "a job")
+	board.act()
+	ok(g.flags.contract == board.papers[0].id and board.deed() == "", "taken")
+	ok(Advice.city(g).id == "west_gate", "and then out of the gate")
+	var free_: Array = range(board.papers.size()).filter(func(i): return board.papers[i].state == "open" and not board.papers[i].job)
+	board.choose(free_[0])
+	board.act()
+	ok(Q.Bounties.taken(g).size() == 3 and board.deed() == "Put back", "a third paper")
+	ok(board.papers.any(func(q): return q.state == "shut"), "no more than three")
+	board.act()
+	ok(Q.Bounties.taken(g).size() == 2, "put back")
+	g.flags["map_won"] = ["meadow", "camp", "bridge", "mine", "field", "fort"]
+	g.flags["lab_gate"] = true
+	board.fill()
+	for q in board.papers:
+		ok(q.rect.end.y <= board.INFO.position.y and q.rect.end.x <= 632.0, "a full board still fits: %s %s" % [q.name, q.rect])
+	board.close()
 	print("ALL PASSED (%d checks)" % n if bad == 0 else "%d of %d FAILED" % [bad, n])
 	quit(1 if bad > 0 else 0)

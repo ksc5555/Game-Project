@@ -124,13 +124,13 @@ func _slow_for_boss() -> void:
 # Somebody rose: spend the points on the level-up screen, person after person, until it closes. True = it was open.
 func _level_up() -> bool:
 	var p = main.screen.get("pack") if main.screen != null and is_instance_valid(main.screen) else null
-	if p == null or not is_instance_valid(p) or not p.has_method("for_me"):
+	if p == null or not is_instance_valid(p) or not p.has_method("take"):
 		return false
 	_shot("level_up")
 	for i in 12:
 		if not is_instance_valid(p) or p.is_queued_for_deletion() or main.screen.get("pack") != p:
 			break
-		p.for_me()
+		Growth.auto(p.hero())
 		p.next()
 	return true
 
@@ -164,6 +164,12 @@ func _process(dt: float) -> void:
 					n.queue_free()
 					get_tree().paused = false
 					step = 1
+					if OS.has_environment("DW_SAVE"):
+						main.company = CompanyS.load_saved(OS.get_environment("DW_SAVE"))
+						print("loaded ", main.company)
+						main._resume()
+						step = 2
+						return
 					if OS.has_environment("DW_FROM"):      # start part-way: warning, raid, black, again, trek, city
 						for id in ([] if OS.has_environment("DW_ALONE") else ["anselm", "isolde", "jun"]):
 							main.company.add_candidate(id)
@@ -286,6 +292,8 @@ func _process(dt: float) -> void:
 
 # One small step per call. Part 0 -> 1 -> 2; everyone is spoken to; the first three asked join.
 func _village(dt: float) -> void:
+	if _guide():
+		return
 	Engine.time_scale = 1.8 * pace if show else 2.0
 	v_t += dt
 	var v = main.screen
@@ -350,8 +358,20 @@ func _village(dt: float) -> void:
 	v_t = 0.0
 
 
+# The short lessons of the streets, shops and the map: read them and go on.
+func _guide() -> bool:
+	var g = get_tree().get_first_node_in_group("guide")
+	if g != null and not g.is_queued_for_deletion():
+		_shot("guide_" + g.id)
+		g.close()
+		return true
+	return false
+
+
 # The forest: look at everything on each screen, and walk on into the demons and to the war camp.
 func _forest(dt: float) -> void:
+	if _guide():
+		return
 	Engine.time_scale = 1.8 * pace if show else 3.0
 	v_t += dt
 	var v = main.screen
@@ -372,11 +392,8 @@ func _forest(dt: float) -> void:
 		var pick := mini(int(OS.get_environment("DW_CHOICE")), maxi(0, v.talk.options.size() - 1))
 		if not v.talk.options.is_empty() and str(v.talk.options[0]).contains("room for the night"):
 			pick = 0                                    # always sleep, whatever the other answers are
-		if not v.talk.options.is_empty() and str(v.talk.options[-1]).contains("That is all"):      # Hob: buy one thing, then leave
-			pick = v.talk.options.size() - 1 if has_meta("bought") else 1
-			set_meta("bought", true)
-		if not v.talk.options.is_empty() and str(v.talk.options[-1]).contains("None of them yet"):
-			pick = mini(pick, v.talk.options.size() - 3)        # always take a job; the bounties: _papers()
+		if not v.talk.options.is_empty() and str(v.talk.options[0]).contains("Show me what"):
+			pick = 0
 		if not v.talk.options.is_empty() and str(v.talk.options[0]).contains("Set out."):
 			pick = 1                                    # not before the guild has been visited
 		v.talk.auto_answer(pick)
@@ -387,6 +404,23 @@ func _forest(dt: float) -> void:
 			_shot("slide")
 		return
 	if v.goal_id != "" or v.goal_go != 0 or v.leaving or v.arriving:
+		return
+	if v.pack != null and is_instance_valid(v.pack) and v.pack.get("papers") != null:      # the board: take the first job (bounties: _papers)
+		v.pack.choose(0)
+		if v.pack.deed() == "Take it" and v.pack.papers[0].job:
+			v.pack.act()
+		_shot("board")
+		v.pack.close()
+		v.pack = null
+		v_t = 0.0
+		return
+	if v.pack != null and is_instance_valid(v.pack) and v.pack.get("seller") != null:      # a shop: buy one thing, then leave
+		_shot("shop_" + v.pack.seller)
+		if v.pack.can_buy():
+			v.pack.buy()
+		v.pack.close()
+		v.pack = null
+		v_t = 0.0
 		return
 	if v.pack != null and is_instance_valid(v.pack) and v.pack.get("smithy") != null:      # at the smithy: look at every page
 		if not has_meta("smith_" + v.pack.tab):
@@ -472,9 +506,15 @@ func _forest(dt: float) -> void:
 
 # The war map: the first place, the contract, home to be paid, then everything up to the captain.
 func _map(dt: float) -> void:
+	if _guide():
+		return
 	Engine.time_scale = 1.8 * pace if show else 4.0
 	map_t += dt
 	var v = main.screen
+	if get_tree().paused and v.pack != null and is_instance_valid(v.pack):      # the level-up page opened by itself
+		_grow()
+		v.pack.close()
+		return
 	if v.company == null or v.going or map_t < 0.6:
 		return
 	map_t = 0.0
@@ -492,7 +532,7 @@ func _map(dt: float) -> void:
 		goal = "city"
 	else:
 		for id in ["meadow", "camp", fl.get("contract", ""), "bridge", "mine", "field", "fort", "depot", "forest", "village", "deadwood", "captain"]:
-			if id != "" and not id in won and v.M.locked(main.company, id) == "":
+			if id != "" and not id in won:
 				goal = id
 				break
 	if goal == "":
@@ -710,6 +750,8 @@ var drowned := false                # the torch was put out once
 var mage := false
 
 func _laby(dt: float) -> void:
+	if _guide():
+		return
 	v_t += dt
 	var v = main.screen
 	if v == null or not is_instance_valid(v):
@@ -977,6 +1019,8 @@ func _watch() -> void:
 			now += " round %d state %s" % [v.rules.round_no, v.state]
 		if v.get("talk") != null:
 			now += " part %s talking %s goal %s x %s leaving %s paused %s offset %s" % [v.get("part"), v.talk.speaker if v.talk.talking else "-", v.get("goal_id"), v.get("goal_x"), v.get("leaving"), get_tree().paused, v.offset]
+	if v != null and is_instance_valid(v) and v.has_method("at"):      # on the war map: where we are, and the hour of the night
+		now += " at %s rests %d hunts %d homes %d rations %s camp %s banner %s" % [v.at(), rests, hunts, homes, main.company.party.supplies.rations, v.camp != null and is_instance_valid(v.camp), v._banner.round()]
 	if OS.has_environment("DW_LOG") and now != _last:
 		print(now)
 	_still = _still + 1 if now == _last else 0

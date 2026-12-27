@@ -2,10 +2,10 @@ extends Node2D
 # A row of cards to choose from: what to do in battle, which skill, whom to hit, what to take
 # from the pack. The owner fills `list`, moves `pick`, and asks at(point) which card was tapped.
 #
-# A card: {icon: Texture2D, title, sub, sub_col, text, ok, part (0..1, a health bar), key}
+# A card: {icon: Texture2D, title, sub, sub_col, text, ok, part (0..1, a health bar)}
 # rows = two short lines in place of text: whom it touches, and what it does.
 # For the first fights: veil = blurred, not explained yet; shade = darker, not now; new = while this one is lit the others are shaded.
-# Everything but title may be missing. key = what is written in the corner ("Esc" on the last one).
+# Everything but title may be missing. gold = its words stand in gold (a lesson speaks of them).
 
 const UI = preload("res://scripts/ui/ui_theme.gd")
 const H := 62.0
@@ -79,14 +79,12 @@ func _draw() -> void:
 			y = 54.0
 		var text := UI.wrap(c.get("text", ""), 8, r.size.x - 10.0)
 		for k in mini(text.size(), 1 if c.has("part") else 2):
-			UI.draw_text(self, text[k], p + Vector2(6, y + k * 10), 8, UI.DIM if not ok else (UI.PARCHMENT if on else UI.DIM.lightened(0.12)))
+			UI.draw_text(self, text[k], p + Vector2(6, y + k * 10), 8, UI.GOLD if c.get("gold", false) else (UI.DIM if not ok else (UI.PARCHMENT if on else UI.DIM.lightened(0.12))))
 		if c.has("rows"):
 			UI.draw_text(self, c.rows[0], p + Vector2(6, 44), 8, UI.DIM.lightened(0.12) if ok else UI.DIM)
 			UI.draw_text(self, UI.cap(c.rows[1]), p + Vector2(6, 55), 8, UI.DIM if not ok else (UI.GOLD if on else UI.PARCHMENT))
 		if c.has("mark"):                    # does this weapon suit that body?
 			UI.draw_text(self, UI.cap(c.mark), p + Vector2(r.size.x - 6.0 - UI.text_w(UI.cap(c.mark), 8), y), 8, Color(0.62, 0.78, 0.45) if c.mark == "strong" else Color(0.86, 0.45, 0.36))
-		var key: String = c.get("key", str(i + 1))
-		UI.draw_text(self, key, p + Vector2(r.size.x - 5.0 - UI.text_w(key, 8), 54.0 if c.has("part") and c.get("text", "").length() < 12 else 11.0), 8, UI.GOLD if on else UI.BRONZE)
 		if not on and (c.get("shade", false) or (pick >= 0 and pick < list.size() and list[pick].get("new", false))):
 			draw_rect(r, Color(0.03, 0.025, 0.025, 0.6))
 

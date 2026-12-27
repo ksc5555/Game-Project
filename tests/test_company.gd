@@ -32,6 +32,67 @@ func _init() -> void:
 	_roster()
 	_rite()
 	_save_round_trip()
+	var hungry = CompanyS.found({"name": "T", "cls": "monk", "sex": "m"}).party
+	ok(hungry.burden("hunger") == "" and hungry.burden("stress") == "", "nothing weighs on them at first")
+	hungry.needs.hunger = 2.0
+	ok(hungry.burden("hunger") == "Hungry: 15% less damage, 15% less Stamina.", "what hunger does: " + hungry.burden("hunger"))
+	for n in Cfg.NEED_ORDER:
+		for st in [1, 2]:
+			ok(hungry.effects(n, st).size() == Cfg.NEED_EFFECTS[n][st].size() - (1 if Cfg.NEED_EFFECTS[n][st].has("mana_regen") else 0), "everything is said: %s %d" % [n, st])
+	# ---- what to do and buy next ----
+	var Advice = load("res://scripts/data/advice.gd")
+	var co = CompanyS.found({"name": "T", "cls": "monk", "sex": "m"})
+	co.flags["stage"] = "act1"
+	ok(Advice.city(co).part == 4, "first the queen")
+	co.flags["queen"] = true
+	ok(Advice.city(co).id == "master", "then the guild")
+	co.flags["met"] = ["master"]
+	ok(Advice.city(co).id == "west_gate" and Advice.place(co) == "meadow", "then out of the gate")
+	co.party.supplies.rations = 0
+	co.gold = 50
+	ok(Advice.need(co, "rations") == 2 and Advice.city(co).id == "nell", "without food: buy some first")
+	co.gold = 0
+	ok(Advice.city(co).id == "west_gate", "without gold nobody is sent shopping")
+	for k in Cfg.START_SUPPLIES:
+		ok(Advice.ICONS.has(k) and Advice.USES.has(k) and Advice.USES[k].length() <= 40, "%s is explained in a few words" % k)
+	co.gold = 500
+	var best: String = Advice.best_buy(co)
+	ok(best != "" and Advice.gain(co.party.leader(), best) > 0, "the best buy helps somebody: " + best)
+	co.stash.append(best)
+	ok(Advice.best_buy(co) != best, "never the same one twice")
+	await process_frame
+	var shop = load("res://scripts/ui/shop.gd").new()
+	root.add_child(shop)
+	shop.open(co, "nell")
+	ok(shop.goods[shop.pick][0] == "rations", "the shop starts on what is needed most")
+	shop.buy()
+	ok(co.gold == 496 and int(co.party.supplies.rations) == 5, "bought")
+	shop.ask()
+	ok(co.gold == 496, "asked first, nothing is spent yet")
+	shop.get_child(-1).answer(false)
+	ok(co.gold == 496, "no means no")
+	shop.ask()
+	shop.get_child(-1).answer(true)
+	ok(co.gold == 492, "yes means yes")
+	co.party.supplies.rations = 5
+	co.gold = 0
+	ok(not shop.buy() and int(co.party.supplies.rations) == 5, "no gold, no goods")
+	shop.close()
+	co.gold = 500
+	co.stash.clear()
+	var smith = load("res://scripts/ui/gear_screen.gd").new()
+	root.add_child(smith)
+	smith.open(co, true)
+	var want: String = smith.list[smith.pick].id
+	var worn: String = co.party.leader().gear.armour
+	smith.ask()
+	ok(co.gold == 500, "the smith asks too")
+	smith.get_child(-1).answer(true)
+	ok(want in co.stash and co.gold == 500 - Gear.price(want), "bought: it is in the bag")
+	smith.get_child(-1).answer(true)
+	ok(co.party.leader().gear.armour == want, "and worn at once")
+	ok(worn == "" or worn in co.stash, "the old armour is in the bag: " + worn)
+	smith.close()
 	print("ALL PASSED (%d checks)" % checks if fails == 0 else "FAILED %d of %d" % [fails, checks])
 	quit(1 if fails > 0 else 0)
 

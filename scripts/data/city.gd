@@ -17,6 +17,9 @@ const STREETS := 8
 const GUILD := 8
 const TAVERN := 9
 const CATHEDRAL := 10
+const NELL := 11                    # the three shops in Delvers' row
+const DALISAY := 12
+const HOB := 13
 const PARTS := [
 	{"place": "city_refugees", "name": "The refugee quarter"},
 	{"place": "city_square", "name": "Cathedral square"},
@@ -29,6 +32,9 @@ const PARTS := [
 	{"place": "city_guildhall", "name": "The Adventurers' Guild", "out": [3, 320.0]},
 	{"place": "tavern", "name": "The Last Lantern", "out": [3, 560.0]},
 	{"place": "cathedral", "name": "The great cathedral", "out": [1, 320.0]},
+	{"place": "shop_nell", "name": "Nell's Goods", "out": [5, 306.0]},
+	{"place": "shop_ottla", "name": "Dalisay's herb shop", "out": [5, 110.0]},
+	{"place": "shop_hob", "name": "Hob's delving shop", "out": [5, 566.0]},
 ]
 const CASTLE := 4
 const LAST := ""
@@ -70,8 +76,8 @@ const MINE_XP := 70
 
 # Papers on the guild's board. The place itself is on the war map (scripts/data/missions.gd, "paper").
 const CONTRACTS := {
-	"chapel": {"name": "The chapel on the road", "gold": 15, "xp": 50, "take": "Nobody has come back from a chapel east of the queen's fields. We leave by the city gate."},
-	"fields": {"name": "Hounds in the burned fields", "gold": 20, "xp": 60, "take": "Hounds are hunting in the barley fields beyond the queen's fields. We leave by the city gate."},
+	"chapel": {"name": "The chapel on the road", "short": "The chapel", "about": "People went to pray at this chapel and never came home. Find out why.", "gold": 15, "xp": 50, "take": "Nobody has come back from a chapel east of the queen's fields. We leave by the city gate."},
+	"fields": {"name": "Hounds in the burned fields", "short": "The hounds", "about": "The farmers want to sow again, but demon hounds hunt in the fields.", "gold": 20, "xp": 60, "take": "Hounds are hunting in the barley fields beyond the queen's fields. We leave by the city gate."},
 }
 
 const PEOPLE := {
@@ -126,9 +132,6 @@ const PEOPLE := {
 	"sly": {"name": "Chai", "part": 3, "x": 150.0, "left": false, "file": FOLK + "gecko.png",
 		"first": ["Buttons! Bottles! Genuine demon teeth! ...All right, they are goat teeth. You have an honest face, so I will tell you the truth.", "Are you going into the guild? They pay well. At least, they pay the people who come back."],
 		"again": ["Goat teeth for sale! They came from a lucky goat! Well, it was not THAT lucky."]},
-	"nell": {"name": "Nell", "does": "shop", "part": 3, "x": 478.0, "left": true, "file": FOLK + "nell.png",
-		"first": ["Welcome to Nell's Goods! I sell bread, water and light. You can buy a sword down the street, but nobody ever ate a sword.", "You need one ration each for every road you travel. Count the roads there, then count them again for the way back. People always forget the way back."],
-		"again": ["I have bread, water and torches. What are you short of?"]},
 	"guild_door": {"name": "The Adventurers' Guild", "part": 3, "at": Vector2(344, 300), "tall": 96.0, "does": "door", "to": GUILD},
 	"tavern_door": {"name": "The Last Lantern", "part": 3, "at": Vector2(584, 318), "tall": 96.0, "does": "door", "to": TAVERN},
 	# --- The castle court
@@ -142,17 +145,23 @@ const PEOPLE := {
 		"first": ["I am Makeda, envoy of the Mountain Dwellers. The demons hold our home, and they work my people in chains.", "Every morning I ask the queen for soldiers. Every morning she tells me the truth: she has none to spare. So I come back and ask again."],
 		"again": ["The steps are cold, but the guards are kind. One of them brings me tea now.", "A cold forge can be lit again. I tell myself that every morning before I knock."]},
 	# --- Delvers' row: everything one needs to go down, and somebody to buy what comes up
-	"hob": {"name": "Hob", "does": "shop", "part": 5, "x": 372.0, "left": true, "file": FOLK + "man_c.png",
+	"nell_door": {"name": "Nell's Goods", "part": 5, "at": Vector2(330, 314), "tall": 92.0, "does": "door", "to": NELL},
+	"ottla_door": {"name": "Dalisay's herb shop", "part": 5, "at": Vector2(134, 314), "tall": 92.0, "does": "door", "to": DALISAY},
+	"hob_door": {"name": "Hob's delving shop", "part": 5, "at": Vector2(596, 314), "tall": 92.0, "does": "door", "to": HOB},
+	"nell": {"name": "Nell", "does": "shop", "part": NELL, "x": 196.0, "left": false, "file": FOLK + "nell.png",
+		"first": ["Welcome to Nell's Goods! I sell bread, water and light. You can buy a sword down the street, but nobody ever ate a sword.", "You need one ration each for every road you travel. Count the roads there, then count them again for the way back. People always forget the way back."],
+		"again": ["I have bread, water and torches. What are you short of?"]},
+	"hob": {"name": "Hob", "does": "shop", "part": HOB, "x": 214.0, "left": false, "file": FOLK + "man_c.png",
 		"first": ["Rope, lanterns, chalk! Everything you need for a good day's delving. I've sold to three crews this morning.", "One torch lasts for sixteen rooms, so count them. When it goes out, everything down there knows where you are.", "Tie a knot in the rope every ten paces. People laugh at the knots until they have to count them in the dark. Then they come back and buy more rope."],
 		"again": ["Put your chalk marks on the left wall. Then they'll be on your right on the way home, when your pockets are full."]},
-	"ottla": {"name": "Dalisay", "does": "shop", "part": 5, "x": 150.0, "left": false, "file": FOLK + "frog_b.png",
+	"ottla": {"name": "Dalisay", "does": "shop", "part": DALISAY, "x": 244.0, "left": false, "file": FOLK + "frog_b.png",
 		"first": ["Sit down, I'll be quick. They come up with cuts, burns and a bag of silver, and all they ask me is how soon they can go down again.", "I used to tell them that it was dangerous. Now I just ask them to pay before they leave.", "There is a cure for everything that crawls down there. Take some with you, and I will see less of you."],
 		"again": ["Yesterday I sewed up a man who was counting his coins the whole time. He never even said ouch. What do you need?"]},
 	"waystone": {"name": "The waystone", "part": 5, "at": Vector2(640, 330), "tall": 84.0,
 		"look": ["A maze is carved into the stone. Everyone who goes down touches it, so the middle is worn smooth."],
 		"by": {"anselm": "That is only a superstition. ...Did you touch it? Good. So did I.", "jun": "After forty steps and a left turn, the carving is wrong. I think they did that on purpose."},
 		"own": {"anselm": "(That is only a superstition. ...I touched it all the same.)"}},
-	"agnes": {"name": "Agnes Thorne", "part": 5, "x": 446.0, "left": true, "file": FOLK + "adv_hunter_a.png",
+	"agnes": {"name": "Agnes Thorne", "part": 5, "x": 276.0, "left": false, "file": FOLK + "adv_hunter_a.png",
 		"first": ["Agnes Thorne. Are you new? Don't look so serious. You go down, you see what's behind the next door, and you come up with something to sell.", "How deep does it go? No idea. Nobody has ever got to the end of it, and that's half the fun."],
 		"again": ["Yesterday I found a room with nothing in it but one shoe. I think about that shoe a lot."]},
 	# --- The expedition camp

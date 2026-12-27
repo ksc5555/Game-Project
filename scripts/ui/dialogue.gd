@@ -264,7 +264,8 @@ func _paint() -> void:
 		root.draw_rect(r, UI.GOLD if on else UI.EDGE)
 		root.draw_rect(r.grow(-1), Color(0.19, 0.135, 0.095) if on else Color(0.1, 0.082, 0.077))
 		var col := UI.DIM if not ok else (UI.GOLD if on else UI.PARCHMENT)
-		UI.draw_text(root, str(i + 1), r.position + Vector2(6, 11), 9, UI.GOLD if on else UI.BRONZE)
+		var p: Vector2 = r.position + Vector2(6, 4)
+		root.draw_colored_polygon(PackedVector2Array([p, p + Vector2(5, 3.5), p + Vector2(0, 7)]), UI.GOLD if on else UI.BRONZE.darkened(0.3))
 		for k in _rows[i].lines.size():
 			UI.draw_text(root, _rows[i].lines[k], r.position + Vector2(19, 11 + k * 11), 9, col)
 
