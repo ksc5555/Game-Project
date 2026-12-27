@@ -1,6 +1,6 @@
 # Changelog
 
-## Not released yet
+## 27 December 2026: Version 0.6.6
 
 - Saves carry over: a company from version 0.6 or later opens in every new version. Before the first save after an update,
   the old save is set aside. A save made by a newer version is never opened or written over by an older one.
