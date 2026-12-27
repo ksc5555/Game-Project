@@ -517,7 +517,7 @@ func _ask() -> Array:
 	if teach == null:
 		_menu(0)
 		return await _answered
-	if not _new_ailment():
+	if not teach.pool(str(actor.pool_name)) and not _new_ailment():
 		teach.next(_closed())
 	while teach.reading():
 		_menu(0)
@@ -920,16 +920,85 @@ func _draw_actor(p: Vector2) -> void:
 		hud.draw_texture_rect(face, Rect2(p, Vector2(64, 64)), false)
 	var x := p + Vector2(71, 0)
 	UI.draw_text(hud, _short(actor.name), x + Vector2(0, 9), 10, UI.GOLD)
-	_meter(x + Vector2(0, 14), "Health", "%d/%d" % [actor.hp, actor.max_hp], float(actor.hp) / actor.max_hp, UI.HP_COL)
-	_meter(x + Vector2(0, 31), actor.pool_name, "%d/%d" % [actor.pool, actor.max_pool], float(actor.pool) / maxi(1, actor.max_pool), _pool_col(actor), teach == null or teach.lit("skills"))
-	_meter(x + Vector2(0, 48), "Stress", Cfg.STRESS_STAGES[rules.stress_stage(actor)], 1.0 - float(actor.mind) / actor.max_mind, UI.STRESS_COL, teach == null or teach.lit("stress"))
+	_meter(x + Vector2(0, 14), "Health", "%d/%d" % [actor.hp, actor.max_hp], float(actor.hp) / actor.max_hp, UI.HP_COL, true, _shown("health"), _gain("health") / maxf(1.0, actor.max_hp))
+	_meter(x + Vector2(0, 31), actor.pool_name, "%d/%d" % [actor.pool, actor.max_pool], float(actor.pool) / maxi(1, actor.max_pool), _pool_col(actor), teach == null or teach.lit("pool_" + str(actor.pool_name)), _shown("pool_" + str(actor.pool_name)), _gain("pool") / maxf(1.0, actor.max_pool))
+	_meter(x + Vector2(0, 48), "Stress", Cfg.STRESS_STAGES[rules.stress_stage(actor)], 1.0 - float(actor.mind) / actor.max_mind, UI.STRESS_COL, teach == null or teach.lit("stress"), _shown("stress"), -_gain("mind") / maxf(1.0, actor.max_mind))
 
 
-func _meter(p: Vector2, word: String, num: String, part: float, col: Color, lit := true) -> void:
+# Is this bar being explained just now, or does the lit choice change it? Then it stands in a gold frame.
+func _shown(id: String) -> bool:
+	if state == "read":
+		return teach.now.get("id", "") == id
+	var bar: String = "pool" if id.begins_with("pool") else ("mind" if id == "stress" else id)
+	return _gain(bar) != 0.0 or (bar == "pool" and state == "menu" and cards.pick == 1 and cards.list[1].get("ok", true))
+
+
+# What the lit card would do to a bar of whoever acts: health, pool (Stamina, Mana ...) or mind (calm). Less than 0 = it costs.
+func _gain(bar: String) -> float:
+	if actor.is_empty() or actor.foe or cards.pick < 0 or cards.pick >= cards.list.size():
+		return 0.0
+	var gain := 0.0
+	var s := {}
+	match state:
+		"menu":
+			if cards.pick == 3 and bar == "pool" and cards.list[3].get("ok", true):
+				gain = Tells.rest(actor)
+		"skills":
+			if cards.pick < rules.skills(actor).size():
+				s = rules.skills(actor)[cards.pick]
+		"target":
+			if command == "skill":
+				s = rules.skill(actor)
+	if not s.is_empty():
+		var mine: bool = _touched().any(func(x): return is_same(x, actor))
+		if bar == "pool":
+			return -float(rules.cost(actor, s))
+		if mine and bar == "health":
+			gain = Tells.heals(actor, s)
+		elif mine and bar == "mind" and (s.kind == "calm" or s.has("calms")):
+			gain = Tells.calms(actor, s)
+	return minf(gain, {"health": actor.max_hp - actor.hp, "pool": actor.max_pool - actor.pool, "mind": actor.max_mind - actor.mind}[bar])
+
+
+# Everyone a blow could still be aimed at while the lit card is only Attack, or a skill for one or for a row.
+func _within_reach() -> Array:
+	if state == "menu" and cards.pick == 0 and cards.list[0].get("ok", true):
+		return rules.targets(actor, "attack")
+	if state != "skills" or cards.pick < 0 or cards.pick >= rules.skills(actor).size():
+		return []
+	var was: int = actor.use
+	actor.use = cards.pick
+	var list: Array = rules.targets(actor, "skill")
+	actor.use = was
+	return list
+
+
+# The same for the bars over the heads: the health somebody would lose or get back.
+func _change(x: Dictionary) -> int:
+	var s := {}
+	if state == "skills":
+		s = rules.skills(actor)[cards.pick]
+	elif command == "skill":
+		s = rules.skill(actor)
+	elif command == "item":
+		return mini(int(Skills.ITEMS[actor.item].get("heal", 0)), x.max_hp - x.hp)
+	if x.foe:
+		return -mini(x.hp, rules.preview(actor, x, s).dmg) if s.get("kind", "hit") in ["hit", "row", "all"] else 0
+	return mini(Tells.heals(actor, s), x.max_hp - x.hp)
+
+
+func _meter(p: Vector2, word: String, num: String, part: float, col: Color, lit := true, shown := false, change := 0.0) -> void:
+	if shown:
+		hud.draw_rect(Rect2(p + Vector2(-3, -2), Vector2(84, 18)), Color(UI.GOLD, 0.16))
+		hud.draw_rect(Rect2(p + Vector2(-3, -2), Vector2(84, 18)), UI.GOLD, false, 1.0)
 	UI.draw_text(hud, word, p + Vector2(0, 8), 8, UI.DIM if lit else UI.DIM.darkened(0.55))
 	if lit:                             # (a bar that was not explained yet stays dark)
 		UI.draw_text(hud, num, p + Vector2(0, 8), 8, UI.PARCHMENT, 78, 2)
 	UI.draw_bar(hud, p + Vector2(0, 11), Vector2(78, 3), part, col if lit else col.darkened(0.75))
+	if change != 0.0 and lit:           # the piece that would go (pale), or come (bright)
+		var a := clampf(minf(part, part + change), 0.0, 1.0)
+		var b := clampf(maxf(part, part + change), 0.0, 1.0)
+		hud.draw_rect(Rect2(p + Vector2(78.0 * a, 11), Vector2(maxf(1.0, 78.0 * (b - a)), 3)), UI.PARCHMENT if change < 0.0 else col.lightened(0.45))
 
 
 func _draw_party() -> void:
@@ -1015,6 +1084,7 @@ func _touched() -> Array:
 
 
 func _draw_over() -> void:
+	var near := _within_reach()
 	var touched := _touched()
 	for i in rules.units.size():
 		var u: Dictionary = rules.units[i]
@@ -1024,6 +1094,15 @@ func _draw_over() -> void:
 		var p := (_top(f) + Vector2(-13, -6)).round()
 		_over.draw_rect(Rect2(p - Vector2(1, 1), Vector2(28, 4)), Color(0.05, 0.04, 0.04, 0.8))
 		_over.draw_rect(Rect2(p, Vector2(roundf(26.0 * u.hp / u.max_hp), 2)), UI.HP_COL)
+		if touched.any(func(x): return is_same(x, u)):      # in a gold frame, with the piece that would go or come
+			var n := _change(u)
+			_over.draw_rect(Rect2(p + Vector2(-2.5, -2.5), Vector2(31, 7)), UI.GOLD, false, 1.0)
+			if n != 0:
+				var from := roundf(26.0 * (u.hp + mini(n, 0)) / u.max_hp)
+				var to := roundf(26.0 * (u.hp + maxi(n, 0)) / u.max_hp)
+				_over.draw_rect(Rect2(p + Vector2(from, 0), Vector2(maxf(1.0, to - from), 2)), UI.PARCHMENT if n < 0 else HEAL_COL)
+		elif near.any(func(x): return is_same(x, u)):       # could be chosen
+			_over.draw_rect(Rect2(p + Vector2(-2.5, -2.5), Vector2(31, 7)), Color(UI.GOLD, 0.75), false, 1.0)
 		if not u.foe:
 			_over.draw_rect(Rect2(p + Vector2(-1, 3), Vector2(28, 2)), Color(0.05, 0.04, 0.04, 0.8))
 			_over.draw_rect(Rect2(p + Vector2(0, 3), Vector2(roundf(26.0 * u.pool / maxi(1, u.max_pool)), 1)), _pool_col(u))

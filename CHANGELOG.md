@@ -2,10 +2,12 @@
 
 ## 26 December 2026: First battles
 
-- The first battles teach the game one thing at a time: attacking, skills, defending, the pack and what is in it, keeping
+- The first battles teach the game one thing at a time: attacking, health, Stamina (or Mana, Faith, Qi), skills, defending, the pack and what is in it, keeping
   your hero alive, stress, and which weapons suit which demons. Whatever was not explained yet stays dark.
 - Every skill of every class says in plain words, and with its real numbers, whom it touches, how much it does, and what
   it means to be stunned, weak or on fire. Until you have used a skill, you are also told when it is good.
+- Whatever you are about to choose lights up the bar it changes, in a gold frame: what a skill costs, what defending gives
+  back, how much health a blow would take from an enemy, and how much a friend would get back.
 - Ailments are easy to see: a small picture over the head of everyone who is poisoned, bleeding, burning, stunned, weak,
   silenced and so on, enemies too. A line above the cards says what it does and what cures it. The first fights show them
   all, and each is explained the first time it happens.

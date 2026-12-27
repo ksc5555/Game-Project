@@ -16,8 +16,10 @@ const LIST := [
 	{"id": "attack", "from": 1, "must": "attack", "title": "Attack", "say": {
 		"menu": "This is an attack. It costs nothing. Press Enter, or click on the card.",
 		"target": "Which demon do you want to hit? Choose with Left and Right, then press Enter. \"Hit\" is your chance to hit. \"Damage\" is how much health it takes."}},
+	{"id": "health", "from": 1, "read": true, "title": "Health", "say": {
+		"read": "The red bar is health. Every blow takes some of it away, and whoever has none left falls. Everyone has a red bar over their head, demons too."}},
 	{"id": "skills", "from": 1, "must": "skills", "title": "Skills", "say": {
-		"menu": "These are skills: special moves that only %s knows. They use up %p, the second bar on the left. Open them and have a look.",
+		"menu": "These are skills: special moves that only %s knows. Each one costs some %p. Open them and have a look.",
 		"target": "Now choose who it is for."}},
 	{"id": "defend", "from": 1, "must": "defend", "title": "Defend", "say": {
 		"menu": "This is defending. Until your next turn you take less damage, and you get some %p back. It is good when you are hurt or tired."}},
@@ -136,6 +138,17 @@ func next(closed: Array) -> void:
 		if not knows(l.id) and l.from <= fight and l.id != "suits" and not l.id in closed:
 			now = l
 			return
+
+
+# The bar that skills use up: explained just before the skills, and again for everyone who has another one (Mana, Faith, Qi).
+func pool(named: String) -> bool:
+	if not knows("health") or named == "" or knows("pool_" + named):
+		return false
+	var first: bool = not known.any(func(l): return l.begins_with("pool_"))
+	now = {"id": "pool_" + named, "read": true, "on": not knows("skills"), "title": named, "say": {"read":
+		"This bar is %p. Skills use it up. A little comes back every turn, and more when you defend. If it is too low for a skill, you can always attack: that is free." if first
+		else "%s's skills use %p. It works the same way: a little comes back every turn, and more when you defend."}}
+	return true
 
 
 # Somebody has something that nobody has had before: [what, its name, what it does]. Only for people who know the pack,

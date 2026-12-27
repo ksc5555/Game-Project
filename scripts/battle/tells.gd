@@ -28,7 +28,7 @@ static func _ward(u: Dictionary, s: Dictionary) -> int:
 	return roundi(s.power * u.firm * u.grow)
 
 
-static func _calm(u: Dictionary, s: Dictionary) -> int:
+static func calms(u: Dictionary, s: Dictionary) -> int:
 	return roundi(float(s.get("calms", s.get("power", 0))) * u.firm)
 
 
@@ -54,7 +54,7 @@ static func _short(u: Dictionary, s: Dictionary, kind: String) -> String:
 		"edge", "edgeall":
 			return "+%d%% damage" % _pct(Rules.EDGE - 1.0)
 		"calm":
-			return "%d less stress" % _calm(u, s)
+			return "%d less stress" % calms(u, s)
 		"guard":
 			return "take blows, hit back" if s.has("counter") else "take blows for them"
 		"show":
@@ -84,7 +84,7 @@ static func facts(u: Dictionary, s: Dictionary) -> String:
 		"edge", "edgeall":
 			out.append("%s %d%% more damage for three turns." % ["Your whole party does" if kind == "edgeall" else "One friend does", _pct(Rules.EDGE - 1.0)])
 		"calm":
-			out.append("Takes %d stress away from everyone in your party." % _calm(u, s))
+			out.append("Takes %d stress away from everyone in your party." % calms(u, s))
 		"guard":
 			out.append("Until your next turn, blows meant for your friends hit you instead, and do about %d%% less damage." % (roundi((1.0 - Rules.GUARD_TAKEN * (0.75 if u.shield else 1.0)) * 20.0) * 5))
 		"show":
@@ -101,7 +101,7 @@ static func facts(u: Dictionary, s: Dictionary) -> String:
 	if s.get("seals", false):
 		out.append("Stops bleeding.")
 	if s.has("calms"):
-		out.append("Takes %d stress away from everyone." % _calm(u, s))
+		out.append("Takes %d stress away from everyone." % calms(u, s))
 	if s.has("lifts"):
 		out.append("Everyone does %d%% more damage." % _pct(s.lifts - 1.0))
 	if s.has("counter"):

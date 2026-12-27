@@ -42,6 +42,7 @@ func _go() -> void:
 	await _third()
 	await _skip()
 	_back()
+	_pools()
 	_later()
 	print("ALL PASSED (%d checks)" % checks if fails == 0 else "FAILED: %d" % fails)
 	quit(0 if fails == 0 else 1)
@@ -57,7 +58,7 @@ func _words() -> void:
 	for l in Lessons.LIST:
 		for s in l.say:
 			ok(l.say[s].length() <= 190, "%s is short (%d)" % [l.id, l.say[s].length()])
-	ok(Lessons.LIST.map(func(l): return l.id) == ["welcome", "attack", "skills", "defend", "pack", "hero", "ailments", "stress", "suits"], "the order")
+	ok(Lessons.LIST.map(func(l): return l.id) == ["welcome", "attack", "health", "skills", "defend", "pack", "hero", "ailments", "stress", "suits"], "the order")
 	var names := []
 	for cls in Skills.SKILLS:
 		for s in Skills.SKILLS[cls]:
@@ -135,6 +136,17 @@ func _first() -> void:
 	await _key(KEY_ENTER)
 	ok("attack" in main.company.flags.lessons, "learned: attack")
 	await _asked(b)
+	ok(b.state == "read" and b.teach.now.id == "health", "then health")
+	await _shot("3a_health")
+	await _key(KEY_ENTER)
+	ok(b.state == "menu" and _open(b) == [true, false, false, false], "skills are still dark")
+	await _key(KEY_ENTER)
+	await _key(KEY_ENTER)
+	await _asked(b)
+	ok(b.state == "read" and b.teach.now.id == "pool_Stamina", "then Stamina")
+	await _shot("3b_stamina")
+	ok(b._shown("pool_Stamina") and not b._shown("health"), "its bar stands in the gold frame")
+	await _key(KEY_ENTER)
 	ok(b.teach.now.id == "skills" and _open(b) == [false, true, false, false] and b.cards.pick == 1, "only skills are open")
 	await _shot("4_skills")
 	await _key(KEY_ENTER)
@@ -170,8 +182,10 @@ func _first() -> void:
 	ok(not b._note().is_empty() and not b._teaching(), "of a skill that was used only the facts are told")
 	await _key(KEY_RIGHT)
 	ok(b._note()[0] == "Shield bash" and b._teaching(), "the others are still explained")
+	ok(b._shown("pool_Stamina") and b._gain("pool") == -float(b.rules.cost(b.actor, Skills.SKILLS.oathsworn[1])), "the bar shows what it costs")
+	ok(b._within_reach().size() == b.rules.targets(b.actor, "attack").size(), "and whom it can reach")
 	await _key(KEY_ESCAPE)
-	ok(main.company.flags.lessons == ["welcome", "attack", "skills", "Sworn Shield", "defend"], "four things learned in the first fight")
+	ok(main.company.flags.lessons == ["welcome", "attack", "health", "pool_Stamina", "skills", "Sworn Shield", "defend"], "all this is learned in the first fight")
 
 
 func _second() -> void:
@@ -266,6 +280,17 @@ func _skip() -> void:
 	b._tap(b._skip_rect(b._note()[1].size()).get_center() + b.hud.position)
 	await process_frame
 	ok(b.state == "menu" and not false in _open(b), "a tap on the words skips, in the menu too")
+
+
+# Mana, Faith and Qi: each is explained once, to the first one who has it.
+func _pools() -> void:
+	var l = Lessons.new()
+	ok(not l.pool("Mana"), "not before health")
+	l.known = ["welcome", "attack", "health"]
+	for p in ["Stamina", "Mana", "Faith", "Qi"]:
+		ok(l.pool(p) and l.words("read", "Edda", p)[1].contains(p), p + " is explained")
+		l.done()
+		ok(not l.pool(p), "once")
 
 
 # Going back in time does not teach everything again.
