@@ -10,13 +10,14 @@ Keyboard: arrows to walk, E to talk, Enter to choose, O for settings and saving.
 
 **New in this version**
 
-- New pages for your gear, level up, the city map, the blacksmith, the shops and the jobs board, all in one dark style and with one font.
-- Ulric Stone meets you at the foot of the stair, the first time you go down into the Abyss, and asks you to find his smith.
-- Better armour for the Raid Captain and the Armoured ogre. The Twin-blade orc has thrown his away: he is easier to cut now, but he has more health.
-- Softer shadows under everybody, and darker, rolling mist on the war map.
-- The jobs board and the quest book show the demons in plain brown ink.
-- Tidier signs: the quest sign is smaller, and the gold marker on the war map is gone.
+- A title screen, with your saved companies as cards.
+- The settings and the creation of your character have a new look. Every race stands in its own landscape.
+- When you get out of the burning village, everybody reaches level 2, and three short boxes show you how to spend the points.
+- Experience has a bar. It fills up after every battle you win.
+- The first battle explains whose turn it is before anybody attacks.
+- "Skip the lessons" now really skips all of them.
+- Many lines in the story that did not fit together are fixed.
 
-Saved games from 0.6 to 0.6.6 still work.
+Saved games from 0.6 to 0.6.7 still work.
 
 **To update:** download the new version and put it in place of the old one. Your saves are kept in another folder, so they stay where they are.

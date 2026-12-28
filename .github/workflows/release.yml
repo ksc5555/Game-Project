@@ -1,4 +1,4 @@
-# A pushed version tag (v0.6) builds the game for Windows and Mac and publishes both as a release.
+# A pushed version tag (v0.6) builds the game for Windows and Mac, tries both, and only then publishes them as a release.
 name: Release
 on:
   push:
@@ -35,7 +35,44 @@ jobs:
           ditto -x -k "$RUNNER_TEMP"/out/*-Mac.zip "$RUNNER_TEMP/try"
           "$RUNNER_TEMP/try/Unclaimed.app/Contents/MacOS/Unclaimed" --headless --quit-after 200 2>&1 | tee "$RUNNER_TEMP/log.txt"
           ! grep -E "SCRIPT ERROR|Failed loading" "$RUNNER_TEMP/log.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zips
+          path: ${{ runner.temp }}/out/*.zip
+
+  # A real Windows machine starts the game, makes a hero with the Enter key and takes pictures (branch windows-check).
+  windows:
+    needs: release
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: zips
+          path: zips
+      - name: Play it on Windows
+        shell: pwsh
+        run: ./tools/windows_check.ps1
+      - name: Keep the pictures
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p shots && cd shots && git init -q -b windows-check && git add -A
+          git -c user.name=build -c user.email=build@localhost commit -qm "Windows check of $GITHUB_REF_NAME" --allow-empty
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" windows-check
+
+  publish:
+    needs: windows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: zips
+          path: zips
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/out/*.zip --title "Unclaimed ${GITHUB_REF_NAME#v}" --notes-file tools/release_notes.md --prerelease --verify-tag
+        run: gh release create "$GITHUB_REF_NAME" zips/*.zip --title "Unclaimed ${GITHUB_REF_NAME#v}" --notes-file tools/release_notes.md --prerelease --verify-tag

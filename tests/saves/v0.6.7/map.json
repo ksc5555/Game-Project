@@ -1,0 +1,970 @@
+{
+  "fallen": [],
+  "flags": {
+    "alert": 0,
+    "asked_the_hour": 0.0,
+    "beaten": [
+      "forest_deep",
+      "forest_dead",
+      "trek_pass"
+    ],
+    "bounties": [
+      {
+        "got": {},
+        "id": "mother"
+      },
+      {
+        "got": {
+          "orc": 1
+        },
+        "id": "raiders"
+      },
+      {
+        "got": {
+          "orc": 1
+        },
+        "id": "warband"
+      },
+      {
+        "got": {},
+        "id": "orcs"
+      }
+    ],
+    "bounties_known": [
+      "raiders",
+      "cleavers",
+      "orcs",
+      "warband"
+    ],
+    "contract": "",
+    "contract_won": true,
+    "contracts_done": [
+      "chapel"
+    ],
+    "deaths": 4,
+    "edge": 0.14,
+    "fallen": [
+      "yue"
+    ],
+    "guest_max": 48.0,
+    "guild": [
+      "yue"
+    ],
+    "guild_on": [
+      "tomas"
+    ],
+    "lessons": [
+      "walk",
+      "needs",
+      "supplies",
+      "book",
+      "keys",
+      "village",
+      "talk",
+      "welcome",
+      "attack",
+      "ail_cut",
+      "ail_poison",
+      "ail_burn",
+      "ail_stun",
+      "ail_mute",
+      "ail_weak",
+      "ail_dream",
+      "ail_bare",
+      "ail_edge",
+      "ail_ward",
+      "cure",
+      "health",
+      "hero",
+      "hit",
+      "pool_Stamina",
+      "skills",
+      "Frostbark",
+      "pool_Faith",
+      "pack",
+      "defend",
+      "retreat",
+      "stress",
+      "suits"
+    ],
+    "lit": false,
+    "map_at": "captain",
+    "map_from": "deadwood",
+    "map_goal": "",
+    "map_seen": [
+      "meadow",
+      "camp",
+      "chapel",
+      "bridge",
+      "mine",
+      "field",
+      "fort",
+      "depot",
+      "forest",
+      "village",
+      "deadwood",
+      "captain"
+    ],
+    "map_won": [
+      "meadow",
+      "camp",
+      "chapel",
+      "bridge",
+      "mine",
+      "field",
+      "fort",
+      "depot",
+      "forest",
+      "village",
+      "deadwood"
+    ],
+    "met": [
+      "elder",
+      "farmer",
+      "anselm",
+      "boy",
+      "girl",
+      "isolde",
+      "weaver",
+      "niamh",
+      "blacksmith",
+      "jun",
+      "signpost",
+      "cart",
+      "log",
+      "camp",
+      "claws",
+      "stones",
+      "deer",
+      "chains",
+      "night_sign",
+      "night_cart",
+      "post",
+      "wreck",
+      "hands",
+      "milestone",
+      "lantern",
+      "west_gate",
+      "board",
+      "mirel",
+      "edda",
+      "tilly",
+      "kid_hood",
+      "kid_furhat",
+      "dorrim",
+      "cathedral_door",
+      "altar",
+      "bishop",
+      "yarrow",
+      "corvin",
+      "brunna",
+      "forge",
+      "arms",
+      "maren",
+      "sly",
+      "guild_door",
+      "master",
+      "quests",
+      "tomas",
+      "tavern_door",
+      "innkeeper",
+      "oona",
+      "yue",
+      "castle_door",
+      "liese",
+      "makeda",
+      "nell_door",
+      "nell",
+      "ottla_door",
+      "ottla",
+      "hob_door",
+      "hob",
+      "waystone",
+      "agnes",
+      "sela",
+      "gao",
+      "rolf",
+      "feldor",
+      "wenna",
+      "archmage",
+      "labyrinth",
+      "delvers",
+      "pedlar",
+      "march",
+      "family",
+      "deserter",
+      "scouts"
+    ],
+    "niamh_here": false,
+    "on_map": true,
+    "owed": [
+      {
+        "gold": 5.0,
+        "id": "bridge",
+        "name": "Old stone bridge",
+        "xp": 0.0
+      },
+      {
+        "gold": 30.0,
+        "id": "mine",
+        "name": "Old mine",
+        "xp": 0.0
+      },
+      {
+        "gold": 15.0,
+        "id": "field",
+        "name": "The Long Field",
+        "xp": 0.0
+      },
+      {
+        "gold": 25.0,
+        "id": "fort",
+        "name": "Frontier fort",
+        "xp": 0.0
+      },
+      {
+        "gold": 20.0,
+        "id": "depot",
+        "name": "Raider depot",
+        "xp": 0.0
+      },
+      {
+        "gold": 15.0,
+        "id": "forest",
+        "name": "Northern forest",
+        "xp": 0.0
+      },
+      {
+        "gold": 30,
+        "id": "deadwood",
+        "name": "The Dead Wood",
+        "xp": 0
+      }
+    ],
+    "prep": 0.0,
+    "queen": true,
+    "slept": true,
+    "stage": "act1",
+    "street": 8.0,
+    "told": {
+      "anselm": 2,
+      "isolde": 2,
+      "jun": 2,
+      "yue": 2
+    },
+    "village": 3.0,
+    "walked": [
+      "forest_edge",
+      "forest_deep",
+      "forest_dead",
+      "forest_portal",
+      "night_forest",
+      "mountain_pass",
+      "city_hill"
+    ],
+    "way": 0
+  },
+  "game": "",
+  "gold": 5,
+  "iron": 30,
+  "kept": {
+    "co": {
+      "fallen": [],
+      "flags": {
+        "alert": 0.0,
+        "asked_the_hour": 0.0,
+        "beaten": [
+          "forest_deep",
+          "forest_dead",
+          "trek_pass"
+        ],
+        "bounties": [
+          {
+            "got": {},
+            "id": "mother"
+          },
+          {
+            "got": {
+              "orc": 1.0
+            },
+            "id": "raiders"
+          },
+          {
+            "got": {
+              "orc": 1.0
+            },
+            "id": "warband"
+          },
+          {
+            "got": {},
+            "id": "orcs"
+          }
+        ],
+        "bounties_known": [
+          "raiders",
+          "cleavers",
+          "orcs",
+          "warband"
+        ],
+        "contract": "",
+        "contract_won": true,
+        "contracts_done": [
+          "chapel"
+        ],
+        "deaths": 4.0,
+        "edge": 0.14,
+        "fallen": [
+          "yue"
+        ],
+        "guest_max": 48.0,
+        "guild": [
+          "yue"
+        ],
+        "guild_on": [
+          "tomas"
+        ],
+        "lessons": [
+          "walk",
+          "needs",
+          "supplies",
+          "book",
+          "keys",
+          "village",
+          "talk",
+          "welcome",
+          "attack",
+          "ail_cut",
+          "ail_poison",
+          "ail_burn",
+          "ail_stun",
+          "ail_mute",
+          "ail_weak",
+          "ail_dream",
+          "ail_bare",
+          "ail_edge",
+          "ail_ward",
+          "cure",
+          "health",
+          "hero",
+          "hit",
+          "pool_Stamina",
+          "skills",
+          "Frostbark",
+          "pool_Faith",
+          "pack",
+          "defend",
+          "retreat",
+          "stress",
+          "suits"
+        ],
+        "lit": false,
+        "map_at": "deadwood",
+        "map_from": "village",
+        "map_goal": "",
+        "map_seen": [
+          "meadow",
+          "camp",
+          "chapel",
+          "bridge",
+          "mine",
+          "field",
+          "fort",
+          "depot",
+          "forest",
+          "village",
+          "deadwood"
+        ],
+        "map_won": [
+          "meadow",
+          "camp",
+          "chapel",
+          "bridge",
+          "mine",
+          "field",
+          "fort",
+          "depot",
+          "forest",
+          "village",
+          "deadwood"
+        ],
+        "met": [
+          "elder",
+          "farmer",
+          "anselm",
+          "boy",
+          "girl",
+          "isolde",
+          "weaver",
+          "niamh",
+          "blacksmith",
+          "jun",
+          "signpost",
+          "cart",
+          "log",
+          "camp",
+          "claws",
+          "stones",
+          "deer",
+          "chains",
+          "night_sign",
+          "night_cart",
+          "post",
+          "wreck",
+          "hands",
+          "milestone",
+          "lantern",
+          "west_gate",
+          "board",
+          "mirel",
+          "edda",
+          "tilly",
+          "kid_hood",
+          "kid_furhat",
+          "dorrim",
+          "cathedral_door",
+          "altar",
+          "bishop",
+          "yarrow",
+          "corvin",
+          "brunna",
+          "forge",
+          "arms",
+          "maren",
+          "sly",
+          "guild_door",
+          "master",
+          "quests",
+          "tomas",
+          "tavern_door",
+          "innkeeper",
+          "oona",
+          "yue",
+          "castle_door",
+          "liese",
+          "makeda",
+          "nell_door",
+          "nell",
+          "ottla_door",
+          "ottla",
+          "hob_door",
+          "hob",
+          "waystone",
+          "agnes",
+          "sela",
+          "gao",
+          "rolf",
+          "feldor",
+          "wenna",
+          "archmage",
+          "labyrinth",
+          "delvers",
+          "pedlar",
+          "march",
+          "family",
+          "deserter",
+          "scouts"
+        ],
+        "niamh_here": false,
+        "on_map": true,
+        "owed": [
+          {
+            "gold": 5.0,
+            "id": "bridge",
+            "name": "Old stone bridge",
+            "xp": 0.0
+          },
+          {
+            "gold": 30.0,
+            "id": "mine",
+            "name": "Old mine",
+            "xp": 0.0
+          },
+          {
+            "gold": 15.0,
+            "id": "field",
+            "name": "The Long Field",
+            "xp": 0.0
+          },
+          {
+            "gold": 25.0,
+            "id": "fort",
+            "name": "Frontier fort",
+            "xp": 0.0
+          },
+          {
+            "gold": 20.0,
+            "id": "depot",
+            "name": "Raider depot",
+            "xp": 0.0
+          },
+          {
+            "gold": 15.0,
+            "id": "forest",
+            "name": "Northern forest",
+            "xp": 0.0
+          },
+          {
+            "gold": 30.0,
+            "id": "deadwood",
+            "name": "The Dead Wood",
+            "xp": 0.0
+          }
+        ],
+        "prep": 0.0,
+        "queen": true,
+        "slept": true,
+        "stage": "act1",
+        "street": 8.0,
+        "told": {
+          "anselm": 2.0,
+          "isolde": 2.0,
+          "jun": 2.0,
+          "yue": 2.0
+        },
+        "village": 3.0,
+        "walked": [
+          "forest_edge",
+          "forest_deep",
+          "forest_dead",
+          "forest_portal",
+          "night_forest",
+          "mountain_pass",
+          "city_hill"
+        ],
+        "way": 0.0
+      },
+      "game": "",
+      "gold": 45.0,
+      "iron": 33.0,
+      "kept": {},
+      "party": {
+        "members": [
+          {
+            "armour": "heavy",
+            "attrs": {
+              "dex": 5.0,
+              "end": 15.0,
+              "int": 5.0,
+              "lck": 5.0,
+              "spd": 5.0,
+              "str": 15.0,
+              "wil": 5.0
+            },
+            "cls": "oathsworn",
+            "debts": 0.0,
+            "gear": {
+              "armour": "bronze",
+              "t1": "ring",
+              "t2": "lantern",
+              "weapon": 2.0
+            },
+            "gift": "",
+            "hp": 140.0,
+            "id": "leader",
+            "injuries": {},
+            "is_leader": true,
+            "level": 9.0,
+            "magic": 0.0,
+            "mind": 68.0,
+            "name": "Tester",
+            "origin": "Village guard",
+            "points": 0.0,
+            "race": "lowlander",
+            "sex": "m",
+            "stamina": 92.0,
+            "state": "alive",
+            "xp": 68.0
+          },
+          {
+            "armour": "light",
+            "attrs": {
+              "dex": 5.0,
+              "end": 13.0,
+              "int": 7.0,
+              "lck": 5.0,
+              "spd": 5.0,
+              "str": 5.0,
+              "wil": 15.0
+            },
+            "cls": "dawnpriest",
+            "debts": 0.0,
+            "gear": {
+              "armour": "nightcloth",
+              "t1": "beads",
+              "t2": "",
+              "weapon": 2.0
+            },
+            "gift": "",
+            "hp": 111.0,
+            "id": "anselm",
+            "injuries": {},
+            "is_leader": false,
+            "level": 9.0,
+            "magic": 43.0,
+            "mind": 108.0,
+            "name": "Brother Anselm",
+            "origin": "Chapel acolyte",
+            "points": 0.0,
+            "race": "lowlander",
+            "sex": "m",
+            "stamina": 80.0,
+            "state": "alive",
+            "xp": 68.0
+          },
+          {
+            "armour": "light",
+            "attrs": {
+              "dex": 15.0,
+              "end": 13.0,
+              "int": 7.0,
+              "lck": 5.0,
+              "spd": 5.0,
+              "str": 5.0,
+              "wil": 5.0
+            },
+            "cls": "alchemist",
+            "debts": 0.0,
+            "gear": {
+              "armour": "nightcloth",
+              "t1": "",
+              "t2": "",
+              "weapon": 2.0
+            },
+            "gift": "",
+            "hp": 109.0,
+            "id": "isolde",
+            "injuries": {},
+            "is_leader": false,
+            "level": 9.0,
+            "magic": 0.0,
+            "mind": 60.0,
+            "name": "Isolde",
+            "origin": "Apothecary's apprentice",
+            "points": 0.0,
+            "race": "lowlander",
+            "sex": "f",
+            "stamina": 80.0,
+            "state": "alive",
+            "xp": 68.0
+          },
+          {
+            "armour": "medium",
+            "attrs": {
+              "dex": 7.0,
+              "end": 13.0,
+              "int": 5.0,
+              "lck": 5.0,
+              "spd": 5.0,
+              "str": 15.0,
+              "wil": 5.0
+            },
+            "cls": "arbalister",
+            "debts": 0.0,
+            "gear": {
+              "armour": "brigandine",
+              "t1": "",
+              "t2": "",
+              "weapon": 1.0
+            },
+            "gift": "",
+            "hp": 99.0,
+            "id": "jun",
+            "injuries": {},
+            "is_leader": false,
+            "level": 9.0,
+            "magic": 0.0,
+            "mind": 60.0,
+            "name": "Joss",
+            "origin": "Hunter",
+            "points": 0.0,
+            "race": "lowlander",
+            "sex": "m",
+            "stamina": 80.0,
+            "state": "alive",
+            "xp": 68.0
+          },
+          {
+            "armour": "medium",
+            "attrs": {
+              "dex": 5.0,
+              "end": 15.0,
+              "int": 4.0,
+              "lck": 5.0,
+              "spd": 5.0,
+              "str": 15.0,
+              "wil": 5.0
+            },
+            "cls": "monk",
+            "debts": 3.0,
+            "gear": {
+              "armour": "leather",
+              "t1": "",
+              "t2": "",
+              "weapon": 1.0
+            },
+            "gift": "",
+            "hp": 150.0,
+            "id": "yue",
+            "injuries": {},
+            "is_leader": false,
+            "level": 8.0,
+            "magic": 0.0,
+            "mind": 60.0,
+            "name": "Shi Yue",
+            "origin": "Guild fighter",
+            "points": 0.0,
+            "race": "beastfolk",
+            "sex": "f",
+            "stamina": 87.0,
+            "state": "alive",
+            "xp": 43.0
+          }
+        ],
+        "needs": {
+          "hunger": 0.0,
+          "thirst": 0.0,
+          "tiredness": 0.0
+        },
+        "reserve": [],
+        "rows": {
+          "anselm": "back",
+          "isolde": "back",
+          "jun": "back",
+          "leader": "front",
+          "yue": "front"
+        },
+        "supplies": {
+          "antidote": 1.0,
+          "bandages": 2.0,
+          "camp_kits": 0.0,
+          "medicine": 0.0,
+          "rations": 16.0,
+          "salts": 1.0,
+          "tea": 0.0,
+          "torches": 6.0,
+          "water": 7.0
+        }
+      },
+      "stash": [
+        "quilted",
+        "ox_heart",
+        "plate"
+      ],
+      "version": 3.0
+    },
+    "when": "the morning by the fire"
+  },
+  "party": {
+    "members": [
+      {
+        "armour": "heavy",
+        "attrs": {
+          "dex": 5,
+          "end": 15,
+          "int": 5,
+          "lck": 5,
+          "spd": 5,
+          "str": 15,
+          "wil": 5
+        },
+        "cls": "oathsworn",
+        "debts": 0,
+        "gear": {
+          "armour": "bronze",
+          "t1": "ring",
+          "t2": "lantern",
+          "weapon": 2
+        },
+        "gift": "",
+        "hp": 140,
+        "id": "leader",
+        "injuries": {},
+        "is_leader": true,
+        "level": 9,
+        "magic": 0,
+        "mind": 66,
+        "name": "Tester",
+        "origin": "Village guard",
+        "points": 0,
+        "race": "lowlander",
+        "sex": "m",
+        "stamina": 92,
+        "state": "alive",
+        "xp": 68
+      },
+      {
+        "armour": "light",
+        "attrs": {
+          "dex": 5,
+          "end": 13,
+          "int": 7,
+          "lck": 5,
+          "spd": 5,
+          "str": 5,
+          "wil": 15
+        },
+        "cls": "dawnpriest",
+        "debts": 0,
+        "gear": {
+          "armour": "nightcloth",
+          "t1": "beads",
+          "t2": "ox_heart",
+          "weapon": 2
+        },
+        "gift": "",
+        "hp": 119,
+        "id": "anselm",
+        "injuries": {},
+        "is_leader": false,
+        "level": 9,
+        "magic": 43,
+        "mind": 106,
+        "name": "Brother Anselm",
+        "origin": "Chapel acolyte",
+        "points": 0,
+        "race": "lowlander",
+        "sex": "m",
+        "stamina": 84,
+        "state": "alive",
+        "xp": 68
+      },
+      {
+        "armour": "light",
+        "attrs": {
+          "dex": 15,
+          "end": 13,
+          "int": 7,
+          "lck": 5,
+          "spd": 5,
+          "str": 5,
+          "wil": 5
+        },
+        "cls": "alchemist",
+        "debts": 0,
+        "gear": {
+          "armour": "nightcloth",
+          "t1": "",
+          "t2": "",
+          "weapon": 2
+        },
+        "gift": "",
+        "hp": 109,
+        "id": "isolde",
+        "injuries": {},
+        "is_leader": false,
+        "level": 9,
+        "magic": 0,
+        "mind": 58,
+        "name": "Isolde",
+        "origin": "Apothecary's apprentice",
+        "points": 0,
+        "race": "lowlander",
+        "sex": "f",
+        "stamina": 80,
+        "state": "alive",
+        "xp": 68
+      },
+      {
+        "armour": "medium",
+        "attrs": {
+          "dex": 7,
+          "end": 13,
+          "int": 5,
+          "lck": 5,
+          "spd": 5,
+          "str": 15,
+          "wil": 5
+        },
+        "cls": "arbalister",
+        "debts": 0,
+        "gear": {
+          "armour": "brigandine",
+          "t1": "",
+          "t2": "",
+          "weapon": 2
+        },
+        "gift": "",
+        "hp": 99,
+        "id": "jun",
+        "injuries": {},
+        "is_leader": false,
+        "level": 9,
+        "magic": 0,
+        "mind": 58,
+        "name": "Joss",
+        "origin": "Hunter",
+        "points": 0,
+        "race": "lowlander",
+        "sex": "m",
+        "stamina": 80,
+        "state": "alive",
+        "xp": 68
+      },
+      {
+        "armour": "medium",
+        "attrs": {
+          "dex": 5,
+          "end": 15,
+          "int": 4,
+          "lck": 5,
+          "spd": 5,
+          "str": 15,
+          "wil": 5
+        },
+        "cls": "monk",
+        "debts": 3,
+        "gear": {
+          "armour": "leather",
+          "t1": "",
+          "t2": "",
+          "weapon": 1
+        },
+        "gift": "",
+        "hp": 150,
+        "id": "yue",
+        "injuries": {},
+        "is_leader": false,
+        "level": 8,
+        "magic": 0,
+        "mind": 58,
+        "name": "Shi Yue",
+        "origin": "Guild fighter",
+        "points": 0,
+        "race": "beastfolk",
+        "sex": "f",
+        "stamina": 87,
+        "state": "alive",
+        "xp": 43
+      }
+    ],
+    "needs": {
+      "hunger": 0.0,
+      "thirst": 0.5,
+      "tiredness": 1.0
+    },
+    "reserve": [],
+    "rows": {
+      "anselm": "back",
+      "isolde": "back",
+      "jun": "back",
+      "leader": "front",
+      "yue": "front"
+    },
+    "supplies": {
+      "antidote": 1,
+      "bandages": 2,
+      "camp_kits": 0,
+      "medicine": 0,
+      "rations": 10,
+      "salts": 1,
+      "tea": 0,
+      "torches": 6,
+      "water": 7
+    }
+  },
+  "stash": [
+    "quilted",
+    "plate"
+  ],
+  "version": 3
+}

@@ -1,0 +1,637 @@
+{
+  "fallen": [],
+  "flags": {
+    "beaten": [
+      "forest_deep",
+      "forest_dead"
+    ],
+    "bounties": [],
+    "contracts_done": [
+      "chapel"
+    ],
+    "deaths": 5,
+    "fallen": [],
+    "lab": {
+      "arm": false,
+      "bag": 117,
+      "cell": 32,
+      "done": [
+        23,
+        11,
+        4,
+        59,
+        58,
+        61,
+        55,
+        40,
+        46,
+        44,
+        42,
+        94,
+        88,
+        90,
+        83,
+        81,
+        80,
+        73,
+        92,
+        99,
+        20,
+        26
+      ],
+      "extra": 102,
+      "extra_gone": true,
+      "gear": [
+        "coin",
+        "beads",
+        "nightcloth",
+        "tooth",
+        "bronze",
+        "coin",
+        "ring",
+        "starglass",
+        "tally",
+        "coin"
+      ],
+      "hush": 10,
+      "on": true,
+      "opened": [
+        39,
+        87,
+        70,
+        98
+      ],
+      "picked": {
+        "39": [
+          "jun"
+        ],
+        "70": [
+          "jun"
+        ],
+        "87": [
+          "jun"
+        ],
+        "98": [
+          "jun"
+        ]
+      },
+      "rests": [
+        41
+      ],
+      "safe": [
+        25,
+        -1,
+        320.0
+      ],
+      "since": 5,
+      "torch": 9,
+      "wander": [],
+      "warned": true
+    },
+    "lab_bars": [
+      13,
+      50,
+      84
+    ],
+    "lab_gate": true,
+    "lab_heard": [
+      "name"
+    ],
+    "lab_mother": true,
+    "lab_mulu": true,
+    "lab_seen": [
+      31,
+      32,
+      30,
+      23,
+      22,
+      24,
+      17,
+      10,
+      11,
+      4,
+      5,
+      6,
+      13,
+      66,
+      67,
+      60,
+      59,
+      58,
+      57,
+      61,
+      62,
+      55,
+      48,
+      47,
+      41,
+      40,
+      39,
+      46,
+      45,
+      44,
+      43,
+      42,
+      50,
+      35,
+      101,
+      102,
+      100,
+      93,
+      94,
+      95,
+      88,
+      87,
+      89,
+      90,
+      83,
+      82,
+      81,
+      80,
+      79,
+      72,
+      71,
+      73,
+      74,
+      70,
+      77,
+      84,
+      91,
+      92,
+      99,
+      98,
+      65,
+      20,
+      19,
+      26,
+      25
+    ],
+    "lab_two": true,
+    "met": [
+      "labyrinth",
+      "lab_adv31",
+      "lab_look_0s",
+      "lab_look_0k",
+      "lab_adv22",
+      "lab_mark17",
+      "lab_adv10",
+      "lab_look_0b",
+      "lab_mark13",
+      "lab_look_1h",
+      "lab_adv60",
+      "lab_look_1k",
+      "lab_mark57",
+      "lab_look_1b",
+      "lab_mark48",
+      "lab_rest",
+      "lab_mark43",
+      "lab_look_1n",
+      "lab_look_2e",
+      "lab_adv102",
+      "lab_look_2f",
+      "lab_look_2h",
+      "lab_mark82",
+      "lab_look_2b",
+      "lab_adv79",
+      "lab_mark72",
+      "mulu",
+      "lab_look_2g",
+      "lab_look_0h"
+    ],
+    "niamh_here": false,
+    "on_map": false,
+    "prep": 0.0,
+    "queen": true,
+    "stage": "act1",
+    "street": 7,
+    "ulric": true,
+    "village": 0.0
+  },
+  "game": "",
+  "gold": 20,
+  "iron": 0,
+  "kept": {
+    "co": {
+      "fallen": [],
+      "flags": {
+        "beaten": [
+          "forest_deep",
+          "forest_dead"
+        ],
+        "bounties": [],
+        "contracts_done": [
+          "chapel"
+        ],
+        "deaths": 5.0,
+        "met": [
+          "labyrinth"
+        ],
+        "niamh_here": false,
+        "on_map": false,
+        "prep": 0.0,
+        "queen": true,
+        "stage": "act1",
+        "street": 7.0,
+        "village": 0.0
+      },
+      "game": "",
+      "gold": 20.0,
+      "iron": 0.0,
+      "kept": {},
+      "party": {
+        "members": [
+          {
+            "armour": "heavy",
+            "attrs": {
+              "dex": 5.0,
+              "end": 15.0,
+              "int": 5.0,
+              "lck": 5.0,
+              "spd": 5.0,
+              "str": 15.0,
+              "wil": 7.0
+            },
+            "cls": "oathsworn",
+            "debts": 0.0,
+            "gear": {
+              "armour": "siege",
+              "t1": "horn",
+              "t2": "",
+              "weapon": 3.0
+            },
+            "gift": "",
+            "hp": 158.0,
+            "id": "leader",
+            "injuries": {},
+            "is_leader": true,
+            "level": 10.0,
+            "magic": 0.0,
+            "mind": 68.0,
+            "name": "Tester",
+            "origin": "Village guard",
+            "points": 0.0,
+            "race": "lowlander",
+            "sex": "m",
+            "stamina": 89.0,
+            "state": "alive",
+            "xp": 0.0
+          },
+          {
+            "armour": "light",
+            "attrs": {
+              "dex": 5.0,
+              "end": 10.0,
+              "int": 15.0,
+              "lck": 5.0,
+              "spd": 5.0,
+              "str": 5.0,
+              "wil": 12.0
+            },
+            "cls": "dawnpriest",
+            "debts": 0.0,
+            "gear": {
+              "armour": "vestment",
+              "t1": "horn",
+              "t2": "",
+              "weapon": 3.0
+            },
+            "gift": "",
+            "hp": 122.0,
+            "id": "anselm",
+            "injuries": {},
+            "is_leader": false,
+            "level": 10.0,
+            "magic": 99.0,
+            "mind": 88.0,
+            "name": "Brother Anselm",
+            "origin": "Chapel acolyte",
+            "points": 0.0,
+            "race": "lowlander",
+            "sex": "m",
+            "stamina": 69.0,
+            "state": "alive",
+            "xp": 0.0
+          },
+          {
+            "armour": "light",
+            "attrs": {
+              "dex": 12.0,
+              "end": 10.0,
+              "int": 15.0,
+              "lck": 5.0,
+              "spd": 5.0,
+              "str": 5.0,
+              "wil": 5.0
+            },
+            "cls": "alchemist",
+            "debts": 0.0,
+            "gear": {
+              "armour": "vestment",
+              "t1": "horn",
+              "t2": "",
+              "weapon": 3.0
+            },
+            "gift": "",
+            "hp": 119.0,
+            "id": "isolde",
+            "injuries": {},
+            "is_leader": false,
+            "level": 10.0,
+            "magic": 0.0,
+            "mind": 60.0,
+            "name": "Isolde",
+            "origin": "Apothecary's apprentice",
+            "points": 0.0,
+            "race": "lowlander",
+            "sex": "f",
+            "stamina": 69.0,
+            "state": "alive",
+            "xp": 0.0
+          },
+          {
+            "armour": "medium",
+            "attrs": {
+              "dex": 15.0,
+              "end": 10.0,
+              "int": 5.0,
+              "lck": 5.0,
+              "spd": 5.0,
+              "str": 12.0,
+              "wil": 5.0
+            },
+            "cls": "arbalister",
+            "debts": 0.0,
+            "gear": {
+              "armour": "frontier",
+              "t1": "horn",
+              "t2": "",
+              "weapon": 3.0
+            },
+            "gift": "",
+            "hp": 111.0,
+            "id": "jun",
+            "injuries": {},
+            "is_leader": false,
+            "level": 10.0,
+            "magic": 0.0,
+            "mind": 60.0,
+            "name": "Joss",
+            "origin": "Hunter",
+            "points": 0.0,
+            "race": "lowlander",
+            "sex": "m",
+            "stamina": 69.0,
+            "state": "alive",
+            "xp": 0.0
+          }
+        ],
+        "needs": {
+          "hunger": 0.0,
+          "thirst": 0.0,
+          "tiredness": 0.0
+        },
+        "reserve": [],
+        "rows": {
+          "anselm": "back",
+          "isolde": "back",
+          "jun": "back",
+          "leader": "front"
+        },
+        "supplies": {
+          "antidote": 1.0,
+          "bandages": 2.0,
+          "camp_kits": 1.0,
+          "medicine": 12.0,
+          "rations": 60.0,
+          "salts": 0.0,
+          "tea": 0.0,
+          "torches": 14.0,
+          "water": 20.0
+        }
+      },
+      "stash": [],
+      "version": 3.0
+    },
+    "when": "the gate of the Abyss, before you went down"
+  },
+  "party": {
+    "members": [
+      {
+        "armour": "heavy",
+        "attrs": {
+          "dex": 5,
+          "end": 15,
+          "int": 5,
+          "lck": 5,
+          "spd": 5,
+          "str": 15,
+          "wil": 7
+        },
+        "cls": "oathsworn",
+        "debts": 0,
+        "gear": {
+          "armour": "siege",
+          "t1": "horn",
+          "t2": "",
+          "weapon": 3
+        },
+        "gift": "",
+        "hp": 108,
+        "id": "leader",
+        "injuries": {
+          "arm": "offset"
+        },
+        "is_leader": true,
+        "level": 10,
+        "magic": 0,
+        "mind": 68,
+        "name": "Tester",
+        "origin": "Village guard",
+        "points": 0,
+        "race": "lowlander",
+        "sex": "m",
+        "stamina": 80,
+        "state": "alive",
+        "xp": 0
+      },
+      {
+        "armour": "light",
+        "attrs": {
+          "dex": 5,
+          "end": 10,
+          "int": 15,
+          "lck": 5,
+          "spd": 5,
+          "str": 5,
+          "wil": 12
+        },
+        "cls": "dawnpriest",
+        "debts": 0,
+        "gear": {
+          "armour": "vestment",
+          "t1": "horn",
+          "t2": "",
+          "weapon": 3
+        },
+        "gift": "",
+        "hp": 110,
+        "id": "anselm",
+        "injuries": {},
+        "is_leader": false,
+        "level": 10,
+        "magic": 99,
+        "mind": 88,
+        "name": "Brother Anselm",
+        "origin": "Chapel acolyte",
+        "points": 0,
+        "race": "lowlander",
+        "sex": "m",
+        "stamina": 69,
+        "state": "alive",
+        "xp": 0
+      },
+      {
+        "armour": "light",
+        "attrs": {
+          "dex": 12,
+          "end": 10,
+          "int": 15,
+          "lck": 5,
+          "spd": 5,
+          "str": 5,
+          "wil": 5
+        },
+        "cls": "alchemist",
+        "debts": 0,
+        "gear": {
+          "armour": "vestment",
+          "t1": "horn",
+          "t2": "",
+          "weapon": 3
+        },
+        "gift": "",
+        "hp": 102,
+        "id": "isolde",
+        "injuries": {
+          "arm": "offset",
+          "body": "offset",
+          "leg": "untreated"
+        },
+        "is_leader": false,
+        "level": 10,
+        "magic": 0,
+        "mind": 60,
+        "name": "Isolde",
+        "origin": "Apothecary's apprentice",
+        "points": 0,
+        "race": "lowlander",
+        "sex": "f",
+        "stamina": 62,
+        "state": "alive",
+        "xp": 0
+      },
+      {
+        "armour": "medium",
+        "attrs": {
+          "dex": 15,
+          "end": 10,
+          "int": 5,
+          "lck": 5,
+          "spd": 5,
+          "str": 12,
+          "wil": 5
+        },
+        "cls": "arbalister",
+        "debts": 0,
+        "gear": {
+          "armour": "frontier",
+          "t1": "horn",
+          "t2": "",
+          "weapon": 3
+        },
+        "gift": "",
+        "hp": 91,
+        "id": "jun",
+        "injuries": {
+          "body": "offset",
+          "head": "untreated",
+          "leg": "offset"
+        },
+        "is_leader": false,
+        "level": 10,
+        "magic": 0,
+        "mind": 60,
+        "name": "Joss",
+        "origin": "Hunter",
+        "points": 0,
+        "race": "lowlander",
+        "sex": "m",
+        "stamina": 65,
+        "state": "alive",
+        "xp": 0
+      },
+      {
+        "armour": "heavy",
+        "attrs": {
+          "dex": 4,
+          "end": 8,
+          "int": 4,
+          "lck": 5,
+          "spd": 4,
+          "str": 7,
+          "wil": 9
+        },
+        "cls": "runesmith",
+        "debts": 0,
+        "gear": {
+          "armour": "",
+          "t1": "",
+          "t2": "",
+          "weapon": 0
+        },
+        "gift": "",
+        "hp": 0,
+        "id": "mulu",
+        "injuries": {},
+        "is_leader": false,
+        "level": 2,
+        "magic": 41,
+        "mind": 76,
+        "name": "Mulu",
+        "origin": "Lost expedition",
+        "points": 0,
+        "race": "mountain_dweller",
+        "sex": "f",
+        "stamina": 53,
+        "state": "dead",
+        "xp": 23
+      }
+    ],
+    "needs": {
+      "hunger": 1.76,
+      "thirst": 0.140000000000003,
+      "tiredness": 27.26
+    },
+    "reserve": [],
+    "rows": {
+      "anselm": "back",
+      "isolde": "back",
+      "jun": "back",
+      "leader": "front",
+      "mulu": "front"
+    },
+    "supplies": {
+      "antidote": 0,
+      "bandages": 4,
+      "camp_kits": 1,
+      "medicine": 0,
+      "rations": 47,
+      "salts": 0,
+      "tea": 0,
+      "torches": 4,
+      "water": 10
+    }
+  },
+  "stash": [],
+  "version": 3
+}
