@@ -5,7 +5,9 @@ $ErrorActionPreference = "Stop"
 New-Item -ItemType Directory -Force shots | Out-Null
 Expand-Archive (Get-Item zips/*Windows.zip) game
 $exe = (Get-Item game/Unclaimed.exe).FullName
-$logs = "$env:APPDATA\Godot\app_userdata\Unclaimed\logs"
+# The game keeps its files under its old name, so that old saves still open: ask project.godot.
+$dir = (Select-String -Path project.godot -Pattern 'custom_user_dir_name="(.+)"').Matches[0].Groups[1].Value
+$logs = "$env:APPDATA\$dir\logs"
 
 # ---- without a window ----
 $p = Start-Process $exe "--headless --quit-after 200" -PassThru
@@ -45,6 +47,7 @@ foreach ($name in "1_title", "2_race", "3_class", "4_stats", "5_first_scene") {
 if ($p.HasExited) { throw "It stopped" }
 $p.Kill(); $p.WaitForExit()
 Get-ChildItem $logs -Filter *.log | ForEach-Object { Copy-Item $_.FullName shots/ }
+if (-not (Test-Path shots/*.log)) { throw "No log found in $logs" }
 $bad = Select-String -Path shots/*.log -Pattern "SCRIPT ERROR|Failed loading|SHADER ERROR"
 if ($bad) { $bad | Select-Object -First 10 | Out-Host; throw "Errors in the log" }
 if ($fewest -lt 20) { throw "A page was empty: only $fewest colours" }
