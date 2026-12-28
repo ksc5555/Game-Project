@@ -1,6 +1,6 @@
 # Changelog
 
-## Not released yet
+## 27 December 2026: Version 0.6.7
 
 - New pages in one dark style: gear with the hero in the middle, level up, the city map with eight pictures, the blacksmith,
   the three shops, the jobs board and the question box. The whole game uses one font.
@@ -10,7 +10,8 @@
 - The Raid Captain and the Armoured ogre wear better armour, and the captain has a longer cleaver. The Twin-blade orc wears
   furs instead of iron, so he counts as hide now: less defence, more health, and one piece of demon iron instead of two.
 - The demons on the jobs board and in the quest book are drawn in plain brown ink, and the wax seal is darker.
-- Ulric Stone waits at the foot of the stair, at the start of the Abyss.
+- Ulric Stone runs up to the company the first time it comes down into the Abyss, in a scene of his own, and asks it to
+  find Mulu. After a "Not now" he waits at the foot of the stair.
 
 ## 27 December 2026: Version 0.6.6
 

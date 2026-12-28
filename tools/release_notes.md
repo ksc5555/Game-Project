@@ -10,15 +10,13 @@ Keyboard: arrows to walk, E to talk, Enter to choose, O for settings and saving.
 
 **New in this version**
 
-- Your saved games come with you: a company from 0.6 or later goes on in this version and in every one after it.
-- The first battles teach the game step by step: first how to fight, then the ailments. The village teaches the keys. You can skip every lesson.
-- The Black Knight can be beaten. Once.
-- One board for all jobs, and a sign at the side that always says what to do next.
-- The war map lies under a thicker black mist.
-- The same keys work on every page, and trinkets can be reached with the arrows.
-- In the Abyss, a bright torch keeps the demons away.
-- You can let companions go. Those from your village have a last wish.
-- New faces in the capital, and customers in the shops.
-- Fixed: the bishop healed you for free a second time after Act 1.
+- New pages for your gear, level up, the city map, the blacksmith, the shops and the jobs board, all in one dark style and with one font.
+- Ulric Stone meets you at the foot of the stair, the first time you go down into the Abyss, and asks you to find his smith.
+- Better armour for the Raid Captain and the Armoured ogre. The Twin-blade orc has thrown his away: he is easier to cut now, but he has more health.
+- Softer shadows under everybody, and darker, rolling mist on the war map.
+- The jobs board and the quest book show the demons in plain brown ink.
+- Tidier signs: the quest sign is smaller, and the gold marker on the war map is gone.
+
+Saved games from 0.6 to 0.6.6 still work.
 
 **To update:** download the new version and put it in place of the old one. Your saves are kept in another folder, so they stay where they are.
