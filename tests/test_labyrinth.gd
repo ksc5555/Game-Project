@@ -165,7 +165,14 @@ func _locks() -> void:
 	for cls in load("res://scripts/core/cfg.gd").CLASSES:
 		var one = CompanyS.found({"name": "T", "cls": cls, "sex": "m"})
 		by[cls] = L.pick_chance(one.party.leader(), 0)
-		ok(by[cls] >= 0.05 and by[cls] <= 0.95, cls + " has some chance")
+		ok(by[cls] >= 0.05 and by[cls] < 0.5, cls + " has some chance, but no more than half at the start")
+		var best = one.party.leader()
+		best.attrs.dex += 40
+		best.attrs.lck += 20
+		ok(L.pick_chance(best, 0) <= (0.75 if cls in ["ninja", "stalker"] else 0.6) and L.pick_chance(best, 0) > by[cls], cls + ": never above the limit, however quick")
+		ok(L.pick_chance(best, 70) < L.pick_chance(best, 0) - 0.05, cls + ": the locks below stay harder for the best hands too")
+		best.attrs.dex -= 40
+		best.attrs.lck -= 20
 		ok(L.pick_chance(one.party.leader(), 70) <= by[cls], "the locks below are no easier")
 	ok(by.keys().all(func(c): return by[c] <= by.ninja) and by.stalker > by.archer and by.archer > maxf(by.slinger, by.talisman), "Ninja, Stalker, Archer, then the rest")
 	var quick = CompanyS.found({"name": "T", "cls": "oathsworn", "sex": "m"}).party.leader()

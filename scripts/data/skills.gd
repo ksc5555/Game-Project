@@ -61,7 +61,7 @@ const SKILLS := {
 		{"name": "Pinning shot", "cost": 8, "kind": "hit", "icon": "bone", "power": 0.9, "weak": 0.75, "stun": 0.40, "text": "A bolt in the arm: weaker blows, or none at all."},
 	],
 	"alchemist": [
-		{"name": "Fire flask", "deals": "fire", "cost": 12, "kind": "all", "icon": "fire", "power": 0.7, "burn": 0.5, "text": "Burns every enemy, and may set them on fire."},
+		{"name": "Fire flask", "deals": "fire", "cost": 12, "kind": "all", "icon": "fire", "power": 0.64, "burn": 0.45, "text": "Burns every enemy, and may set them on fire."},
 		{"name": "Acid flask", "cost": 9, "kind": "hit", "icon": "poison", "power": 1.1, "bare": 8, "text": "Eats armour. Everyone hits that enemy harder."},
 		{"name": "Healing draught", "cost": 9, "kind": "heal", "icon": "medicine", "power": 24, "cures": ["poison"], "text": "Bitter, but it mends one ally and ends poison."},
 	],
@@ -76,9 +76,9 @@ const SKILLS := {
 		{"name": "Hand shot", "cost": 8, "kind": "hit", "icon": "bone", "power": 0.8, "weak": 0.9, "text": "Hits the hand that holds the weapon."},
 	],
 	"arcanist": [
-		{"name": "Binding Song", "cost": 8, "kind": "hit", "icon": "book", "power": 0.8, "stun": 0.65, "text": "A low song ties an enemy up: it may lose its turn."},
+		{"name": "Binding Song", "cost": 8, "kind": "hit", "icon": "book", "power": 0.8, "stun": 0.58, "text": "A low song ties an enemy up: it may lose its turn."},
 		{"name": "Cutting Verse", "cost": 13, "kind": "hit", "icon": "sword", "power": 1.6, "pierce": true, "text": "One sharp verse, and the threads cut through armour."},
-		{"name": "Snaring Chorus", "cost": 14, "kind": "row", "icon": "stun", "power": 0.5, "stun": 0.3, "text": "The song's threads trip a whole enemy row."},
+		{"name": "Snaring Chorus", "cost": 14, "kind": "row", "icon": "stun", "power": 0.5, "stun": 0.27, "text": "The song's threads trip a whole enemy row."},
 	],
 	"druid": [
 		{"name": "Rising Roots", "cost": 12, "kind": "all", "icon": "staff", "power": 0.45, "weak": 0.6, "text": "Roots seize every enemy. They strike more softly."},
@@ -111,8 +111,8 @@ const SKILLS := {
 		{"name": "Dance of Dusk Rain", "cost": 14, "kind": "all", "icon": "water", "power": 0.8, "soaks": true, "text": "Cold rain falls on every enemy. The next blow hurts them more."},
 	],
 	"stalker": [
-		{"name": "Frog poison", "deals": "cut", "cost": 8, "kind": "hit", "icon": "poison", "power": 0.9, "poison": 5, "text": "A small cut. The poison does the rest."},
-		{"name": "From the wall", "cost": 11, "kind": "hit", "icon": "daggers", "power": 1.4, "anyrow": true, "text": "Drops behind the front row."},
+		{"name": "Frog poison", "deals": "cut", "cost": 8, "kind": "hit", "icon": "poison", "power": 1.0, "poison": 7, "text": "A small cut. The poison does the rest."},
+		{"name": "From the wall", "cost": 11, "kind": "hit", "icon": "daggers", "power": 1.55, "anyrow": true, "text": "Drops behind the front row."},
 		{"name": "Dust in the eyes", "deals": "magic", "cost": 9, "kind": "row", "icon": "stun", "power": 0.3, "weak": 0.85, "text": "A whole row strikes more softly."},
 	],
 	"monk": [
@@ -263,7 +263,7 @@ static func looks(ids: Array, place: String) -> Array:
 const SCALE := {1: 0.45, 2: 0.95, 3: 1.5, 4: 1.8, 5: 2.05}
 
 # On the war map nobody like Niamh stands beside them, so the demons there are weaker by this much.
-const MAP_EASE := 0.925              # a place of level 1; growth.gd toughness() adds the rest
+const MAP_EASE := 0.9              # a place of level 1; growth.gd toughness() adds the rest
 # The prologue: the first fights anybody plays, one wave after another without a real rest.
 const PROLOGUE_EASE := 0.85
 

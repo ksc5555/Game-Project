@@ -59,7 +59,7 @@ const PLANS := [
 ]
 const NAMES := ["Floor 1: The Worn Stair", "Floor 1: The Rat Runs", "Floor 2: The Empty Cells"]
 const LEVEL := [3, 5, 8]            # how strong the monsters are (growth.gd toughness)
-const FIERCE := [1.1, 0.95, 1.11]   # and this much more than on the war map: down here nobody goes easy on us
+const FIERCE := [1.13, 0.98, 1.14]   # and this much more than on the war map: down here nobody goes easy on us
 const LAST := 1.37                 # and the thing in the last cell on top of that
 const RICH := [1.0, 1.6, 2.6]       # gold, compared with the first storey
 const ROOMS := {"s": ["laby_stair", "The foot of the stair"], "t": ["laby_arch_b", "The steps down"], "u": ["laby_arch_b", "The steps up"], "d": ["laby_gate", "The barred gate"], "x": ["laby_down", "The gate to floor 3"],
@@ -122,12 +122,15 @@ const BREATH := 0.35                # of their health comes back after a fight (
 const DARK_MIND := 2                # stress for everyone, each square in the dark
 # Every chest is locked. Anybody may try, once per chest, but after PICK_TRIES the lock jams until the next
 # descent. Dexterity makes the chance, Luck multiplies it: (PICK_BASE + PICK_STEP for each point of Dexterity
-# above PICK_FROM) x (1 + PICK_LUCK for each point of Luck above the usual).
+# above PICK_FROM) x (1 + PICK_LUCK for each point of Luck above the usual). Each point helps less than the one
+# before: the chance only creeps towards PICK_TOP and never gets there, or towards PICK_TOP_THIEF for thieves.
 const PICK_TRIES := 2
 const PICK_BASE := 0.07
 const PICK_STEP := 0.09
 const PICK_FROM := 4
 const PICK_LUCK := 0.25
+const PICK_TOP := 0.6
+const PICK_TOP_THIEF := 0.75
 # What thieves have learnt on top.
 const PICK_CRAFT := {"ninja": 0.25, "stalker": 0.15}
 const PICK_DEEP := 0.1               # the wardens' locks on floor 2 are better
@@ -455,7 +458,9 @@ static func beaten(company, _foes: Array) -> void:
 static func pick_chance(c, cell: int) -> float:
 	var hands: float = PICK_BASE + PICK_STEP * (c.attr("dex") - PICK_FROM)
 	var luck: float = maxf(0.5, 1.0 + PICK_LUCK * (c.attr("lck") - Cfg.ATTR_BASE))
-	return clampf(hands * luck + float(PICK_CRAFT.get(c.cls, 0.0)) - (PICK_DEEP if storey(cell) == 2 else 0.0), 0.05, 0.95)
+	var top: float = PICK_TOP_THIEF if PICK_CRAFT.has(c.cls) else PICK_TOP
+	var skill: float = maxf(0.0, hands * luck + float(PICK_CRAFT.get(c.cls, 0.0)))
+	return maxf(0.05, top * (1.0 - exp(-skill / top)) - (PICK_DEEP if storey(cell) == 2 else 0.0))
 
 
 # Who has tried this chest already, on this descent.

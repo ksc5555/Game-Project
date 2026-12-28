@@ -12,6 +12,7 @@
 - What comes out of the pack pops up over the head of whoever gets it. The pink leaves are gone.
 - The lesson about ailments always comes. It was lost if the wounded one was stunned.
 - No class is the best everywhere: the abilities of the weaker classes are stronger (more healing, more stuns, harder blows), the strong ones hit a little softer. Each keeps its own job.
+- Chests: Dexterity and Luck help less with every point. A Ninja or Stalker opens a lock at most 75 times in 100, everybody else 60, and the locks further down always stay harder.
 - The race page names the god each people prays to.
 - Elder Osric has a new face, with wild hair.
 - Demons are a little tougher, so that the fights stay as hard as they were.
