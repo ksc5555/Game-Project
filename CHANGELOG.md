@@ -11,6 +11,9 @@
 - The sign of an ailment rises beside the damage, never over it.
 - What comes out of the pack pops up over the head of whoever gets it. The pink leaves are gone.
 - The lesson about ailments always comes. It was lost if the wounded one was stunned.
+- No class is the best everywhere: the abilities of the weaker classes are stronger (more healing, more stuns, harder blows), the strong ones hit a little softer. Each keeps its own job.
+- The race page names the god each people prays to.
+- Elder Osric has a new face, with wild hair.
 - Demons are a little tougher, so that the fights stay as hard as they were.
 
 ## 27 December 2026: Version 0.6.8.1.5

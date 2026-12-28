@@ -47,27 +47,27 @@ const BODY := {
 const SKILLS := {
 	"lamplighter": [
 		{"name": "Show the Way", "cost": 8, "kind": "show", "icon": "lantern", "text": "Turn the lantern on one enemy. Nobody misses it for three turns."},
-		{"name": "Lamp Oil", "deals": "fire", "cost": 10, "kind": "hit", "icon": "fire", "power": 1.45, "burn": 0.6, "text": "Oil first, then the flame."},
+		{"name": "Lamp Oil", "deals": "fire", "cost": 10, "kind": "hit", "icon": "fire", "power": 1.9, "burn": 0.75, "text": "Oil first, then the flame."},
 		{"name": "Grow Back", "cost": 10, "kind": "heal", "self": true, "icon": "heart", "power": 28, "again": 9, "text": "Whatever is missing comes back. Only for himself."},
 	],
 	"oathsworn": [
 		{"name": "Sworn Shield", "cost": 8, "kind": "guard", "icon": "shield", "text": "Take every blow meant for the others."},
-		{"name": "Shield bash", "deals": "blunt", "cost": 9, "kind": "hit", "icon": "stun", "power": 0.7, "stun": 0.22, "text": "A blow with the shield. It may stun."},
+		{"name": "Shield bash", "deals": "blunt", "cost": 9, "kind": "hit", "icon": "stun", "power": 0.8, "stun": 0.35, "text": "A blow with the shield. It may stun."},
 		{"name": "Rally", "cost": 12, "kind": "edgeall", "icon": "sun", "calms": 11, "text": "Everyone grows calmer and strikes harder."},
 	],
 	"arbalister": [
-		{"name": "Piercing bolt", "cost": 11, "kind": "hit", "icon": "crossbow", "power": 1.8, "pierce": true, "text": "One heavy bolt, straight through armour."},
+		{"name": "Piercing bolt", "cost": 11, "kind": "hit", "icon": "crossbow", "power": 2.07, "pierce": true, "text": "One heavy bolt, straight through armour."},
 		{"name": "Sure aim", "cost": 9, "kind": "hit", "icon": "arrows", "power": 1.25, "sure": true, "text": "Slow and careful. Never misses."},
-		{"name": "Pinning shot", "cost": 8, "kind": "hit", "icon": "bone", "power": 0.9, "weak": 0.75, "stun": 0.25, "text": "A bolt in the arm: weaker blows, or none at all."},
+		{"name": "Pinning shot", "cost": 8, "kind": "hit", "icon": "bone", "power": 0.9, "weak": 0.75, "stun": 0.40, "text": "A bolt in the arm: weaker blows, or none at all."},
 	],
 	"alchemist": [
 		{"name": "Fire flask", "deals": "fire", "cost": 12, "kind": "all", "icon": "fire", "power": 0.7, "burn": 0.5, "text": "Burns every enemy, and may set them on fire."},
-		{"name": "Acid flask", "cost": 9, "kind": "hit", "icon": "poison", "power": 1.0, "bare": 6, "text": "Eats armour. Everyone hits that enemy harder."},
-		{"name": "Healing draught", "cost": 9, "kind": "heal", "icon": "medicine", "power": 20, "cures": ["poison"], "text": "Bitter, but it mends one ally and ends poison."},
+		{"name": "Acid flask", "cost": 9, "kind": "hit", "icon": "poison", "power": 1.1, "bare": 8, "text": "Eats armour. Everyone hits that enemy harder."},
+		{"name": "Healing draught", "cost": 9, "kind": "heal", "icon": "medicine", "power": 24, "cures": ["poison"], "text": "Bitter, but it mends one ally and ends poison."},
 	],
 	"dawnpriest": [
-		{"name": "Dawnlight", "cost": 9, "kind": "heal", "icon": "heart", "power": 27, "text": "Mends one ally."},
-		{"name": "Morning ward", "cost": 9, "kind": "wardall", "icon": "shield", "power": 6, "text": "Morning light softens the blows on everyone."},
+		{"name": "Dawnlight", "cost": 9, "kind": "heal", "icon": "heart", "power": 30, "text": "Mends one ally."},
+		{"name": "Morning ward", "cost": 9, "kind": "wardall", "icon": "shield", "power": 7, "text": "Morning light softens the blows on everyone."},
 		{"name": "Steady hearts", "cost": 9, "kind": "calm", "icon": "sun", "power": 16, "text": "A prayer. Everyone grows calmer."},
 	],
 	"archer": [
@@ -101,14 +101,14 @@ const SKILLS := {
 		{"name": "Raised stone", "cost": 13, "kind": "row", "icon": "stone", "power": 0.8, "stun": 0.2, "text": "The ground hits a whole enemy row. It may stun."},
 	],
 	"tidespear": [
-		{"name": "Tide Thrust", "cost": 12, "kind": "row", "icon": "spear", "power": 0.85, "stun": 0.15, "text": "Runs through a whole enemy row. It may knock them down."},
+		{"name": "Tide Thrust", "cost": 12, "kind": "row", "icon": "spear", "power": 0.75, "stun": 0.15, "text": "Runs through a whole enemy row. It may knock them down."},
 		{"name": "Into the shell", "cost": 11, "kind": "guard", "icon": "shield", "text": "Take every blow meant for the others."},
-		{"name": "Hook", "cost": 9, "kind": "hit", "icon": "glaive", "power": 1.1, "anyrow": true, "weak": 0.7, "bleed": 0.5, "text": "Reaches past the front row and wounds."},
+		{"name": "Hook", "cost": 9, "kind": "hit", "icon": "glaive", "power": 1.1, "anyrow": true, "weak": 0.5, "bleed": 0.5, "text": "Reaches past the front row and wounds."},
 	],
 	"tidecaller": [
 		{"name": "Dance of the Wave", "cost": 12, "kind": "row", "icon": "wave", "power": 0.85, "soaks": true, "text": "Water crashes over an enemy row. The next blow hurts them more."},
-		{"name": "Dance of the Undertow", "cost": 10, "kind": "hit", "icon": "wave", "power": 0.9, "stun": 0.6, "text": "A pulling step drags one enemy off its feet."},
-		{"name": "Dance of Dusk Rain", "cost": 14, "kind": "all", "icon": "water", "power": 0.55, "soaks": true, "text": "Cold rain falls on every enemy. The next blow hurts them more."},
+		{"name": "Dance of the Undertow", "cost": 10, "kind": "hit", "icon": "wave", "power": 1.15, "stun": 0.6, "text": "A pulling step drags one enemy off its feet."},
+		{"name": "Dance of Dusk Rain", "cost": 14, "kind": "all", "icon": "water", "power": 0.8, "soaks": true, "text": "Cold rain falls on every enemy. The next blow hurts them more."},
 	],
 	"stalker": [
 		{"name": "Frog poison", "deals": "cut", "cost": 8, "kind": "hit", "icon": "poison", "power": 0.9, "poison": 5, "text": "A small cut. The poison does the rest."},
@@ -126,12 +126,12 @@ const SKILLS := {
 		{"name": "Smoke Veil", "deals": "magic", "cost": 10, "kind": "all", "icon": "dread", "power": 0.25, "weak": 0.75, "text": "Every enemy strikes more softly."},
 	],
 	"slinger": [
-		{"name": "Ram's Knock", "cost": 9, "kind": "hit", "icon": "stun", "power": 1.0, "stun": 0.35, "text": "A stone to the head. The enemy may lose its next turn."},
-		{"name": "Mountain Stone", "cost": 11, "kind": "hit", "icon": "stone", "power": 1.6, "text": "The big one from the bottom of the bag."},
-		{"name": "Skipping stone", "cost": 12, "kind": "row", "icon": "bone", "power": 0.85, "text": "Bounces along a whole enemy row."},
+		{"name": "Ram's Knock", "cost": 9, "kind": "hit", "icon": "stun", "power": 1.0, "stun": 0.5, "text": "A stone to the head. The enemy may lose its next turn."},
+		{"name": "Mountain Stone", "cost": 11, "kind": "hit", "icon": "stone", "power": 1.9, "text": "The big one from the bottom of the bag."},
+		{"name": "Skipping stone", "cost": 12, "kind": "row", "icon": "bone", "power": 1.0, "text": "Bounces along a whole enemy row."},
 	],
 	"talisman": [
-		{"name": "Sealing charm", "cost": 9, "kind": "hit", "icon": "charm", "power": 1.0, "stun": 0.35, "burn": 0.5, "text": "A paper charm that burns and binds."},
+		{"name": "Sealing charm", "cost": 9, "kind": "hit", "icon": "charm", "power": 1.0, "stun": 0.5, "burn": 0.5, "text": "A paper charm that burns and binds."},
 		{"name": "Burning charms", "cost": 13, "kind": "all", "icon": "fire", "power": 0.65, "burn": 0.3, "text": "One for every enemy. They may catch fire."},
 		{"name": "Quiet charm", "cost": 8, "kind": "calm", "icon": "moon", "power": 15, "text": "Everyone grows calmer."},
 	],
@@ -222,7 +222,7 @@ const FOES := {
 	"ironogre": {"name": "Armoured ogre", "body": "armour", "terror": true, "file": "war_ogre_iron", "hp": 88, "atk": 16, "def": 7, "acc": 76, "eva": 0, "spd": 2, "row": "front", "reach": false, "fear": 4, "moves": {"slam": [2, 3]}},
 	# more: extra health by how many of the company fight, where SCALE alone makes it too easy.
 	# The black knight, twice: he can be beaten once. Then his Aura breaks out, and nobody wins that one ("fixed").
-	"knight": {"name": "Black Knight", "body": "armour", "terror": true, "file": "nameless_knight", "hp": 150, "more": {1: 1.5, 2: 1.15, 3: 1.15, 4: 1.5}, "atk": 62, "def": 4, "acc": 86, "eva": 5, "spd": 8, "row": "front", "reach": true, "kneels": true, "winds": "grips his sword", "moves": {"dread": [1, 6], "sweep": [2, 2], "execute": [3, 4]}},
+	"knight": {"name": "Black Knight", "body": "armour", "terror": true, "file": "nameless_knight", "hp": 150, "more": {1: 1.5, 2: 1.22, 3: 1.22, 4: 1.5}, "atk": 62, "def": 4, "acc": 86, "eva": 5, "spd": 8, "row": "front", "reach": true, "kneels": true, "winds": "grips his sword", "moves": {"dread": [1, 6], "sweep": [2, 2], "execute": [3, 4]}},
 	"knight_aura": {"name": "Black Knight", "body": "armour", "terror": true, "file": "nameless_knight", "hp": 900, "atk": 20, "def": 10, "acc": 100, "eva": 12, "spd": 9, "row": "front", "reach": true, "grows": 24, "fixed": true, "aura": "knight", "moves": {"aura_shell": [1, 4], "aura_wave": [2, 3], "aura_break": [3, 3]}},
 	"captain": {"name": "Raid Captain", "body": "armour", "terror": true, "file": "raid_captain", "hp": 150, "atk": 18, "def": 7, "acc": 84, "eva": 4, "spd": 7, "row": "front", "reach": false, "fear": 4, "moves": {"banner": [2, 5], "execute": [4, 5]}},
 	# An orc with two cleavers, in furs, no iron.
@@ -263,7 +263,7 @@ static func looks(ids: Array, place: String) -> Array:
 const SCALE := {1: 0.45, 2: 0.95, 3: 1.5, 4: 1.8, 5: 2.05}
 
 # On the war map nobody like Niamh stands beside them, so the demons there are weaker by this much.
-const MAP_EASE := 0.865              # a place of level 1; growth.gd toughness() adds the rest
+const MAP_EASE := 0.925              # a place of level 1; growth.gd toughness() adds the rest
 # The prologue: the first fights anybody plays, one wave after another without a real rest.
 const PROLOGUE_EASE := 0.85
 
