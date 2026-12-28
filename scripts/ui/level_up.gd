@@ -182,6 +182,8 @@ func _paint_person() -> void:
 	UI.draw_text(sheet, c.class_title(), p + Vector2(10, 32), 9, UI.PARCHMENT)
 	var word := "Level %d" % c.level
 	UI.draw_text(sheet, word, p + Vector2(0, 19), 13, UI.GOLD if before < c.level else UI.PARCHMENT, CARD.size.x - 10, 2)
+	UI.shade(sheet, Rect2(p + Vector2(0, CARD.size.y - 30), Vector2(CARD.size.x, 30)), 0.0, 0.85)
+	UI.draw_xp(sheet, CARD.position + Vector2(10, 236), CARD.size.x - 20, Growth.share(c.level, c.xp), Growth.bar_words(c.level, c.xp), "To level %d" % (c.level + 1) if c.level < Growth.MAX else "Experience")
 	if before < c.level:
 		var hp := int((c.level - 1) * Growth.each(c, 0)) - int((before - 1) * Growth.each(c, 0))
 		UI.draw_text(sheet, "+%d Health" % hp, p + Vector2(0, 32), 9, UI.GOOD_COL, CARD.size.x - 10, 2)

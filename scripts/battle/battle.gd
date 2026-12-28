@@ -8,6 +8,7 @@ extends "res://scripts/battle/battle_scene.gd"
 # chance to hit and the harm. Top: the party's needs, and who is next (demons framed in red).
 # ended("won" / "lost" / "fled") comes when it is over; a win or a retreat is written back to the party.
 
+const Growth = preload("res://scripts/data/growth.gd")
 signal ended(result: String)
 
 const Effects = preload("res://scripts/battle/effects.gd")
@@ -202,6 +203,7 @@ func _loop() -> void:
 	if rules.result() == "won":
 		await _help_up()
 		rules.finish(more)
+		await _show_taught()
 		await _show_risen()
 	ended.emit(rules.result())
 
@@ -477,6 +479,35 @@ func _run_away() -> bool:
 		create_tween().tween_property(f, "position:x", f.position.x - 420.0, 1.5)
 	await _pause(1.4)
 	return true
+
+
+# What the fight has taught: a bar for everybody in the strip below, and it fills up.
+var taught := Callable()            # who learns how much (main.gd)
+var learnt := {}                    # who -> experience
+var learnt_t := 0.0                 # how much of it is in the bar already, 0 to 1
+
+func _show_taught() -> void:
+	learnt = taught.call() if taught.is_valid() else {}
+	if learnt.values().all(func(n): return n == 0):
+		learnt = {}
+		return
+	var t := create_tween()
+	t.tween_method(func(v: float):
+		learnt_t = v
+		hud.queue_redraw(), 0.0, 1.0, 0.9).set_delay(0.25)
+	await _pause(1.7)
+
+
+# The bar of experience of one of us, in the place of the numbers and ailments: the fight is over.
+func _draw_learnt(u: Dictionary, p: Vector2, wide: float) -> void:
+	var got: int = learnt[u.who]
+	var now: Array = Growth.after(u.who, int(round(got * learnt_t)))
+	var up: bool = now[0] > u.who.level
+	if up:
+		UI.draw_arrow_up(hud, p + Vector2(4, 42), UI.GOLD)
+	UI.draw_text(hud, "Level %d" % now[0], p + Vector2(12 if up else 0, 50), 8, UI.GOLD if up else UI.PARCHMENT)
+	UI.draw_text(hud, "+%d XP" % got if got > 0 else "highest level", p + Vector2(0, 50), 8, UI.GOLD, wide, 2)
+	UI.draw_bar(hud, p + Vector2(0, 55), Vector2(wide, 4), Growth.share(now[0], now[1]), UI.XP_COL)
 
 
 # A new level shows at once, over the heads of those who reached it.
@@ -1039,6 +1070,9 @@ func _draw_party() -> void:
 		var note := ("Dead" if u.dead else ("Bleeding: %d" % u.bleed if rules.bleeds(u) else "Downed")) if down else "%d / %d" % [u.hp, u.max_hp]
 		if not down and rules.stress_stage(u) > 0:
 			note += "   " + Cfg.STRESS_STAGES[rules.stress_stage(u)]
+		if not down and learnt.has(u.who):
+			_draw_learnt(u, p, 42.0 + bw)
+			continue
 		if up:
 			UI.draw_arrow_up(hud, p + Vector2(4, 42), UI.GOLD)
 			UI.draw_text(hud, "Level %d" % risen[u.who], p + Vector2(12, 50), 9, UI.GOLD)

@@ -2,6 +2,7 @@
 
 ## Not released yet
 
+- Experience has a bar: it fills up for everybody after a won battle, and stands on the level up, gear and company pages.
 - Lines that contradicted each other are fixed: nobody but the hero remembers the undone day, the lost delvers have names of
   their own (Corwin, Ann and Piers), and travellers are no longer told that they grew up in the village.
 - The end of Act 1 only speaks of the places the company has really won.

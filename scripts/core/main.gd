@@ -946,11 +946,14 @@ func _fight(place: String, foes: Array, guests: Array, then: Callable, hurt := 0
 			u.atk *= FIRST.atk
 	if below:                               # as _lab_fight, _errand and _spoils will count it
 		b.rising = Growth.rising.bind(company, foes, Laby.LEVEL[Laby.storey(int(company.flags.lab.cell))])
+		b.taught = Growth.taught.bind(company, foes, Laby.LEVEL[Laby.storey(int(company.flags.lab.cell))])
 	elif not quest.is_empty():
 		if not quest.get("solo", false):
 			b.rising = Growth.rising.bind(company, quest.foes, maxi(Guild.MIN_LEVEL, Growth.company_level(company)))
+			b.taught = Growth.taught.bind(company, quest.foes, maxi(Guild.MIN_LEVEL, Growth.company_level(company)))
 	elif company.flags.get("on_map", false):
 		b.rising = Growth.rising.bind(company, _asked, Missions.level(company.flags.get("map_at", Missions.START)))
+		b.taught = Growth.taught.bind(company, _asked, Missions.level(company.flags.get("map_at", Missions.START)))
 	if company.flags.get("on_map", false) and not below:
 		b.rules.cheer = Cfg.MIND_GAIN.war_victory
 	for u in b.rules.living(true):

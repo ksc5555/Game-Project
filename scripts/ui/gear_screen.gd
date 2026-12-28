@@ -336,6 +336,9 @@ func _paint_wear() -> void:
 	Stall.person(sheet, c.look(), 167.0, 276.0)
 	if smithy:
 		UI.draw_text(sheet, "%s   %s" % [c.name, who_], CARD.position + Vector2(0, 241), 9, UI.PARCHMENT, CARD.size.x, 1)
+	else:
+		UI.shade(sheet, Rect2(CARD.position + Vector2(0, CARD.size.y - 30), Vector2(CARD.size.x, 30)), 0.0, 0.85)
+		UI.draw_xp(sheet, CARD.position + Vector2(10, 236), CARD.size.x - 20, Growth.share(c.level, c.xp), Growth.bar_words(c.level, c.xp), "To level %d" % (c.level + 1) if c.level < Growth.MAX else "Experience")
 	for s in Gear.SLOTS:
 		var at: Vector2 = WORN[s]
 		var id: String = c.gear[s] if s != "weapon" else ""

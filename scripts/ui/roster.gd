@@ -21,6 +21,7 @@ const Gear = preload("res://scripts/data/gear.gd")
 const Ending = preload("res://scripts/data/ending.gd")
 const GearS = preload("res://scripts/ui/gear_screen.gd")
 const UI = preload("res://scripts/ui/ui_theme.gd")
+const Growth = preload("res://scripts/data/growth.gd")
 
 const VoidS = preload("res://scripts/battle/battle_scene.gd")
 
@@ -197,6 +198,11 @@ func _details(c) -> void:
 		_bar(c.magic_name(), c.magic, c.max_magic(), UI.pool_col(c.magic_name()), y)
 		y += 12
 	_bar("Calm", c.mind, c.max_mind(), Color(0.5, 0.38, 0.6), y)
+	y += 12
+	if c.level < Growth.MAX:
+		_bar("XP", c.xp, Growth.NEED[c.level - 1], UI.XP_COL, y)
+	else:
+		_bar("XP", 1, 1, UI.XP_COL, y, "highest")
 	y += 16
 	for i in Cfg.ATTRS.size():
 		var k: String = Cfg.ATTRS[i]
@@ -222,13 +228,13 @@ func _text(t: String, pos: Vector2, col: Color) -> Label:
 	return l
 
 
-func _bar(what: String, v: int, mx: int, col: Color, y: float) -> void:
+func _bar(what: String, v: int, mx: int, col: Color, y: float, words := "") -> void:
 	_text(what, Vector2(0, y - 2), UI.PARCHMENT)
 	var bar := Control.new()
 	bar.position = Vector2(57, y + 2)
 	bar.draw.connect(func(): UI.draw_bar(bar, Vector2.ZERO, Vector2(108, 4), float(v) / maxf(1.0, mx), col))
 	details.add_child(bar)
-	_text("%d / %d" % [v, mx], Vector2(172, y - 2), UI.DIM)
+	_text(words if words != "" else "%d / %d" % [v, mx], Vector2(172, y - 2), UI.DIM)
 
 
 ########################################## Marker ############################################

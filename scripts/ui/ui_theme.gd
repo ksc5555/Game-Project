@@ -159,6 +159,7 @@ static func round_light(colors: Array, size := 128) -> GradientTexture2D:
 
 
 ####################################### Small Pictures #########################################
+const XP_COL := Color(0.8, 0.68, 0.46)        # experience: the pale gold of a new level
 const STRESS_COL := Color(0.62, 0.3, 0.2)
 const GOOD_COL := Color(0.62, 0.8, 0.42)
 const BAD_COL := Color(0.9, 0.36, 0.28)
@@ -216,6 +217,13 @@ static func shade(on: CanvasItem, r: Rect2, a: float, b: float) -> void:
 	var top := Color(TRAY, a)
 	var low := Color(TRAY, b)
 	on.draw_polygon(PackedVector2Array([r.position, r.position + Vector2(r.size.x, 0), r.end, r.position + Vector2(0, r.size.y)]), PackedColorArray([top, top, low, low]))
+
+
+# Experience: the bar with its words above it, wherever a person is shown.
+static func draw_xp(on: CanvasItem, at: Vector2, wide: float, part: float, words: String, next: String) -> void:
+	draw_text(on, next, at + Vector2(0, -4), 8, PARCHMENT)
+	draw_text(on, words, at + Vector2(0, -4), 8, GOLD, wide, 2)
+	draw_bar(on, at, Vector2(wide, 5), part, XP_COL)
 
 
 static func draw_bar(on: CanvasItem, at: Vector2, size: Vector2, part: float, col: Color) -> void:

@@ -93,12 +93,34 @@ static func rising(company, foes: Array, place_level: int) -> Dictionary:
 
 # The level somebody stands at once they have learned n more.
 static func level_with(c, n: int) -> int:
+	return after(c, n)[0]
+
+
+# [level, experience towards the next one] once they have learned n more.
+static func after(c, n: int) -> Array:
 	var lvl: int = c.level
 	var xp: int = c.xp + n
 	while lvl < MAX and xp >= NEED[lvl - 1]:
 		xp -= NEED[lvl - 1]
 		lvl += 1
-	return lvl
+	return [lvl, xp if lvl < MAX else 0]
+
+
+# What this fight teaches everybody who is alive: who -> experience. The battle fills their bars with it.
+static func taught(company, foes: Array, place_level: int) -> Dictionary:
+	var out := {}
+	for c in company.party.living():
+		out[c] = worth(foes, place_level, c.level) if c.level < MAX else 0
+	return out
+
+
+# How full the bar is (0 to 1), and what it says.
+static func share(level: int, xp: int) -> float:
+	return 1.0 if level >= MAX else float(xp) / NEED[level - 1]
+
+
+static func bar_words(level: int, xp: int) -> String:
+	return "highest level" if level >= MAX else "%d / %d XP" % [xp, NEED[level - 1]]
 
 
 static func _teach(company, how_much: Callable) -> Array:
