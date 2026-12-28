@@ -16,6 +16,7 @@ Keyboard: arrows to walk, E to talk, Enter to choose, O for settings and saving.
 - When you get out of the burning village, everybody reaches level 2, and three short boxes show you how to spend the points.
 - Experience has a bar. It fills up after every battle you win.
 - The first battle explains whose turn it is before anybody attacks.
+- The first round against the Black Knight is harder if you are alone or with three friends.
 - The Tideborn sound more like water when they talk.
 - "Skip the lessons" now really skips all of them.
 - Many lines in the story that did not fit together are fixed.

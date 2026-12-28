@@ -189,7 +189,20 @@ func _knight() -> void:
 				var a: Array = ["attack", r.choose_foe(u)] if u.foe else r.choose_hero(u)
 				r.act(u, a[0], a[1])
 			won += 1 if r.result() == "won" else 0
-	ok(won > Cfg.CLASSES.size() * 3, "the first round of the black knight can be won: %d of %d" % [won, Cfg.CLASSES.size() * 4])
+	var brute := 0                          # who only attacks should not get past him
+	for cls in Cfg.CLASSES:
+		for i in 4:
+			var r = Rules.new()
+			r.begin(_company(cls, ["bertram", "anselm", "isolde"]).party, ["knight"], ["niamh"], Skills.PROLOGUE_EASE)
+			while r.result() == "" and r.round_no < 40:
+				var u: Dictionary = r.next()
+				if r.start_turn(u).lose or u.hp <= 0:
+					continue
+				r.act(u, "attack", r.choose_foe(u) if u.foe else r.targets(u, "attack")[0])
+			brute += 1 if r.result() == "won" else 0
+	print("black knight, round one: %d of %d with skill, %d by only attacking" % [won, Cfg.CLASSES.size() * 4, brute])
+	ok(brute < Cfg.CLASSES.size(), "only attacking is not enough for the black knight: %d" % brute)
+	ok(won > Cfg.CLASSES.size() * 2.5, "the first round of the black knight can be won: %d of %d" % [won, Cfg.CLASSES.size() * 4])
 	print("black knight: the leader falls in round %d to %d" % [low, high])
 	ok(low >= 2 and high <= 14, "knight fight length")
 

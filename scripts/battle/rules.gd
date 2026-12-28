@@ -68,7 +68,7 @@ func begin(party_, foe_ids: Array, guests: Array, ease := 1.0, solo_ := false) -
 			doomed = true
 			units.append(f)
 			continue
-		f.max_hp = int(round(f.max_hp * k))
+		f.max_hp = int(round(f.max_hp * k * float(Skills.FOES[id].get("more", {}).get(units.filter(func(u): return not u.foe).size() - guests.size(), 1.0))))
 		f.hp = f.max_hp
 		f.atk *= k
 		units.append(f)
