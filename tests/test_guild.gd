@@ -60,7 +60,7 @@ func _play(id: String, cls: String, size: int, level: int) -> bool:
 func _go() -> void:
 	await process_frame
 	var part_ := OS.get_environment("DW_PART")      # "odds" or "screens"; nothing = both
-	for t in [["yue", 1, 1], ["yue", 1, 4], ["tomas", 3, 2], ["tomas", 4, 3], ["tomas", 5, 6]] if part_ != "screens" else []:
+	for t in [["yue", 1, 1], ["yue", 1, 4]] if part_ != "screens" else []:
 		var won := 0
 		var low := RUNS
 		var worst := ""
@@ -119,9 +119,7 @@ func _screens() -> void:
 	main.company = co
 	var guild: int = main.CityS.City.GUILD
 	_at("tomas")
-	main.screen.speak("tomas")
-	ok(main.screen.talk.options.size() == 2, "Tekle asks from the first day")
-	main.screen.talk.auto_answer(1)
+	ok(not main.screen.people.has("tomas"), "Tekle is at the old mine, not in the city")
 	for id in ["maren", "oona", "sela"]:    # they only talk for now
 		for k in 2:
 			_at(id)
@@ -146,7 +144,7 @@ func _screens() -> void:
 	main.screen.talk.auto_answer(1)
 	# --- both quests
 	co.flags.map_won = ["bridge", "fort"]
-	for id in ["yue", "tomas"]:
+	for id in ["yue"]:
 		for who in [id]:
 			_at(who)
 			ok(main.screen.people.has(who), who + " is there")
@@ -210,16 +208,16 @@ func _screens() -> void:
 		ok(await _on(func(): return co.party.find(id) != null), id + " joins")
 		ends += 1
 		ok(co.party.find(id) in co.party.reserve, id + " waits, because the party is full")
-	ok(ends == 2, "both quests were played to the end")
+	ok(ends == 1, "the quest was played to the end")
 	# --- the scene itself, with room: yes and no
 	for id in ["yue", "tomas"]:
 		for yes in [true, false]:
 			var c2 = _company("oathsworn", 2, 3)
-			c2.flags.merge({"stage": "act1", "queen": true, "met": [id], "map_won": ["camp"], "guild_on": ["tomas"]}, true)
+			c2.flags.merge({"stage": "act1", "queen": true, "met": [id], "map_won": ["camp"]}, true)
 			main.company = c2
 			var before: int = c2.party.leader().level * 1000 + c2.party.leader().xp
 			var over := [false]
-			main._story("q_%s_after" % id, func(): over[0] = true)
+			main._story("q_yue_after" if id == "yue" else "m_mine_after", func(): over[0] = true)
 			ok(await _on(func(): return over[0], 0 if yes else 1), id + ": the scene ends")
 			ok((c2.party.find(id) in c2.party.members) == yes and Guild.done(c2, id), "%s: %s" % [id, "comes along" if yes else "goes back"])
 			ok(c2.party.leader().level * 1000 + c2.party.leader().xp > before, id + " has taught us something")

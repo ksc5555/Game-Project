@@ -10,16 +10,10 @@ Keyboard: arrows to walk, E to talk, Enter to choose, O for settings and saving.
 
 **New in this version**
 
-- **A new end of Act 1.** The Dawnlit Staff, a Hero, fights beside you against the Raid Captain. He has a name now: Baalzakar.
-- **Stress matters.** Frightened people hit softer, miss more and may run away. They find you again later.
-- **Every class has its own job** and one trait that no other class has. No class is the best everywhere.
-- **New looks:** the Mountain Dwellers, the Archer, the guards and many people of the city. Everybody has a new size.
-- **New, simpler effects and sounds** for the attacks of all classes, demons and monsters.
-- A new place on the war map: the Edge of the Dead Wood.
-- Shi Yue is a Beadkeeper now, a class of her own.
-- Locks are harder: even a Ninja or a Stalker opens a chest at most 75 times in 100.
-- Many conversations fit better.
-- Full credits, in the settings and beside the game.
+- **The old mine is a rescue now.** Bekele and Tekle, a Shieldbearer, wait at the way in, and five of their people are trapped below. Fight your way down with Tekle, and ask him to join you afterwards.
+- **The Edge of the Dead Wood is a real battle** beside the queen's army.
+- You can find out what happened to the missing soldiers of the lost patrol.
+- The map no longer calls a long guarded road short.
 
 Saved games from 0.6 on still work.
 

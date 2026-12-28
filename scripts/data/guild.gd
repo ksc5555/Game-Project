@@ -10,6 +10,7 @@ extends RefCounted
 #         happens before the company travels to them; without it, it starts at once),
 #         after (a place on the war map that must be won first), and what is said:
 #         early (before that)  ask  yes (the answer)  fail, and the fight itself:
+#         mission (true: it is a place on the war map, and everything is said and done there)
 #         place  foes  hold (the rounds to last)  solo (the leader alone)  guest  tough (x their health)  fierce (x all their strength)
 # SCENES  played by story_scene.gd as "q_<id>_before" and "q_<id>_after" (steps: see prologue.gd)
 
@@ -27,13 +28,8 @@ const QUESTS := {
 			"My ring was on it. Silver, with my grandmother's name inside. Come down with me and get it back, and I will carry your light for nothing."],
 		"yes": "Let's find your ring.",
 		"go": ["Good. I will wait on the first stair. Follow the wet marks to the west. Slimes never clean up after themselves."]},
-	"tomas": {"name": "The Last Wall", "xp": 100, "after": "", "at": "bridge", "card": "Stand with Tekle", "note": "Tekle waits at the stone bridge",
-		"go": ["Then I'll go ahead. Meet me at the old stone bridge, past the border camp, and bring medicine if you have any."],
-		"ask": ["I'm Tekle Haile. My people are walking here over the old stone bridge. There are forty of them, and most are wounded or old.", "The demons will see them. I'm going to stand on that bridge until the last cart is across, but I can't do it alone. Will you stand with me?"],
-		"yes": "We'll hold it with you.",
-		"fail": ["We had to fall back, but the carts turned around in time.", "Tekle stays at the bridge. We can try again."],
-		"home": "Tekle's people are safe.",
-		"place": "stone_bridge", "foes": ["orc", "goblin", "orc", "hound"], "hold": 5, "tough": 1.5, "fierce": 1.7, "guest": "tomas"},
+	# he waits in the old mine, with Bekele: the whole quest is played there (missions.gd, TALES.mine)
+	"tomas": {"name": "The Last Wall", "xp": 100, "after": "bridge", "at": "mine", "mission": true},
 	"yue": {"name": "Beat Me First", "xp": 60, "after": "",
 		"ask": ["I am Shi Yue. Everybody in the guild has asked me to join them, and I have told them all the same thing.", "Beat me first. Here in the yard, only you and me. If you are still standing after four rounds, I will listen to you."],
 		"yes": "Then let's begin.",
@@ -42,19 +38,6 @@ const QUESTS := {
 }
 
 const SCENES := {
-	"q_tomas_before": {"place": "stone_bridge",
-		"cast": {"tomas": {"file": DIR + "roster/shieldbearer_m.png", "name": "Tekle", "x": 330.0},
-			"old": {"file": DIR + "city/dwarf_b.png", "name": "Old Gebre", "x": 470.0, "left": true}},
-		"steps": [["wait", 0.5], ["say", "old", ["Tekle! You came back for us!"]], ["say", "tomas", ["I said I would. Keep the carts moving, and don't look behind you."]],
-			["run", {"old": -160.0}, 2.4], ["shake", 3.0],
-			["say", "leader", ["I can hear them on the road. How long do the carts need?"]], ["say", "tomas", ["Five rounds of a good fight. We don't have to beat them. We only have to stay on our feet."]], ["dark", 0.5]]},
-	"q_tomas_after": {"place": "stone_bridge",
-		"cast": {"tomas": {"file": DIR + "roster/shieldbearer_m.png", "name": "Tekle", "x": 330.0},
-			"ser": {"file": DIR + "city/guard_e.png", "name": "Bridge warden Tolly", "x": 430.0, "left": true}},
-		"steps": [["wait", 0.6], ["say", "ser", ["That was the last cart! They're across, all of them! And the demons are pulling back."]],
-			["say", "tomas", ["My hall fell because nobody held the gate. I've thought about that every night.", "Tonight I'll sleep. And forty people will eat soup because of you. I counted them twice."]], ["thanks", "tomas"],
-			["offer", "tomas", ["A wall is only as good as what stands behind it. I'd like to stand in front of you. Shall I come along?"], ["Come with us, Tekle.", "Not now, Tekle."],
-				["Good. Tell me where to put my shield."], ["Then I'll walk them to the city. You will find me at the guild."], 720.0], ["complete"], ["dark", 0.8]]},
 	"q_yue_before": {"place": "city_guild",
 		"cast": {"yue": {"file": DIR + "city/yue.png", "name": "Shi Yue", "x": 420.0, "left": true}},
 		"alone": true,
@@ -128,7 +111,7 @@ static func owed(company) -> Array:
 ########################################## Quests ############################################
 
 static func done(company, id: String) -> bool:
-	return id in company.flags.get("guild", [])
+	return id in company.flags.get("guild", []) or (QUESTS[id].has("mission") and QUESTS[id].at in company.flags.get("map_won", []))
 
 
 static func ready(company, id: String) -> bool:
@@ -140,7 +123,7 @@ static func ready(company, id: String) -> bool:
 
 # Accepted, and waiting for the company out there.
 static func open_(company) -> Array:
-	return company.flags.get("guild_on", []).filter(func(id): return not done(company, id))
+	return company.flags.get("guild_on", []).filter(func(id): return not done(company, id) and not QUESTS[id].has("mission"))
 
 
 # Who waits at this place ("" = nobody).

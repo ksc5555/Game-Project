@@ -341,7 +341,7 @@ const CANDIDATES := [
 	{"id": "maren", "at": "tavern", "name": "Aisling", "cls": "archer", "sex": "f", "origin": "Refugee",
 		"lines": ["I am Aisling. The woods where I was born have been poisoned. I do not want to see that happen here.", "I can shoot a long way, and I can hear even further. Would you like me to come along?"]},
 	{"id": "tomas", "at": "tavern", "name": "Tekle", "cls": "shieldbearer", "sex": "m", "origin": "Refugee",
-		"lines": ["I'm Tekle Haile. I carried this shield down from the mountain after our hall was lost.", "Stand behind me and nothing will reach you. Do you need a wall?"]},
+		"lines": ["You found me! They are all asleep, all five of them. I carried this shield down from the mountain after our hall was lost.", "Stand behind me and nothing will reach you. Do you need a wall?"]},
 	{"id": "oona", "at": "tavern", "name": "Amihan", "cls": "tidecaller", "sex": "f", "origin": "Refugee",
 		"lines": ["I am Amihan. The river brought me here, but now the river has gone quiet.", "Water knows when something foul lies upstream. Let me come with you and ask it."]},
 	{"id": "sela", "at": "tavern", "name": "Shizu", "cls": "ninja", "sex": "f", "origin": "Refugee",
@@ -959,6 +959,14 @@ const BATTLE_SCENES := {
 		"shadow_amount": 0.7, "shadow_length": 0.3, "shadow_lean": 0.95,
 		"mist": Color8(70, 66, 62), "haze": 0.18, "dust": Color8(170, 180, 184), "front": "",
 	},
+	"mine_gate": {               # the way into the old mine: a stone doorway, and beside it the hole the demons dug
+		"name": "The way into the old mine",
+		"tint": Color8(128, 130, 116), "tint_amount": 0.32, "brightness": 0.82, "ink": Color8(17, 18, 17),
+		"rim_color": Color8(226, 184, 120), "rim_amount": 0.45, "light_side": -1,
+		"shade_color": Color8(12, 13, 13), "shade_amount": 0.38,
+		"shadow_amount": 0.7, "shadow_length": 0.3, "shadow_lean": 0.6,
+		"mist": Color8(58, 62, 58), "haze": 0.16, "dust": Color8(190, 176, 140), "front": "",
+	},
 	"captains_camp_shut": {      # the summoning stones are dark: the light of the peaceful village
 		"name": "The war camp, after the fight",
 		"layers": "forest_portal_shut",
@@ -980,6 +988,6 @@ const BATTLE_SCENES := {
 }
 # Every place of Act 1, in story order (Left / Right in the look test).
 const BATTLE_ACT1 := ["village_peace", "forest_edge", "forest_deep", "forest_dead", "deadwood_edge", "forest_portal", "village_left_burning", "city_gate", "city_refugees", "city_square", "city_smiths", "city_guild", "city_guildhall", "city_castle", "city_delvers", "city_camp", "city_labyrinth", "tavern", "cathedral",
-	"war_council", "queens_fields", "border_camp", "long_field", "stone_bridge", "roadside_chapel", "burned_fields", "old_mine", "frontier_fort", "raider_depot", "village_ruins", "captains_camp"]
+	"war_council", "queens_fields", "border_camp", "long_field", "stone_bridge", "roadside_chapel", "burned_fields", "old_mine", "mine_gate", "frontier_fort", "raider_depot", "village_ruins", "captains_camp"]
 # Who stands there in the look test (Company screen, Enter).
 const BATTLE_TEST_FOES := ["war_goblin", "war_orc", "thrall_slave", "nameless_knight"]

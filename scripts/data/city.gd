@@ -163,7 +163,7 @@ const PEOPLE := {
 		"below": "lab_adv22", "known": ["You made it back up! So did I. Down there I only talk about torches. Up here I talk about money.", "How deep does it go? No idea. Nobody has ever got to the end of it, and that's half the fun."],
 		"again": ["Yesterday I found a room with nothing in it but one shoe. I think about that shoe a lot."]},
 	"bekele": {"name": "Bekele", "part": 5, "x": 206.0, "left": false, "file": FOLK + "adv_tunneller_a.png",
-		"first": ["Good morning! I am Bekele, and I dig for a living. A day in the mine pays two coins. A day in the Abyss pays forty.", "What is down there? Silver, mostly. Past that, I never asked. Nobody pays me to ask."],
+		"first": ["Good morning! It is Bekele, from the mine. All five of them are eating soup in the refugee quarter, and all five of them are complaining about it. I am so happy!", "I said that I would never go under the ground again. Then I heard what a day in the Abyss pays. Forty coins! The mine paid two."],
 		"below": "lab_adv32", "known": ["Good morning! So you found the way back up. That is the part I like best.", "A day in the mine pays two coins. A day in the Abyss pays forty. Now you know why I go."],
 		"again": ["I hit a wall yesterday, and it was full of silver. Then I hit a slime. It was not."]},
 	# --- The expedition camp

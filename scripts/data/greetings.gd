@@ -46,7 +46,7 @@ const FIRST := {
 	"feldor": {"tideborn": ["Dusk find you, river-kin. Nobody says that in the Abyss. It is always dusk down there."]},
 	# --- the guild, the cathedral and the tavern
 	"maren": {"sylvan": ["Still in leaf. ...I said that without thinking. It is good to have somebody here who knows the answer."]},
-	"tomas": {"mountain_dweller": ["Stone hold you, oath-kin. You know what a gate means to us, so I'll be quick."]},
+	"tomas": {"mountain_dweller": ["Stone hold you, oath-kin. You know what a gate means to us."]},
 	"bishop": {
 		"sylvan": ["Not many Sylvans come here now. I am glad to see one still in leaf. That is how you say it, isn't it?"],
 		"beastfolk": ["You greeted the altar with fist and palm. She won't mind. In here, everybody is her child."]},
@@ -68,7 +68,7 @@ const CAMP := {
 	"yue": ["beastfolk", {"say": ["In my sect, the youngest makes the tea, and the oldest drinks it. I have been the youngest and the oldest since the spring.", "Who made the tea in yours, {name}?"],
 		"answers": [["I did. It was terrible.", "Then I will make it, Junior {sib}. ...Yes. I have decided. Junior."], ["Nobody. We drank water.", "A strict sect! I am sorry for you."]]}],
 	"tomas": ["mountain_dweller", {"say": ["I have sworn seven oaths in my life, {name}. I broke one of them, the night our hall fell. I'd sworn that I would hold the gate."],
-		"answers": [["You held the bridge. That has to count.", "...Forty people. Aye. Maybe it does."], ["Nobody could have held that gate.", "The oath didn't say \"if I can.\" They never do. That's what makes them oaths."]]}],
+		"answers": [["You went back into the mine. That has to count.", "...Five people. Aye. Maybe it does."], ["Nobody could have held that gate.", "The oath didn't say \"if I can.\" They never do. That's what makes them oaths."]]}],
 	"mulu": ["mountain_dweller", {"say": ["Stone hold you, oath-kin. I never said it properly down there. I had other things to shout."],
 		"answers": [["Stone hold you, Mulu.", "Ah, that is good. Say it again tomorrow. I missed a great many days."], ["Did you ever think of giving up?", "Once. Then I remembered that I had sworn to be home for dinner. An oath is an oath."]]}],
 	"feldor": ["tideborn", {"say": ["Nine aunts raised me, {name}. You know how it is. The whole village pulls you out of the egg, and then the whole village tells you to stand up straight."],

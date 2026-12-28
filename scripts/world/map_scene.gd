@@ -304,7 +304,7 @@ func _fill() -> void:
 	match a:
 		"go":
 			c = {"icon": UI.icon("sword" if not pick in M.won(company) and M.NODES[pick].has("foes") else "tent"), "title": "Set out", "sub": "%d road%s" % [roads, "" if roads == 1 else "s"],
-				"text": "Eats %d of %d rations." % [rations(pick), company.party.supplies.rations] if rations(pick) > 0 else "A short, guarded road. No rations needed."}
+				"text": "Eats %d of %d rations." % [rations(pick), company.party.supplies.rations] if rations(pick) > 0 else ("A short, guarded road." if roads == 1 else "All these roads are guarded.") + " No rations needed."}
 			if int(company.party.supplies.rations) < rations(pick):
 				c.sub_col = UI.BAD_COL
 			if not pick in M.seen(company):

@@ -30,7 +30,7 @@ const HOME := ["Take back our home", "Demons live in our village now. Every nigh
 	["Go to the old stone bridge.", ["bridge"]],
 	["Open a road to the east: the raider depot or the northern forest.", ["depot", "forest"]],
 	["Free our village.", ["village"]],
-	["Meet the queen's army at the edge of the Dead Wood.", ["edge"]],
+	["Fight beside the queen's army at the edge of the Dead Wood.", ["edge"]],
 	["Free the prisoners in the Dead Wood.", ["deadwood"]],
 	["Help the Dawnlit Staff to defeat the Raid Captain.", ["captain"]]]]
 const SIDE := [
@@ -152,23 +152,25 @@ static func who(id: String) -> Dictionary:
 static func _asker(company, id: String, out: Array) -> void:
 	var q: Dictionary = Guild.QUESTS[id]
 	var won: bool = Guild.done(company, id)
-	if not won and not id in company.flags.get("met", []) and not id in Guild.open_(company):
+	var out_there: bool = q.has("mission")      # nobody asks in the city: it begins on the war map
+	if not won and not (q.after in M.won(company) if out_there else id in company.flags.get("met", []) or id in Guild.open_(company)):
 		return
 	var them := who(id)
-	var on: bool = won or id in Guild.open_(company)
+	var on: bool = won or out_there or id in Guild.open_(company)
 	var l: Dictionary = LOG[id]
 	var list: Array = []
 	if not won and not Guild.ready(company, id):
 		list.append(["Finish a contract from the guild's board first.", false, ""])
-	list.append([l.ask, on, ""])
+	if l.ask != "":
+		list.append([l.ask, on, ""])
 	if l.do != "":
 		list.append([l.do, won, "" if q.at == "abyss" else q.at])
 	out.append(_quest("quest" if on else "open", q.name, l.about, list, {"pay": "%d XP, and %s may join us" % [q.xp, them.name], "from": them.name, "face": Cfg.look(them.cls, company.sex_of(id))}))
 
 
 const LOG := {
-	"tomas": {"about": "Forty of Tekle's people are walking to the city, and most are wounded or old. He wants to hold the bridge for them.",
-		"ask": "Tell Tekle that we will help. He is at the guild.", "do": "Hold the old stone bridge with Tekle for five rounds."},
+	"tomas": {"about": "Two Mountain Dwellers are waiting at the old mine. Five of their people are trapped at the bottom of it.",
+		"ask": "", "do": "Go down into the old mine and free Tekle's people. Bring a torch."},
 	"yue": {"about": "Everybody wants Shi Yue in their company. But first you have to stand up to Shi Yue in a fight, alone.",
 		"ask": "Hold out for four rounds against Shi Yue, alone. The training dummies are on Guild street.", "do": ""},
 	"feldor": {"about": "A slime on floor 1 swallowed Anurak's arm. He can live without the arm, but his grandmother's silver ring was on it.",

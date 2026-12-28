@@ -1,5 +1,12 @@
 # Changelog
 
+## 28 December 2026: Version 0.6.9.1
+
+- The old mine is a rescue in two parts. Bekele and Tekle wait at the way in, and five of their people are trapped below. Tekle fights beside you and can join afterwards. His old quest at the stone bridge is gone.
+- The Edge of the Dead Wood is a real battle beside the queen's army.
+- We learn what happened to the five missing soldiers of the lost patrol.
+- The map no longer calls a long guarded road short.
+
 ## 28 December 2026: Version 0.6.9
 
 - Stress matters now. Somebody who is Shaken or Breaking hits softer and misses more, and may panic. A friend who is Breaking may even run away. They miss the next fight and then find you again. You never run.

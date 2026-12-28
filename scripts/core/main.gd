@@ -420,7 +420,7 @@ func _streets(part: int, side: int, at := -1.0, words := "") -> void:
 
 
 # What somebody at the guild asked for: a scene, the fight, a scene. The duel is fought where they
-# stand; Tekle waits at the bridge on the war map, once he has our word. Nobody dies for it.
+# stand. Nobody dies for it.
 const QuestsS = preload("res://scripts/data/quests.gd")
 const Guild = preload("res://scripts/data/guild.gd")
 var quest := {}                     # the one being fought for just now
@@ -676,12 +676,13 @@ func _mission_fight(id: String, way: Dictionary, list: Array) -> void:
 	if list[0].is_empty():               # our own people: nobody fights
 		_story("m_%s_after" % id, func(): _mission_won(id, way))
 		return
-	var help: Array = [Missions.HELP[id]] if Missions.HELP.has(id) else []
-	_fight(Missions.NODES[id].place, _for_party(list[0]), help, func():
+	var help: Array = Missions.help(company, id)
+	var first: bool = list.size() == Missions.fights(company, id, int(company.flags.way)).size()
+	_fight(Missions.picture(id, first), _for_party(list[0]), help, func():
 		company.party.battle_done()
 		_breathe(Missions.REST_BOSS if id == Missions.BOSS else Missions.REST, list.size() > 1)
 		_found += _spoils(list[0])
-		var at: String = Missions.NODES[id].place
+		var at: String = Missions.picture(id, first)
 		if list.size() > 1:                # the next rank of the Raid Captain, or deeper into the mine
 			var calm := way.duplicate()
 			calm.erase("hurt")               # what we prepared only helps in the first fight
@@ -971,18 +972,18 @@ func _fight(place: String, foes: Array, guests: Array, then: Callable, hurt := 0
 	for u in b.rules.living(true):
 		u.hp -= int(u.max_hp * hurt)
 	for u in b.rules.living(false):
-		if u.id in HELPERS:                 # they bring their wounds along from the last fight
+		if u.id in HELPERS and u.who == null:      # they bring their wounds along from the last fight
 			u.hp = clampi(int(company.flags.get("guest_hp", u.max_hp)), 0, u.max_hp)
 			if u.hp <= 0:
 				b.node_of(u).fall().custom_step(9.0)
 
 
 # Who was knocked down (story scenes read it), and how the helper came out of it.
-const HELPERS := ["niamh", "saintess"]
+const HELPERS := ["niamh", "saintess", "tomas"]
 func _remember(rules, more := false) -> void:
 	company.flags["fallen"] = rules.fallen().map(func(u): return "leader" if rules._leads(u) else u.id)
 	for u in rules.units:
-		if u.id in HELPERS:
+		if u.id in HELPERS and u.who == null:
 			company.flags["guest_hp"] = maxi(0 if more else 1, u.hp)
 			company.flags["guest_max"] = u.max_hp
 

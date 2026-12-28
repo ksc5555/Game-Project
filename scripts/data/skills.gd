@@ -296,7 +296,8 @@ const GUESTS := {
 		"hp": 44, "atk": 11, "def": 1, "acc": 90, "eva": 8, "spd": 6, "stamina": 44, "row": "back", "reach": true,
 		"grows": {"hp": 5.0, "atk": 1.2, "def": 0.3, "stamina": 1.5}},
 	"tomas": {"name": "Tekle", "cls": "shieldbearer", "file": "res://assets/sprites/characters/roster/shieldbearer_m.png",
-		"hp": 72, "atk": 10, "def": 4, "acc": 86, "eva": 2, "spd": 4, "stamina": 46, "row": "front", "reach": false},
+		"hp": 72, "atk": 10, "def": 4, "acc": 86, "eva": 2, "spd": 4, "stamina": 46, "row": "front", "reach": false,
+		"grows": {"hp": 7.0, "atk": 1.0, "def": 0.5, "stamina": 1.5}},
 	"saintess": {"name": "The Dawnlit Staff", "cls": "saintess", "file": "res://assets/sprites/characters/story/saintess.png",
 		"hp": 30, "atk": 9, "def": 2, "acc": 92, "eva": 6, "spd": 7, "stamina": 42, "row": "front", "reach": true,
 		"grows": {"hp": 8.0, "atk": 1.25, "def": 0.5, "spd": 0.25, "stamina": 2.0}},      # with every level of the company

@@ -95,7 +95,7 @@ func play(co, id: String) -> void:
 
 # Knocked down in this fight, which is not over yet (main._fight, more).
 func _is_down(who: String, key: String) -> bool:
-	if who in ["niamh", "saint"]:
+	if who in ["niamh", "saint"] or (who == "tomas" and company.party.find(who) == null):
 		return int(company.flags.get("guest_hp", 1)) <= 0
 	var c = company.party.leader() if who == "leader" else company.party.find(key)
 	return c != null and c.alive() and c.hp <= 0

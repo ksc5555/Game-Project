@@ -21,7 +21,6 @@ const LINES := {
 		["I have never seen her cry before. Then she said that she is done with my crew, and she walked on.", "I have never seen him cry before. Then he said that he is done with my crew, and he walked on."],
 		["She was alone down there", "He was alone down there"], ["I heard her shout", "I heard him shout"], ["I told her that", "I told him that"],
 	],
-	"tomas": [["He wants to hold the bridge", "She wants to hold the bridge"], ["He is at the guild.", "She is at the guild."]],
 }
 
 

@@ -38,6 +38,7 @@ func _go() -> void:
 			var co = CompanyS.found({"name": "Aldric", "cls": Cfg.RACES[race].classes[0], "sex": sex})
 			main.company = co
 			co.flags["queen"] = true
+			co.flags["map_won"] = ["mine"]        # Bekele and Tekle come to the city after that
 			for id in Greetings.FIRST:
 				var line: Array = Greetings.FIRST[id].get(race, [])
 				own += int(not line.is_empty())

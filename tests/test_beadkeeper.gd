@@ -37,7 +37,7 @@ func _init() -> void:
 	a.eva = -999.0
 	u.eva = -999.0
 	u.hp = u.max_hp
-	r._blow(o, u, {})
+	r._blow(o, u, {"sure": true})
 	ok(u.beads == 1, "blows on herself count too")
 	u.beads = 0
 	for i in 8:

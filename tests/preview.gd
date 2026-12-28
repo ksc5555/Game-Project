@@ -267,7 +267,7 @@ func _fill() -> void:
 			if w > 0:
 				_tale(P, "m_%s_%s" % [id, M.between(id, waves.size() - w)], n + ": deeper in" if id != "captain" else n + ": the next rank", won)
 			if not waves[w].is_empty():
-				_battle(P, "Battle: " + n + (" (%d of %d)" % [w + 1, waves.size()] if waves.size() > 1 else ""), M.NODES[id].place, waves[w], [M.HELP[id]] if M.HELP.has(id) else [], M.level(id))
+				_battle(P, "Battle: " + n + (" (%d of %d)" % [w + 1, waves.size()] if waves.size() > 1 else ""), M.picture(id, w == 0), waves[w], [M.HELP[id]] if M.HELP.has(id) else [], M.level(id))
 		_tale(P, "m_%s_after" % id, n + ": afterwards", won)
 		if id == "captain":
 			for x in [["e_home", "The ending: home"], ["e_council", "The ending: the queen's council"], ["e_pass", "The ending: the pass"]]:
@@ -277,9 +277,6 @@ func _fill() -> void:
 				main._show(c)
 				c.open("End of Act 1", "Ashes of Home", main.Ending.tally(co), "When the snow melts", "Act 2: The Sect Lands"))
 		if id == "bridge":
-			_tale(P, "q_tomas_before", "The Last Wall: Tekle's quest", won)
-			_battle(P, "Battle: The Last Wall", "stone_bridge", ["orc", "goblin", "orc", "hound"], ["tomas"], 3)
-			_tale(P, "q_tomas_after", "The Last Wall: afterwards", won)
 			_map(P, "Halfway through Act 1", won + ["bridge"], "bridge")
 	P = "On the road"
 	for id in Meetings.MEETS:

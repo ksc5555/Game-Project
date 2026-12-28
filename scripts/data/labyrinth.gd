@@ -195,7 +195,7 @@ const ADVENTURERS := {
 			"The moths are nearly as bad. They eat the light a little at a time, and you only notice when it is dark."],
 		"again": ["Kill the wet ones first. I had two eyes when I learned that."]},
 	32: {"id": "bekele", "name": "Bekele", "file": FOLK + "adv_tunneller_a.png",
-		"first": ["Good evening! Or good morning. It is always the same time down here. I am Bekele, and I dig for a living.", "Here is some free advice. Nothing you find is yours until you have carried it up the stairs. I know rich people who are still lying down here."],
+		"first": ["Good evening! Or good morning. It is always the same time down here. It is Bekele, from the old mine. I dig here now.", "Here is some free advice. Nothing you find is yours until you have carried it up the stairs. I know rich people who are still lying down here."],
 		"known": ["Good evening! Or good morning. It is always the same time down here.", "Here is some free advice. Nothing you find is yours until you have carried it up the stairs. I know rich people who are still lying down here."],
 		"again": ["Carry it up the stairs first. Then count it."]},
 	10: {"id": "gao", "name": "Gao Shan", "file": FOLK + "adv_boar_a.png",
@@ -279,6 +279,8 @@ static func letter(cell: int) -> String:
 # The picture and the name of a room.
 # Whether somebody stands here. Ulric does not simply stand here once Mulu is found: then his scene comes (main.gd, _ulric_scene).
 static func stands(company, cell: int) -> bool:
+	if cell == 32 and not "mine" in company.flags.get("map_won", []):      # Bekele is still at the old mine
+		return false
 	return ADVENTURERS.has(cell) and not (cell == ULRIC and company.flags.get("lab_mulu", false))
 
 

@@ -311,6 +311,8 @@ func _asks(id: String, f, first := false) -> void:
 
 # Not here while they wait for us somewhere on the war map.
 func _is_here(id: String) -> bool:
+	if id == "bekele" or (id == "tomas" and not Guild.done(company, id)):      # both are at the old mine until it is free
+		return super(id) and "mine" in company.flags.get("map_won", [])
 	return super(id) and not id in Guild.open_(company)
 
 
@@ -327,7 +329,7 @@ func _recruit(id: String, f, title: String, first: bool) -> void:
 		return
 	var wait := not _room()
 	var words := "Wait for us at the guild." if wait else "Come with me."
-	talk.open(f, title, c.lines if first else [c.lines[-1]], _texts([words, "Not now."]), func(i):
+	talk.open(f, title, Greetings.first(id, company.party.leader(), c.lines) if first else [c.lines[-1]], _texts([words, "Not now."]), func(i):
 		if i != 0 or not company.add_candidate(id, wait):
 			return
 		company.save()

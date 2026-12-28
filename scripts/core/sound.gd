@@ -30,7 +30,7 @@ const PLACES := {
 	"void": ["", "void", "void"],
 	"city": ["city", "city", "street"], "city_refugees": ["city", "city", "street"], "city_guildhall": ["city", "tavern", "room"], "tavern": ["tavern", "tavern", "room"],
 	"tavern_room": ["tavern", "hearth", "room"], "shop_nell": ["city", "hearth", "room"], "shop_ottla": ["city", "hearth", "room"], "shop_hob": ["city", "hearth", "room"], "cathedral": ["church", "church", "stone"], "war_council": ["city", "hearth", "stone"],
-	"laby": ["labyrinth", "labyrinth", "stone"], "laby_cells": ["labyrinth", "cells", "stone"], "laby_prison": ["labyrinth", "cells", "stone"], "old_mine": ["mine", "mine", "stone"],
+	"laby": ["labyrinth", "labyrinth", "stone"], "laby_cells": ["labyrinth", "cells", "stone"], "laby_prison": ["labyrinth", "cells", "stone"], "old_mine": ["mine", "mine", "stone"], "mine_gate": ["mine", "mine", "stone"],
 	"deadwood_edge": ["front", "deep", "open"], "captains_camp": ["wood", "portal", "open"], "captains_camp_shut": ["birds", "edge", "open"], "burned_fields": ["", "burnt", "open"], "long_field": ["front", "crows", "open"], "frontier_fort": ["front", "wind", "open"],
 	"queens_fields": ["birds", "farm", "open"], "roadside_chapel": ["birds", "chapel", "open"], "stone_bridge": ["", "river", "open"],
 	"raider_depot": ["front", "hearth", "open"], "border_camp": ["front", "hearth", "open"], "map": ["open", "wind", "open"], "title": ["home", "wind", "open"],

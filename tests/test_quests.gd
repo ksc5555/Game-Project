@@ -69,17 +69,12 @@ func _go() -> void:
 	ok(one(co, c).group == "done", "paid")
 
 	# ---- the people who ask ----
-	f["met"] = f.get("met", []) + ["tomas", "yue", "feldor"]
-	ok(one(co, "The Last Wall").group == "open", "Tekle has asked")
-	f["guild_on"] = ["tomas"]
-	ok(one(co, "The Last Wall").group == "quest" and Q.now(one(co, "The Last Wall"))[2] == "bridge", "we said yes")
-	f.erase("follow")
-	ok(Q.Guild.at(co, "bridge") == "", "nothing happens at the bridge while his quest is switched off")
-	f["follow"] = "The Last Wall"
-	ok(Q.Guild.at(co, "bridge") == "tomas", "but it does when it is switched on")
-	f.erase("follow")
+	f["met"] = f.get("met", []) + ["yue", "feldor"]
+	var before: Array = f.get("map_won", [])
+	f["map_won"] = ["meadow", "camp", "bridge"]
+	ok(one(co, "The Last Wall").group == "quest" and Q.now(one(co, "The Last Wall"))[2] == "mine", "Tekle waits at the mine")
+	f["map_won"] = before
 	f["guild"] = ["tomas", "yue", "feldor"]
-	f.met.erase("tomas")
 	Q.Guild.owe(co, "camp", "Border camp", 10, 0)
 	Q.Guild.owe(co, "bridge", "Old stone bridge", 5, 0)
 	ok(one(co, "The crown's pay").pay == "15 gold" and Q.now(one(co, "The crown's pay"))[0] == Q.HALE, "the crown's pay waits at the guild")

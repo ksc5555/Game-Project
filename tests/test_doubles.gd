@@ -8,6 +8,7 @@ const D = preload("res://scripts/data/doubles.gd")
 const Guild = preload("res://scripts/data/guild.gd")
 const Laby = preload("res://scripts/data/labyrinth.gd")
 const Quests = preload("res://scripts/data/quests.gd")
+const M = preload("res://scripts/data/missions.gd")
 var n := 0
 var bad := 0
 
@@ -41,7 +42,7 @@ func _init() -> void:
 	var he = CompanyS.found({"name": "Edda", "cls": "runesmith", "sex": "m"})
 	ok("Mulu" in str(D.tell(he, Laby.MULU)) and he.sex_of("mulu") == "f", "a man still finds Mulu")
 	var wall = CompanyS.found({"name": "Edda", "cls": "shieldbearer", "sex": "m"})
-	var t := str(D.tell(wall, [Guild.QUESTS.tomas, Guild.SCENES.q_tomas_before, Guild.SCENES.q_tomas_after, Quests.LOG.tomas]))
+	var t := str(D.tell(wall, [Guild.QUESTS.tomas, M.TALES.mine, Quests.LOG.tomas]))
 	ok("Hirut Haile" in t and not "Tekle" in t and not "He is" in t and not "He wants" in t, "a man with a shield meets Hirut")
 	# an old save, from when she met herself
 	she.add_candidate("mulu")
