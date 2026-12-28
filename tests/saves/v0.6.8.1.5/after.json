@@ -1,0 +1,396 @@
+{
+  "fallen": [],
+  "flags": {
+    "beaten": [
+      "forest_deep",
+      "forest_dead"
+    ],
+    "contracts_done": [
+      "chapel"
+    ],
+    "met": [],
+    "niamh_here": false,
+    "on_map": false,
+    "prep": 0,
+    "queen": true,
+    "stage": "act1",
+    "street": 7,
+    "village": 0
+  },
+  "game": "",
+  "gold": 20,
+  "iron": 0,
+  "kept": {
+    "co": {
+      "fallen": [],
+      "flags": {
+        "beaten": [
+          "forest_deep",
+          "forest_dead"
+        ],
+        "contracts_done": [
+          "chapel"
+        ],
+        "met": [],
+        "niamh_here": false,
+        "on_map": false,
+        "prep": 0.0,
+        "queen": true,
+        "stage": "act1",
+        "street": 7.0,
+        "village": 0.0
+      },
+      "game": "",
+      "gold": 20.0,
+      "iron": 0.0,
+      "kept": {},
+      "party": {
+        "members": [
+          {
+            "armour": "heavy",
+            "attrs": {
+              "dex": 5.0,
+              "end": 15.0,
+              "int": 5.0,
+              "lck": 5.0,
+              "spd": 5.0,
+              "str": 15.0,
+              "wil": 7.0
+            },
+            "cls": "oathsworn",
+            "debts": 0.0,
+            "gear": {
+              "armour": "siege",
+              "t1": "horn",
+              "t2": "",
+              "weapon": 3.0
+            },
+            "gift": "",
+            "hp": 158.0,
+            "id": "leader",
+            "injuries": {},
+            "is_leader": true,
+            "level": 10.0,
+            "magic": 0.0,
+            "mind": 68.0,
+            "name": "Tester",
+            "origin": "Village guard",
+            "points": 0.0,
+            "race": "lowlander",
+            "sex": "m",
+            "stamina": 89.0,
+            "state": "alive",
+            "xp": 0.0
+          },
+          {
+            "armour": "light",
+            "attrs": {
+              "dex": 5.0,
+              "end": 10.0,
+              "int": 15.0,
+              "lck": 5.0,
+              "spd": 5.0,
+              "str": 5.0,
+              "wil": 12.0
+            },
+            "cls": "dawnpriest",
+            "debts": 0.0,
+            "gear": {
+              "armour": "vestment",
+              "t1": "horn",
+              "t2": "",
+              "weapon": 3.0
+            },
+            "gift": "",
+            "hp": 122.0,
+            "id": "anselm",
+            "injuries": {},
+            "is_leader": false,
+            "level": 10.0,
+            "magic": 99.0,
+            "mind": 88.0,
+            "name": "Brother Anselm",
+            "origin": "Chapel acolyte",
+            "points": 0.0,
+            "race": "lowlander",
+            "sex": "m",
+            "stamina": 69.0,
+            "state": "alive",
+            "xp": 0.0
+          },
+          {
+            "armour": "light",
+            "attrs": {
+              "dex": 12.0,
+              "end": 10.0,
+              "int": 15.0,
+              "lck": 5.0,
+              "spd": 5.0,
+              "str": 5.0,
+              "wil": 5.0
+            },
+            "cls": "alchemist",
+            "debts": 0.0,
+            "gear": {
+              "armour": "vestment",
+              "t1": "horn",
+              "t2": "",
+              "weapon": 3.0
+            },
+            "gift": "",
+            "hp": 119.0,
+            "id": "isolde",
+            "injuries": {},
+            "is_leader": false,
+            "level": 10.0,
+            "magic": 0.0,
+            "mind": 60.0,
+            "name": "Isolde",
+            "origin": "Apothecary's apprentice",
+            "points": 0.0,
+            "race": "lowlander",
+            "sex": "f",
+            "stamina": 69.0,
+            "state": "alive",
+            "xp": 0.0
+          },
+          {
+            "armour": "medium",
+            "attrs": {
+              "dex": 15.0,
+              "end": 10.0,
+              "int": 5.0,
+              "lck": 5.0,
+              "spd": 5.0,
+              "str": 12.0,
+              "wil": 5.0
+            },
+            "cls": "arbalister",
+            "debts": 0.0,
+            "gear": {
+              "armour": "frontier",
+              "t1": "horn",
+              "t2": "",
+              "weapon": 3.0
+            },
+            "gift": "",
+            "hp": 111.0,
+            "id": "jun",
+            "injuries": {},
+            "is_leader": false,
+            "level": 10.0,
+            "magic": 0.0,
+            "mind": 60.0,
+            "name": "Joss",
+            "origin": "Hunter",
+            "points": 0.0,
+            "race": "lowlander",
+            "sex": "m",
+            "stamina": 69.0,
+            "state": "alive",
+            "xp": 0.0
+          }
+        ],
+        "needs": {
+          "hunger": 0.0,
+          "thirst": 0.0,
+          "tiredness": 0.0
+        },
+        "reserve": [],
+        "rows": {
+          "anselm": "back",
+          "isolde": "back",
+          "jun": "back",
+          "leader": "front"
+        },
+        "supplies": {
+          "antidote": 1.0,
+          "bandages": 2.0,
+          "camp_kits": 1.0,
+          "medicine": 12.0,
+          "rations": 60.0,
+          "salts": 0.0,
+          "tea": 0.0,
+          "torches": 14.0,
+          "water": 20.0
+        }
+      },
+      "stash": [],
+      "version": 3.0
+    },
+    "when": "the day you came to Morrowgard"
+  },
+  "party": {
+    "members": [
+      {
+        "armour": "heavy",
+        "attrs": {
+          "dex": 5,
+          "end": 15,
+          "int": 5,
+          "lck": 5,
+          "spd": 5,
+          "str": 15,
+          "wil": 7
+        },
+        "cls": "oathsworn",
+        "debts": 0,
+        "gear": {
+          "armour": "siege",
+          "t1": "horn",
+          "t2": "",
+          "weapon": 3
+        },
+        "gift": "",
+        "hp": 158,
+        "id": "leader",
+        "injuries": {},
+        "is_leader": true,
+        "level": 10,
+        "magic": 0,
+        "mind": 68,
+        "name": "Tester",
+        "origin": "Village guard",
+        "points": 0,
+        "race": "lowlander",
+        "sex": "m",
+        "stamina": 89,
+        "state": "alive",
+        "xp": 0
+      },
+      {
+        "armour": "light",
+        "attrs": {
+          "dex": 5,
+          "end": 10,
+          "int": 15,
+          "lck": 5,
+          "spd": 5,
+          "str": 5,
+          "wil": 12
+        },
+        "cls": "dawnpriest",
+        "debts": 0,
+        "gear": {
+          "armour": "vestment",
+          "t1": "horn",
+          "t2": "",
+          "weapon": 3
+        },
+        "gift": "",
+        "hp": 122,
+        "id": "anselm",
+        "injuries": {},
+        "is_leader": false,
+        "level": 10,
+        "magic": 99,
+        "mind": 88,
+        "name": "Brother Anselm",
+        "origin": "Chapel acolyte",
+        "points": 0,
+        "race": "lowlander",
+        "sex": "m",
+        "stamina": 69,
+        "state": "alive",
+        "xp": 0
+      },
+      {
+        "armour": "light",
+        "attrs": {
+          "dex": 12,
+          "end": 10,
+          "int": 15,
+          "lck": 5,
+          "spd": 5,
+          "str": 5,
+          "wil": 5
+        },
+        "cls": "alchemist",
+        "debts": 0,
+        "gear": {
+          "armour": "vestment",
+          "t1": "horn",
+          "t2": "",
+          "weapon": 3
+        },
+        "gift": "",
+        "hp": 119,
+        "id": "isolde",
+        "injuries": {},
+        "is_leader": false,
+        "level": 10,
+        "magic": 0,
+        "mind": 60,
+        "name": "Isolde",
+        "origin": "Apothecary's apprentice",
+        "points": 0,
+        "race": "lowlander",
+        "sex": "f",
+        "stamina": 69,
+        "state": "alive",
+        "xp": 0
+      },
+      {
+        "armour": "medium",
+        "attrs": {
+          "dex": 15,
+          "end": 10,
+          "int": 5,
+          "lck": 5,
+          "spd": 5,
+          "str": 12,
+          "wil": 5
+        },
+        "cls": "arbalister",
+        "debts": 0,
+        "gear": {
+          "armour": "frontier",
+          "t1": "horn",
+          "t2": "",
+          "weapon": 3
+        },
+        "gift": "",
+        "hp": 111,
+        "id": "jun",
+        "injuries": {},
+        "is_leader": false,
+        "level": 10,
+        "magic": 0,
+        "mind": 60,
+        "name": "Joss",
+        "origin": "Hunter",
+        "points": 0,
+        "race": "lowlander",
+        "sex": "m",
+        "stamina": 69,
+        "state": "alive",
+        "xp": 0
+      }
+    ],
+    "needs": {
+      "hunger": 0.0,
+      "thirst": 0.0,
+      "tiredness": 0.0
+    },
+    "reserve": [],
+    "rows": {
+      "anselm": "back",
+      "isolde": "back",
+      "jun": "back",
+      "leader": "front"
+    },
+    "supplies": {
+      "antidote": 1,
+      "bandages": 2,
+      "camp_kits": 1,
+      "medicine": 12,
+      "rations": 60,
+      "salts": 0,
+      "tea": 0,
+      "torches": 14,
+      "water": 20
+    }
+  },
+  "stash": [],
+  "version": 3
+}
