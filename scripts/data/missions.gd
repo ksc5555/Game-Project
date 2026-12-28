@@ -38,7 +38,7 @@ const NODES := {
 	"fort": {"name": "Frontier fort", "level": 5, "at": Vector2(336, 74), "place": "frontier_fort", "kind": "Under attack", "gold": 25, "after": ["field"],
 		"goal": "The Dawnlit Staff took this fort with a few guards, and the demons want it back. Help her hold it, and they can't send help to the Raid Captain.", "foes": ["ogre", "cleaver", "ironclad", "drummer"], "rest": true},
 	"mine": {"name": "Old mine", "level": 4, "at": Vector2(347, 322), "place": "old_mine", "kind": "Clear it out", "gold": 30, "iron": 3, "after": ["bridge"], "dark": true,
-		"goal": "Demons are coming up out of the mine, behind the army's back. The army can't march until somebody clears it. Bring a torch.", "foes": ["goblin", "imp", "hound", "ogre"]},
+		"goal": "Demons come up out of the mine every night. The army can't march until somebody clears it. Bring a torch.", "foes": ["goblin", "imp", "hound", "ogre"]},
 	"depot": {"name": "Raider depot", "level": 5, "at": Vector2(440, 206), "place": "raider_depot", "kind": "Raid", "gold": 20, "after": ["bridge"],
 		"goal": "Everything they stole is stored here. If you burn it, the Raid Captain will have fewer fighters.", "foes": ["orc", "cleaver", "drummer"]},
 	"forest": {"name": "Northern forest", "level": 5, "at": Vector2(442, 108), "place": "forest_road", "kind": "Rescue", "gold": 15, "after": ["bridge"], "dark": true,
@@ -118,7 +118,7 @@ const TALES := {
 		"ask": "The wardens have been awake for two days. Do we help before we cross?", "ways": [
 			{"text": "Carry their stores up from the cart.", "foes": [], "tired": 0.5, "gain": {"rations": 3, "torches": 1}, "say": "Sit down for an hour, all of you. We'll carry it."},
 			{"text": "Ask what they have seen on the other side.", "foes": [], "say": "You watch that road all day. Tell us everything that moves on it."}],
-		"after": [["say", "ser", ["Their depot lies straight ahead, and the forest is to the north. The burned village is behind all of that.", "But go south first, to the old mine. Demons crawl out of it every night, and the army won't march with that behind its back."]],
+		"after": [["say", "ser", ["Their depot lies straight ahead, and the forest is to the north. The burned village is behind all of that.", "But go south first, to the old mine. Demons crawl out of it every night, and the army won't march while they do."]],
 			["say", "young", ["We'll keep a lamp burning on the bridge. If you have to run, run towards the lamp."]]]},
 	"field": {
 		"cast": {"cap": {"file": DIR + "city/knight_captain.png", "name": "Captain Harrow", "x": 344.0, "back": true}, "orc": {"file": DIR + "demons/war_cleaver.png", "name": "Orc cleaver", "x": 700.0, "foe": true}, "dog": {"file": DIR + "demons/horned_hound_b.png", "name": "Horned hound", "x": 760.0, "foe": true, "back": true}},
@@ -181,10 +181,10 @@ const TALES := {
 	"village": {
 		"cast": {"orc": {"file": DIR + "demons/war_cleaver.png", "name": "Orc cleaver", "x": 500.0, "foe": true}},
 		"before": [["wait", 0.8], ["say", "leader", ["There is the oak. It's still standing.", "And there is the chapel door, hanging from one hinge."]], ["with", "bertram", "bertram", ["I kept that hinge oiled for eleven years."]], ["say", "orc", ["There are more of them? I thought we had burned this village already."]]],
-		"ask": "They are sleeping in OUR chapel. How do we go in?", "ways": [
-			{"text": "Take the back lanes. We know every one of them.", "foes": ["cleaver", "orc", "drummer", "goblin"], "hurt": 0.2, "say": "We'll go behind the weaver's house and over the wall. Stay close to me."},
-			{"text": "Walk up the middle of the street. (Loud)", "foes": ["cleaver", "twinblade", "drummer", "goblin"], "loud": true, "hurt": 0.2, "say": "No, we'll go in by the front. This is our street."}],
-		"after": [["wait", 0.6], ["say", "leader", ["It's so quiet. It was never quiet here.", "We'll bury them all properly, with their names. Then we'll go into the forest and finish this."]], ["with", "anselm", "anselm", ["I have their names. I wrote them on the wall in the city, and I know them by heart now."]]]},
+		"ask": "They are sleeping in the chapel. How do we go in?", "ways": [
+			{"text": "Take the back lanes, behind the houses.", "foes": ["cleaver", "orc", "drummer", "goblin"], "hurt": 0.2, "say": "We'll go behind the weaver's house and over the wall. Stay close to me."},
+			{"text": "Walk up the middle of the street. (Loud)", "foes": ["cleaver", "twinblade", "drummer", "goblin"], "loud": true, "hurt": 0.2, "say": "No, we'll go in by the front. Let them see us coming."}],
+		"after": [["wait", 0.6], ["say", "leader", ["It's so quiet. There used to be children on this street.", "We'll bury them all properly, with their names. Then we'll go into the forest and finish this."]], ["with", "anselm", "anselm", ["I have their names. I wrote them on the wall in the city, and I know them by heart now."]]]},
 	"deadwood": {
 		"cast": {"woman": {"file": DIR + "city/woman_c.png", "name": "Prisoner", "x": 372.0, "back": true}, "sold": {"file": DIR + "city/guard_d.png", "name": "Captured soldier", "x": 424.0, "left": true, "back": true},
 			"orc": {"file": DIR + "demons/war_ironclad.png", "name": "Ironclad orc", "x": 500.0, "foe": true}, "drum": {"file": DIR + "demons/war_drummer.png", "name": "War drummer", "x": 566.0, "foe": true, "back": true}},
@@ -198,7 +198,7 @@ const TALES := {
 			["say", "sold", ["The Captain is just beyond these trees. He is the strongest of them, and he never sleeps. Don't go to him tired.", "We'll leave you our fire. You will need it more than we do."]]], "gain": {"medicine": 1}},
 	"captain": {
 		"cast": {"captain": {"file": DIR + "demons/raid_captain.png", "name": "Raid Captain", "x": 470.0, "foe": true}},
-		"before": [["say", "captain", ["I know your face. I saw the knight put his sword through you!"]], ["say", "leader", ["You're mistaken. That never happened."]],
+		"before": [["say", "captain", ["You are from that village. I thought we had burned all of you!"]], ["say", "leader", ["Not all of us."]],
 			["say", "captain", ["He left me here to guard the summoning stones, and then he rode on. He said that nobody would come. HE LIED!"]]],
 		"ask": "This is the one who burned our home.", "ways": [
 			{"text": "This is for Osric, for Garrick, and for all of them.", "foes": [], "say": "This is for every name on that wall."},
@@ -216,7 +216,7 @@ const INSTEAD := [
 	["camp", true, "The war is at the river, half a day east. The camp there needs help tonight. North of here, I'm gathering the main army in the Long Field. The Dawnlit Staff has already gone ahead to the frontier, and she doesn't like to wait.", "You've already been to the river camp, so you know how bad it is. North of here, I'm gathering the main army in the Long Field."],
 	["camp", true, "Go to the camp first. Ask for Sergeant Wyll, and tell him that I haven't forgotten him.", "Sergeant Wyll sent me word about you. He said that you were useful. He has never said that about me."],
 	["bridge", true, "The bridge is just east of here, and it is still ours. Once you cross it, there is nobody left to ask for help.", "You've already been over the bridge? Then you know what we're holding back here."],
-	["mine", true, "But go south first, to the old mine. Demons crawl out of it every night, and the army won't march with that behind its back.", "And thank you for the mine. The army can march now, with nothing behind its back."],
+	["mine", true, "But go south first, to the old mine. Demons crawl out of it every night, and the army won't march while they do.", "And thank you for the mine. The army can march now."],
 	["fort", true, "The Dawnlit Staff is a day ahead of us. She took the frontier fort with twenty guards, and now she has to hold it until the rest of us get there.", "The fort is holding, and that was your work. But the soldiers there need bread and arrows, and the demons want to stop our carts here."],
 	["fort", true, "Your holy woman is alone up there! Nobody is coming to help her!", "No bread for your fort! Nobody gets past us!"],
 	["fort", true, "They want to keep the army away from the fort. Where do we stand?", "They want to keep our carts away from the fort. Where do we stand?"],
@@ -227,7 +227,7 @@ const INSTEAD := [
 ]
 # What the war map says about a place: [place, once this is won, words]
 const NEWS := [
-	["mine", "field", "Demons are coming up out of the mine, close behind our own lines. Bring a torch."],
+	["mine", "field", "Demons come up out of the mine every night, much too close to our soldiers. Bring a torch."],
 	["field", "fort", "The fort needs bread and arrows. The demons want to stop our carts here, in the open."],
 	["fort", "captain", "The Dawnlit Staff took this fort with a few guards, and the demons want it back. Help her hold it."],
 	["depot", "captain", "Everything they stole is stored here. Nobody has told these raiders that their Captain is dead."],

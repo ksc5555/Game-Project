@@ -157,7 +157,7 @@ static func spend(c, k: String) -> bool:
 	return true
 
 
-# Somebody new has seen some of the war already: one level below the leader.
+# Straight to a level (only for tests: in the game everybody new starts at level 1).
 static func catch_up(c, level: int) -> void:
 	while c.level < mini(level, MAX):
 		_raise(c)

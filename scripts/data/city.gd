@@ -7,7 +7,7 @@ extends RefCounted
 # PEOPLE     things: at (picture px), tall, look, by     people: x (screen px), left, file, first, again
 #            recruits have neither: their picture and words come from Cfg.CANDIDATES (same id)
 #            does: door (to) | rest | board | master | gate | shop | mend      needs: a flag that must be set first
-# CONTRACTS  what hangs on the quest board: where, against whom, for how much
+# CONTRACTS  what hangs on the jobs board: where, against whom, for how much
 # CROWD      people who only stand there, per place; {"far"} further back, {"walk": px} strolling ("speech" = before the castle's doors, where the queen speaks)
 
 const DIR := "res://assets/sprites/characters/"
@@ -149,10 +149,10 @@ const PEOPLE := {
 	"ottla_door": {"name": "Dalisay's herb shop", "part": 5, "at": Vector2(134, 314), "tall": 92.0, "does": "door", "to": DALISAY},
 	"hob_door": {"name": "Hob's delving shop", "part": 5, "at": Vector2(596, 314), "tall": 92.0, "does": "door", "to": HOB},
 	"nell": {"name": "Nell", "does": "shop", "part": NELL, "x": 196.0, "left": false, "file": FOLK + "nell.png",
-		"first": ["Welcome to Nell's Goods! I sell bread, water and light. You can buy a sword down the street, but nobody ever ate a sword.", "You need one ration each for every road you travel. Count the roads there, then count them again for the way back. People always forget the way back."],
+		"first": ["Welcome to Nell's Goods! I sell bread, water and light. You can buy a sword down the street, but nobody ever ate a sword.", "You need one ration each for every road, except the short ones that our soldiers guard. Count the roads there, then count them again for the way back. People always forget the way back."],
 		"again": ["I have bread, water and torches. What are you short of?"]},
 	"hob": {"name": "Hob", "does": "shop", "part": HOB, "x": 214.0, "left": false, "file": FOLK + "man_c.png",
-		"first": ["Rope, lanterns, chalk! Everything you need for a good day's delving. I've sold to three crews this morning.", "One torch lasts for sixteen rooms, so count them. When it goes out, everything down there knows where you are.", "Tie a knot in the rope every ten paces. People laugh at the knots until they have to count them in the dark. Then they come back and buy more rope."],
+		"first": ["Torches, tents, medicine! Everything you need for a good day's delving. I've sold to three crews this morning.", "One torch lasts for sixteen rooms, so count them. When it goes out, everything down there knows where you are.", "Count your steps, too. People laugh about that until they have to find the way back in the dark. Then they come back and buy more torches."],
 		"again": ["Put your chalk marks on the left wall. Then they'll be on your right on the way home, when your pockets are full."]},
 	"ottla": {"name": "Dalisay", "does": "shop", "part": DALISAY, "x": 244.0, "left": false, "file": FOLK + "frog_b.png",
 		"first": ["Sit down, I'll be quick. They come up with cuts, burns and a bag of silver, and all they ask me is how soon they can go down again.", "I used to tell them that it was dangerous. Now I just ask them to pay before they leave.", "There is a cure for everything that crawls down there. Take some with you, and I will see less of you."],
@@ -163,10 +163,12 @@ const PEOPLE := {
 		"own": {"anselm": "(That is only a superstition. ...I touched it all the same.)"}},
 	"agnes": {"name": "Agnes Thorne", "part": 5, "x": 276.0, "left": false, "file": FOLK + "adv_hunter_a.png",
 		"first": ["Agnes Thorne. Are you new? Don't look so serious. You go down, you see what's behind the next door, and you come up with something to sell.", "How deep does it go? No idea. Nobody has ever got to the end of it, and that's half the fun."],
+		"below": "lab_adv22", "known": ["You made it back up! So did I. Down there I only talk about torches. Up here I talk about money.", "How deep does it go? No idea. Nobody has ever got to the end of it, and that's half the fun."],
 		"again": ["Yesterday I found a room with nothing in it but one shoe. I think about that shoe a lot."]},
 	# --- The expedition camp
 	"gao": {"name": "Gao Shan", "part": 6, "x": 100.0, "left": false, "file": FOLK + "adv_boar_a.png",
 		"first": ["Hah! Another crew! Good, the more of you go in front, the fewer things bite me.", "I came for one week. That was two years ago. Every time I want to go home, somebody finds a new staircase."],
+		"below": "lab_adv10", "known": ["Hah! You came back up! Good, the more of you go in front, the fewer things bite me.", "I came for one week. That was two years ago. Every time I want to go home, somebody finds a new staircase."],
 		"again": ["You hit it, it falls over, you look in its nest. What is it? How should I know? I only hit it."]},
 	"rolf": {"name": "Rolf Carter", "part": 6, "x": 356.0, "left": true, "file": FOLK + "adv_mercenary_c.png",
 		"first": ["Twenty years as a soldier, and all I got was a bad knee. One month of delving, and I bought a house. I should have started sooner.", "Who built the place? Couldn't tell you. Somebody who liked stairs."],
@@ -184,15 +186,16 @@ const PEOPLE := {
 		"replies": ["I am many things, but I am never mistaken. Keep it to yourself, then. I do enjoy having something to look forward to.", "I don't know yet. Do you understand how rare that is for me? Tell me about it when you are ready."],
 		"mine": ["A tunnel, going west? And two stone hands drawn beside it? Say that again, slowly. I am writing it down.", "So they want to get into the Abyss from below, where nobody is watching. Well. There is a great deal of silver down there. That will be the reason.",
 			"You do not look as if you believe me. Good, that is a useful habit. But tell nobody else about this. Take this for your trouble."],
-		"again": ["You cannot go down today. The Abyss kills those who are not ready. Do some work for the guild and grow stronger, and then I will hold the door for you.", "I am going down at first light. I shall write everything down, and I do mean everything."]},
+		"again": ["You cannot go down today. The Abyss kills those who are not ready. Do some work for the guild and grow stronger, and then I will hold the door for you.", "I am still reading the chains. I shall write everything down, and I do mean everything."],
+		"open": ["The door is open for you. Take torches, and come back up before you are tired. Hardly anybody does.", "I shall write down everything you tell me, and I do mean everything."]},
 	"labyrinth": {"name": "The Abyss", "part": 7, "does": "laby", "at": Vector2(350, 318), "tall": 110.0,
 		"look": ["Two stone hands are holding a door shut. They have been holding it for a very long time, but the door has cracked anyway.", "The stairs go down. The candles light the first steps, and after that there is nothing but the dark."],
 		"by": {"anselm": "Do not listen to it for too long. It listens back.", "isolde": "People go down there for money. They do it on purpose!", "bertram": "Somebody carved every single fingernail. That's a lot of work for the door of a silver mine."}},
 	# --- Inside the guild
 	"master": {"name": "Guildmaster Hale", "part": GUILD, "x": 176.0, "left": false, "file": FOLK + "guildmaster.png", "does": "master",
 		"first": ["I'm Edric Hale, and I run this guild. I don't know your faces, so you must be new. Everybody is new once.", "The work is on the board. Take up to four jobs. A paper tells you what to kill and what it's worth, and I'm the one who pays."],
-		"again": ["First go to the board, then to the city gate, then come back to me. It's not complicated.", "If you need more people, walk through the city. Some of the good ones drink at the Last Lantern, and one of them trains out in the street."]},
-	"quests": {"name": "The quest board", "part": GUILD, "at": Vector2(345, 306), "tall": 84.0, "does": "board"},
+		"again": ["First go to the board, then to the city gate, then come back to me. It's not complicated.", "If you need more people, walk through the city. One of the good ones is here in this hall, and one of them trains out in the street."]},
+	"quests": {"name": "The jobs board", "part": GUILD, "at": Vector2(345, 306), "tall": 84.0, "does": "board"},
 	# Aisling, Amihan and Shizu only talk for now: they cannot be asked along yet
 	"maren": {"name": "Aisling", "part": 2, "x": 500.0, "left": false, "file": DIR + "roster/archer_f.png",      # trying a new string
 		"first": ["I am Aisling. The woods where I was born have been poisoned, so I came here. This bow needed a new string. So did I.", "I can hear every word that is said in this street. Most of it is about money, and the rest is about supper."],

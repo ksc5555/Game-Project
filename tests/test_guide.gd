@@ -1,5 +1,5 @@
 extends SceneTree
-# The lessons outside of battles: a level-up, the gear, the quest board, a camp, the torch, a chest. Each one
+# The lessons outside of battles: a level-up, the gear, the jobs board, a camp, the torch, a chest. Each one
 # shows once, the game waits, the box stays on the screen, and nothing is left behind.
 #   godot --headless --path . --script tests/test_guide.gd
 var bad := 0

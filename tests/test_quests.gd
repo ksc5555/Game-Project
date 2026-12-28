@@ -50,7 +50,7 @@ func _go() -> void:
 	check(co, "arrived")
 	ok("queen" in Q.now(one(co, "Take back our home"))[0], "first the queen")
 	f["queen"] = true
-	ok("quest board" in Q.now(one(co, "Take back our home"))[0], "then a job from the guild")
+	ok("jobs board" in Q.now(one(co, "Take back our home"))[0], "then a job from the guild")
 	f["bounties"] = [{"id": "goblins", "got": {}}]
 	ok(Q.now(one(co, "Take back our home"))[2] == "meadow", "then the fields")
 	f["bounties"] = []

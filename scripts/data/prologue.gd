@@ -279,7 +279,7 @@ const SCENES := {
 		"steps": [
 			["wait", 0.8],
 			["say", "elder", ["Good morning, {name}. You are up before the sun. That is good."]],
-			["think", "leader", ["He said that yesterday. The exact same words... It really is the same morning."]],
+			["think", "leader", ["The same cold light, and nobody is dead... It really is the same morning."]],
 			["say", "elder", ["Are you ill? You are holding your chest as if somebody had run you through."]],
 			["say", "leader", ["I've seen their camp in the forest. They have summoning stones, and hundreds of demons have come through them."]],
 			["wait", 0.6],

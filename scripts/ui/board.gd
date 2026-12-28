@@ -1,5 +1,5 @@
 extends CanvasLayer
-# The guild's quest board: posters nailed to the wood, each with the demon's picture and the gold.
+# The guild's jobs board: posters nailed to the wood, each with the demon's picture and the gold.
 # One big board for every job, on the roads and in the Abyss; it scrolls when there are more than two rows. One tap shows a poster below, the
 # button takes it (it gets a red seal) or puts it back. The game stands still meanwhile.
 #

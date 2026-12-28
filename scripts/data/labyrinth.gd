@@ -162,7 +162,7 @@ const LOOKS := {
 	"1b": ["There are eyes behind the grating. No, they are gone now.", "Something has dug its way through here, and it did not use a shovel."],
 	"2b": ["Even the roots have stopped growing here. They all turn round and go back up."],
 	"c": ["There are five bedrolls but only four packs. The pot is still full.", "There are names on the wall. The first ones are neat. The last ones are all the same name, and it is spelled worse each time."],
-	"1c": ["This camp is only a few days old. There are four bedrolls and one big hammer-shaped dent in the ground.", "This is the camp of the lost expedition. They left in good order, so nothing chased them out of here."],
+	"1c": ["This camp is only a few days old. There are five bedrolls and one big hammer-shaped dent in the ground.", "This is the camp of the lost expedition. They left in good order, so nothing chased them out of here."],
 	"2c": ["Somebody lived here for a long time. The blankets are folded, and the cup is clean.", "The cell door behind it is locked. They locked it from the inside."],
 	"n": ["There are boots, straps and half a breastplate. All of it has been licked clean."],
 	"g": ["The door is as thick as my arm is long, and it stands open. The hinges are bent outwards.", "It is dark in the gap, but cold air is coming through."],
@@ -181,22 +181,24 @@ const MARKS := {
 	82: ["Chalk marks", ["Only two names are left. One is Mulu, daughter of Tesfaye. She has written it eleven times."]],
 	72: ["Listen", ["Clang. Clang. Clang. That is a hammer on stone, and it comes from behind the room with the round door.", "After every blow a voice says the same word.", "(I think it is her own name.)"]],
 }
-# Other adventurers. They stand on squares where nothing else waits.
+# Other adventurers. They stand on squares where nothing else waits. known = the first words to somebody they have met in the city.
 const FOLK := "res://assets/sprites/characters/city/"
 const ULRIC := START                # at the foot of the stair: everybody meets him first
 const ADVENTURERS := {
 	22: {"id": "agnes", "name": "Agnes Thorne", "file": FOLK + "adv_hunter_a.png",
 		"first": ["Stop! Is that a torch? Good, then you are people. My name is Agnes Thorne.", "Do you see the wet ones with a mouth like a bell? They will put your torch out. Kill them first, whatever else is standing in the room.",
 			"The moths are nearly as bad. They eat the light a little at a time, and you only notice when it is dark."],
+		"known": ["You again! Good, you brought a torch.", "Do you see the wet ones with a mouth like a bell? They will put it out. Kill them first, whatever else is standing in the room.",
+			"The moths are nearly as bad. They eat the light a little at a time, and you only notice when it is dark."],
 		"again": ["Kill the wet ones first. I had two eyes when I learned that."]},
 	10: {"id": "gao", "name": "Gao Shan", "file": FOLK + "adv_boar_a.png",
 		"first": ["Hrm. You are walking towards the steps. I am walking away from them, and I am not ashamed of it.", "The rats downstairs are organised. Rats should not be organised! Do not ask me why they are. I only came for the silver.",
 			"There is a barred door by the steps. Lift the bar from the inside, and your next trip will be much shorter."],
+		"known": ["Hrm. The crew from the camp! I am walking away from those steps, and I am not ashamed of it.", "The rats downstairs are organised. Rats should not be organised! Do not ask me why they are.",
+			"There is a barred door by the steps. Lift the bar from the inside, and your next trip will be much shorter."],
 		"again": ["Lift the bar by the steps. Your legs will thank you."]},
 	ULRIC: {"id": "ulric", "name": "Ulric Stone", "file": FOLK + "adv_mercenary_a.png",      # he asks us to find Mulu
-		"first": ["Wait, please! I am Ulric Stone. There were five of us. At the end of this floor a big rat has her nest. We went past her on tiptoe while she was asleep, and our smith opened the gate behind it.",
-			"In the last room on the second floor, something knew our names. It said Harrow, and Harrow was gone. Then it said Ann. I did not wait for mine. I ran, all the way up here.",
-			"Our smith was still alive when I ran. Her name is Mulu. I cannot go back for her, and I cannot go home without her. Will you look for her?"],
+		"first": ["Wait, please! I am Ulric Stone. Something on the second floor took my friends, and I ran. Our smith Mulu was still alive. Will you look for her?"],
 		"again": ["Will you look for Mulu? She is in the cells on the second floor, if she is still alive."],
 		"ask": ["We will find her.", "Not now."],
 		"yes": ["Thank you. She marks her way with chalk: an M and a little hammer. Follow the marks.", "The rat is awake now, and as big as a horse. When she rears up, do not attack. Defend, and wait."],
@@ -222,14 +224,14 @@ const MISSING := "Ulric Stone went into the Abyss with four others and came back
 const NEST_EMPTY := ["The heap was lying against a gate, and the gate is open. There are runes on the lock, and beside them a little hammer in chalk.", "So the lost expedition got past this thing, and they went down. Let's find them."]
 const GATE_SHUT := ["The gate is open by the width of a hand, but bones and rags are piled up against it. On the lock there is a little hammer in fresh chalk.", "We can't clear this away while the thing that built the heap is still alive."]
 const KNOCK := "(Somebody is knocking on the wall. Three times.)"
-const MULU := ["Wait! Before you come any closer, say your name. Out loud, please! ...Good. You still have one.", "I am Mulu, daughter of Tesfaye. There were five of us, and we got all the way to this room. Then that thing said Harrow's name, and Harrow walked into it. After him Little Ann, and then Osric.",
+const MULU := ["Wait! Before you come any closer, say your name. Out loud, please! ...Good. You still have one.", "I am Mulu, daughter of Tesfaye. There were five of us, and we got all the way to this room. Then that thing said Corwin's name, and Corwin walked into it. After him Little Ann, and then Piers.",
 	"I locked myself into the cell next door. For five days I have hit the wall every hour and said my own name, so that it could not have that one, too.", "Ulric ran away. I shouted after him, and he did not turn round. Why did he leave me here?", "You have ended it, so now the others can rest. I owe you my life."]
 const MULU_OFFER := "I do not want to be part of Ulric's crew any more. I can open locks, and I can mend what you break. Do you have a place for a smith?"
 const MULU_ASK := ["Come with us, Mulu.", "Go up and rest first."]
 const MULU_JOINS := ["Good. I have five days of hitting a wall to work off."]
 const MULU_WAITS := "Then I will go up to the Last Lantern and sleep in a bed. Look for me there when you need a hammer."
-const BOSS_WORDS := ["...Harrow. Little Ann. Osric, Osric... Bel...", "...%s."]
-const MAGE := ["You found her! And she opened my gate in the time it takes to boil an egg. I have been standing here for a month.",
+const BOSS_WORDS := ["...Corwin. Little Ann. Piers, Piers... Bel...", "...%s."]
+const MAGE := ["You got past the rat! And the gate is open. I have been reading the runes on that lock for a month, and a smith opened it in the time it takes to boil an egg.",
 	"Below us are the Empty Cells. This was never a tomb or a temple, you see. It was a prison. I should very much like to know who was in it, and I should like even more to know where they went.",
 	"You are not ready for it yet, unless you are much stronger than you look. Come, I know a shorter way up. You may keep what you carry."]
 const MAGE_AGAIN := ["The gate is open. The cells are worse than anything up here, so do not go in tired. Shall I take you up?"]

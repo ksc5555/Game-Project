@@ -14,7 +14,7 @@ const Gear = preload("res://scripts/data/gear.gd")
 
 const ICONS := {"rations": "bread", "water": "water", "torches": "torch", "medicine": "medicine", "camp_kits": "tent", "antidote": "antidote", "bandages": "bandage", "salts": "salts", "tea": "herbs"}
 const USES := {
-	"rations": "Eaten on every road.",
+	"rations": "Eaten on open roads.",
 	"water": "Eases the party's thirst.",
 	"torches": "Light for dark places.",
 	"medicine": "Heals a friend.",
@@ -187,7 +187,7 @@ static func _city(company) -> Dictionary:
 	if not "master" in f.get("met", []):
 		return _to("master", "Go to the guild and meet Guildmaster Hale")
 	if not Quests.hired(company):
-		return _to("quests", "Take a job from the quest board")
+		return _to("quests", "Take a job from the jobs board")
 	var to := place(company)
 	if to == "":
 		return {}

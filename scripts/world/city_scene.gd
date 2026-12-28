@@ -240,7 +240,12 @@ func speak(id: String) -> void:
 		company.flags.met.append(id)
 		if d.has("first"):
 			d = d.duplicate()
+			if d.get("below", "") in company.flags.met:      # we have met in the Abyss
+				d.first = d.known
 			d.first = Greetings.first(id, company.party.leader(), d.first)
+	if d.has("open") and Laby.ready(company):
+		d = d.duplicate()
+		d.again = d.open
 	if d.has("home"):
 		_old_friend(id, f)
 	elif does == "shop":
@@ -506,7 +511,7 @@ func _contract() -> String:
 	return c if City.CONTRACTS.has(c) else ""
 
 
-# The quest board: one paper at a time; paid work comes off the board.
+# The jobs board: one paper at a time; paid work comes off the board.
 func _board() -> void:
 	if talk.talking or leaving or arriving:
 		return

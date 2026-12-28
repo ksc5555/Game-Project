@@ -182,6 +182,12 @@ func _go() -> void:
 	# --- somebody dead is named on the card
 	co.party.living().filter(func(c): return not c.is_leader)[0].die()
 	ok(Ending.tally(co).any(func(l): return "cathedral" in l), "the dead are on the card")
+	var other := preload("res://scripts/data/company.gd").new()      # the ending speaks only of what was really done
+	other.flags = {"map_won": ["meadow", "camp", "bridge", "captain"]}
+	ok(Ending._free(other) == "Three places are free again.", "the card counts the places we won")
+	ok(Ending.NO_TUNNEL in str(Ending.scene(other, "e_council").steps) and not Ending.TUNNEL in str(Ending.scene(other, "e_council").steps), "no mine, no tunnel")
+	other.flags.map_won.append("mine")
+	ok(Ending.TUNNEL in str(Ending.scene(other, "e_council").steps), "with the mine, the tunnel")
 	# --- Edda tells about the building, and the map shows the snow
 	main._streets(0, 1)
 	await create_timer(0.5).timeout

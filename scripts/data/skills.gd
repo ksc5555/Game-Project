@@ -220,7 +220,6 @@ const FOES := {
 	"goblin": {"name": "War goblin", "file": "war_goblin", "looks": ["war_goblin", "war_goblin_b"], "hp": 30, "atk": 10, "def": 1, "acc": 84, "eva": 7, "spd": 7, "row": "front", "reach": false, "fear": 1, "moves": {"dirty_cut": [2, 3]}},
 	"ogre":   {"name": "War ogre", "body": "hide", "terror": true, "file": "war_ogre", "hp": 84, "atk": 16, "def": 3, "acc": 76, "eva": 0, "spd": 3, "row": "front", "reach": false, "fear": 4, "moves": {"slam": [2, 3]}},
 	"ironogre": {"name": "Armoured ogre", "body": "armour", "terror": true, "file": "war_ogre_iron", "hp": 88, "atk": 16, "def": 7, "acc": 76, "eva": 0, "spd": 2, "row": "front", "reach": false, "fear": 4, "moves": {"slam": [2, 3]}},
-	# Cannot be beaten in the prologue: he goes for the leader and hits harder every round.
 	# The black knight, twice: he can be beaten once. Then his Aura breaks out, and nobody wins that one ("fixed").
 	"knight": {"name": "Black Knight", "body": "armour", "terror": true, "file": "nameless_knight", "hp": 150, "atk": 62, "def": 4, "acc": 86, "eva": 5, "spd": 8, "row": "front", "reach": true, "kneels": true, "winds": "grips his sword", "moves": {"dread": [1, 6], "sweep": [2, 2], "execute": [3, 4]}},
 	"knight_aura": {"name": "Black Knight", "body": "armour", "terror": true, "file": "nameless_knight", "hp": 900, "atk": 20, "def": 10, "acc": 100, "eva": 12, "spd": 9, "row": "front", "reach": true, "grows": 24, "fixed": true, "aura": "knight", "moves": {"aura_shell": [1, 4], "aura_wave": [2, 3], "aura_break": [3, 3]}},

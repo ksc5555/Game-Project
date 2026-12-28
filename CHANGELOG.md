@@ -1,5 +1,14 @@
 # Changelog
 
+## Not released yet
+
+- Lines that contradicted each other are fixed: nobody but the hero remembers the undone day, the lost delvers have names of
+  their own (Corwin, Ann and Piers), and travellers are no longer told that they grew up in the village.
+- The end of Act 1 only speaks of the places the company has really won.
+- The Unbound Tome no longer speaks of Mulu too early, or of a closed door that is open. Agnes Thorne and Gao Shan know
+  the company when they meet it a second time.
+- One word for one thing: jobs board, training dummies.
+
 ## 27 December 2026: Version 0.6.7
 
 - New pages in one dark style: gear with the hero in the middle, level up, the city map with eight pictures, the blacksmith,

@@ -106,10 +106,10 @@ const SCENES := {
 		["say", "ledger", ["'Tis on the bill."]]]},
 	# Home, long ago, and the first wall we could not get over.
 	25: {"place": "village_right", "cast": {"hour": {"file": HOUR.file, "name": "???", "veiled": true, "hidden": true, "x": 150.0}}, "leader": 290.0, "steps": [
-		["think", "leader", ["This is home. Before the fire."]],
+		["think", "leader", ["This is the village. Before the fire."]],
 		["show", "hour", 1.4],
 		["face", "leader", "left"],
-		["say", "hour", ["I keep all days, {name}. This is one of thine. Thou wert seven, and thou wouldst climb over that wall."]],
+		["say", "hour", ["I keep all days, {name}. Here is a wall, and it is much like another. Thou wert seven, and thou wouldst climb over that one."]],
 		["say", "leader", ["I remember. I fell off. Again and again."]],
 		["say", "hour", ["All the morning. Thy knees bled, and thou wouldst not go home. And in the evening thou stoodest upon the other side. How?"]],
 		["face", "leader", "right"],

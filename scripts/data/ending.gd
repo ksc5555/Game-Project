@@ -46,7 +46,7 @@ const VILLAGERS := {
 		"last": ["Then I'll keep my bag packed. I want to be there when you go home."],
 		"home": ["I ran the whole way, and I didn't drop a single flask!", "You did what I asked you. So I'm coming with you, and you can't stop me."]},
 	"anselm": {
-		"go": ["I understand. I'll pray for you every evening.", "A priest should not ask for this, but I buried too many of them. Please, avenge our village."],
+		"go": ["I understand. I'll pray for you every evening.", "I should not ask for this, but we lost too many of them. Please, avenge our village."],
 		"wait": ["I say grace for everybody here, even for those who snore. Do you need me?"],
 		"last": ["Dawn keep you. When you go home, I'll be there."],
 		"home": ["I prayed for this day. Now they can rest.", "And I have rested long enough. Let me walk with you again."]},
@@ -85,6 +85,11 @@ static func waiting(company) -> Array:
 # Home: whoever was let go comes with the others, and stands beside us from then on.
 static func scene(company, id: String) -> Dictionary:
 	var d: Dictionary = SCENES[id]
+	if id == "e_council" and not "mine" in Missions.won(company):      # we never saw the tunnel
+		d = d.duplicate(true)
+		for s in d.steps:
+			if s[0] == "say" and s[2].has(TUNNEL):
+				s[2][s[2].find(TUNNEL)] = NO_TUNNEL
 	var back := waiting(company)
 	if id != "e_home" or back.is_empty():
 		return d
@@ -110,6 +115,10 @@ static func join(company) -> void:
 
 
 const HOME_AT := 2                  # the step in e_home in which everybody comes running
+
+# What we tell the queen, with and without having been in the old mine.
+const TUNNEL := "And they were digging towards this city. We found their tunnel in the old mine. What are they looking for?"
+const NO_TUNNEL := "And the orders speak of this city, again and again. What are they looking for here?"
 
 const SCENES := {
 	"e_home": {
@@ -186,7 +195,7 @@ const SCENES := {
 			["say", "queen", ["Then write exactly that. The Unclaimed.", "Keep the name, if you like it. Everybody else in this hall was given theirs."]],
 			["think", "leader", ["The Unclaimed. Even death didn't want to write me down."]],
 			["say", "queen", ["Now, tell me about the orders that the Raid Captain was carrying."]],
-			["say", "leader", ["Orders from somebody called Rhazul. His packs are gathering in the Sect Lands, and the Black Knight has gone there, too.", "And they were digging towards this city. We found their tunnel in the old mine. What are they looking for?"]],
+			["say", "leader", ["Orders from somebody called Rhazul. His packs are gathering in the Sect Lands, and the Black Knight has gone there, too.", TUNNEL]],
 			["say", "queen", ["...There is nothing under this city but an old ruin."]],
 			["think", "leader", ["She said that too quickly."]],
 			["sound", "door"],
@@ -265,10 +274,17 @@ static func mend(company) -> Array:
 	return words
 
 
+# How many places the company won back. The queen's fields were never lost.
+static func _free(company) -> String:
+	const NUMBERS := ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"]
+	var n: int = Missions.won(company).filter(func(id): return Missions.NODES.has(id) and not id in [Missions.START, "meadow"]).size()
+	return "%s place%s free again." % [NUMBERS[mini(n, 12)], " is" if n == 1 else "s are"]
+
+
 # The lines on the card at the end of the act.
 static func tally(company) -> Array:
 	var party = company.party
-	var lines: Array = ["Fourteen people of your village are alive.", "Twelve places are free again.", "Mended first: %s." % MENDS[clampi(int(company.flags.get("mend_first", 0)), 0, 2)].name]
+	var lines: Array = ["Fourteen people of your village are alive.", _free(company), "Mended first: %s." % MENDS[clampi(int(company.flags.get("mend_first", 0)), 0, 2)].name]
 	var with: Array = party.living().filter(func(c): return not c.is_leader).map(func(c): return c.name)
 	if not with.is_empty():
 		lines.append("At your side: %s." % ", ".join(with))

@@ -24,7 +24,7 @@ const HALE := "Guildmaster Hale pays us at the guild."
 # ---- Act 1, place by place: [name, about, icon, opens after, [[words, places (one of them is enough)]]] ----
 const HOME := ["Take back our home", "Demons live in our village now. Every night, their Raid Captain calls more of them with his summoning stones.", "sword", "", [
 	["Hear what the queen has to say in the castle court.", []],
-	["Go to the adventurers' guild and take a job from the quest board.", []],
+	["Go to the adventurers' guild and take a job from the jobs board.", []],
 	["Go to the queen's fields and hear how the war is going. The city gate leads out.", ["meadow"]],
 	["Help the soldiers at the border camp.", ["camp"]],
 	["Go to the old stone bridge.", ["bridge"]],
@@ -138,7 +138,7 @@ static func _contracts(company, out: Array) -> void:
 		var mine: bool = f.get("contract", "") == id
 		var beaten: bool = paid or (mine and f.get("contract_won", false))
 		out.append(_quest("quest" if mine else "open", c.name, c.about, [
-			["Take the paper from the guild's quest board.", mine or paid, ""],
+			["Take the paper from the guild's jobs board.", mine or paid, ""],
 			["Win at the %s." % M.NODES[id].name.to_lower(), beaten, id],
 			[HALE, paid, ""]], {"pay": "%d gold, %d XP" % [c.gold, c.xp], "icon": "sword"}))
 
