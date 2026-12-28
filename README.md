@@ -18,7 +18,7 @@ to finish. What changed and when is in [CHANGELOG.md](CHANGELOG.md).
   attribute point. Every class belongs to one people and has a role and three skills.
 - **The prologue:** your village, the forest, the demons' war camp, the raid, and what happens after you die.
 - **Morrowgard, the capital:** eight streets with a guild, a tavern, a smithy, shops and a cathedral.
-- **The war map of Act 1:** thirteen places with missions, contracts, hunts, ambushes, people met on
+- **The war map of Act 1:** fourteen places with missions, contracts, hunts, ambushes, people met on
   the road and night camps, up to the Raid Captain. Later places need levels, gear and rest.
 - **The Abyss:** two floors on a map of squares, with torches, wanderers, chests, other delvers,
   a rescue and two bosses. What you find is yours only once you climb back out.
@@ -68,7 +68,7 @@ animations, the phone layout.
 | `tests/` | See below |
 
 Section numbers in code comments, such as "GDD 6.9", refer to the Game Design Document. The current
-one is Revision 154 (25 Dec 2026); it and the Lore Book are kept outside this repository.
+one is Revision 155 (27 Dec 2026); it and the Lore Book are kept outside this repository.
 
 The first, real-time version of the prologue is kept as the git tag `realtime-prologue-v0.5`.
 

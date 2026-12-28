@@ -559,10 +559,10 @@ func rescue(thanks: Array) -> void:
 						company.save()
 						talk.open(f, "Mulu", L.MULU_JOINS if along else [L.MULU_WAITS], [], func(_i):
 							if along:                   # from here on she walks with the others
-								walkers.append({"f": f, "id": "mulu", "name": "Mulu", "phase": 0.0})
-								_complete(thanks, "Mulu the Runesmith joins the company.")
+								walkers.append({"f": f, "id": "mulu", "name": company.Doubles.name_of(company, "mulu"), "phase": 0.0})
+								_complete(thanks, company.Doubles.tell(company, "Mulu the Runesmith joins the company."))
 							else:
-								_go_out(f, dir, func(): _complete(thanks, "Mulu goes up to the Last Lantern."))))))))
+								_go_out(f, dir, func(): _complete(thanks, company.Doubles.tell(company, "Mulu goes up to the Last Lantern.")))))))))
 
 
 # The last thing of every quest.

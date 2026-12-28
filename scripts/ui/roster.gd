@@ -160,7 +160,7 @@ func _refresh() -> void:
 	marker.position = f.f.position
 	pool.position = f.f.position + Vector2(0, -1)
 	for i in figures.size():
-		var alive: bool = figures[i].c.alive()
+		var alive: bool = figures[i].c.alive() and figures[i].c.away == 0
 		figures[i].f.mat.set_shader_parameter("brightness", (0.95 if i == sel else DIMMED) if alive else 0.18)     # still pictures cannot fall, so the dead go dark
 	# Company status
 	var needs: Array = []
@@ -188,7 +188,7 @@ func _details(c) -> void:
 	_text(who, Vector2(0, y), UI.PARCHMENT)
 	y += 11
 	var role: String = "Leader" if c.is_leader else c.origin
-	_text("%s  -  %s row" % [role, company.party.row_of(c).capitalize()], Vector2(0, y), UI.DIM)
+	_text("%s  -  %s row" % [role, company.party.row_of(c).capitalize()] if c.away == 0 else "Ran away. Will come back.", Vector2(0, y), UI.DIM if c.away == 0 else UI.BAD_COL.lightened(0.2))
 	y += 16
 	_bar("Health", c.hp, c.max_hp(), UI.HP_COL, y)
 	y += 12
@@ -283,6 +283,8 @@ func let_go() -> void:
 	var c = figures[sel].c
 	if c.is_leader:
 		said = "You lead the party."
+	elif c.away != 0:
+		said = "Wait until they are back."
 	elif c.state == "dead":
 		Confirm.ask(self, "bone", "Bury %s?" % _short(c), "They can never come back.", _gone.bind(c), ["Bury", "No"])
 	elif company.party.reserve.size() >= Cfg.RESERVE_MAX:

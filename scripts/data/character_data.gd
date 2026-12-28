@@ -36,6 +36,7 @@ var level := 1               # growth.gd
 var points := 0              # attribute points not spent yet
 var xp := 0                  # since the last level
 var state := "alive"         # alive | dead | ash
+var away := 0                # ran from a fight: how many more fights without them; READY = they have found us (main._welcome)
 var debts := 0               # how often they were called back (each time makes the next one less sure)
 
 
@@ -235,6 +236,14 @@ func alive() -> bool:
 	return state == "alive"
 
 
+const READY := -1
+
+# Back from where they ran to, and calmer.
+func come_back() -> void:
+	away = 0
+	mind = maxi(mind, max_mind() / 2 + 1)
+
+
 # Health loss. Returns true when this blow brought them to 0 (the battle decides if that is
 # "down" or dead, and whether a heavy hit also injures).
 func hurt(amount: int) -> bool:
@@ -249,10 +258,13 @@ func heal(amount: int) -> void:
 		hp = mini(max_hp(), hp + amount)
 
 
-# Mind loss after the race's modifier (Sylvans lose it more slowly).
+# How much of a fright reaches them: Sylvans and whoever wears the Bent halo lose less. In a fight, too (rules.gd).
+func fear() -> float:
+	return float(Cfg.RACES[race].mods.get("mind_loss", 1.0)) * (1.0 - minf(0.6, Gear.plus(self, "calm")))
+
+
 func lose_mind(amount: int) -> void:
-	var m: float = float(Cfg.RACES[race].mods.get("mind_loss", 1.0)) * (1.0 - minf(0.6, Gear.plus(self, "calm")))
-	mind = maxi(0, mind - int(round(amount * m)))
+	mind = maxi(0, mind - int(round(amount * fear())))
 
 
 func gain_mind(amount: int) -> void:
@@ -279,7 +291,7 @@ func call_back() -> void:
 
 const _SAVED := ["id", "name", "race", "cls", "sex", "armour", "origin", "is_leader",
 	"gift", "attrs", "hp", "stamina", "magic", "mind", "injuries",
-	"level", "points", "xp", "state", "debts", "gear"]
+	"level", "points", "xp", "state", "debts", "gear", "away"]
 
 
 func to_dict() -> Dictionary:
@@ -298,7 +310,11 @@ static func from_dict(d: Dictionary):
 	# JSON turns every number into a float: make the counted values whole again.
 	for k in c.attrs:
 		c.attrs[k] = int(c.attrs[k])
-	var old: bool = c.attrs.has("vit")
+	var ox: bool = c.id == "yue" and c.cls == "monk"      # a save from when Shi Yue was an ox: her points are given back
+	if ox:
+		c.cls = "beadkeeper"
+		c.sex = "f"
+	var old: bool = c.attrs.has("vit") or ox
 	if old:                   # a save from before Endurance, Dexterity and Will: every point is given back
 		c.gift = str(c.class_def().main[0]) if c.gift != "" else ""
 		c.attrs = start_attrs(c.cls, c.gift)
@@ -306,7 +322,7 @@ static func from_dict(d: Dictionary):
 	if not c.attrs.has("spd"):         # a save from before points could go into Speed
 		c.attrs["spd"] = int(c.class_def().spd)
 	c.gear.weapon = int(c.gear.get("weapon", 0))
-	for k in ["hp", "stamina", "magic", "mind", "level", "points", "xp", "debts"]:
+	for k in ["hp", "stamina", "magic", "mind", "level", "points", "xp", "debts", "away"]:
 		c.set(k, int(c.get(k)))
 	if old:
 		c.hp = mini(c.hp, c.max_hp())

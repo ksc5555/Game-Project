@@ -155,6 +155,10 @@ func _process(dt: float) -> void:
 					set_meta("shot", true)
 					get_viewport().get_texture().get_image().save_png(OS.get_environment("DW_SHOTS").path_join("create.png"))
 			for n in main.get_children():
+				if n.has_signal("start") and n.has_signal("remove"):      # the title: a new company in the first slot
+					CompanyS.delete_slot(1)
+					n.start.emit(1)
+					return
 				if n.has_signal("done"):
 					var p := (OS.get_environment("DW_HERO") if OS.has_environment("DW_HERO") else "oathsworn,m").split(",")
 					if OS.has_environment("DW_TOUR"):
@@ -532,7 +536,7 @@ func _map(dt: float) -> void:
 	if fl.get("contract", "") != "" and fl.contract_won:
 		goal = "city"
 	else:
-		for id in ["meadow", "camp", fl.get("contract", ""), "bridge", "mine", "field", "fort", "depot", "forest", "village", "deadwood", "captain"]:
+		for id in ["meadow", "camp", fl.get("contract", ""), "bridge", "mine", "field", "fort", "depot", "forest", "village", "edge", "deadwood", "captain"]:
 			if id != "" and not id in won:
 				goal = id
 				break
@@ -1097,7 +1101,7 @@ func _finish() -> void:
 		why = "story scenes: %s" % [stories]
 	elif fights - (lost - lost_out) != FOUGHT[OS.get_environment("DW_FROM")] or co.flags.beaten.size() != 3:
 		why = "%d fights, %d lost" % [fights, lost]
-	elif not co.flags.get("act1_won", false) or co.flags.map_won.size() != 12:
+	elif not co.flags.get("act1_won", false) or co.flags.map_won.size() != 13:
 		why = "the act was not won: %s" % [co.flags.get("map_won", [])]
 	elif not co.flags.get("act1_ended", false):
 		why = "the act did not end"

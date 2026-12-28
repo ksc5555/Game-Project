@@ -60,7 +60,7 @@ func _go() -> void:
 	for v in Sound.AIR:
 		ok(m._made.has(v) and m._made.has(Sound.AIR[v]), "a miss: " + v)
 	Sound.log_on = true
-	for q in [["attack:oathsworn", true, "slash"], ["attack:oathsworn", false, "swing"], ["attack:tidespear", true, "stab"], ["attack:rat", true, "claws"], ["Filthy bite", true, "bite"], ["heavy:captain", false, "swing_heavy"], ["Fire flask", false, "glass_fire"]]:
+	for q in [["attack:oathsworn", true, "slash"], ["attack:oathsworn", false, "swing"], ["attack:tidespear", true, "stab"], ["attack:rat", true, "rat_paw"], ["Filthy claws", true, "rat_paw"], ["heavy:captain", false, "swing_heavy"], ["Fire flask", false, "glass_fire"]]:
 		Sound.heard.clear()
 		m._when.clear()
 		Sound.act(q[0], 100.0)

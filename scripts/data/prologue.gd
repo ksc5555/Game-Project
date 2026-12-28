@@ -39,7 +39,7 @@ const SCENES := {
 			["say", "knight", ["Then use the east gate. Its lower hinge has been rotten for years. It will not hold back your ogres."]],
 			["say", "captain", ["Hah! And how would you know a thing like that?"]],
 			["wait", 0.7],
-			["say", "knight", ["Leave nobody alive to warn the capital."]],
+			["say", "knight", ["Leave nobody alive to warn the capital, Baalzakar."]],
 			["with", "bertram", "bertram", ["The hinge... Only the gate watch knows about that hinge."]],
 			["face", "knight", "left"],
 			["wait", 0.5],
@@ -102,7 +102,7 @@ const SCENES := {
 			["strike", "g1", "smith"],
 			["fall", "smith"],
 			["say", "leader", ["GARRICK!"]],
-			["say", "g1", ["Burn it! Burn it all for the Captain!"]],
+			["say", "g1", ["Burn it! Burn it all for Baalzakar!"]],
 			["say", "leader", ["Stand together! Nobody gets past us!"]],
 		],
 	},
@@ -162,7 +162,7 @@ const SCENES := {
 		"cast": {
 			"leader": {"x": 300.0}, "c0": {"x": 196.0, "back": true}, "c1": {"x": 142.0}, "c2": {"x": 90.0, "back": true},
 			"niamh": {"file": NIAMH, "name": "Niamh", "x": 246.0, "back": true},
-			"captain": {"file": DEMONS + "raid_captain.png", "name": "Raid Captain", "x": 740.0, "foe": true, "left": true, "back": true},
+			"captain": {"file": DEMONS + "raid_captain.png", "name": "Baalzakar", "x": 740.0, "foe": true, "left": true, "back": true},
 			"knight": {"file": DEMONS + "nameless_knight.png", "name": "Black Knight", "x": 700.0, "foe": true, "left": true},
 		},
 		"steps": [
@@ -184,7 +184,7 @@ const SCENES := {
 		"cast": {
 			"leader": {"x": 300.0}, "c0": {"x": 196.0, "back": true}, "c1": {"x": 142.0}, "c2": {"x": 90.0, "back": true},
 			"niamh": {"file": NIAMH, "name": "Niamh", "x": 246.0, "back": true},
-			"captain": {"file": DEMONS + "raid_captain.png", "name": "Raid Captain", "x": 590.0, "foe": true, "left": true, "back": true},
+			"captain": {"file": DEMONS + "raid_captain.png", "name": "Baalzakar", "x": 590.0, "foe": true, "left": true, "back": true},
 			"knight": {"file": DEMONS + "nameless_knight.png", "name": "Black Knight", "x": 470.0, "foe": true, "left": true, "kneels": true},
 		},
 		"steps": [
@@ -208,7 +208,7 @@ const SCENES := {
 		"cast": {
 			"leader": {"x": 320.0, "down": true}, "c0": {"x": 196.0, "back": true}, "c1": {"x": 142.0}, "c2": {"x": 90.0, "back": true},
 			"niamh": {"file": NIAMH, "name": "Niamh", "x": 246.0, "back": true},
-			"captain": {"file": DEMONS + "raid_captain.png", "name": "Raid Captain", "x": 560.0, "foe": true, "left": true, "back": true},
+			"captain": {"file": DEMONS + "raid_captain.png", "name": "Baalzakar", "x": 560.0, "foe": true, "left": true, "back": true},
 			"knight": {"file": DEMONS + "nameless_knight.png", "name": "Black Knight", "x": 430.0, "foe": true, "left": true, "aura": "knight"},
 		},
 		"steps": [
@@ -297,7 +297,7 @@ const SCENES := {
 			"leader": {"x": 272.0}, "c0": {"x": 214.0, "back": true}, "c1": {"x": 156.0}, "c2": {"x": 100.0, "back": true},
 			"niamh": {"file": NIAMH, "name": "Niamh", "x": 336.0, "back": true},
 			"smith": {"file": VILLAGE + "blacksmith.png", "name": "Garrick", "x": 700.0, "left": true},
-			"captain": {"file": DEMONS + "raid_captain.png", "name": "Raid Captain", "x": 780.0, "foe": true, "left": true, "back": true},
+			"captain": {"file": DEMONS + "raid_captain.png", "name": "Baalzakar", "x": 780.0, "foe": true, "left": true, "back": true},
 		},
 		"steps": [
 			["shake", 6.0],
@@ -387,7 +387,7 @@ const SCENES := {
 			["say", "guard", ["That's close enough. The city is full. The tents are over there, and soup is served at noon."]],
 			["say", "leader", ["We're not here for soup. Demons are being summoned in the eastern forest. Our village is gone."]],
 			["say", "guard", ["Demons, in the borderlands? The war is in the south. Everybody on this road is afraid, and frightened people see demons behind every tree."]],
-			["say", "leader", ["There were three hundred of them, led by a captain in black iron. The knight beside him knows our gates better than we do."]],
+			["say", "leader", ["There were three hundred of them, led by a captain called Baalzakar. The knight beside him knows our gates better than we do."]],
 			["say", "guard2", ["Sergeant, that's the same number the eastern scouts gave us. The scouts who never came back."]],
 			["wait", 0.5],
 			["say", "guard", ["Open it. OPEN THE GATE! You, come with me. You're going to say that again to somebody who matters."]],
@@ -417,7 +417,7 @@ const SCENES := {
 			["say", "girl", ["Edda counted us. There are fourteen of us left. She counted three times."]],
 			["wait", 0.7],
 			["say", "leader", ["Then this is where we start. We'll find people who can fight, and then we'll go back."]],
-			["say", "niamh", ["I cannot come with you yet. I am carrying something that must not be trapped in a city if its walls fall.", "But now I owe you my life, and not only a drink of water. When you need me on the road, I will find you."]],
+			["say", "niamh", ["I cannot come with you yet. I am carrying something that must not be trapped in a city if its walls fall.", "But now I owe you my life, and not only a drink of water. It may take a long time, but I will find you again."]],
 			["kin", "niamh", {
 				"sylvan": ["Stay in leaf, {name}."],
 				"tideborn": ["Dusk find you, {name}. A boatwoman taught me that this morning. Did I say it well?"],
@@ -432,7 +432,8 @@ const SCENES := {
 	"queen_speaks": {
 		"place": "city_castle_doors", "crowd": "speech",
 		"cast": {
-			"guard_1": {"file": CITY + "bodyguard.png", "name": "Royal guard", "x": 244.0, "step": 306.0},
+			"guard_1": {"file": CITY + "bodyguard.png", "name": "Royal guard", "x": 206.0, "step": 306.0},
+			"saint": {"file": "res://assets/sprites/characters/story/saintess.png", "name": "The Dawnlit Staff", "x": 256.0, "step": 306.0},
 			"guard_2": {"file": CITY + "bodyguard.png", "name": "Royal guard", "x": 412.0, "step": 306.0, "left": true},
 			"archmage": {"file": CITY + "archmage.png", "name": "The Unbound Tome", "x": 356.0, "step": 304.0, "left": true},
 			"queen": {"file": CITY + "queen.png", "name": "The Queen", "x": 306.0, "step": 308.0},
@@ -453,8 +454,10 @@ const SCENES := {
 			["say", "queen", ["It already has. The demons woke summoning stones in our own borderlands, and in one night they burned a village to the ground.", "We are the last kingdom that still stands. If Morrowgard falls, there is nowhere left to run."]],
 			["face", "man", "left"],
 			["wait", 0.8],
-			["say", "queen", ["Hear me now. The goddess herself, the Dawn of Purity, Maiden of the Morning, has chosen a Saintess. The world calls her the Dawnlit Staff. She rode out this morning at the head of my army, and she will drive them back from the frontier."]],
-			["say", "man", ["The Dawnlit Staff? She is really leading them?"]],
+			["say", "queen", ["Hear me now. The goddess herself, the Dawn of Purity, Maiden of the Morning, has chosen a Saintess. The world calls her the Dawnlit Staff. And today you don't have to take my word for it, because she is standing beside me."]],
+			["say", "man", ["That's her? That is really the Dawnlit Staff?"]],
+			["say", "saint", ["I'm not used to speeches. Until last year I swept the cathedral floor, so please forgive me if I say this badly.", "I can't promise you that nobody will die. But I will stand in front, where all of you can see me. When you are afraid, look for the light."]],
+			["say", "queen", ["She rides out within the hour, and my army marches behind her. Together they will drive the demons back from the frontier."]],
 			["say", "woman", ["All hail the Dawn of Purity!"]],
 			["shake", 2.0],
 			["wait", 0.6],

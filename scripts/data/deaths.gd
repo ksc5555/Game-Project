@@ -263,7 +263,7 @@ static func _told(what, n: int):
 		return what.map(func(x): return _told(x, n))
 	if what is String:
 		var it: String = Skills.FOES[foe].name
-		it = "the " + (it.substr(4) if it.begins_with("The ") else it.to_lower())
+		it = it if Skills.FOES[foe].has("proper") else "the " + (it.substr(4) if it.begins_with("The ") else it.to_lower())
 		return what.replace("{weak}", WEAK[Skills.FOES[foe].get("body", "flesh")]).replace("{foe}", it).replace("{Foe}", _large(it)) \
 			.replace("{deaths}", words(n)).replace("{Deaths}", _large(words(n)))
 	return what

@@ -84,13 +84,6 @@ static func panel_box(pad: float = 12.0) -> StyleBoxTexture:
 	return box("frame.png", 8, pad)
 
 
-static func button_box(hi: bool) -> StyleBoxTexture:
-	var sb := box("button_hi.png" if hi else "button.png", 5, 4.0)
-	sb.content_margin_left = 8.0
-	sb.content_margin_right = 8.0
-	return sb
-
-
 ############################################ Labels ############################################
 static func label(text: String, size: int, col: Color, title: bool = false) -> Label:
 	var l := Label.new()

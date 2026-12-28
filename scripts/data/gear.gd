@@ -37,7 +37,7 @@ const ITEMS := {
 	"drumskin": {"name": "Drum-hide band", "slot": "trinket", "str": 1, "end": 1, "hp": 4, "rank": 2, "price": 0, "text": "It was cut from a war drum. You can still feel the beat."},
 	"arrowhead": {"name": "Old hunter's arrowhead", "slot": "trinket", "dex": 1, "acc": 3, "crit": 3, "rank": 2, "price": 0, "text": "It has been used many times, and it was always found again."},
 	"starglass": {"name": "Star-glass shard", "slot": "trinket", "int": 2, "magic": 8, "rank": 2, "price": 0, "text": "It is cold, clear and older than the kingdom."},
-	"horn": {"name": "Raid Captain's horn", "slot": "trinket", "atk": 2, "hp": 12, "rank": 3, "price": 0, "text": "Nobody will ever blow it again."},
+	"horn": {"name": "Baalzakar's horn", "slot": "trinket", "atk": 2, "hp": 12, "rank": 3, "price": 0, "text": "Nobody will ever blow it again."},
 	"tusks": {"name": "Tusk necklace", "slot": "trinket", "str": 1, "hp": 3, "rank": 0, "price": 26, "text": "The boar did not give them up easily."},
 	"ox_heart": {"name": "Ox-heart amulet", "slot": "trinket", "end": 1, "hp": 4, "rank": 0, "price": 28, "text": "It beats a little when your own heart does not."},
 	"feather": {"name": "Hawk feather", "slot": "trinket", "dex": 1, "acc": 2, "rank": 0, "price": 26, "text": "It is tied so that it always points into the wind."},
@@ -61,10 +61,10 @@ const SLOT_NAMES := {"weapon": "Weapon", "armour": "Armour", "t1": "Trinket", "t
 const WEIGHTS := ["light", "medium", "heavy"]
 const NONE := {"weapon": 0, "armour": "", "t1": "", "t2": ""}
 const WEAPONS := {"oathsworn": ["Arming sword", "sword"], "arbalister": ["Crossbow", "crossbow"], "alchemist": ["Thrown flasks", "flask"], "dawnpriest": ["Dawn staff", "staff"],
-	"archer": ["Longbow", "bow"], "arcanist": ["Amber orb", "orb"], "druid": ["Crook staff", "staff"], "shieldbearer": ["Tower shield", "tower"], "forgepriest": ["Hammer staff", "hammer"],
+	"archer": ["Longbow", "bow"], "arcanist": ["Amber orb", "orb"], "druid": ["Crook staff", "staff"], "shieldbearer": ["Rune shield", "shield"], "forgepriest": ["Hammer staff", "hammer"],
 	"runesmith": ["Great warhammer", "hammer"], "tidespear": ["Long spear", "spear"], "tidecaller": ["Charm staff", "staff"], "stalker": ["Wavy kris", "kris"], "monk": ["Hand wraps", "gloves"],
 	"ninja": ["Twin knives", "daggers"], "slinger": ["Sling", "sling"], "talisman": ["Ink brush", "brush"],
-	"lamplighter": ["Lantern pole", "staff"]}
+	"lamplighter": ["Lantern pole", "staff"], "beadkeeper": ["Prayer beads", "g_beads"]}
 const CLOTHES := {"light": ["Travel clothes", "quilted"], "medium": ["Worn leather", "leather"], "heavy": ["Old mail", "mail"]}
 
 # --- the smithy

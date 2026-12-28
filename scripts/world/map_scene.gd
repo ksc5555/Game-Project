@@ -320,7 +320,7 @@ func _fill() -> void:
 		"in":
 			c = {"icon": UI.icon("tent"), "title": "Back to the city" if home.is_valid() else "Enter the city", "text": "Shop, guild, tavern, healers."}
 		"quest":
-			c = {"icon": UI.icon("sword"), "title": Guild.QUESTS[Guild.at(company, pick)].card, "sub": "a hard fight", "text": "Hold out for %d rounds." % Guild.QUESTS[Guild.at(company, pick)].hold}
+			c = {"icon": UI.icon("sword"), "title": company.Doubles.tell(company, Guild.QUESTS[Guild.at(company, pick)].card), "sub": "a hard fight", "text": "Hold out for %d rounds." % Guild.QUESTS[Guild.at(company, pick)].hold}
 		"rest":
 			c = {"icon": UI.icon("moon"), "title": "Rest here", "sub": "%d rations" % company.party.ration_cost(), "text": "Health and calm return. The alert falls."}
 		_:
@@ -463,7 +463,7 @@ func _draw_hud() -> void:
 	UI.draw_text(hud, "Alert: %s" % M.ALERTS[al], Vector2(0, 36), 8, [UI.DIM, UI.GOLD, UI.BAD_COL][al], 634, 2)
 	var y := 47.0
 	for id in Guild.open_(company):
-		UI.draw_text(hud, Guild.QUESTS[id].note + ("" if Guild.chosen(company, id) else " (quest is off)"), Vector2(0, y), 8, UI.GOLD if Guild.chosen(company, id) else UI.DIM, 634, 2)
+		UI.draw_text(hud, company.Doubles.tell(company, Guild.QUESTS[id].note) + ("" if Guild.chosen(company, id) else " (quest is off)"), Vector2(0, y), 8, UI.GOLD if Guild.chosen(company, id) else UI.DIM, 634, 2)
 		y += 10.0
 	for b in Bounties.taken(company):      # the papers in the pocket
 		UI.draw_text(hud, Bounties.line(b), Vector2(0, y), 8, DONE if Bounties.done(b) else UI.PARCHMENT, 634, 2)

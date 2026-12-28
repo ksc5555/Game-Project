@@ -31,7 +31,7 @@ const PLACES := {
 	"city": ["city", "city", "street"], "city_refugees": ["city", "city", "street"], "city_guildhall": ["city", "tavern", "room"], "tavern": ["tavern", "tavern", "room"],
 	"tavern_room": ["tavern", "hearth", "room"], "shop_nell": ["city", "hearth", "room"], "shop_ottla": ["city", "hearth", "room"], "shop_hob": ["city", "hearth", "room"], "cathedral": ["church", "church", "stone"], "war_council": ["city", "hearth", "stone"],
 	"laby": ["labyrinth", "labyrinth", "stone"], "laby_cells": ["labyrinth", "cells", "stone"], "laby_prison": ["labyrinth", "cells", "stone"], "old_mine": ["mine", "mine", "stone"],
-	"captains_camp": ["wood", "portal", "open"], "captains_camp_shut": ["birds", "edge", "open"], "burned_fields": ["", "burnt", "open"], "long_field": ["front", "crows", "open"], "frontier_fort": ["front", "wind", "open"],
+	"deadwood_edge": ["front", "deep", "open"], "captains_camp": ["wood", "portal", "open"], "captains_camp_shut": ["birds", "edge", "open"], "burned_fields": ["", "burnt", "open"], "long_field": ["front", "crows", "open"], "frontier_fort": ["front", "wind", "open"],
 	"queens_fields": ["birds", "farm", "open"], "roadside_chapel": ["birds", "chapel", "open"], "stone_bridge": ["", "river", "open"],
 	"raider_depot": ["front", "hearth", "open"], "border_camp": ["front", "hearth", "open"], "map": ["open", "wind", "open"], "title": ["home", "wind", "open"],
 	"": ["open", "wind", "open"],
@@ -40,19 +40,19 @@ const PLACES := {
 # what a painted effect sounds like: its family, or family_colour (the longest match wins)
 const PIECES := {
 	"drops": "", "smash": "swing_heavy", "crack": "stone", "stab": "stab",
-	"split_gold": "gold_hit", "split_forge": "fire", "split_demon": "hit_demon", "split_water": "water", "split_leaf": "leaf_hit", "split_acid": "acid_hit", "split_violet": "hit_violet",
+	"split_gold": "gold_hit", "split_forge": "fire", "split_water": "water", "split_acid": "acid_hit", 
 	"slash": "swing", "slash_demon": "swing_heavy", "thrust": "thrust", "claws": "claws",
 	"burst_blood": "hit_flesh", "burst_demon": "hit_demon", "burst_violet": "hit_violet", "burst_gold": "gold_hit", "burst_forge": "fire", "burst_water": "water",
 	"burst_leaf": "leaf_hit", "burst_blossom": "leaf_hit", "burst_acid": "acid_hit", "burst_steel": "steel", "burst_dust": "dust",
-	"rise_gold": "magic_gold", "rise_forge": "magic_forge", "rise_violet": "magic_violet", "rise_demon": "magic_demon", "rise_acid": "magic_acid",
+	"host": "", "drawn_in": "", "tremor": "", "brood_eyes": "", "rise_gold": "magic_gold", "rise_forge": "magic_forge", "rise_demon": "magic_demon", "rise_acid": "magic_acid",
 	"rise_leaf": "magic_leaf", "rise_petal": "magic_petal", "rise_blossom": "magic_petal",
 	"shell_gold": "magic_gold", "shell_stone": "ward_stone", "shell_leaf": "ward_leaf", "shell_water": "magic_water", "shell_steel": "ward_steel",
 	"ring": "boom", "ring_gold": "gold_hit", "ring_water": "water", "ring_violet": "violet_hit", "cloud_ink": "magic_violet", "cloud_dust": "dust", "cloud_acid": "acid_hit",
-	"comet": "fire", "comet_gold": "magic_gold", "comet_leaf": "magic_leaf", "comet_water": "magic_water", "comet_violet": "magic_violet",
+	"comet": "fire", "comet_leaf": "magic_leaf", 
 	"rain": "wave", "arrowfall": "arrow_rain", "arrow": "bow", "bolt": "bow", "pebble": "sling", "boulder": "swing_heavy", "daze": "", "flask": "sling",
 	"stones": "rocks", "stones_front": "", "roots": "", "roots_front": "", "frost": "", "burst_frost": "", "winterbloom": "", "snowshell": "", "draught": "", "split_honey": "", "cloud_honey": "", "greenbloom": "",
 	"flask_bang": "fire", "flask_back": "", "flask_front": "", "verse": "paper", "song_back": "", "song_front": "", "slabs_back": "rocks", "slabs_front": "",
-	"dust_roll": "boom", "tide_back": "wave", "tide_front": "", "charm": "paper", "charm_fire": "fire", "lamp": "",
+	"dust_roll": "boom", "tide_back": "wave", "tide_front": "", "charm": "paper", "charm_fire": "fire", "lamp": "", "rune_": "", "pin_dirt": "", "venom_drops": "", "twocuts": "swing", "leaffall": "", "arrow_wind": "bow", "whirl": "", "splash": "", "dawnray": "", "sunrise_gold": "", "sunwall_gold": "", "motes_gold": "", "gather_gold": "", "burn_gold": "", "smite_gold": "", "lightcrack_gold": "", "tide_bolt": "", "tide_hit": "", "jagged": "", "scrabble": "", "paw": "", "talons": "", "fist_air": "", "fist_iron": "", "jabs": "", "grip": "", "empty_palm": "", "names": "", "cleave_long": "swing_heavy", "twin_cut": "swing", "black_cut": "swing_heavy", "aura_cut": "swing_heavy", "aura_nick": "", "moth_dust": "", "under": "", "wisp": "", "faces": "", "shot_leaf": "", "leafhit": "", "shot_blood": "swing", "shot_ink": "magic_violet", "splat_blood": "hit_flesh", "splat_violet": "hit_violet", "shout": "", "ripples": "", "waterball": "", "shield_glint": "", "pierce": "", "thorns": "", "snare": "", "guard_shield": "", "clang": "steel", "iron_": "ward_steel", "steam": "", "hoof_dust": "", "horn_hit": "boom", "through": "stab", "poison_cut": "stab", "sunbeam": "magic_gold", "calm_glow": "", "scutes": "", "leafcloak": "", "threadcut": "", "oilfire": "fire", "bubbles": "", "shot": "sling", "chips": "stone", "shatter": "rocks", "crater": "", "ofuda": "paper", "sealfire": "fire", "bind": "paper", "hush": "", "ripple": "", "beads": "", "bead_gold": "", "palm_gold": "",
 }
 
 # start of a monster's picture -> [voice, pitch]. Bigger ones speak lower.
@@ -60,58 +60,60 @@ const PIECES := {
 const OFTEN := {"captain": 0.4, "knight": 0.4, "knight_aura": 0.4}      # how often a blow comes with their voice; everybody else rarely
 const THROATS := {
 	"imp": ["", 1.0], "horned_hound": ["", 1.0], "thrall": ["", 1.0], "war_goblin": ["", 1.0], "war_orc": ["", 1.0], "orc": ["", 1.0],
-	"war_drummer": ["", 1.0], "war_cleaver": ["", 1.0], "war_ironclad": ["", 1.0], "monk": ["", 1.0], "war_ogre": ["", 1.0], "war_ogre_iron": ["", 1.0], "raid_captain": ["captain", 1.0], "nameless_knight": ["knight", 1.0], "dreg": ["slime", 1.0], "swallower": ["slime", 0.7],
+	"war_drummer": ["", 1.0], "war_cleaver": ["", 1.0], "war_ironclad": ["", 1.0], "yue": ["", 1.0], "monk": ["", 1.0], "war_ogre": ["", 1.0], "war_ogre_iron": ["", 1.0], "raid_captain": ["captain", 1.0], "nameless_knight": ["knight", 1.0], "dreg": ["slime", 1.0], "swallower": ["slime", 0.7],
 	"gnaw_rat": ["rat", 1.0], "gnaw_mother": ["mother", 1.0], "lamp_moth": ["moth", 1.0], "snuffer": ["ghost", 0.9], "borrowed_face": ["ghost", 1.1],
 	"hollow_face": ["ghost", 1.0], "weeper": ["ghost", 1.2], "unremembered": ["ghost", 0.75],
 }
 
 # what a skill sounds like as it begins, besides what its picture brings
-const MOVES := {"Cackle": "laugh", "Howl": "howl", "War cry": "roar", "Bad dream": "murmur", "Raise the banner": "roar",
-	"Call the brood": "roar", "Forget": "murmur", "Dread": "dread", "Aura barrier": "dread"}
+const MOVES := {"Cackle": "laugh", "Howl": "howl", "War cry": "", "Bad dream": "murmur", "Raise the banner": "",
+	"Call the brood": "", "Stolen memories": "murmur", "Dread": "dread", "Aura barrier": ""}
 
 # skill, item or "attack:<class>" -> [sound as it begins, sound as it lands]
 const ACTS := {
-	"Sworn Shield": ["shield_up", ""], "Shield bash": ["", "shield_bash"], "Rally": ["rally", ""],
+	"Sworn Shield": ["shield_up", ""], "Shield bash": ["", "shield_bash"], "Rally": ["rally_call", ""],
 	"Piercing bolt": ["pierce", "bolt_through"], "Sure aim": ["aim", "bolt_in"], "Pinning shot": ["crossbow", "bolt_in"],
 	"Fire flask": ["sling", "glass_fire"], "Acid flask": ["sling", "glass_acid"], "Healing draught": ["sling", "draught"],
-	"Dawnlight": ["holy_heal", ""], "Morning ward": ["holy_ward", ""], "Steady hearts": ["holy_calm", ""],
+	"Dawnlight": ["holy_heal", ""], "Morning ward": ["holy_ward", ""], "Steady hearts": ["calm_heart", ""],
 	"Twin Thorns": ["bows", "arrows_in"], "Falling Leaves": ["bow", "arrow_rain"], "Hand shot": ["bow", "arrow_steel"],
 	"Binding Song": ["song", ""], "Cutting Verse": ["verse", "thread_cut"], "Snaring Chorus": ["chorus", ""],
 	"Rising Roots": ["roots", ""], "Cloak of Leaves": ["leaf_cloak", ""], "Full Bloom": ["leaf_wind", ""],
-	"Mountain Wall": ["wall_stone", ""], "Rockslide": ["", "rockslide"], "Dig in": ["dig_in", ""],
+	"Mountain Wall": ["", "wall_stone"], "Rockslide": ["", "rockslide"], "Dig in": ["", "dig_in"],
 	"Stoneskin": ["stoneskin", ""], "Forge-fire": ["forge_heal", ""], "Hot iron": ["hot_iron", ""],
-	"Hammerfall": ["swing_heavy", "hammerfall"], "Breaking rune": ["", "rune"], "Raised stone": ["stone_rise", ""],
-	"Tide Thrust": ["", "tide_thrust"], "Into the shell": ["shell_shut", ""], "Hook": ["", "hook"],
+	"Hammerfall": ["", "hammerfall"], "Breaking rune": ["", "rune"], "Raised stone": ["", "stone_rise"],
+	"Tide Thrust": ["", "tide_thrust"], "Into the shell": ["shell_close", ""], "Hook": ["", "hook"],
 	"Dance of the Wave": ["tide_wave", ""], "Dance of the Undertow": ["undertow", ""], "Dance of Dusk Rain": ["rainfall", ""],
-	"Frog poison": ["frog", "knife_poison"], "From the wall": ["drop_in", "stab"], "Dust in the eyes": ["grit", ""],
-	"Iron body": ["iron_body", ""], "Ox charge": ["ox_charge", "ram"], "Ox Breath": ["ox_breath", ""],
+	"Poisoned cut": ["venom_drip", "venom_cut"], "From the wall": ["wall_drop", "venom_stab"], "Dust in the eyes": ["grit", ""],
+	"Iron body": ["iron_body", ""], "Ox charge": ["ox_charge", "ram"], "Ox Breath": ["ox_steam", ""],
 	"Silent cut": ["silent", "knife_deep"], "Twin knives": ["", "knives"], "Smoke Veil": ["smoke", ""],
-	"Ram's Knock": ["spin", "knock"], "Mountain Stone": ["spin", "mountain_stone"], "Skipping stone": ["spin", "skip"],
-	"Sealing charm": ["charm_seal", ""], "Burning charms": ["charm_burn", "fire"], "Quiet charm": ["charm_quiet", ""],
+	"Ram's Knock": ["spin", "knock"], "Mountain Stone": ["spin", "mountain_stone"], "Skipping stone": ["spin", ""],
+	"Sealing charm": ["charm_seal", "fire"], "Burning charms": ["paper", "charm_burn"], "Quiet charm": ["charm_quiet", ""],
 	"Show the Way": ["lamp_on", ""], "Lamp Oil": ["sling", "oil_fire"], "Grow Back": ["grow_back", ""], "attack:lamplighter": ["", "lamp_pole"],
+	"Open Palm": ["", "palm_big"], "Lead the Flock": ["", "flock"], "Count the Breath": ["", "breath_out"], "attack:beadkeeper": ["", "palm"],
 	"Swallow": ["", "slime_big"], "Wave": ["voice_slime", ""], "attack:swallower": ["", "slime_big"],
-	"Dawnstrike": ["", "holy_blade"], "Hail the Dawn": ["holy_dawn", ""], "Hold the line": ["holy_wall", ""],
+	"Dawnstrike": ["", "smite"], "Hail the Dawn": ["holy_dawn", ""], "Hold the line": ["holy_wall", ""],
 	"Frost Sweep": ["", "frost"], "Frostbark": ["frostbark", ""], "Winter Bloom": ["winter_bloom", ""],
 	"rations": ["eat", ""], "water": ["drink", ""], "medicine": ["bandage", ""], "antidote": ["drink", ""], "bandages": ["bandage", ""], "salts": ["bandage", ""], "tea": ["eat", ""],
 	"attack:arbalister": ["crossbow", "bolt_in"], "attack:alchemist": ["sling", "glass_acid"], "attack:dawnpriest": ["holy_spark", ""],
 	"attack:arcanist": ["string", ""], "attack:druid": ["leaf_arrow", "leaf_hit"], "attack:tidecaller": ["", "water"],
 	"attack:forgepriest": ["", "fire"], "attack:talisman": ["paper", "fire"], "attack:slinger": ["sling", "stone"], "attack:runesmith": ["", "hammer"],
-	"attack:oathsworn": ["", "slash"], "attack:archer": ["bow", "arrow_in"], "attack:shieldbearer": ["", "shield_blow"], "attack:tidespear": ["", "stab"], "attack:stalker": ["", "stab"],
+	"attack:oathsworn": ["", "slash"], "attack:archer": ["bow", "arrow_in"], "attack:shieldbearer": ["", "shield_blow"], "attack:tidespear": ["", "stab"], "attack:stalker": ["", "gecko_stab"],
 	"attack:ninja": ["", "knife"], "attack:monk": ["", "fist"], "attack:saintess": ["", "staff_dawn"], "attack:niamh": ["", "ice_cut"],
 	# what a monster strikes with, and the great blow it has raised its weapon for
-	"attack:hound": ["", "claws"], "attack:thrall": ["", "claws"], "attack:goblin": ["", "knife"], "attack:orc": ["", "hammer"], "attack:ironclad": ["", "hammer"], "attack:cleaver": ["", "cleave"], "attack:drummer": ["", "club"],
-	"attack:ogre": ["heave", "ogre_blow"], "attack:ironogre": ["heave", "ogre_blow"], "attack:captain": ["", "cleave"], "attack:twinblade": ["", "cleave"], "attack:knight": ["", "greatsword"], "attack:knight_aura": ["", "greatsword"], "attack:yue": ["", "fist"], "attack:dreg": ["", "hit_violet"], "attack:rat": ["", "claws"],
-	"attack:moth": ["", "claws"], "attack:mother": ["", "claws_big"], "attack:face": ["", "cold_hand"], "attack:hollow": ["", "cold_hand"], "attack:weeper": ["", "hit_violet"], "attack:unremembered": ["", "slime_big"],
+	"attack:hound": ["", "hound_rake"], "attack:thrall": ["", "thrall_nails"], "attack:goblin": ["", "jag_cut"], "attack:orc": ["", "orc_hammer"], "attack:ironclad": ["", "iron_hammer"], "attack:cleaver": ["", "cleave"], "attack:drummer": ["", "club"],
+	"attack:ogre": ["heave", "ogre_blow"], "attack:ironogre": ["heave", "iron_fist"], "attack:captain": ["", "captain_chop"], "attack:twinblade": ["", "twin_cleave"], "attack:knight": ["", "greatsword"], "attack:knight_aura": ["", "greatsword"], "attack:yue": ["", "palm"], "attack:dreg": ["", "hit_violet"], "attack:rat": ["", "rat_paw"],
+	"attack:moth": ["moth_wings", ""], "attack:mother": ["", "talons"], "attack:face": ["", "pale_grab"], "attack:hollow": ["", "hollow_palm"], "attack:weeper": ["sob", ""], "attack:unremembered": ["arms_rise", "slime_big"],
 	"rears:cleaver": ["blade_raise", ""], "rears:mother": ["voice_mother", ""],
-	"heavy:cleaver": ["", "cleave_down"], "heavy:captain": ["", "cleave_down"], "heavy:mother": ["", "claws_big"],
-	"Cling": ["", "grab"], "Dirty cut": ["", "knife_dirty"], "Filthy bite": ["", "bite"], "Ground slam": ["heave", "ground_slam"], "Sweeping cut": ["", "greatsword"], "Aura wave": ["", "greatsword"], "Armour breaker": ["heave", "greatsword"], "Execute": ["blade_raise", ""],
+	"heavy:cleaver": ["", "cleave_down"], "heavy:captain": ["", "captain_split"], "heavy:mother": ["", "talons"],
+	"Cling": ["", "grab"], "Dirty cut": ["", "knife_dirty"], "Filthy claws": ["", "rat_paw"], "Ground slam": ["heave", "ground_slam"], "Sweeping cut": ["", "greatsword"], "Aura wave": ["", "greatsword"], "Armour breaker": ["heave", "greatsword"], "Execute": ["blade_raise", ""],
 }
 # the blow itself: heard with a skill that has no landing sound of its own
 const BODILY := ["burst_blood", "burst_demon", "burst_violet"]
 const SHOTS := {"crossbow": 0.25, "bow": 0.25, "bows": 0.25, "sling": 0.12}      # seconds until the arm lets go
-const AIR := {"lamp_pole": "swing_heavy", "ogre_blow": "swing_heavy", "club": "swing_heavy", "fist_big": "swing_heavy", "hammer": "swing_heavy", "cleave": "swing_heavy", "cleave_down": "swing_heavy", "greatsword": "swing_heavy", "claws_big": "swing_heavy",
-	"shield_blow": "swing_heavy", "shield_bash": "swing_heavy", "slash": "swing", "glaive": "swing", "ice_cut": "swing", "knife": "swing", "knife_deep": "swing", "knife_dirty": "swing", "knife_poison": "swing", "knives": "swing",
-	"stab": "swing", "hook": "swing", "claws": "swing", "bite": "swing", "fist": "swing", "staff_dawn": "swing", "grab": "swing", "cold_hand": "swing", "slime_big": "swing_heavy", "hit_violet": "swing",
+const AIR := {
+	"orc_hammer": "swing_heavy", "iron_hammer": "swing_heavy", "iron_fist": "swing_heavy", "captain_chop": "swing_heavy", "captain_split": "swing_heavy", "twin_cleave": "swing_heavy", "talons": "swing_heavy", "hound_rake": "swing", "thrall_nails": "swing", "rat_paw": "swing", "jag_cut": "swing", "gecko_stab": "swing", "pale_grab": "swing", "hollow_palm": "swing","lamp_pole": "swing_heavy", "ogre_blow": "swing_heavy", "club": "swing_heavy", "fist_big": "swing_heavy", "hammer": "swing_heavy", "cleave": "swing_heavy", "cleave_down": "swing_heavy", "greatsword": "swing_heavy", "claws_big": "swing_heavy",
+	"shield_blow": "swing_heavy", "shield_bash": "swing_heavy", "slash": "swing", "glaive": "swing", "ice_cut": "swing", "palm": "swing", "palm_big": "swing_heavy", "knife": "swing", "knife_deep": "swing", "knife_dirty": "swing", "venom_cut": "swing", "venom_stab": "swing", "knives": "swing",
+	"rockslide": "swing_heavy", "rune": "swing_heavy", "stab": "swing", "hook": "swing", "claws": "swing", "bite": "swing", "fist": "swing", "staff_dawn": "swing", "grab": "swing", "slime_big": "swing_heavy", "hit_violet": "swing",
 	"arrow_in": "swing", "bolt_in": "swing", "arrows_in": "swing", "arrow_steel": "swing", "bolt_through": "swing", "thread_cut": "swing", "ram": "swing_heavy"}      # what is left of a blow that misses
 const FALLING := 0.24                # seconds until somebody who goes down hits the ground
 const PER_ACT := 2                  # sounds of one action
@@ -126,8 +128,8 @@ const TALKERS := {
 	"archmage": ["air_m", 0.86], "brunna": ["rough_f", 1.0], "innkeeper": ["growl_m", 0.86], "bodyguard": ["plain_m", 0.86],
 	"woman": ["plain_f", 1.0], "man": ["plain_m", 1.0], "guard": ["plain_m", 0.98], "knight_captain": ["plain_m", 0.88], "dawn_": ["plain_m", 0.92],
 	"dwarf": ["rough_m", 1.0], "elf": ["air_m", 0.96], "deer": ["growl_m", 1.1], "rabbit": ["growl_f", 1.18], "frog": ["water_f", 1.0], "gecko": ["water_m", 1.08],
-	"adv_boar": ["growl_m", 0.8], "adv_duellist": ["plain_f", 0.96], "adv_hunter": ["plain_f", 1.02], "adv_mercenary": ["plain_m", 0.92],
-	"adv_scout": ["water_m", 1.0],
+	"yue": ["growl_f", 1.0], "adv_boar": ["growl_m", 0.8], "adv_duellist": ["plain_f", 0.96], "adv_hunter": ["plain_f", 1.02], "adv_mercenary": ["plain_m", 0.92],
+	"adv_scout": ["water_m", 1.0], "adv_tunneller": ["rough_m", 0.95],
 }
 const SPEECH := {"lowlander": "plain", "sylvan": "air", "mountain_dweller": "rough", "tideborn": "water", "beastfolk": "growl"}
 const BUILDS := {"tidespear": 0.88, "monk": 0.86, "ninja": 1.16, "stalker": 1.1, "slinger": 1.05}      # big and small people of the same folk

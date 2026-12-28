@@ -7,6 +7,7 @@ signal done
 const Story = preload("res://scripts/data/prologue.gd")
 const Village = preload("res://scripts/data/village.gd")
 const Deaths = preload("res://scripts/data/deaths.gd")
+const Retreats = preload("res://scripts/data/retreats.gd")
 const Missions = preload("res://scripts/data/missions.gd")
 const Meetings = preload("res://scripts/data/meetings.gd")
 const Guild = preload("res://scripts/data/guild.gd")
@@ -33,7 +34,7 @@ var _learnt: Array = []
 func play(co, id: String) -> void:
 	company = co
 	script_id = id
-	var d: Dictionary = Story.regroup(co, id.substr(2)) if id.begins_with("b_") else Deaths.scene(co, id) if id.begins_with("d_") else Missions.scene(co, id) if id.begins_with("m_") else (Meetings.scene(co, id.substr(2), Missions.PARTY) if id.begins_with("r_") else (Guild.scene(id, Missions.PARTY) if id.begins_with("q_") else (Ending.scene(co, id) if id.begins_with("e_") else Ending.farewell(co, id.substr(2)) if id.begins_with("l_") else Story.SCENES[id])))
+	var d: Dictionary = Retreats.scene(co, id) if id.begins_with("f_") or id.begins_with("j_") else Story.regroup(co, id.substr(2)) if id.begins_with("b_") else Deaths.scene(co, id) if id.begins_with("d_") else Missions.scene(co, id) if id.begins_with("m_") else (Meetings.scene(co, id.substr(2), Missions.PARTY) if id.begins_with("r_") else (Guild.scene(id, Missions.PARTY) if id.begins_with("q_") else (Ending.scene(co, id) if id.begins_with("e_") else Ending.farewell(co, id.substr(2)) if id.begins_with("l_") else Story.SCENES[id])))
 	setup(d.place, [], [])
 	CityS.crowd(self, d.get("crowd", d.place))
 	var shadows := ground.get_child(1)
@@ -60,7 +61,7 @@ func play(co, id: String) -> void:
 			file = Story.ROSTER + "%s_%s.png" % [home[0].cls, home[0].sex]
 			names[who] = home[0].name
 		else:
-			names[who] = c.name
+			names[who] = company.Doubles.tell(company, c.name)
 			file = company.look_of(who, file)      # (never the same as the hero)
 		var f = _fighter(file, c.get("foe", false), c.get("back", false), c.x, row, shadows)
 		if c.has("left"):
@@ -94,7 +95,7 @@ func play(co, id: String) -> void:
 
 # Knocked down in this fight, which is not over yet (main._fight, more).
 func _is_down(who: String, key: String) -> bool:
-	if who == "niamh":
+	if who in ["niamh", "saint"]:
 		return int(company.flags.get("guest_hp", 1)) <= 0
 	var c = company.party.leader() if who == "leader" else company.party.find(key)
 	return c != null and c.alive() and c.hp <= 0

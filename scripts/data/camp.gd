@@ -12,7 +12,7 @@ const TASKS := {
 	"cook": {"name": "Cook", "icon": "meat", "text": "A warm meal. Everyone heals more.", "good": ["alchemist", "slinger", "tidecaller", "forgepriest"]},
 	"tend": {"name": "Bandage", "icon": "bandage", "text": "Bandages everyone and heals the worst hurt.", "good": ["dawnpriest", "druid", "alchemist"]},
 	"watch": {"name": "Keep watch", "icon": "torch", "text": "Fewer attacks at night, but little sleep.", "good": ["archer", "arbalister", "stalker", "ninja", "lamplighter"]},
-	"calm": {"name": "Calm someone", "icon": "heart", "text": "Calms whoever is most afraid.", "good": ["dawnpriest", "monk", "talisman", "arcanist"]},
+	"calm": {"name": "Calm someone", "icon": "heart", "text": "Calms whoever is most afraid.", "good": ["dawnpriest", "monk", "beadkeeper", "talisman", "arcanist"]},
 	"sharpen": {"name": "Sharpen", "icon": "sword", "text": "Everyone hits harder in the next battle.", "good": ["oathsworn", "shieldbearer", "runesmith", "forgepriest", "tidespear"]},
 	"sleep": {"name": "Sleep early", "icon": "moon", "text": "This person heals more.", "good": []},
 }
@@ -100,6 +100,8 @@ static func night(company, tasks: Dictionary, fire: String, kit: bool) -> Array:
 			"sharpen":
 				company.flags["edge"] = EDGE[k]
 				lines.append("%s sharpened everyone's weapons." % c.name)
+	for n in p.all_back():
+		lines.append("%s came back in the night and sat down by the fire." % n)
 	return lines
 
 

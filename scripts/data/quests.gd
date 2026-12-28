@@ -22,7 +22,7 @@ const FROM := {"Take back our home": "Our own village", "News from the mine": "O
 const HALE := "Guildmaster Hale pays us at the guild."
 
 # ---- Act 1, place by place: [name, about, icon, opens after, [[words, places (one of them is enough)]]] ----
-const HOME := ["Take back our home", "Demons live in our village now. Every night, their Raid Captain calls more of them with his summoning stones.", "sword", "", [
+const HOME := ["Take back our home", "Demons live in our village now. Every night, their Raid Captain, Baalzakar, calls more of them with his summoning stones.", "sword", "", [
 	["Hear what the queen has to say in the castle court.", []],
 	["Go to the adventurers' guild and take a job from the jobs board.", []],
 	["Go to the queen's fields and hear how the war is going. The city gate leads out.", ["meadow"]],
@@ -30,8 +30,9 @@ const HOME := ["Take back our home", "Demons live in our village now. Every nigh
 	["Go to the old stone bridge.", ["bridge"]],
 	["Open a road to the east: the raider depot or the northern forest.", ["depot", "forest"]],
 	["Free our village.", ["village"]],
+	["Meet the queen's army at the edge of the Dead Wood.", ["edge"]],
 	["Free the prisoners in the Dead Wood.", ["deadwood"]],
-	["Defeat the Raid Captain.", ["captain"]]]]
+	["Help the Dawnlit Staff to defeat the Raid Captain.", ["captain"]]]]
 const SIDE := [
 	["The army's march", "The Dawnlit Staff is holding the frontier fort with only a few guards. The queen's army has to reach her in time.", "shield", "bridge", [
 		["Clear the old mine. Bring a torch.", ["mine"]],
@@ -70,7 +71,7 @@ static func all(company) -> Array:
 	var sorted: Array = []
 	for g in GROUPS:
 		sorted += out.filter(func(q): return q.group == g)
-	return sorted
+	return company.Doubles.tell(company, sorted)
 
 
 # Have we ever taken a paper from the guild's board? (Whoever has already fought out there needs no telling.)
@@ -162,7 +163,7 @@ static func _asker(company, id: String, out: Array) -> void:
 	list.append([l.ask, on, ""])
 	if l.do != "":
 		list.append([l.do, won, "" if q.at == "abyss" else q.at])
-	out.append(_quest("quest" if on else "open", q.name, l.about, list, {"pay": "%d XP, and %s may join us" % [q.xp, them.name], "from": them.name, "face": Cfg.look(them.cls, them.sex)}))
+	out.append(_quest("quest" if on else "open", q.name, l.about, list, {"pay": "%d XP, and %s may join us" % [q.xp, them.name], "from": them.name, "face": Cfg.look(them.cls, company.sex_of(id))}))
 
 
 const LOG := {

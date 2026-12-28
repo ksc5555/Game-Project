@@ -56,9 +56,9 @@ const SCENES := {
 			["offer", "tomas", ["A wall is only as good as what stands behind it. I'd like to stand in front of you. Shall I come along?"], ["Come with us, Tekle.", "Not now, Tekle."],
 				["Good. Tell me where to put my shield."], ["Then I'll walk them to the city. You will find me at the guild."], 720.0], ["complete"], ["dark", 0.8]]},
 	"q_yue_before": {"place": "city_guild",
-		"cast": {"yue": {"file": DIR + "roster/monk_f.png", "name": "Shi Yue", "x": 420.0, "left": true}},
+		"cast": {"yue": {"file": DIR + "city/yue.png", "name": "Shi Yue", "x": 420.0, "left": true}},
 		"alone": true,
-		"steps": [["wait", 0.5], ["say", "yue", ["No tricks, and no friends. I will not hurt you more than I must.", "Watch my shoulders, not my hands. Begin!"]], ["dark", 0.4]]},
+		"steps": [["wait", 0.5], ["say", "yue", ["No tricks, and no friends. I will not hurt you more than I must.", "I will move one bead for every round. Four beads. Begin!"]], ["dark", 0.4]]},
 	# Ulric Stone asks us to find Mulu, the first time we come down the stair (main.gd, _descend)
 	"q_ulric_asks": {"place": "laby_stair",
 		"cast": {"ulric": {"file": DIR + "city/adv_mercenary_a.png", "name": "Ulric Stone", "x": 760.0, "left": true}},
@@ -96,9 +96,9 @@ const SCENES := {
 			["say", "leader", ["Corwin, Ann and Piers can rest now. The thing with the names is gone."]],
 			["say", "ulric", ["Then I can go home now, and tell their families. I will tell them who ran, too."]], ["dark", 0.6]]},
 	"q_yue_after": {"place": "city_guild",
-		"cast": {"yue": {"file": DIR + "roster/monk_f.png", "name": "Shi Yue", "x": 420.0, "left": true}},
+		"cast": {"yue": {"file": DIR + "city/yue.png", "name": "Shi Yue", "x": 420.0, "left": true}},
 		"alone": true,
-		"steps": [["wait", 0.6], ["say", "yue", ["Stop! That is enough.", "Nobody has stood that long since my teacher. You know when to strike and when to wait."]], ["thanks", "yue"],
+		"steps": [["wait", 0.6], ["say", "yue", ["Four beads. Stop! That is enough.", "Nobody has made me count to four since my teacher. You know when to strike and when to wait."]], ["thanks", "yue"],
 			["offer", "yue", ["I said I would listen to you, but now I would rather walk with you. Do you have a place for me?"], ["Come with us, Shi Yue.", "Not now."],
 				["Good. I eat a lot, I sleep early, and I do not step back."], ["Then I will be on Guild street, by the training dummies. They never win either."], 0.0], ["complete"], ["dark", 0.6]]},
 }

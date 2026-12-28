@@ -105,6 +105,7 @@ func _run() -> void:
 	var c = fresh(["meadow"])
 	ok(words(M.scene(c, "m_captain_after").steps).any(func(w): return "They're running" in w), "his demons run")
 	M.scatter(c)
+	ok("edge" in M.won(c), "nobody has to fight for the edge of the wood any more")
 	ok("village" in M.won(c) and "deadwood" in M.won(c), "home is free")
 	c.flags["map_won"] = M.won(c) + ["captain"]
 	var main_: Array = load("res://scripts/data/quests.gd").all(c).filter(func(q): return q.name == "Take back our home")

@@ -125,7 +125,6 @@ const SCENES := {
 		"place": "village_ruins_sun",
 		"cast": {
 			"leader": {"x": 262.0}, "c0": {"x": 206.0, "back": true}, "c1": {"x": 150.0}, "c2": {"x": 94.0, "back": true}, "c3": {"x": 40.0},
-			"niamh": {"file": P.NIAMH, "name": "Niamh", "x": 318.0, "back": true},
 			"edda": {"file": P.VILLAGE + "farmer.png", "name": "Edda", "x": 730.0, "left": true},
 			"girl": {"file": P.VILLAGE + "girl.png", "name": "Tilly", "x": 776.0, "left": true},
 			"boy": {"file": P.VILLAGE + "boy.png", "name": "Pip", "x": 812.0, "left": true, "back": true},
@@ -135,7 +134,7 @@ const SCENES := {
 			["wait", 1.0],
 			["think", "leader", ["I lay by the longhouse when the sword came down. There isn't even a mark."]],
 			["run", {"edda": 420.0, "girl": 470.0, "boy": 510.0, "guard": 566.0}, 3.0],
-			["say", "edda", ["The sergeant told us that the summoning stones are dark. I said that I wouldn't believe it until I saw your face.", "There are fourteen of us, so we brought fourteen spades."]],
+			["say", "edda", ["The whole city is cheering for the Dawnlit Staff, and for the people who fought beside her. She came to our tents herself, and she told us that it was you. I said that I wouldn't believe it until I saw your face.", "There are fourteen of us, so we brought fourteen spades."]],
 			["say", "leader", ["Then let's start with Osric."]],
 			["dark", 1.6],
 			["wait", 1.2],
@@ -157,19 +156,6 @@ const SCENES := {
 				["edda", "Good. I've had enough of doors that don't hold."],
 				["edda", "Water first, then soup. Now you're talking like a farmer."],
 				["edda", "All of us under one roof. Yes. I'd like that, for a while."]]],
-			["walk", "niamh", 470.0, 2.0],
-			["say", "girl", ["Niamh? What are you looking for in the grass?"]],
-			["say", "niamh", ["A place where something could grow. The roots of this oak are still alive, little one. This is good ground.", "But it is not the right ground. Not yet."]],
-			["face", "niamh", "left"],
-			["say", "niamh", ["{name}, the orders said that the packs are gathering in the Sect Lands. I am going there now, before the snow closes the pass."]],
-			["say", "leader", ["Alone?"]],
-			["say", "niamh", ["I am quicker alone. And when you come, I will find you on the road. I have kept that promise once already."]],
-			["kin", "niamh", {
-				"sylvan": ["Stay in leaf, {name}. There are two of us now. That is twice as many as I had."],
-				"tideborn": ["Dusk find you, {name}."], "mountain_dweller": ["Stone hold you, {name}."],
-				"beastfolk": ["Fist and palm, {name}. I will greet your mountains for you."], "lowlander": ["Dawn find you, {name}. It did."]}],
-			["face", "niamh", "right"],
-			["walk", "niamh", 760.0, 2.6],
 			["say", "guard", ["There's one more thing. The queen wants to see you, in the council hall. She didn't ask for the guild. She asked for you."]],
 			["dark", 1.4],
 		],
@@ -186,10 +172,10 @@ const SCENES := {
 		},
 		"steps": [
 			["run", {"leader": 300.0, "c0": 246.0, "c1": 192.0, "c2": 138.0, "c3": 84.0}, 3.0],
-			["say", "queen", ["So you are the ones who put out the summoning stones. I expected more of you."]],
-			["say", "leader", ["There were more of us."]],
+			["say", "queen", ["Do you hear the bells? They are ringing for the Dawnlit Staff. She came to me last night, and she told me that she could not have done it without your help. So it was you. And there are so few of you!"]],
+			["say", "leader", ["There were more of us, before that night."]],
 			["wait", 0.7],
-			["say", "queen", ["...Yes. Forgive me. I want to thank you, and I don't even know whom I am thanking. Scribe, write it down. Which lord do they serve?"]],
+			["say", "queen", ["...Yes. Forgive me. Some of those bells are ringing for you, too. I want to thank you, and I don't even know whom I am thanking. Scribe, write it down. Which lord do they serve?"]],
 			["say", "scribe", ["None, Your Majesty. I have looked. They have no lord, no house and no order. Nobody claims them."]],
 			["say", "hale", ["In my books they only have a number."]],
 			["say", "queen", ["Then write exactly that. The Unclaimed.", "Keep the name, if you like it. Everybody else in this hall was given theirs."]],
@@ -210,6 +196,10 @@ const SCENES := {
 			["say", "hale", ["Then it stays closed for a month. Nobody can cross it before the snow melts."]],
 			["say", "leader", ["A month? Can he hold out for that long?"]],
 			["say", "runner", ["He said that he would. He has never been wrong before.", "But I have never seen him tired before, either."]],
+			["say", "hale", ["Your Majesty, what about the Dawnlit Staff? Wolves run from a light like hers."]],
+			["say", "queen", ["She rode out again this morning. The demons who ran from the Dead Wood are hiding all over our borderlands, and she is clearing them out, farm by farm.", "And every few nights, she must come back to light the wards of this city. If I send her over the mountains, Morrowgard stands in the dark."]],
+			["say", "queen", ["So I can't send her to the Peerless Sword. But she told me whom she would send."]],
+			["say", "leader", ["Us."]],
 			["say", "queen", ["Then you have one month. Eat. Sleep. Mend your swords, and find people who can use them. When the snow melts, you will ride in my name."]],
 			["say", "leader", ["No, Your Majesty. We'll ride in ours."]],
 			["wait", 0.5],
@@ -274,10 +264,10 @@ static func mend(company) -> Array:
 	return words
 
 
-# How many places the company won back. The queen's fields were never lost.
+# How many places the company won back. The queen's fields were never lost, and the edge of the wood counts with the wood.
 static func _free(company) -> String:
 	const NUMBERS := ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"]
-	var n: int = Missions.won(company).filter(func(id): return Missions.NODES.has(id) and not id in [Missions.START, "meadow"]).size()
+	var n: int = Missions.won(company).filter(func(id): return Missions.NODES.has(id) and not id in [Missions.START, "meadow", "edge"]).size()
 	return "%s place%s free again." % [NUMBERS[mini(n, 12)], " is" if n == 1 else "s are"]
 
 

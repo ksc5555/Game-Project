@@ -26,7 +26,12 @@ const SKILLS := {
 	"Binding Song": ["_song", Color(0.95, 0.75, 0.38)],
 	"Hammerfall": ["_hammer", Color(1.0, 0.55, 0.28)],
 	"Dance of the Wave": ["_wave", Color(0.5, 0.74, 0.8)],
+	"Pinning shot": ["_pin", Color(0.7, 0.72, 0.76)],
+	"Iron body": ["_iron", Color(0.66, 0.7, 0.76)],
 	"Burning charms": ["_charms", Color(1.0, 0.6, 0.28)],
+	"Open Palm": ["_open_palm", Color(0.95, 0.75, 0.38)],
+	"Lead the Flock": ["_flock", Color(0.95, 0.75, 0.38)],
+	"Count the Breath": ["_breath", Color(0.95, 0.75, 0.38)],
 }
 
 # the monsters of the Abyss do not bleed red
@@ -34,16 +39,22 @@ const VIOLET := ["dreg", "swallower", "gnaw_", "snuffer", "lamp_moth", "borrowed
 const THIN := 3                     # anything narrower than about twice this is a weapon, not a body
 const BARE := ["gnaw_", "horned_hound", "lamp_moth", "thrall", "imp", "war_goblin"]      # nothing big held out: all of it is body
 # big things held in front of the body, as parts of the drawing: from the left, from the top, wide, tall
-const HELD := {"shieldbearer": [0.56, 0.28, 0.44, 0.72], "oathsworn": [0.53, 0.24, 0.28, 0.52], "war_cleaver": [0.45, 0.62, 0.55, 0.28],
+const HELD := {"shieldbearer": [0.55, 0.25, 0.45, 0.67], "oathsworn": [0.53, 0.24, 0.28, 0.52], "war_cleaver": [0.45, 0.62, 0.55, 0.28],
 	"war_drummer": [0.47, 0.48, 0.53, 0.5], "nameless_knight": [0.52, 0.68, 0.48, 0.32],
 	"horned_hound": [0.6, 0.0, 0.4, 0.52], "gnaw_": [0.62, 0.0, 0.38, 0.6]}      # these two: the head, which hangs low
+# what is light, water, smoke or leaves, not a thing: it lets the scene through
+const AIRY := ["names", "fist_air", "moth_dust", "faces", "split_", "rise_", "ring_", "shell_", "burst_", "cloud_", "comet_", "charm_fire", "sealfire", "flask_bang", "flask_back", "flask_front", "tide_", "dawnray", "splash", "ripples", "rain", "hush", "ripple", "verse", "song_", "lamp", "greenbloom", "draught", "smash_", "crack_"]
+# where the mouth is, in the drawing (from the left, from the top)
+const MOUTHS := {"imp": Vector2(72, 77), "imp_b": Vector2(78, 84), "horned_hound": Vector2(82, 73), "horned_hound_b": Vector2(82, 81), "horned_hound_c": Vector2(83, 65),
+	"war_orc": Vector2(68, 57), "war_orc_b": Vector2(65, 54), "war_ironclad": Vector2(64, 54), "raid_captain_b": Vector2(72, 42), "raid_captain": Vector2(68, 42)}
+var _trunks := {}
 const SOFT := 0.5                   # how strongly effects light people up
 
 # particles: colours from birth to death, speed, direction and spread (degrees), pull downwards,
 # seconds, size in pixels, glowing, all at once (or a steady stream)
 const BITS := {
-	"embers": {"cols": [Color(1.0, 0.78, 0.42), Color(0.86, 0.4, 0.16), Color(0.4, 0.12, 0.08, 0.0)], "speed": [30, 95], "dir": -90, "spread": 42, "pull": -18, "secs": 0.95, "size": [0.6, 1.5], "glow": true, "burst": 0.75},
-	"motes": {"cols": [Color(1.0, 0.88, 0.55), Color(0.85, 0.62, 0.26), Color(0.5, 0.32, 0.12, 0.0)], "speed": [6, 26], "dir": -90, "spread": 70, "pull": -14, "secs": 1.0, "size": [0.6, 1.3], "glow": true, "burst": 0.1},
+	"embers": {"cols": [Color(0.86, 0.68, 0.46), Color(0.68, 0.38, 0.24), Color(0.34, 0.14, 0.1, 0.0)], "speed": [30, 95], "dir": -90, "spread": 42, "pull": -18, "secs": 0.95, "size": [0.6, 1.5], "glow": true, "burst": 0.75},
+	"motes": {"cols": [Color(0.86, 0.77, 0.56), Color(0.7, 0.56, 0.34), Color(0.42, 0.3, 0.16, 0.0)], "speed": [6, 26], "dir": -90, "spread": 70, "pull": -14, "secs": 1.0, "size": [0.6, 1.3], "glow": true, "burst": 0.1},
 	"grit": {"cols": [Color(0.5, 0.45, 0.4), Color(0.34, 0.3, 0.27), Color(0.22, 0.19, 0.18, 0.0)], "speed": [60, 190], "dir": -90, "spread": 58, "pull": 420, "secs": 0.75, "size": [0.8, 2.4], "burst": 0.95},
 	"drops": {"cols": [Color(0.72, 0.84, 0.84), Color(0.42, 0.58, 0.63), Color(0.26, 0.4, 0.47, 0.0)], "speed": [50, 165], "dir": -80, "spread": 48, "pull": 380, "secs": 0.75, "size": [0.6, 1.8], "burst": 0.8},
 	"spray": {"cols": [Color(0.62, 0.74, 0.75, 0.0), Color(0.62, 0.74, 0.75, 0.3), Color(0.55, 0.66, 0.68, 0.0)], "speed": [8, 34], "dir": -90, "spread": 60, "pull": 10, "secs": 0.8, "size": [2.0, 4.5], "burst": 0.3},
@@ -88,27 +99,38 @@ func look(l: Dictionary, who, at: Array, land: Callable) -> void:
 	var aim = at[0] if not at.is_empty() else who
 	var rest: float = l.get("rest", 0.4)
 	if l.has("dim"):
-		_dim(l.dim, 0.9 + rest)
+		_dim(l.dim, 0.9 + rest + l.get("omen", 0.0) * 1.6)
+	if l.has("omen"):
+		await _omen(who, l, col)
+	if l.has("runes"):
+		await _wake(who, l.runes, col)
 	for p in l.get("own", []):
 		_put(p, who, w, Vector2.ZERO, [], l.move in ["strike", "leap"])
 	if l.has("own"):
 		_light(who, col, 0.6, 1.0)
+	if l.get("hero", false):                  # the field goes dark, and the sun on her staff is the only light
+		_pool(_hand(who), col, 190.0, 1.5 + rest, 0.8)
+		_pool(Vector2(_middle(who), who.position.y), col, 260.0, 1.3 + rest, 0.45, 0.16)
 	match l.move:
 		"strike":
-			await _walk(who, aim)
+			await _walk(who, aim, l.get("far", 0.0))
 		"leap":
 			await _leap(who, aim)
 		"blink":
 			await _blink(who, Vector2(clampf(aim.position.x + 46.0 * w, 24.0, 616.0), aim.position.y + 2.0), true)
+		"drop":
+			await _drop(who, Vector2(clampf(aim.position.x + 46.0 * w, 24.0, 616.0), aim.position.y + 2.0))
 		"cast":
 			await _cast(who, col, 0.3)
 		_:
-			await _wait(0.3)
+			await _wait(0.0 if l.has("runes") else 0.3)      # the stone is heard when it moves
 	await _wait(l.get("wait", 0.0))
 	if l.move in ["strike", "leap"] and not l.has("swing"):      # bare weight: air before the blow
 		Sound.piece("boulder", aim.position.x)
 	if l.has("fly"):
 		await _throw(l, who, at)
+	if l.has("memories") and not at.is_empty():
+		_memories(aim, who, l.memories)
 	if l.has("body"):
 		await _wind_up(l.body, who, w)
 	for f in at:
@@ -119,14 +141,18 @@ func look(l: Dictionary, who, at: Array, land: Callable) -> void:
 				_put(p, f, w)
 	if l.has("body"):
 		_let_go(l.body, who, w)
+	if l.has("through"):
+		_through(l.through, who, at, w)
 	if l.has("area") and not at.is_empty():
-		var mid := Vector2.ZERO
-		for f in at:
-			mid += f.position / at.size()
+		var mid := Vector2(_centre(at), 0)
 		mid.y = at.map(func(f): return f.position.y).max()
+		if l.get("sky", false):               # the whole field catches the light
+			_pool(mid - Vector2(0, 80), col, 620.0, 2.2, 0.55, 0.7)
+			_pool(mid, col, 560.0, 2.0, 0.5, 0.14)
 		for p in l.area:
 			_put(p, null, w, mid, at)
 	await _wait(l.get("lag", 0.07 if l.has("swing") or l.has("body") else 0.0))
+	_loose(who, "rune_break" if l.has("cracks") else "rune_burst")
 	var reached: Array = []
 	for x in land.call():
 		var f = battle.node_of(x.on)
@@ -142,17 +168,20 @@ func look(l: Dictionary, who, at: Array, land: Callable) -> void:
 			blunt = false
 			if not l.hit.any(func(p): return p[0] == "blood"):
 				_put(["blood", "chest", 0.0], f, w)
+		var late: float = absf(f.position.x - aim.position.x) / THROUGH if l.has("through") else 0.0      # the ones behind are reached later
 		for p in l.get("hit", []):
-			_put(p, f, w)
+			_put([p[0], p[1], p[2] + late], f, w)
 		blunt = false
 		wound = 0.0
 		_light(f, col, 0.6, 0.8)
+		if l.has("pull"):
+			_drag(f, l.pull * w)
 		if x.get("crit", false):
 			_put(["burst_steel", "chest", 0.04], f, w)
 	battle.shake = maxf(battle.shake, l.get("shake", 0.0))
 	await _wait(rest)
 	match l.move:
-		"blink":
+		"blink", "drop":
 			await _blink(who, who.home, false)
 		"strike", "leap":
 			await _back(who, 0.45)
@@ -161,6 +190,19 @@ func look(l: Dictionary, who, at: Array, land: Callable) -> void:
 			who.z_index = 0
 		"cast":
 			await _back(who, 0.25)
+
+
+# A cut that leaves the blade and runs on through all of them, to the last one behind.
+const THROUGH := 620.0               # pixels a second
+func _through(kind: String, who, at: Array, w: float) -> void:
+	var from: Vector2 = _chest(at[0]) - Vector2(34.0 * w, 0)
+	if absf(at[0].position.x - who.position.x) > 90.0:      # sent from afar: it starts at the one who sends it
+		from.x = who.position.x + 26.0 * w
+	var last: float = at.map(func(f): return f.position.x * w).max() * w
+	var to := Vector2(last + 60.0 * w, from.y)
+	var s := _fly(kind, from, to, absf(to.x - from.x) / THROUGH)
+	if w < 0.0:
+		s.scale.x = -K
 
 
 # One piece on a fighter, or on a spot between them. p: [name, place, delay]. goes_along: they are about to run.
@@ -182,23 +224,47 @@ func _put(p: Array, f, w: float, spot := Vector2.ZERO, at := [], goes_along := f
 	match p[1]:
 		"chest":
 			s = _strip(kind, _chest(f) - Vector2(0, wound), 2)
+			if kind in ["venom_drops", "thorns_front", "thorns_back"]:          # it runs down them, wherever the blow throws them
+				s.reparent(f)
 		"head":
 			s = _strip(kind, spot - Vector2(0, f.height * 0.92), 2)
+		"body":                                # in the middle of the one it is meant for
+			s = _strip(kind, _chest(at[0]), 2)
+		"mouth":
+			s = _strip(kind, _mouth(f), 2)
 		"hand":
 			s = _strip(kind, _hand(f) + Vector2(6.0 * w, 0), 2)
 		"ground":
 			s = _strip(kind, spot, -1)
+		"before":                              # stands in front of them, like a shield
+			s = _strip(kind, spot + Vector2(46.0 * w, 3), 2)
 		"behind":
 			s = _behind(_strip(kind, spot + Vector2(0, 2), 0), at)
 		_:
 			s = _strip(kind, spot + Vector2(0, 3), 2)
+	if f != null and p[1] in ["feet", "ground", "behind", "head"]:      # many hold things far out: aim at the body itself
+		var back: float = f.home.x - f.position.x      # thrown back by the blow: they stand here again in a moment
+		s.position.x = roundf(_middle(f) + (back if absf(back) < 17.0 else 0.0))
+	if f != null and HOLDS.any(func(n): return kind.begins_with(n)):
+		s.position.x = roundf(_feet(f).x)
+		s.scale.x = K * clampf((_feet(f).y + 26.0) / (102.0 if kind.begins_with("snare") else 110.0), 0.7, 1.15)
+		_hold(s, f, p[1] == "behind" or kind.ends_with("_back"))
+		if w < 0.0:
+			s.scale.x *= -1.0
+		return
+	if kind == "tremor":                      # as wide as the body
+		s.scale = Vector2.ONE * K * clampf(_wide(f) / 100.0, 0.7, 1.4)
+	if kind.begins_with("bind"):              # round the body, however tall it is
+		s.position = _chest(at[0]).round()
+		s.scale.y = K * clampf(at[0].height / 95.0, 0.6, 1.25)
+		_hold(s, at[0], kind.ends_with("_back"))
 	if goes_along and (kind.begins_with("rise") or kind.begins_with("shell")):      # it stays on them while they run
 		s.reparent(f)
 		s.show_behind_parent = p[1] == "behind"
 		s.z_index = 0 if p[1] == "behind" else 1
 	if kind.begins_with("burst"):              # never twice the same
 		s.flip_v = randf() < 0.5
-	if w < 0.0:
+	if w < 0.0 and kind != "names":           # letters are never mirrored
 		s.scale.x = -K
 
 
@@ -331,7 +397,7 @@ func linger(f, burning: float, cut: bool, sick := false) -> void:
 
 # What the deep has left on somebody.
 func haunt(f) -> void:
-	_put(["rise_violet", "feet", 0.0], f, 1.0)
+	_put(["cloud_ink", "feet", 0.0], f, 1.0)
 	_light(f, L.LIGHT.violet, 0.5, 0.7)
 
 
@@ -344,18 +410,20 @@ func _throw(l: Dictionary, who, at: Array) -> void:
 			if l.get("skip", false):           # on from one to the next
 				await _wait(l.fly[2])
 				from = _chest(f)
-				_put(["burst_dust", "chest", 0.0], f, 1.0)
+				_put(["chips", "chest", 0.0], f, 1.0)
+				Sound.play("skip", f.position.x, -4.0, 0.9 + 0.12 * at.find(f))
+				battle.shake = 2.0
 		if n < int(l.get("times", 1)) - 1:
 			await _wait(0.13)
 	if not l.get("skip", false):
 		await _wait(l.fly[2])
 
 
-func _walk(who, aim) -> void:
+func _walk(who, aim, far := 0.0) -> void:
 	who.z_index = 1
 	var tw: Tween = who.create_tween()
 	tw.tween_property(who, "position", who.home - Vector2(5.0 * _way(who), 0), 0.12).set_trans(Tween.TRANS_SINE)
-	tw.tween_property(who, "position", aim.position + Vector2(-54.0 * _way(who), 2.0), 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(who, "position", aim.position + Vector2(-(54.0 + far) * _way(who), 2.0), 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	if who.foe:
 		tw.parallel().tween_method(who._flare, 0.0, 1.0, 0.25)
 	await tw.finished
@@ -440,6 +508,10 @@ func _blink(who, spot: Vector2, turned: bool) -> void:
 
 ######################################### Parts ##############################################
 
+# Pieces painted darker than the characters: lifted a little.
+const DARK := ["tremor", "roots", "greenbloom", "boulder", "pebble", "stones", "dust_roll"]
+
+
 # One strip, played once (or round and round until freed).
 # on: a fighter it clings to (then pos is seen from their feet).
 func _strip(kind: String, pos: Vector2, z := 2, loop := false, on = null) -> Sprite2D:
@@ -464,13 +536,33 @@ func _strip(kind: String, pos: Vector2, z := 2, loop := false, on = null) -> Spr
 	if kind.begins_with("flask_") or kind == "charm_fire":
 		m.set_shader_parameter("tint_amount", battle.scene.tint_amount)
 		m.set_shader_parameter("mute", 0.24)
-	elif L.PIECES.has(kind) and kind.get_slice("_", 1) in ["gold", "forge", "demon", "violet"]:      # it glows by itself
+	elif L.PIECES.has(kind) and kind.get_slice("_", 1) in ["gold", "forge"]:      # it glows by itself
 		m.set_shader_parameter("tint_amount", battle.scene.tint_amount * 0.55)
 		m.set_shader_parameter("dim", 0.92)
 	elif kind in ["verse", "song_back", "song_front"]:      # written light
 		m.set_shader_parameter("mute", 0.08)
 		m.set_shader_parameter("tint_amount", battle.scene.tint_amount * 0.3)
 		m.set_shader_parameter("dim", 0.95)
+	if AIRY.any(func(n): return kind.begins_with(n)):
+		var now: float = m.get_shader_parameter("tint_amount")
+		m.set_shader_parameter("tint_amount", lerpf(now, battle.scene.tint_amount, 0.6))
+		m.set_shader_parameter("mute", 0.28)
+		m.set_shader_parameter("strength", 0.92)
+		m.set_shader_parameter("ink", 0.45)
+		m.set_shader_parameter("soft", 1.0)
+		if kind.begins_with("song_"):          # thin light, not hoops of gold
+			m.set_shader_parameter("dim", 0.72)
+			m.set_shader_parameter("strength", 0.5)
+		if kind == "cloud_ink":                 # smoke is dark: it must stay thick
+			m.set_shader_parameter("ink", 0.9)
+			m.set_shader_parameter("strength", 1.0)
+		if kind in ["split_gold", "split_forge", "burst_gold", "burst_forge"]:      # these were the loudest
+			m.set_shader_parameter("dim", 0.74)
+			m.set_shader_parameter("strength", 0.72)
+	if kind in ["splash", "ripples", "rain", "dawnray"]:      # thin water: a soft rim would eat it
+		m.set_shader_parameter("soft", 0.0)
+	if DARK.any(func(n): return kind.begins_with(n)):
+		m.set_shader_parameter("lift", 1.4)
 	s.material = m
 	(get_parent() if on == null else on).add_child(s)
 	var tw := s.create_tween()
@@ -541,7 +633,7 @@ func _dim(to: float, secs: float) -> void:
 func _fly(kind: String, from: Vector2, to: Vector2, secs: float, arc := 0.0) -> Sprite2D:
 	var s := _strip(kind, from, 3, true)
 	var tw := s.create_tween()
-	var turns: bool = kind.get_slice("_", 0) in ["arrow", "bolt", "comet"]      # it points where it goes
+	var turns: bool = kind.get_slice("_", 0) in ["arrow", "bolt", "comet", "shot"]      # it points where it goes
 	var there := func(v: float):
 		s.position = (from.lerp(to, v) - Vector2(0, arc * 4.0 * v * (1.0 - v))).round()
 		if turns:
@@ -582,7 +674,121 @@ func _way(who) -> float:
 	return -1.0 if who.foe else 1.0
 
 
+# The painted body between knees and shoulders, so that a blade held out to one side does not count.
+func _trunk(f) -> Vector2:                 # from, to: measured from the feet, in the picture's own direction
+	if not _trunks.has(f.file):
+		var img: Image = f.sprite.texture.get_image()
+		if img.is_compressed():
+			img.decompress()
+		var full := img.get_used_rect()
+		var cols: Array = []
+		for x in range(full.position.x, full.end.x):
+			var n := 0
+			for y in range(full.position.y + int(full.size.y * 0.3), full.position.y + int(full.size.y * 0.8)):
+				n += int(img.get_pixel(x, y).a > 0.5)
+			if n > full.size.y * 0.2:
+				cols.append(x)
+		if "raid_captain." in f.file:       # without the banner
+			cols = [46, 93]
+		if cols.is_empty():
+			cols = [full.position.x, full.end.x]
+		_trunks[f.file] = (Vector2(cols[0], cols[-1] + 1) + Vector2.ONE * f.sprite.offset.x) * f.sprite.scale.x
+	return _trunks[f.file]
+
+
+func _middle(f) -> float:
+	var t := _trunk(f)
+	return f.position.x + (t.x + t.y) * 0.5 * (-1.0 if f.sprite.flip_h else 1.0)
+
+
+# The middle of a whole group: halfway between the first body and the last.
+func _centre(at: Array) -> float:
+	var xs: Array = at.map(func(f): return _middle(f))
+	return (xs.min() + xs.max()) / 2.0
+
+
+func _wide(f) -> float:
+	var t := _trunk(f)
+	return t.y - t.x
+
+
+const HOLDS := ["roots", "snare"]      # these hold on to somebody's legs
+
+# Goes along with the fighter from now on.
+func _hold(s: Sprite2D, f, back: bool) -> void:
+	s.reparent(f)
+	s.show_behind_parent = back
+	s.z_index = 0 if back else 1
+
+
+# x: the middle between the feet, y: how wide they stand.
+static var _stands := {}
+func _feet(f) -> Vector2:
+	if not _stands.has(f.file):
+		var img: Image = f.sprite.texture.get_image()
+		if img.is_compressed():
+			img.decompress()
+		var full := img.get_used_rect()
+		var from := full.end.x
+		var to := full.position.x
+		for x in range(full.position.x, full.end.x):
+			for y in range(full.end.y - int(full.size.y * 0.25), full.end.y):
+				if img.get_pixel(x, y).a > 0.5:
+					from = mini(from, x)
+					to = maxi(to, x + 1)
+					break
+		_stands[f.file] = (Vector2(from, to) + Vector2.ONE * f.sprite.offset.x) * f.sprite.scale.x
+	var t: Vector2 = _stands[f.file]
+	var x: float = f.position.x + (t.x + t.y) * 0.5 * (-1.0 if f.sprite.flip_h else 1.0)
+	return Vector2(x if absf(x - _middle(f)) < 10.0 else _middle(f), t.y - t.x)      # a tail or a pole on the ground is no foot
+
+
+func _mouth(f) -> Vector2:
+	var m: Vector2 = MOUTHS.get(f.file.get_file().get_basename(), Vector2(56, 105.0 - f.height * 0.85 / K))
+	return f.position + Vector2((m.x - 56.0) * K * _way(f), (m.y - 105.0) * K)
+
+
+# What they remember leaves their head as a pale stream and is drawn into the light in the other one.
+func _memories(f, who, many: int) -> void:
+	var from: Vector2 = f.position - Vector2(0, f.height * 0.9)
+	var heart := Vector2(_middle(who), who.position.y - who.height * 0.4)
+	var way := _way(f)
+	for i in many:
+		var s := _strip("wisp", from, 3, true)
+		var strand := float(i % 3) - 1.0
+		var born := i * 0.022
+		s.modulate.a = 0.0
+		var at := func(p: float) -> Vector2:      # up out of the head, over in a bow, and into the heart
+			var rise := from + Vector2(10.0 * way, -34.0)
+			var a := from.lerp(rise, p)
+			var b := rise.lerp(heart + Vector2(-30.0 * way, -26.0), p)
+			var c := (heart + Vector2(-30.0 * way, -26.0)).lerp(heart, p)
+			var wave := sin(p * 9.0 + strand * 2.1 - born * 5.0) * (1.5 + 5.0 * sin(p * PI)) 
+			return a.lerp(b, p).lerp(b.lerp(c, p), p) + Vector2(0, wave * (0.55 + 0.45 * absf(strand)))
+		var there := func(v: float):
+			var p := lerpf(v, v * v, 0.7)
+			s.position = at.call(p)
+			s.rotation = (at.call(minf(p + 0.02, 1.0)) - at.call(maxf(p - 0.02, 0.0))).angle()
+			s.scale = Vector2.ONE * K * lerpf(1.0, 0.6, p) * (1.0 - 0.25 * absf(strand))
+			s.modulate.a = minf(v * 6.0, 1.0) * clampf((1.0 - v) * 8.0, 0.0, 1.0) * (1.0 if strand == 0.0 else 0.7)
+		var tw := s.create_tween()
+		tw.tween_method(there, 0.0, 1.0, 0.95)
+		if i % 12 == 0:
+			tw.tween_callback(_pool.bind(heart, L.LIGHT.violet, 44.0 + i, 0.5, 0.5, 1.0))
+		tw.tween_callback(s.queue_free)
+		if i % 3 == 2:
+			await _wait(0.066)
+
+
 func _hand(who) -> Vector2:
+	if "/imp" in who.file:               # it spits
+		return _mouth(who)
+	if "saintess" in who.file:           # the sun on her staff
+		return who.position + Vector2((77 - 56) * K * _way(who), (45 - 105) * K)
+	if "slinger_" in who.file:           # where the sling lets go
+		return who.position + Vector2((84 - 56) * K * _way(who), (38 - 105) * K)
+	if "talisman_" in who.file:          # from the fan of paper
+		return who.position + Vector2(24.0 * K * _way(who), (60 - 105) * K)
 	if "archer_" in who.file:            # the bow is already drawn: the shot leaves from the tip of the painted arrow
 		return who.position + Vector2(who.height * 0.45 * _way(who), -who.height * 0.68)
 	if "druid_" in who.file:             # from the branches at the top of the staff
@@ -593,7 +799,7 @@ func _hand(who) -> Vector2:
 
 
 func _chest(f) -> Vector2:
-	return f.position + Vector2(0, -f.height * 0.5)
+	return Vector2(_middle(f), f.position.y - f.height * 0.5)      # the body, not the picture: weapons and tails do not count
 
 
 func _wait(s: float) -> void:
@@ -618,9 +824,7 @@ func _back(who, secs := 0.35) -> void:
 # A flask thrown high; it bursts in the middle of them, and the fire runs to both sides.
 func _flask(who, at: Array, land: Callable, col: Color) -> void:
 	await _cast(who, col, 0.25)
-	var mid := Vector2.ZERO
-	for f in at:
-		mid += f.position / at.size()
+	var mid := Vector2(_centre(at), at.map(func(f): return f.position.y).max())
 	_fly("flask", _hand(who), mid + Vector2(0, -8), 0.45, 62.0)
 	await _wait(0.45)
 	battle.shake = 4.0
@@ -653,23 +857,20 @@ func _flask(who, at: Array, land: Callable, col: Color) -> void:
 func _song(who, at: Array, land: Callable, col: Color) -> void:
 	await _cast(who, col, 0.35)
 	var f = at[0]
-	_bits("motes", _hand(who), 6, 8, 6)
-	var s := _fly("verse", _hand(who), _chest(f), 0.4, 14.0)
-	s.flip_h = who.foe
-	await _wait(0.36)
 	_dim(0.6, 1.5)
-	var back := _strip("song_back", f.position + Vector2(0, 4), 0)
+	var spot := Vector2(_feet(f).x, f.position.y)
+	var back := _strip("song_back", spot + Vector2(0, 4), 0)
 	back.position.y = f.position.y - 1.0
 	back.offset.y += 5.0 / K
-	_strip("song_front", f.position + Vector2(0, 4), 2)
+	_hold(back, f, true)
+	_hold(_strip("song_front", spot + Vector2(0, 4), 2), f, false)
 	_light(f, col, 0.45, 1.3)
 	await _wait(0.72)                      # they pull tight
 	_pool(_chest(f), col, 120.0, 0.7, 0.35)
-	_pool(f.position, col, 200.0, 0.9, 0.35, 0.16)
+	_pool(Vector2(_middle(f), f.position.y), col, 200.0, 0.9, 0.35, 0.16)
 	battle.shake = 2.5
-	_strip("split_gold", _chest(f), 2)
 	land.call()
-	await _wait(0.6)
+	await _wait(0.7)
 	await _back(who)
 
 
@@ -677,6 +878,8 @@ func _song(who, at: Array, land: Callable, col: Color) -> void:
 func _hammer(who, at: Array, land: Callable, col: Color) -> void:
 	var f = at[0]
 	var w := _way(who)
+	await _wake(who, 5, col)
+	Sound.play("swing_heavy", who.position.x)
 	who.z_index = 1
 	_light(who, col, 0.5, 1.0)
 	var spot: Vector2 = f.position - Vector2(50.0 * w, -2.0)
@@ -693,6 +896,9 @@ func _hammer(who, at: Array, land: Callable, col: Color) -> void:
 	_dim(0.6, 0.9)
 	_behind(_strip("slabs_back", hit), [f]).flip_h = w < 0.0
 	_strip("slabs_front", hit + Vector2(0, 4), 2).flip_h = w < 0.0
+	_loose(who)
+	_strip("rune_fly", _chest(f), 3)
+	_behind(_strip("rune_ring", hit), [f])
 	_strip("crack_forge", _chest(f), 3)
 	_strip("dust_roll", hit + Vector2(0, 5), 3)
 	_bits("grit", hit + Vector2(0, -6), 9, 22, 3)
@@ -727,7 +933,8 @@ func _wave(who, at: Array, land: Callable, col: Color) -> void:
 	land.call()
 	battle.shake = 4.0
 	for f in at:
-		_strip("split_water", _chest(f), 2)
+		_strip("splash", _chest(f), 2)
+		_strip("ripples", f.home, 0)
 		_bits("drops", f.home + Vector2(4.0 * w, -16), 9, 14, 12)
 		_bits("spray", f.home + Vector2(4.0 * w, -14), 6, 16, 10)
 		_light(f, col, 0.4, 0.8)
@@ -737,22 +944,240 @@ func _wave(who, at: Array, land: Callable, col: Color) -> void:
 
 
 # One paper charm for every enemy: they fan out, stick, and the ink catches fire.
-func _charms(who, at: Array, land: Callable, col: Color) -> void:
+# The hook holds: when the blow has thrown them back, they are dragged forward.
+# A demon gathers itself: stones jump round its feet with every beat of the heart. Then nothing at all for a moment, and it
+# breaks out. The bodies stay as they are painted: only light, smoke, sound and the shaking ground.
+func _omen(who, l: Dictionary, col: Color) -> void:
+	var secs: float = l.omen
+	var pitch := 1.0 if l.has("growl") else 0.86 / maxf(secs, 0.7)
+	Sound.play(l.get("growl", "omen"), who.position.x, 0.0, pitch)
+	for p in l.get("gather", [["tremor", "feet", 0.0]]):      # a boss has its own way
+		_put(p, who, _way(who))
+	for k in 2:
+		_pool(Vector2(_middle(who), who.position.y), col, who.height * (1.5 + 0.5 * k), secs * 0.5, 0.5 + 0.2 * k)
+		_light(who, col, 0.5 + 0.3 * k, secs * 0.4)
+		battle.shake = maxf(battle.shake, 0.8 + 0.8 * k)
+		await _wait(secs * 0.5)
+	await _wait(0.16)                      # the silence before it
+	if not l.has("roar"):
+		return
+	Sound.play(l.roar, who.position.x)
+	battle.shake = maxf(battle.shake, l.get("shake", 0.0))
+	_light(who, col, 1.0, 0.7)
+	_pool(Vector2(_middle(who), who.position.y), col, who.height * 3.0, 0.8, 0.8)
+
+
+func _drag(f, far: float) -> void:
+	await _wait(0.44)
+	if not is_instance_valid(f) or f.fallen:
+		return
+	var tw: Tween = f.create_tween()
+	tw.tween_property(f, "position:x", f.home.x - far, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(0.12)
+	tw.tween_property(f, "position:x", f.home.x, 0.3).set_trans(Tween.TRANS_SINE)
+	_put(["cloud_dust", "feet", 0.0], f, 1.0)
+
+
+# Down through the foot into the ground. They pull at it, and cannot get away.
+func _pin(who, at: Array, land: Callable, col: Color) -> void:
+	var f = at[0]
+	var w := _way(who)
+	_dim(0.75, 1.7)
 	await _cast(who, col, 0.3)
-	for i in at.size():
-		_fly("charm", _hand(who), _chest(at[i]), 0.42, 20.0 + 26.0 * (i % 3))
-		await _wait(0.06)
-	await _wait(0.3)
-	for f in at:
-		_strip("charm_fire", _chest(f) - f.position + Vector2(0, 2), 2, false, f)
-	await _wait(0.34)
-	_dim(0.6, 0.9)
+	var foot: Vector2 = f.position + Vector2(-5.0 * w, 1.0)
+	var s := _fly("bolt", _hand(who), foot, 0.15)
+	s.flip_h = who.foe and s.rotation == 0.0
+	await _wait(0.15)
 	battle.shake = 3.0
+	var hurt := false
+	for x in land.call():
+		hurt = hurt or battle.node_of(x.on) == f and not x.get("miss", false)
+	_strip("pin_dirt", foot + Vector2(0, 2), 3)
+	if hurt:
+		_light(f, col, 0.5, 0.7)
+		_put(["blood", "feet", 0.0], f, w)
+		await _wait(0.45)
+		if is_instance_valid(f) and not f.fallen:
+			var tw: Tween = f.create_tween()
+			for n in 7:                        # they pull at it
+				tw.tween_property(f, "position:x", f.home.x + (3.0 if n % 2 == 0 else 0.0) * w, 0.07)
+			tw.tween_property(f, "position:x", f.home.x, 0.06)
+	await _wait(0.8)
+	await _back(who, 0.25)
+
+
+func _iron(who, _at: Array, land: Callable, col: Color) -> void:
+	_dim(0.7, 1.9)
+	await _wait(0.25)
+	_strip("iron_f" if "monk_f" in who.file else "iron_m", Vector2.ZERO, 1, false, who)      # his own body, turned to iron from the feet up
+	await _wait(0.5)
+	_put(["ring_dust", "ground", 0.0], who, _way(who))
+	_light(who, col, 0.5, 0.9)
+	battle.shake = 4.0
+	land.call()
+	await _wait(1.1)
+
+
+# Up out of sight, and down again behind them.
+func _drop(who, spot: Vector2) -> void:
+	var tw: Tween = who.create_tween()
+	tw.tween_property(who, "position:y", who.position.y - 90.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(who, "modulate:a", 0.0, 0.2)
+	tw.parallel().tween_property(who.shadow, "modulate:a", 0.0, 0.1)
+	await tw.finished
+	who.position = spot - Vector2(0, 130)
+	who.z_index = 1
+	who.face(not who.foe)
+	await _wait(0.12)
+	tw = who.create_tween()
+	tw.tween_property(who, "position", spot, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(who, "modulate:a", 1.0, 0.06)
+	await tw.finished
+	who.shadow.modulate.a = 1.0
+	battle.shake = 3.0
+	_put(["cloud_dust", "feet", 0.0], who, 1.0)
+	await _wait(0.12)
+
+
+func _charms(who, at: Array, land: Callable, col: Color) -> void:
+	_dim(0.55, 1.6)
+	await _cast(who, col, 0.3)
+	for i in at.size():                    # one for everybody, like cards out of the fan
+		_fly("ofuda", _hand(who), _chest(at[i]), 0.36, 10.0 + 14.0 * (i % 3))
+		_seal(at[i], 0.36)
+		await _wait(0.1)
+	await _wait(0.62)
+	battle.shake = 4.0
 	for f in at:
 		_light(f, col, 0.65, 0.9)
 		_pool(_chest(f), col, 110.0, 0.8, 0.35)
-		_bits("embers", _chest(f) - f.position, 5, 8, 8, f)
-		_strip("split_forge", _chest(f), 3)
+		_bits("embers", _chest(f) - f.position, 6, 8, 8, f)
 	land.call()
-	await _wait(0.65)
+	await _wait(0.8)
 	await _back(who)
+
+
+# The charm has arrived: it sticks, its ink lights up, it burns.
+func _seal(f, after: float) -> void:
+	await _wait(after)
+	_strip("sealfire", _chest(f) - f.position, 2, false, f)
+
+
+######################################### Shi Yue ############################################
+# Each sound starts on the picture it belongs to: a bead, a click; the hand, the slap; the bell when the friend is called.
+
+func _full(who) -> int:
+	for u in battle.rules.units:
+		if battle.node_of(u) == who:
+			return u.beads
+	return 0
+
+
+func _palm(who) -> Vector2:
+	return who.position + Vector2(36.0 * _way(who), -62.0)
+
+
+# The beads run into the open hand, one step in, and the hand of light.
+func _open_palm(who, at: Array, land: Callable, col: Color) -> void:
+	var w := _way(who)
+	var beads := _full(who)
+	_dim(0.6, 2.0)
+	_light(who, col, 0.5, 1.2)
+	for i in beads:
+		_fly("bead_gold", who.position + Vector2(-6.0 * w, -38.0), _palm(who) - Vector2(12.0 * w, 0), 0.16, 9.0)
+		await _wait(0.1)
+		Sound.play("bead", who.position.x, -3.0, 0.88 + 0.08 * i)
+	await _walk(who, at[0])
+	await _wind_up("stab", who, w)
+	Sound.play("swing_heavy", who.position.x, -5.0)
+	_let_go("stab", who, w)
+	_put(["palm_gold", "chest", 0.0], at[0], w)
+	await _wait(0.17)
+	battle.shake = 3.0 + beads
+	for x in land.call():
+		var f = battle.node_of(x.on)
+		if x.get("miss", false) or f == who:
+			continue
+		_put(["crack_dust", "chest", 0.0], f, w)
+		_put(["ring_gold", "ground", 0.0], f, w)
+		_light(f, col, 0.7, 0.9)
+	await _wait(0.5)
+	await _back(who, 0.45)
+	who.z_index = 0
+
+
+# A sheep bell, two beads go over to the friend, and circle them: a brighter bell, and they are off again.
+func _flock(who, at: Array, land: Callable, col: Color) -> void:
+	var w := _way(who)
+	var f = at[0]
+	_dim(0.65, 1.8)
+	Sound.play("flock", who.position.x, -3.0, 0.84)
+	_put(["ring_dust", "ground", 0.0], who, w)
+	await _cast(who, col, 0.35)
+	for i in 2:
+		_fly("bead_gold", _palm(who), _chest(f), 0.4, 26.0)
+		Sound.play("bead", who.position.x, -3.0, 0.95 + 0.12 * i)
+		await _wait(0.14)
+	await _wait(0.26)
+	land.call()
+	_put(["beads", "feet", 0.0], f, w)
+	_put(["ring_gold", "ground", 0.0], f, w)
+	_light(f, col, 0.8, 1.0)
+	await _wait(0.85)
+	await _back(who, 0.25)
+
+
+# One long breath in, a bead for every heartbeat; then out, and it goes over the whole party like a wave.
+func _breath(who, _at: Array, land: Callable, col: Color) -> void:
+	var beads := maxi(1, _full(who))
+	_dim(0.55, 2.6)
+	_light(who, col, 0.5, 1.4)
+	_put(["beads", "feet", 0.0], who, 1.0)
+	Sound.play("breath_in", who.position.x)
+	for i in beads:
+		await _wait(1.0 / beads)
+		Sound.play("bead", who.position.x, -5.0, 0.88 + 0.06 * i)
+	await _wait(0.12)
+	_put(["ring_gold", "ground", 0.0], who, 1.0)
+	var near: Array = land.call().map(func(x): return battle.node_of(x.on))
+	near.sort_custom(func(a, b): return absf(a.position.x - who.position.x) < absf(b.position.x - who.position.x))
+	for f in near:
+		_put(["rise_gold", "feet", 0.0], f, 1.0)
+		_light(f, col, 0.6, 1.0)
+		await _wait(0.09)
+	await _wait(1.0)
+
+
+######################################### Runes ##############################################
+# The Mountain Dwellers: signs wake round the hammer or the shield, one after the other, each a step higher.
+# They stay with the weapon until the blow lands, and then fly apart.
+
+const SCALE := [0.75, 0.84, 1.0, 1.125, 1.26, 1.5]
+
+func _wake(who, many: int, col: Color) -> void:
+	var hammer: bool = "runesmith" in who.file
+	var mid: Vector2 = Vector2(29.0 * _way(who), -52.0) if hammer else Vector2(27.0 * _way(who), -36.0)
+	var signs: Array = []
+	for i in many:
+		var a := lerpf(-1.9, 1.35, float(i) / (many - 1))      # from the top round the far side: never over the face
+		var s := _strip("rune_" + "abcdef"[i % 6], mid + Vector2(cos(a) * _way(who) * 25.0, sin(a) * (25.0 if hammer else 33.0)), 3, true, who)
+		s.modulate.a = 0.0
+		s.create_tween().tween_property(s, "modulate:a", 0.9, 0.12)
+		signs.append(s)
+		Sound.play("rune_wake", who.position.x, -2.0, SCALE[i + 6 - many])
+		_light(who, col, 0.2 + 0.08 * i, 0.4)
+		await _wait(0.11)
+	who.set_meta("runes", signs)
+	await _wait(0.16)
+
+
+func _loose(who, sound := "rune_burst") -> void:
+	if not who.has_meta("runes"):
+		return
+	Sound.play(sound, who.position.x, -6.0)      # under the stone, never instead of it
+	for s in who.get_meta("runes"):
+		var tw: Tween = s.create_tween()
+		tw.tween_property(s, "position", s.position + Vector2(0, -10), 0.22)
+		tw.parallel().tween_property(s, "modulate:a", 0.0, 0.22)
+		tw.tween_callback(s.queue_free)
+	who.remove_meta("runes")

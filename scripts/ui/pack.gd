@@ -140,6 +140,8 @@ func _paint() -> void:
 			w.append("%s wound%s" % [Cfg.INJURY_NAMES[loc], "" if c.injuries[loc] == "untreated" else " (bandaged)"])
 		if not c.alive():
 			w = ["Dead. Carry them", "to the cathedral."]
+		elif c.away != 0:
+			w = ["Ran away.", "Will come back."]
 		for k in maxi(1, mini(3, w.size())):
 			UI.draw_text(sheet, "No wounds" if w.is_empty() else w[k], p + Vector2(478, 23 if w.size() < 2 else 14 + k * 10), 8, UI.DIM if w.is_empty() else UI.BAD_COL.lightened(0.2))
 		y += h

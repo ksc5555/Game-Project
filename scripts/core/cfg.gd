@@ -123,9 +123,9 @@ const CLASSES := {
 		"text": "A stubborn dwarf behind a heavy iron-bound shield. Whoever wants the others has to get past it.",
 		"weapon": "Heavy shield",
 		"fight": "Takes the hits meant for others, and hits back. Digs in, so that blows hardly hurt.",
-		"trait": ["Like a mountain", "The most health of all classes, and nothing can stun a Shieldbearer."]},
-	# Nobody can pick this one for now: it will be reworked. It stays here for old saves, and Envoy Makeda wears its picture (city.gd).
-	"forgepriest": {"role": "Support", "name": "Forge Priest", "race": "mountain_dweller", "lineage": "", "main": ["int", "end"],
+		"trait": ["Like a mountain", "The most health of all classes. Nothing can stun a Shieldbearer, and a friend's panic does not shake them."]},
+	# Nobody can pick this one for now: it will be reworked. It stays here for old saves, which show a Runesmith.
+	"forgepriest": {"file": "res://assets/sprites/characters/roster/runesmith_f.png", "role": "Support", "name": "Forge Priest", "race": "mountain_dweller", "lineage": "", "main": ["int", "end"],
 		"magic": "faith", "row": "back", "either_row": false, "hp": 11, "dmg": 13.7, "spd": 4, "pool": 10, "armour": "light", "reach": true,
 		"text": "A priest who prays at the forge.",
 		"weapon": "Hammer staff",
@@ -133,7 +133,7 @@ const CLASSES := {
 		"trait": ["Forge fire", "Closes wounds and stops bleeding."]},
 	"runesmith": {"role": "Damage / Control", "name": "Runesmith", "race": "mountain_dweller", "lineage": "", "main": ["str", "wil"],
 		"magic": "", "row": "front", "either_row": false, "hp": 27, "dmg": 20.7, "spd": 4, "armour": "heavy", "two_hand": true,
-		"text": "A smith in an apron who took the biggest hammer to war.",
+		"text": "A smith who took the biggest hammer to war.",
 		"weapon": "Great hammer",
 		"fight": "Slow, enormous blows on one enemy. Breaks armour, so everyone else hits that enemy harder too.",
 		"trait": ["Last blow", "Hits 40% harder against an enemy with less than half its health."]},
@@ -162,7 +162,7 @@ const CLASSES := {
 		"text": "A huge ox with wrapped fists, who needs no weapon.",
 		"weapon": "Fists",
 		"fight": "Takes the hits meant for others, and hits back hard. Heals wounds with a deep breath.",
-		"trait": ["Ox blood", "Hits 25% harder with less than half health."]},
+		"trait": ["Ox blood", "Hits 25% harder with less than half health. Heavy hits cause only half the stress."]},
 	"ninja": {"role": "Damage / Control", "name": "Ninja", "race": "beastfolk", "lineage": "Rabbit", "main": ["dex", "lck"],
 		"magic": "", "row": "front", "either_row": true, "hp": 13, "dmg": 13.4, "spd": 9, "armour": "light",
 		"text": "A rabbit behind a red scarf, with a knife in each hand and gone before you look.",
@@ -177,6 +177,14 @@ const CLASSES := {
 		"weapon": "Lantern pole",
 		"fight": "Lights up one enemy, so nobody misses it and every hit hurts it more. Burns enemies with lamp oil.",
 		"trait": ["Grows back", "An axolotl heals a little every turn."]},
+	# Shi Yue: she joins by her quest (guild.gd)
+	"beadkeeper": {"role": "Support", "name": "Beadkeeper", "race": "beastfolk", "lineage": "Ram", "main": ["end", "wil"],
+		"magic": "", "row": "front", "either_row": true, "hp": 23, "dmg": 14.6, "spd": 6, "armour": "medium",
+		"file": "res://assets/sprites/characters/city/yue.png",
+		"text": "A calm ram with an open hand, who counts every hit on a string of beads.",
+		"weapon": "Prayer beads",
+		"fight": "Gets stronger when the party is hit. Gives a friend another turn, or heals and calms the whole party.",
+		"trait": ["Counting beads", "Each time an enemy hits someone in the party, one bead fills up. Five at most."]},
 	"slinger": {"role": "Damage / Control", "name": "Slinger", "race": "beastfolk", "lineage": "Goat", "main": ["dex", "str"],
 		"magic": "", "row": "back", "either_row": false, "hp": 6, "dmg": 11.3, "spd": 7, "armour": "light", "reach": true,
 		"text": "A mountain goat in a straw hat, who can hit a crow from two hills away.",
@@ -267,11 +275,19 @@ const INJURY_CHANCE := 0.25         # a heavy hit (HEAVY_HIT of max health or mo
 const HEAVY_HIT := 0.2
 
 # --- Mind (GDD 4.3). Losses on events, before race modifiers (tune).
-const MIND_LOSS := {"ally_down": 8, "terror": 6, "drum": 2, "road": 2}      # drum: every beat, for everyone; road: each road in demon land
-const STRESS_STAGES := ["Steady", "Shaken", "Breaking"]     # by how much Mind is gone: under half, under 70%, more
-const STRESS_AT := [0.5, 0.7]
-const NERVE_CHANCE := 0.3           # at Breaking, each turn: panic, rage or (rarely) resolve
-const MIND_GAIN := {"victory": 8, "war_victory": 0}
+const MIND_LOSS := {"ally_down": 12, "terror": 6, "drum": 2, "road": 2, "heavy": 5, "cut": 2, "panic": 3}
+# drum: every beat, for everyone; road: each road in demon land; heavy: a blow of HEAVY_HIT; cut: every turn one bleeds; panic: seeing a friend panic
+const MIND_LOSS_SOFT := {"ally_down": 8, "heavy": 0, "cut": 0, "panic": 0}      # in the prologue, while everybody is still learning
+const DREAD := 1.5                 # x all stress in a fight, outside the prologue
+const STRESS_STAGES := ["Steady", "Shaken", "Breaking"]     # by how much Mind is gone: up to 40%, up to 70%, more
+const STRESS_AT := [0.4, 0.7]
+const STRESS_DMG := [1.0, 0.9, 0.8]     # x harm they do, by stage
+const STRESS_MISS := [0.0, 5.0, 10.0]   # and this much less likely to hit, in points
+const NERVE_CHANCE := 0.4           # at Breaking, each turn: panic, rage, (rarely) resolve, or they run away
+const RUNS_AWAY := 0.2              # how many of those run (never the leader, one in a fight); they miss AWAY fights and then find us again
+const AWAY := 1
+const BIG := 4                      # a demon of this "fear" is a big one: when it falls, everybody breathes again
+const MIND_GAIN := {"victory": 8, "war_victory": 0, "kill": 2, "big": 4}
 
 # --- Death (GDD 3.6).
 const RITE_GOLD := 30               # calling someone back at the cathedral
@@ -332,8 +348,8 @@ const CANDIDATES := [
 		"lines": ["I'm Shizu. Don't ask what I left behind, and I won't ask what you're running towards.", "Out there, quiet feet are worth more than a sword. I'll come with you, if you'll have me."]},
 	{"id": "mulu", "at": "labyrinth", "name": "Mulu", "cls": "runesmith", "sex": "f", "origin": "Lost expedition",
 		"lines": ["You came! I have slept for a whole day, and nobody asked me my name.", "I can read the locks down there, and I owe you my life. My hammer is ready when you are."]},
-	{"id": "yue", "at": "guild", "name": "Shi Yue", "cls": "monk", "sex": "f", "origin": "Guild fighter",
-		"lines": ["I am Shi Yue. You have earned my ear.", "I eat a lot, I sleep early, and I do not step back. Is that what you need?"]},
+	{"id": "yue", "at": "guild", "name": "Shi Yue", "cls": "beadkeeper", "sex": "f", "origin": "Guild fighter",
+		"lines": ["I am Shi Yue. You have earned my ear.", "I count every hit that lands on us. When I have counted enough, we answer. Is that what you need?"]},
 	{"id": "feldor", "at": "labyrinth", "name": "Anurak", "cls": "lamplighter", "sex": "m", "origin": "Expedition camp",
 		"lines": ["Where to? I only need to know how much oil to bring."]},
 ]
@@ -357,21 +373,12 @@ const SHAKE_DECAY := 14.0           # how fast camera shake dies away (per secon
 const VILLAGE_WALK := 120.0          # px per second the leader walks between people
 const VILLAGE_PAN := 13.5            # how far the camera follows the leader each way (ground px = 1.6 x this)
 const VILLAGE_REACH := 58.0          # px from someone at which you can talk
-# People who were painted taller than their race (GDD 8.2) are drawn this much smaller. Heights a
-# race should have, in picture pixels: Lowlander 60 standing, Sylvan 62, Mountain Dweller 50,
-# frog 47, gecko 52, turtle 62, rabbit and deer 60, goat 65, ox 72. By file name.
+# Everybody is painted at the size they have, so nothing is drawn smaller (only the rats). Heights in
+# picture pixels: Lowlander 61 to 68, Sylvan 67 to 75, Mountain Dweller 51 to 57 (with a pack 61),
+# Beastfolk 60 to 77 (the ox the biggest), Tideborn 53 to 65, orc 69 to 83, ogre 92 to 98. By file name.
 const HOVERS := {"lamp_moth": 26.0, "lamp_moth_b": 22.0, "lamp_moth_c": 30.0, "lamp_moth_d": 26.0}   # px above the ground, for those that fly
 const DRAWN_AT := {
-	"war_cleaver": 0.94, "war_orc_b": 0.95, "war_ironclad": 0.95, "raid_captain_b": 0.92,
 	"gnaw_rat": 0.85, "gnaw_rat_b": 0.85, "gnaw_rat_c": 0.85, "gnaw_rat_d": 0.85,
-	"frog_a": 0.76, "frog_b": 0.78, "gecko": 0.85, "adv_scout_a": 0.82, "adv_scout_b": 0.82, "brunna": 0.81,
-	"dwarf_a": 0.9, "dwarf_b": 0.9, "rabbit_a": 0.92, "rabbit_b": 0.91,
-	"deer_a": 0.92, "deer_b": 0.91, "adv_duellist_b": 0.92, "blacksmith": 0.94,
-	"farmer": 0.95, "weaver": 0.92, "archmage": 0.94, "guildmaster": 0.94, "queen": 0.94, "saintess": 0.94, "bishop": 1.0, "man_a": 0.94,
-	"man_b": 0.94, "man_c": 0.94, "woman_a": 0.94, "woman_b": 0.94, "nell": 0.94, "guard_a": 0.94,
-	"guard_c": 0.94, "guard_d": 0.93, "guard_e": 0.94, "knight_captain": 0.94, "man_d": 0.99, "woman_c": 0.94,
-	"rabbit_c": 0.92, "dwarf_c": 0.9, "elf_c": 0.97, "frog_c": 0.79, "gecko_b": 0.91, "adv_boar_c": 1.02, "adv_mercenary_c": 0.94,
-	"guard_b": 0.94, "bodyguard": 0.94, "dawn_guard_a": 0.94, "dawn_guard_b": 0.94, "dawn_captain": 0.94, "guard_f": 0.94, "adv_mercenary_a": 0.94, "adv_mercenary_b": 0.94, "adv_hunter_a": 0.94, "adv_hunter_b": 0.94,
 }
 const BATTLE_LAYER_DIR := "res://assets/sprites/scenes/layers/"
 const BATTLE_FOE_DIR := "res://assets/sprites/characters/demons/"
@@ -461,6 +468,15 @@ const BATTLE_SCENES := {
 		"shade_color": Color8(16, 12, 14), "shade_amount": 0.4,
 		"shadow_amount": 0.66, "shadow_length": 0.3, "shadow_lean": -0.8,
 		"mist": Color8(96, 76, 72), "haze": 0.28, "dust": Color8(176, 166, 160), "front": "front_branches",
+		"ash": true,
+	},
+	"deadwood_edge": {
+		"name": "Edge of the Dead Wood",      # where the queen's army fights before the last battle
+		"tint": Color8(150, 124, 116), "tint_amount": 0.36, "brightness": 0.88, "ink": Color8(20, 16, 17),
+		"rim_color": Color8(224, 150, 124), "rim_amount": 0.46, "light_side": 0,
+		"shade_color": Color8(16, 12, 14), "shade_amount": 0.34,
+		"shadow_amount": 0.66, "shadow_length": 0.3, "shadow_lean": 0.1,
+		"mist": Color8(104, 88, 86), "haze": 0.24, "dust": Color8(176, 166, 160), "front": "front_branches",
 		"ash": true,
 	},
 	"forest_portal": {
@@ -963,7 +979,7 @@ const BATTLE_SCENES := {
 	},
 }
 # Every place of Act 1, in story order (Left / Right in the look test).
-const BATTLE_ACT1 := ["village_peace", "forest_edge", "forest_deep", "forest_dead", "forest_portal", "village_left_burning", "city_gate", "city_refugees", "city_square", "city_smiths", "city_guild", "city_guildhall", "city_castle", "city_delvers", "city_camp", "city_labyrinth", "tavern", "cathedral",
+const BATTLE_ACT1 := ["village_peace", "forest_edge", "forest_deep", "forest_dead", "deadwood_edge", "forest_portal", "village_left_burning", "city_gate", "city_refugees", "city_square", "city_smiths", "city_guild", "city_guildhall", "city_castle", "city_delvers", "city_camp", "city_labyrinth", "tavern", "cathedral",
 	"war_council", "queens_fields", "border_camp", "long_field", "stone_bridge", "roadside_chapel", "burned_fields", "old_mine", "frontier_fort", "raider_depot", "village_ruins", "captains_camp"]
 # Who stands there in the look test (Company screen, Enter).
 const BATTLE_TEST_FOES := ["war_goblin", "war_orc", "thrall_slave", "nameless_knight"]

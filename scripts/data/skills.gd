@@ -9,6 +9,7 @@ extends RefCounted
 #                 healall mend the whole party        guard take the blows meant for the others
 #                 ward    harden one ally's skin      edge  one ally strikes harder
 #                 calm    ease the whole party's stress
+#                 lead    a friend gets another turn, at once
 #         power = x normal damage (hits), or how much is mended, hardened or eased
 #         hits, pierce (ignores armour), sure (never misses), anyrow (slips past the front row),
 #         stun (chance to lose the next turn), poison (damage each turn, two turns),
@@ -17,6 +18,7 @@ extends RefCounted
 #         counter (answers blows, x normal damage),
 #         lifts (wardall: x harm while hardened), soaks (the next blow does Rules.SOAKED harm), calms (edgeall: and eases this much stress),
 #         guards (ward: and takes the blows meant for the others)
+#         beads = how many full beads it takes (beadkeeper), bead = more power for each full one; healall spends them all
 #         deals = what kind of blow, if not the class's own (DEALS)
 #         bleed, burn = chance to leave an open cut or to set them on fire (AFTER), seals (heal: closes cuts too)
 #
@@ -24,7 +26,7 @@ extends RefCounted
 #   Numbers: x harm. What is not listed is x1. An enemy without "body" is bare flesh. Broken armour is flesh too.
 
 const DEALS := {"oathsworn": "cut", "ninja": "cut", "niamh": "cut", "arbalister": "pierce", "archer": "pierce", "tidespear": "pierce", "stalker": "pierce",
-	"runesmith": "blunt", "shieldbearer": "blunt", "monk": "blunt", "saintess": "blunt", "slinger": "stone", "lamplighter": "blunt",
+	"runesmith": "blunt", "shieldbearer": "blunt", "monk": "blunt", "saintess": "blunt", "slinger": "stone", "lamplighter": "blunt", "beadkeeper": "blunt",
 	"forgepriest": "fire", "talisman": "fire"}      # everyone else: magic
 # What goes on hurting after the blow, every turn, as a part of the striker's strength. Any critical hit
 # with something sharp leaves a cut. Armour and slime do not bleed; fire goes through armour.
@@ -45,6 +47,11 @@ const BODY := {
 }
 
 const SKILLS := {
+	"beadkeeper": [
+		{"name": "Open Palm", "cost": 7, "kind": "hit", "icon": "fist", "power": 0.95, "bead": 0.17, "text": "A calm push. The more beads are full, the harder it hits."},
+		{"name": "Lead the Flock", "cost": 9, "kind": "lead", "icon": "ail_again", "beads": 2, "text": "One friend gets another turn right away, and hits harder in it."},
+		{"name": "Count the Breath", "cost": 10, "kind": "healall", "icon": "heart", "beads": 1, "power": 3, "bead": 4.0, "calms": 2, "text": "Spends every bead. The whole party heals and grows calmer."},
+	],
 	"lamplighter": [
 		{"name": "Show the Way", "cost": 8, "kind": "show", "icon": "lantern", "text": "Turn the lantern on one enemy. Nobody misses it for three turns."},
 		{"name": "Lamp Oil", "deals": "fire", "cost": 10, "kind": "hit", "icon": "fire", "power": 1.9, "burn": 0.75, "text": "Oil first, then the flame."},
@@ -58,7 +65,7 @@ const SKILLS := {
 	"arbalister": [
 		{"name": "Piercing bolt", "cost": 11, "kind": "hit", "icon": "crossbow", "power": 2.07, "pierce": true, "text": "One heavy bolt, straight through armour."},
 		{"name": "Sure aim", "cost": 9, "kind": "hit", "icon": "arrows", "power": 1.25, "sure": true, "text": "Slow and careful. Never misses."},
-		{"name": "Pinning shot", "cost": 8, "kind": "hit", "icon": "bone", "power": 0.9, "weak": 0.75, "stun": 0.40, "text": "A bolt in the arm: weaker blows, or none at all."},
+		{"name": "Pinning shot", "cost": 8, "kind": "hit", "icon": "bone", "power": 0.9, "weak": 0.75, "stun": 0.40, "text": "A bolt through the foot: weaker blows, or none at all."},
 	],
 	"alchemist": [
 		{"name": "Fire flask", "deals": "fire", "cost": 12, "kind": "all", "icon": "fire", "power": 0.64, "burn": 0.45, "text": "Burns every enemy, and may set them on fire."},
@@ -111,8 +118,8 @@ const SKILLS := {
 		{"name": "Dance of Dusk Rain", "cost": 14, "kind": "all", "icon": "water", "power": 0.8, "soaks": true, "text": "Cold rain falls on every enemy. The next blow hurts them more."},
 	],
 	"stalker": [
-		{"name": "Frog poison", "deals": "cut", "cost": 8, "kind": "hit", "icon": "poison", "power": 1.0, "poison": 7, "text": "A small cut. The poison does the rest."},
-		{"name": "From the wall", "cost": 11, "kind": "hit", "icon": "daggers", "power": 1.55, "anyrow": true, "text": "Drops behind the front row."},
+		{"name": "Poisoned cut", "deals": "cut", "cost": 8, "kind": "hit", "icon": "poison", "power": 1.0, "poison": 7, "text": "A small cut. The poison does the rest."},
+		{"name": "From the wall", "cost": 11, "kind": "hit", "icon": "daggers", "power": 1.35, "poison": 3, "anyrow": true, "text": "Drops behind the front row. Leaves a little poison."},
 		{"name": "Dust in the eyes", "deals": "magic", "cost": 9, "kind": "row", "icon": "stun", "power": 0.3, "weak": 0.85, "text": "A whole row strikes more softly."},
 	],
 	"monk": [
@@ -136,7 +143,7 @@ const SKILLS := {
 		{"name": "Quiet charm", "cost": 8, "kind": "calm", "icon": "moon", "power": 15, "text": "Everyone grows calmer."},
 	],
 	"saintess": [
-		{"name": "Dawnstrike", "deals": "magic", "cost": 10, "kind": "row", "icon": "sun", "power": 1.0, "text": "A blade of sunlight cuts through an enemy row."},
+		{"name": "Dawnstrike", "deals": "magic", "cost": 10, "kind": "row", "icon": "sun", "power": 1.0, "text": "Holy light comes down on a whole enemy row."},
 		{"name": "Hail the Dawn", "cost": 12, "kind": "healall", "icon": "sun", "power": 10, "text": "Her light mends the whole party."},
 		{"name": "Hold the line", "cost": 8, "kind": "guard", "icon": "shield", "text": "Take every blow meant for the others."},
 	],
@@ -150,7 +157,7 @@ const SKILLS := {
 # What Attack looks like on its card.
 const ATTACK_ICON := {"arbalister": "crossbow", "alchemist": "satchel", "dawnpriest": "sun", "archer": "arrows", "arcanist": "orb",
 	"druid": "leaf", "forgepriest": "fire", "runesmith": "hammer", "tidespear": "spear", "tidecaller": "wave", "stalker": "daggers",
-	"monk": "fist", "ninja": "daggers", "slinger": "stone", "talisman": "charm", "niamh": "glaive", "saintess": "sun", "lamplighter": "lantern"}
+	"monk": "fist", "ninja": "daggers", "slinger": "stone", "talisman": "charm", "niamh": "glaive", "saintess": "sun", "lamplighter": "lantern", "beadkeeper": "fist"}
 
 # From the pack in the middle of a fight (one each): health, stamina or magic, points off a need.
 #   ends   the ailments it stops: poison, cut, burn, stun, mute (silenced), weak, dream
@@ -168,7 +175,7 @@ const ITEMS := {
 
 # stam = attack uses Strength; these fight with Intellect or Will instead
 const STRIKES_WITH := {"oathsworn": "str", "shieldbearer": "str", "runesmith": "str", "tidespear": "str", "monk": "str",
-	"arbalister": "dex", "archer": "dex", "stalker": "dex", "ninja": "dex", "slinger": "dex", "lamplighter": "dex"}      # all others: Intellect
+	"arbalister": "dex", "archer": "dex", "stalker": "dex", "ninja": "dex", "slinger": "dex", "lamplighter": "dex", "beadkeeper": "wil"}      # all others: Intellect
 # Chance of a foe to shake off a stun, poison, fire, a cut or weakness: strong bodies, and those who lead.
 const STURDY := {"swallower": 0.2, "orc": 0.1, "cleaver": 0.1, "ironclad": 0.1, "twinblade": 0.1, "ogre": 0.1, "ironogre": 0.1, "captain": 0.4, "mother": 0.4, "unremembered": 0.4, "knight": 0.4, "knight_aura": 0.4}
 # What monsters can do besides striking: one skill each, two for a boss (a heavy blow, murmuring, a drum
@@ -187,14 +194,14 @@ const FOE_MOVES := {
 	"war_cry": {"name": "War cry", "kind": "edge", "calm": 3, "say": "The orc roars. Its next blows will be harder."},
 	"slam": {"name": "Ground slam", "kind": "front", "power": 0.55, "stun": 0.2, "say": "The ogre slams the ground under the whole front row."},
 	"bad_dream": {"name": "Bad dream", "kind": "hit", "power": 0.6, "dream": 3, "say": "The dreg reaches for %s, whispering."},
-	"filthy_bite": {"name": "Filthy bite", "kind": "hit", "power": 0.7, "poison": 2, "say": "The rat snaps at %s with filthy teeth."},
+	"filthy_bite": {"name": "Filthy claws", "kind": "hit", "power": 0.7, "poison": 2, "say": "The rat scratches %s with filthy claws."},
 	# --- bosses
 	"banner": {"name": "Raise the banner", "kind": "edgeall", "calm": 4, "say": "He raises the banner, and every demon strikes harder."},
 	"execute": {"name": "Execute", "kind": "wind", "power": 2.3, "say": "He points his blade at %s. Defend, guard them, or stun him!"},
 	"swallow": {"name": "Swallow", "kind": "hit", "power": 0.9, "weak": 1.0, "say": "The slime closes over %s, up to the elbow."},
 	"wave": {"name": "Wave", "kind": "taunt", "calm": 5, "say": "The arm waves at %s. It would be easier if it did not."},
 	"brood": {"name": "Call the brood", "kind": "call", "who": "rat", "many": 2, "say": "The Gnaw-mother screams, and her young come running."},
-	"forget": {"name": "Forget", "kind": "forget", "power": 1.05, "calm": 3, "say": "It reaches into the memory of %s."},
+	"forget": {"name": "Stolen memories", "kind": "forget", "power": 1.05, "calm": 3, "say": "It pulls the memories out of %s."},
 	"dread": {"name": "Dread", "kind": "scare", "calm": 6, "say": "He only looks at you, and your courage runs out like water."},
 	"aura_shell": {"name": "Aura barrier", "kind": "shell", "power": 9, "say": "Black Aura closes around him. Your blows hardly reach him."},
 	"aura_break": {"name": "Armour breaker", "kind": "hit", "power": 1.1, "bare": 5, "say": "The Aura bites into the armour of %s and breaks it."},
@@ -203,17 +210,33 @@ const FOE_MOVES := {
 }
 
 # What an enemy's ordinary blow is called on the name plate; "_heavy" = the great blow it raised its weapon for.
+# What the line at the bottom says when they do it: "The rat" + this.
+const BLOWS := {
+	"oathsworn": "cuts at %s", "shieldbearer": "rams the shield into %s", "runesmith": "swings the hammer at %s", "arbalister": "shoots a bolt at %s", "archer": "shoots an arrow at %s",
+	"slinger": "slings a stone at %s", "alchemist": "throws acid at %s", "dawnpriest": "calls sunlight down on %s", "druid": "sends sharp leaves at %s", "arcanist": "sings a sharp verse at %s",
+	"talisman": "throws a burning charm at %s", "tidespear": "thrusts the spear at %s", "tidecaller": "throws water at %s", "stalker": "stabs at %s, twice", "ninja": "cuts at %s, twice",
+	"monk": "punches %s", "beadkeeper": "pushes %s with an open palm", "lamplighter": "swings the lantern at %s", "saintess": "swings the staff at %s", "niamh": "cuts at %s with frost",
+	"yue": "pushes %s with an open palm", "imp": "spits blood at %s", "hound": "rakes %s", "thrall": "claws at %s", "goblin": "cuts at %s", "orc": "swings the hammer at %s",
+	"ironclad": "swings the iron hammer at %s", "cleaver": "chops at %s", "drummer": "hits %s with the back of the hand", "ogre": "stomps the ground under %s", "ironogre": "punches %s",
+	"twinblade": "cuts at %s with both blades", "captain": "chops at %s", "knight": "cuts at %s", "knight_aura": "cuts at %s with black Aura", "dreg": "touches %s. It is cold",
+	"swallower": "throws its whole weight at %s", "rat": "scratches %s", "snuffer": "spits darkness at %s", "moth": "blows dust at %s", "face": "grabs %s with a borrowed hand",
+	"hollow": "lays an empty hand on %s", "weeper": "weeps over %s", "mother": "tears at %s", "unremembered": "drags %s down",
+}
 const STRIKES := {
-	"imp": "Blood spit", "hound": "Rake", "thrall": "Clawing", "goblin": "Stab", "orc": "Hammer blow", "ironclad": "Iron hammer",
-	"cleaver": "Chop", "cleaver_heavy": "Splitting chop", "drummer": "Backhand", "ogre": "Heavy fist", "ironogre": "Heavy fist",
-	"twinblade": "Twin chop", "captain": "Cleave", "captain_heavy": "Execute", "knight": "Greatsword cut", "knight_heavy": "Execute", "knight_aura": "Aura cut", "yue": "Open palm",
-	"dreg": "Cold touch", "swallower": "Heavy slap", "rat": "Gnaw", "snuffer": "Snuff", "moth": "Wing claws", "face": "Borrowed hand", "hollow": "Empty hand",
-	"weeper": "Sorrow", "mother": "Claws", "mother_heavy": "Crushing claws", "unremembered": "Drowning weight",
+	"oathsworn": "Sword cut", "shieldbearer": "Shield blow", "runesmith": "Hammer blow", "arbalister": "Bolt", "archer": "Blossom arrow", "slinger": "Sling stone",
+	"alchemist": "Acid splash", "dawnpriest": "Sunray", "druid": "Leaf shot", "arcanist": "Sung verse", "talisman": "Fire charm", "tidespear": "Spear thrust",
+	"tidecaller": "Water ball", "stalker": "Knife stab", "ninja": "Crossing cuts", "monk": "Iron fist", "beadkeeper": "Palm strike", "lamplighter": "Lantern swing",
+	"saintess": "Dawn staff", "niamh": "Frost cut",
+	"imp": "Blood spit", "hound": "Rake", "thrall": "Clawing", "goblin": "Jagged cut", "orc": "Hammer blow", "ironclad": "Iron hammer",
+	"cleaver": "Chop", "cleaver_heavy": "Splitting chop", "drummer": "Backhand", "ogre": "Stomp", "ironogre": "Heavy fist",
+	"twinblade": "Twin chop", "captain": "Cleave", "captain_heavy": "Skullsplitter", "knight": "Black cut", "knight_heavy": "Execute", "knight_aura": "Aura cut", "yue": "Open palm",
+	"dreg": "Cold touch", "swallower": "Body slam", "rat": "Scratch", "snuffer": "Spit darkness", "moth": "Wing dust", "face": "Borrowed hand", "hollow": "Empty hand",
+	"weeper": "Sorrow", "mother": "Claws", "mother_heavy": "Crushing claws", "unremembered": "Hands from below",
 }
 
 # file = picture in the demons folder; row = where it likes to stand; melee demons only reach the front row
 const FOES := {
-	"yue": {"name": "Shi Yue", "file": "res://assets/sprites/characters/roster/monk_f.png", "hp": 150, "atk": 20, "def": 1, "acc": 84, "eva": 5, "spd": 7, "row": "front", "reach": true},      # the duel at the guild
+	"yue": {"name": "Shi Yue", "file": "res://assets/sprites/characters/city/yue.png", "hp": 150, "atk": 20, "def": 1, "acc": 84, "eva": 5, "spd": 7, "row": "front", "reach": true},      # the duel at the guild
 	"imp":    {"name": "Imp", "file": "imp", "looks": ["imp", "imp_b"], "hp": 18, "atk": 8, "def": 0, "acc": 84, "eva": 12, "spd": 9, "row": "back", "reach": true, "moves": {"cackle": [2, 3]}},
 	"hound":  {"name": "Horned hound", "file": "horned_hound", "looks": ["horned_hound", "horned_hound_b", "horned_hound_c"], "hp": 24, "atk": 9, "def": 0, "acc": 86, "eva": 9, "spd": 10, "row": "front", "reach": false, "fear": 1, "moves": {"howl": [2, 3]}},
 	"thrall": {"name": "Thrall", "file": "thrall_slave", "looks": ["thrall_slave", "thrall_slave_b"], "hp": 32, "atk": 9, "def": 0, "acc": 78, "eva": 2, "spd": 4, "row": "front", "reach": false, "fear": 1, "moves": {"cling": [2, 3]}},
@@ -224,7 +247,7 @@ const FOES := {
 	# The black knight, twice: he can be beaten once. Then his Aura breaks out, and nobody wins that one ("fixed").
 	"knight": {"name": "Black Knight", "body": "armour", "terror": true, "file": "nameless_knight", "hp": 150, "more": {1: 1.5, 2: 1.22, 3: 1.22, 4: 1.5}, "atk": 62, "def": 4, "acc": 86, "eva": 5, "spd": 8, "row": "front", "reach": true, "kneels": true, "winds": "grips his sword", "moves": {"dread": [1, 6], "sweep": [2, 2], "execute": [3, 4]}},
 	"knight_aura": {"name": "Black Knight", "body": "armour", "terror": true, "file": "nameless_knight", "hp": 900, "atk": 20, "def": 10, "acc": 100, "eva": 12, "spd": 9, "row": "front", "reach": true, "grows": 24, "fixed": true, "aura": "knight", "moves": {"aura_shell": [1, 4], "aura_wave": [2, 3], "aura_break": [3, 3]}},
-	"captain": {"name": "Raid Captain", "body": "armour", "terror": true, "file": "raid_captain", "hp": 150, "atk": 18, "def": 7, "acc": 84, "eva": 4, "spd": 7, "row": "front", "reach": false, "fear": 4, "moves": {"banner": [2, 5], "execute": [4, 5]}},
+	"captain": {"name": "Baalzakar", "proper": true, "raises": "Baalzakar raises his blade. Defend, or stun him!", "body": "armour", "terror": true, "file": "raid_captain", "hp": 150, "atk": 18, "def": 7, "acc": 84, "eva": 4, "spd": 7, "row": "front", "reach": false, "fear": 4, "moves": {"banner": [2, 5], "execute": [4, 5]}},
 	# An orc with two cleavers, in furs, no iron.
 	"twinblade": {"name": "Twin-blade orc", "body": "hide", "file": "raid_captain_b", "hp": 62, "atk": 14, "def": 3, "acc": 82, "eva": 2, "spd": 5, "row": "front", "reach": false, "fear": 2, "moves": {"war_cry": [2, 4]}},
 	# The Abyss, floor 1: what leaks up from the Dreamer's sleep, and a rat that has gone wrong.
@@ -263,7 +286,7 @@ static func looks(ids: Array, place: String) -> Array:
 const SCALE := {1: 0.45, 2: 0.95, 3: 1.5, 4: 1.8, 5: 2.05}
 
 # On the war map nobody like Niamh stands beside them, so the demons there are weaker by this much.
-const MAP_EASE := 0.9              # a place of level 1; growth.gd toughness() adds the rest
+const MAP_EASE := 0.855              # a place of level 1; growth.gd toughness() adds the rest
 # The prologue: the first fights anybody plays, one wave after another without a real rest.
 const PROLOGUE_EASE := 0.85
 
@@ -275,7 +298,8 @@ const GUESTS := {
 	"tomas": {"name": "Tekle", "cls": "shieldbearer", "file": "res://assets/sprites/characters/roster/shieldbearer_m.png",
 		"hp": 72, "atk": 10, "def": 4, "acc": 86, "eva": 2, "spd": 4, "stamina": 46, "row": "front", "reach": false},
 	"saintess": {"name": "The Dawnlit Staff", "cls": "saintess", "file": "res://assets/sprites/characters/story/saintess.png",
-		"hp": 62, "atk": 14, "def": 4, "acc": 92, "eva": 6, "spd": 8, "stamina": 50, "row": "front", "reach": true},
+		"hp": 30, "atk": 9, "def": 2, "acc": 92, "eva": 6, "spd": 7, "stamina": 42, "row": "front", "reach": true,
+		"grows": {"hp": 8.0, "atk": 1.25, "def": 0.5, "spd": 0.25, "stamina": 2.0}},      # with every level of the company
 	"niamh": {"name": "Niamh", "cls": "niamh", "file": "res://assets/sprites/characters/story/niamh_prologue.png",
 		"hp": 48, "atk": 12, "def": 2, "acc": 88, "eva": 10, "spd": 9, "stamina": 44, "row": "front", "reach": true,
 		"grows": {"hp": 6.0, "atk": 1.2, "def": 0.5, "spd": 0.15, "stamina": 2.0}},      # with every level of the company: she is always about as strong as they are

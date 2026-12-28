@@ -1,5 +1,14 @@
 # Credits
 
+## Engine
+Made with the **Godot Engine**, copyright (c) 2014-present Godot Engine contributors, (c) 2007-2014 Juan Linietsky, Ariel Manzur,
+under the MIT licence: https://godotengine.org/license. Its full licence, and those of the parts it is built from (FreeType, ENet,
+Mbed TLS and others), are in [LICENCES.txt](LICENCES.txt).
+
+## Pictures
+Most characters, backdrops and the title font were made with the help of **PixelLab** (https://www.pixellab.ai), an AI tool for pixel art,
+then changed by hand and by script. The effects of attacks and skills were drawn for this game.
+
 ## Music
 "Music loops pack 1 - Dark Fantasy" by **Chris "Torone" CB**, licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
@@ -18,12 +27,12 @@ Themes of single places (changes to all: evened in loudness, ends joined into a 
 |---|---|---|---|
 | `knight.ogg` | [Call of the Void](https://opengameart.org/content/call-of-the-void) | **Mega Pixel Music Lab** | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `church.ogg` | [Wendale Abbey](https://opengameart.org/content/wendale-abbey) | **Yubatake** | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| `front.ogg` | [Ancient Apparitions](https://opengameart.org/content/ancient-apparitions) | **marcelofg55** | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
-| `wood.ogg` | [Dark Chamber](https://opengameart.org/content/dark-chamber) | **marcelofg55** | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| `front.ogg` | [Ancient Apparitions](https://opengameart.org/content/ancient-apparitions) | **[Marcelo Fernandez](http://www.marcelofernandezmusic.com)** (marcelofg55) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| `wood.ogg` | [Dark Chamber](https://opengameart.org/content/dark-chamber) | **[Marcelo Fernandez](http://www.marcelofernandezmusic.com)** (marcelofg55) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `open.ogg` | [Echoes of the Past](https://opengameart.org/content/echoes-of-the-past) | isaiah658 | CC0 |
 | `birds.ogg` | [Birds and Wind](https://opengameart.org/content/birds-and-wind-ambient-birds-wind-and-synth) | Spring Spring | CC0 |
 | `boss.ogg` | [Epic Boss Battle](https://opengameart.org/content/boss-battle-music) | Juhani Junkala (SubspaceAudio) | CC0 |
-| `labyrinth.ogg` | [Post Apocalyptic](https://opengameart.org/content/horror-atmosphere) | Juhani Junkala (SubspaceAudio) | CC0 |
+| `labyrinth.ogg` | [Post Apocalyptic Wastelands](https://opengameart.org/content/horror-atmosphere) | Juhani Junkala (SubspaceAudio) | CC0 |
 | `city.ogg` | [King's Feast](https://opengameart.org/content/medieval-kings-feast) | RandomMind | CC0 |
 | `mine.ogg` | [Dungeon Ambience](https://opengameart.org/content/dungeon-ambience) | yd | CC0 |
 | `tavern.ogg` | [The Old Tower Inn](https://opengameart.org/content/medieval-the-old-tower-inn) | RandomMind | CC0 |
@@ -44,15 +53,15 @@ Most sounds in `assets/audio/sfx` and `assets/audio/skills` are layered from the
 - **EZduzziteh**, Ribbit: https://opengameart.org/content/ribbit-frog-sounds
 - **StarNinjas**, 20 Sword Sound Effects: https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
 - **artisticdude**, Swishes Sound Pack: https://opengameart.org/content/swishes-sound-pack
-- **ezduzziteh**, Squish Sounds Effects: https://opengameart.org/content/squish-sounds-effects
-- **qubodup**, 37 Hits/Punches: https://opengameart.org/content/37-hitspunches
+- **EZduzziteh**, Squish Sounds Effects: https://opengameart.org/content/squish-sounds-effects
+- **Independent.nu**, submitted by qubodup, 37 hits/punches: https://opengameart.org/content/37-hitspunches
 - **qubodup**, 12 Wet Towel Hitting Sounds: https://opengameart.org/content/12-wet-towel-hittingfallingpunching-floor-sounds
 - **fvcalderan**, Crunchy Bite: https://opengameart.org/content/crunchy-bite
 - **artisticdude**, RPG Sound Pack: https://opengameart.org/content/rpg-sound-pack
 - **qubodup**, Swish, bamboo stick: https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes
 - **zeroisnotnull**, Crow caw: https://opengameart.org/content/crow-caw
 - **Luckius**, Various paper sound effects: https://opengameart.org/content/various-paper-sound-effects
-- **Scott Harding's Taiko**, uploaded by Teohui: https://commons.wikimedia.org/wiki/File:02_Taiko2_(short).oga
+- **Singapore Wind Symphony's Percussion Ensemble**, Scott Harding's Taiko, uploaded by Teohui: https://commons.wikimedia.org/wiki/File:02_Taiko2_(short).oga
 - **AntumDeluge**, Tree Creaking: https://opengameart.org/node/132362
 - **Department64**, tree_creak_04: https://freesound.org/s/95262/
 - **giddster**, Rustling leaves: https://freesound.org/s/437356/
@@ -79,4 +88,5 @@ in `assets/audio/places` were made for this game.
 
 ## Fonts
 - **Unclaimed Hand** (everything but the large titles) is a changed version of **Almendra** by Ana Sanfelippo, under the
-  [SIL Open Font License 1.1](https://openfontlicense.org).
+  [SIL Open Font License 1.1](https://openfontlicense.org). The full text is in `LICENCES.txt`.
+- **Unclaimed Gothic** (the large titles) was made for this game with PixelLab.

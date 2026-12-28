@@ -391,7 +391,9 @@ func _figures() -> void:
 		s.scale = Vector2(SCALE, SCALE)
 		s.texture = load(Cfg.look(_cls(), sx))
 		var used: Rect2i = s.texture.get_image().get_used_rect()
-		s.position = Vector2(FIGURE_X[sx] - roundf(used.position.x + used.size.x / 2.0) * SCALE, FLOOR_Y - (Cfg.ROSTER_FEET + 1) * SCALE)
+		var half := used.size.x * SCALE / 2.0 + 2.0      # a long spear stays inside the frame
+		var x := roundf(clampf(FIGURE_X[sx], LEFT.position.x + half, LEFT.end.x - half))
+		s.position = Vector2(x - roundf(used.position.x + used.size.x / 2.0) * SCALE, FLOOR_Y - (Cfg.ROSTER_FEET + 1) * SCALE)
 		s.modulate = Color.WHITE if sx == _sex() else UNPICKED
 		s.z_index = 1 if sx == _sex() else 0
 		var i: int = Cfg.SEXES.keys().find(sx)

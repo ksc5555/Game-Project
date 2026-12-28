@@ -63,7 +63,8 @@ static func found(hero: Dictionary):
 # A founding companion from Cfg.CANDIDATES joins the party (the prologue's chosen villagers).
 # Everybody starts at level 1, whenever they join.
 # wait = true: they join, but stay at the guild until somebody makes room.
-const FIXED := ["bertram", "jun", "isolde", "anselm", "mulu", "feldor"]      # the villagers are the hero then (village.gd); the stories of the other two say he and she
+const Doubles = preload("res://scripts/data/doubles.gd")
+const FIXED := ["bertram", "jun", "isolde", "anselm", "feldor"]      # the villagers are the hero then (village.gd); nobody can be a lamplighter
 
 # Man or woman: never the same as a hero of the same class, so that no two people look alike.
 func sex_of(id: String) -> String:
@@ -89,7 +90,7 @@ func add_candidate(id: String, wait := false) -> bool:
 		return false
 	for d in Cfg.CANDIDATES:
 		if d.id == id:
-			var c = CharS.make(d.id, d.name, d.cls, sex_of(id))
+			var c = CharS.make(d.id, Doubles.name_of(self, id), d.cls, sex_of(id))
 			c.origin = d.origin
 			if wait:
 				party.reserve.append(c)
@@ -171,6 +172,10 @@ static func from_dict(d: Dictionary):
 	co.flags = d.get("flags", {})
 	co.fallen = d.get("fallen", [])
 	co.kept = d.get("kept", {})
+	for c in co.party.members + co.party.reserve:      # saves from when somebody could be just like the hero
+		if Doubles.NAMES.has(c.id) and co.party.leader() != null:
+			c.name = Doubles.name_of(co, c.id)
+			c.sex = co.sex_of(c.id)
 	return co
 
 

@@ -11,7 +11,7 @@ const Cfg = preload("res://scripts/core/cfg.gd")
 const CELL := 66.0
 const ICONS := {"hunger": "meat", "thirst": "water", "tiredness": "moon"}
 # What it does to everyone, in a word or two under the bar, by stage (the whole of it: party_state.effects, in the pack).
-const HURTS := {"hunger": ["", "less damage", "far less damage"], "thirst": ["", "slow recovery", "hits less often"], "tiredness": ["", "slow, hits less", "may lose a turn"], "stress": ["", "", "may panic"]}
+const HURTS := {"hunger": ["", "less damage", "far less damage"], "thirst": ["", "slow recovery", "hits less often"], "tiredness": ["", "slow, hits less", "may lose a turn"], "stress": ["", "hits less", "may panic or run"]}
 const COLS := [Color(0.4, 0.47, 0.27), Color(0.76, 0.56, 0.25), Color(0.74, 0.22, 0.16)]
 const SUPPLY_ICONS := {"rations": "bread", "water": "water", "medicine": "medicine", "camp_kits": "tent", "torches": "torch"}
 

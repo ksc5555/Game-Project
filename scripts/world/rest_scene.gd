@@ -10,16 +10,17 @@ const NIGHT := 4.2                  # seconds
 const BEDS := [Vector2(131, 229), Vector2(213, 229), Vector2(296, 229), Vector2(368, 229)]   # under each pillow, picture px
 const LEADER_BED := Vector2(544, 229)                                                        # the one under the window
 const HEADS := {
-	"alchemist_f": [42, 43, 22, 19], "alchemist_m": [43, 42, 20, 20], "arbalister_f": [42, 44, 25, 19], "arbalister_m": [49, 43, 18, 20],
-	"arcanist_f": [40, 39, 22, 21], "arcanist_m": [42, 35, 23, 20], "archer_f": [48, 41, 15, 13], "archer_m": [43, 36, 24, 18],
-	"dawnpriest_f": [45, 44, 22, 18], "dawnpriest_m": [50, 40, 17, 21], "druid_f": [40, 38, 24, 20], "druid_m": [40, 34, 27, 21],
-	"forgepriest_f": [44, 52, 22, 21], "forgepriest_m": [47, 53, 20, 20], "monk_f": [51, 34, 28, 25], "monk_m": [51, 33, 31, 29],
-	"ninja_f": [51, 43, 27, 28], "ninja_m": [51, 43, 27, 28], "oathsworn_f": [42, 41, 17, 19], "oathsworn_m": [43, 40, 17, 20],
-	"runesmith_f": [46, 52, 21, 21], "runesmith_m": [48, 52, 20, 22], "shieldbearer_f": [46, 49, 21, 22], "shieldbearer_m": [47, 51, 20, 21],
-	"slinger_f": [50, 40, 35, 27], "slinger_m": [48, 40, 37, 27], "stalker_f": [63, 68, 22, 17], "stalker_m": [63, 68, 22, 17],
-	"talisman_f": [48, 45, 21, 21], "talisman_m": [44, 43, 25, 22], "tidecaller_f": [48, 49, 28, 19], "tidecaller_m": [48, 51, 26, 20],
+	"alchemist_f": [42, 40, 22, 19], "alchemist_m": [43, 39, 20, 20], "arbalister_f": [42, 41, 25, 19], "arbalister_m": [49, 40, 18, 20],
+	"arcanist_f": [40, 37, 22, 21], "arcanist_m": [42, 33, 23, 20], "archer_f": [48, 39, 15, 13], "archer_m": [43, 34, 24, 18],
+	"dawnpriest_f": [45, 41, 22, 18], "dawnpriest_m": [50, 37, 17, 21], "druid_f": [40, 36, 24, 20], "druid_m": [40, 32, 27, 21],
+	"monk_f": [53, 31, 28, 25], "monk_m": [53, 30, 31, 29],
+	"ninja_f": [51, 42, 27, 28], "ninja_m": [51, 42, 27, 28], "oathsworn_f": [42, 38, 17, 19], "oathsworn_m": [43, 37, 17, 20],
+	"runesmith_f": [38, 50, 21, 23], "runesmith_m": [38, 48, 22, 24], "shieldbearer_f": [42, 51, 21, 21], "shieldbearer_m": [43, 46, 21, 24],
+	"slinger_f": [50, 38, 35, 27], "slinger_m": [48, 38, 37, 27], "stalker_f": [63, 71, 22, 17], "stalker_m": [63, 71, 22, 17],
+	"talisman_f": [48, 43, 21, 21], "talisman_m": [44, 41, 25, 22], "tidecaller_f": [48, 54, 28, 19], "tidecaller_m": [48, 56, 26, 20],
+	"beadkeeper_f": [46, 37, 28, 22],
 	"lamplighter_m": [45, 43, 31, 20],
-	"tidespear_f": [63, 41, 22, 16], "tidespear_m": [56, 42, 24, 16],
+	"tidespear_f": [63, 39, 22, 16], "tidespear_m": [56, 40, 24, 16],
 }
 
 var sleepers: Array = []
@@ -31,9 +32,10 @@ func sleep(party) -> void:
 	var room: Node2D = layers[mid_index].node
 	var bed := 0
 	for m in party.living():
-		var h: Array = HEADS["%s_%s" % [m.cls, m.sex]]
+		var who := "%s_%s" % ["runesmith" if m.cls == "forgepriest" else m.cls, m.sex]      # no pictures of a Forge Priest for now
+		var h: Array = HEADS[who]
 		var s := Sprite2D.new()
-		s.texture = load("res://assets/sprites/characters/sleep/%s_%s.png" % [m.cls, m.sex])
+		s.texture = load("res://assets/sprites/characters/sleep/%s.png" % who)
 		s.scale = Vector2.ONE * Cfg.BATTLE_SPRITE_SCALE
 		s.modulate = Color(0.74, 0.7, 0.72)
 		s.flip_h = true

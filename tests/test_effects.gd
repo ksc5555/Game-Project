@@ -140,7 +140,7 @@ func _one(i: int, l: Array, shots: String, show: bool) -> void:
 	if l[0] == "borrows":
 		b.rules.last_used = Skills.SKILLS.oathsworn[1]
 		check(not b.rules.borrowed(u).is_empty(), "borrows: nothing to borrow")
-	var ally: bool = l[2] == "item" or l[2] == "skill" and Skills.SKILLS[l[1]][u.use].kind in ["heal", "edge", "ward"]
+	var ally: bool = l[2] == "item" or l[2] == "skill" and Skills.SKILLS[l[1]][u.use].kind in ["heal", "edge", "ward", "lead"]
 	var self_: bool = l[2] == "skill" and Skills.SKILLS[l[1]][u.use].get("self", false)
 	var them: Array = b.rules.living(u.foe if ally else not u.foe)
 	var target = u if self_ else (them[1] if ally else them[0])

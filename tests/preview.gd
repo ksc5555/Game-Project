@@ -253,7 +253,7 @@ func _fill() -> void:
 				c.open_gear(x[1] == 1))
 
 	P = "The war map"
-	var order: Array = ["meadow", "chapel", "fields", "camp", "bridge", "field", "fort", "mine", "depot", "forest", "village", "deadwood", "captain"]
+	var order: Array = ["meadow", "chapel", "fields", "camp", "bridge", "field", "fort", "mine", "depot", "forest", "village", "edge", "deadwood", "captain"]
 	_map(P, "The beginning of Act 1", [], "city")
 	for k in order.size():
 		var id: String = order[k]

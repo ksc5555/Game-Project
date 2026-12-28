@@ -111,8 +111,8 @@ const PEOPLE := {
 	"cathedral_door": {"name": "The great cathedral", "part": 1, "at": Vector2(344, 274), "tall": 104.0,
 		"does": "door", "to": CATHEDRAL},
 	"saintess": {"name": "The Dawnlit Staff", "part": 1, "x": 416.0, "left": true, "file": DIR + "story/saintess.png", "after": "fort",
-		"first": ["You found me. Out there, I shout at orcs. In here, I light one hundred and twelve candles, and nobody is allowed to talk to me before the last one.", "As long as they burn, no demon can walk through these walls. That's why I can't come with you. I wish I could."],
-		"again": ["The soldiers sing about me now. Most of the song isn't true, but the part about you is.", "Do you want to know a secret? I'm afraid every single time. I just do it loudly."]},
+		"first": ["You found me. Out there, I shout at orcs. In here, I light one hundred and twelve candles, and nobody is allowed to talk to me before the last one.", "As long as they burn, no demon can walk through these walls, so I must always come back to them. But look for me wherever the fighting is worst."],
+		"again": ["The soldiers sing about me now. Most of the song isn't true, but the part about you is.", "Do you want to know a secret? I'm afraid every single time. I just do it loudly.", "Has Bishop Aldith told you about the broom? She tells everybody about the broom."]},
 	"yarrow": {"name": "Old Cathal", "part": 1, "x": 190.0, "left": false, "file": FOLK + "elf_c.png",
 		"first": ["This is a cutting from a tree at home. People tell me it is dead.", "I water it anyway. What else would I do with my mornings?"],
 		"again": ["Look, just there! Don't you see it? I thought I saw some green."]},
@@ -141,9 +141,6 @@ const PEOPLE := {
 	"liese": {"name": "Liese", "part": 4, "x": 480.0, "left": true, "file": FOLK + "woman_a.png",
 		"first": ["Are you new in the city? You look like you came a long way. I had a spare room, but I gave it away this morning.", "Last night I barred my door, like the queen said. Then I took the bar off again, like she said."],
 		"again": ["A rabbit family has the room now. There are six of them, and they are so noisy! I'd forgotten what a full house sounds like."]},
-	"makeda": {"name": "Envoy Makeda", "part": 4, "x": 564.0, "left": true, "file": DIR + "roster/forgepriest_f.png",
-		"first": ["I am Makeda, envoy of the Mountain Dwellers. The demons hold our home, and they work my people in chains.", "Every morning I ask the queen for soldiers. Every morning she tells me the truth: she has none to spare. So I come back and ask again."],
-		"again": ["The steps are cold, but the guards are kind. One of them brings me tea now.", "A cold forge can be lit again. I tell myself that every morning before I knock."]},
 	# --- Delvers' row: everything one needs to go down, and somebody to buy what comes up
 	"nell_door": {"name": "Nell's Goods", "part": 5, "at": Vector2(330, 314), "tall": 92.0, "does": "door", "to": NELL},
 	"ottla_door": {"name": "Dalisay's herb shop", "part": 5, "at": Vector2(134, 314), "tall": 92.0, "does": "door", "to": DALISAY},
@@ -165,6 +162,10 @@ const PEOPLE := {
 		"first": ["Agnes Thorne. Are you new? Don't look so serious. You go down, you see what's behind the next door, and you come up with something to sell.", "How deep does it go? No idea. Nobody has ever got to the end of it, and that's half the fun."],
 		"below": "lab_adv22", "known": ["You made it back up! So did I. Down there I only talk about torches. Up here I talk about money.", "How deep does it go? No idea. Nobody has ever got to the end of it, and that's half the fun."],
 		"again": ["Yesterday I found a room with nothing in it but one shoe. I think about that shoe a lot."]},
+	"bekele": {"name": "Bekele", "part": 5, "x": 206.0, "left": false, "file": FOLK + "adv_tunneller_a.png",
+		"first": ["Good morning! I am Bekele, and I dig for a living. A day in the mine pays two coins. A day in the Abyss pays forty.", "What is down there? Silver, mostly. Past that, I never asked. Nobody pays me to ask."],
+		"below": "lab_adv32", "known": ["Good morning! So you found the way back up. That is the part I like best.", "A day in the mine pays two coins. A day in the Abyss pays forty. Now you know why I go."],
+		"again": ["I hit a wall yesterday, and it was full of silver. Then I hit a slime. It was not."]},
 	# --- The expedition camp
 	"gao": {"name": "Gao Shan", "part": 6, "x": 100.0, "left": false, "file": FOLK + "adv_boar_a.png",
 		"first": ["Hah! Another crew! Good, the more of you go in front, the fewer things bite me.", "I came for one week. That was two years ago. Every time I want to go home, somebody finds a new staircase."],
@@ -209,7 +210,10 @@ const PEOPLE := {
 	"bishop": {"name": "Bishop Aldith", "part": CATHEDRAL, "x": 404.0, "left": true, "file": FOLK + "bishop.png", "does": "mend",
 		"first": ["Come in, and mind the candles. I am Aldith, the bishop of this cathedral. It is a grand title for somebody who mostly changes bandages.", "If you are wounded, I will heal you. And if one of you dies, bring them to me. I can call the dead back, but the grave does not lend anybody for free."],
 		"again": ["The candles are lit, and the altar is clean. What do you need?"],
-		"mourn": ["Oh, no. Lay them down here, gently. You did the right thing by carrying them home."]},
+		"mourn": ["Oh, no. Lay them down here, gently. You did the right thing by carrying them home."],
+		"saint": ["The Dawnlit Staff? To me, she is still the girl with the broom. She came here to become a nun, and she swept this floor for two years.", "Every evening, she gave her supper to whoever was sleeping on our steps. She thought that I didn't know.",
+			"On the morning of her vows, she knelt just there. Then every candle in this cathedral lit itself, all one hundred and twelve. The goddess had looked for one pure heart, and she found it holding a broom.", "She cried, and not because she was happy. She had only ever wanted a quiet life. But she got up, and she asked me where the soldiers were.",
+			"Pure doesn't mean that she is never angry. You should have heard her talk about our soup! It means that she does good when nobody is looking.", "I still have her veil, folded in my drawer. Whenever she comes home, she asks me if I've kept it."]},
 	# --- Inside the tavern
 	"innkeeper": {"name": "Old Yang", "part": TAVERN, "x": 150.0, "left": false, "file": FOLK + "innkeeper.png", "does": "rest",
 		"first": ["Welcome to the Last Lantern! My name is Yang. Mind your head, because the beams are low. I keep hitting them with my horns.", "You look like you've slept on the road for a week. Your first night here is free, and I won't hear a word about it."],
@@ -229,19 +233,18 @@ const PEOPLE := {
 }
 
 # Nobody in the capital looks like somebody else there (test_company.gd). That goes for the hero too: whoever would be
-# of the same class and sex is a man instead of a woman, or a woman instead of a man (company.sex_of). Those who only talk
-# also have another name then.
-const TWINS := {"maren": "Oisin", "oona": "Bayani", "sela": "Kaito"}
+# of the same class and sex is a man instead of a woman, or a woman instead of a man (company.sex_of). They
+# also have another name then (doubles.gd).
 
 static func person(company, id: String) -> Dictionary:
 	var d: Dictionary = PEOPLE[id]
-	if not TWINS.has(id) or company.look_of(id, d.file) == d.file:
+	if not d.has("file") or not company.Doubles.other(company, id):
 		return d
 	d = d.duplicate(true)
 	d.file = company.look_of(id, d.file)
 	for k in ["first", "again"]:
-		d[k] = d[k].map(func(t): return t.replace(d.name, TWINS[id]))
-	d.name = TWINS[id]
+		d[k] = d[k].map(func(t): return company.Doubles.tell(company, t))
+	d.name = company.Doubles.name_of(company, id)
 	return d
 
 
@@ -258,7 +261,7 @@ const CROWD := {
 		["citizens/royal_scribe", 108, false], ["citizens/rabbit_green", 330, false, {"walk": 210.0, "pace": 0.85}]],
 	"city_delvers": [["citizens/girl_green", 526, true], ["citizens/man_scholar", 320, false, {"walk": 220.0}], ["citizens/market_woman", 400, true]],
 	"city_camp": [["citizens/frog_moss", 226, false]],
-	"city_labyrinth": [["guard_f", 118, false], ["guard_d", 520, true], ["citizens/ram", 430, true]],
+	"city_labyrinth": [["guard_f", 118, false], ["guard_d", 520, true]],
 	"cathedral": [["man_d", 520, true], ["citizens/nun", 150, false]],
 	"tavern": [["citizens/cook", 86, false]],
 	# customers

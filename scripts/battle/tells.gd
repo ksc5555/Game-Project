@@ -8,7 +8,7 @@ const Rules = preload("res://scripts/battle/rules.gd")
 
 const WHOM := {"hit": "One enemy", "row": "One enemy row", "all": "All enemies", "show": "One enemy", "heal": "One friend",
 	"ward": "One friend", "edge": "One friend", "healall": "Whole party", "wardall": "Whole party", "edgeall": "Whole party",
-	"calm": "Whole party", "guard": "Protects friends"}
+	"calm": "Whole party", "guard": "Protects friends", "lead": "One friend"}
 
 
 static func _pct(part: float) -> int:
@@ -16,12 +16,12 @@ static func _pct(part: float) -> int:
 
 
 static func _damage(u: Dictionary, s: Dictionary) -> int:
-	return maxi(1, roundi(u.atk * float(s.get("power", 1.0)) * (Rules.WEAK if u.weak_t > 0 else 1.0) * (Rules.EDGE if u.edge_t > 0 else 1.0) * u.lift))
+	return maxi(1, roundi(u.atk * Rules.power(u, s) * (Rules.WEAK if u.weak_t > 0 else 1.0) * (Rules.EDGE if u.edge_t > 0 else 1.0) * u.lift))
 
 
 # How much health it gives back.
 static func heals(u: Dictionary, s: Dictionary) -> int:
-	return roundi((float(s.power) if s.get("kind", "") in ["heal", "healall"] else float(s.get("mends", 0))) * u.mends * u.grow)
+	return roundi((Rules.power(u, s) if s.get("kind", "") in ["heal", "healall"] else float(s.get("mends", 0))) * u.mends * u.grow)
 
 
 static func _ward(u: Dictionary, s: Dictionary) -> int:
@@ -29,7 +29,7 @@ static func _ward(u: Dictionary, s: Dictionary) -> int:
 
 
 static func calms(u: Dictionary, s: Dictionary) -> int:
-	return roundi(float(s.get("calms", s.get("power", 0))) * u.firm)
+	return roundi(float(s.get("calms", s.get("power", 0))) * u.firm * (u.beads if s.has("beads") else 1))
 
 
 static func rest(u: Dictionary) -> int:
@@ -59,6 +59,8 @@ static func _short(u: Dictionary, s: Dictionary, kind: String) -> String:
 			return "take blows, hit back" if s.has("counter") else "take blows for them"
 		"show":
 			return "nobody misses it"
+		"lead":
+			return "another turn"
 	var much := "%d damage" % _damage(u, s) if not s.has("hits") else "%d x %d damage" % [s.hits, _damage(u, s)]
 	for e in [["bare", "cuts armour"], ["poison", "poisons"], ["stun", "may stun"], ["weak", "may weaken"], ["burn", "may burn"]]:
 		if s.has(e[0]):
@@ -76,7 +78,7 @@ static func facts(u: Dictionary, s: Dictionary) -> String:
 		"heal":
 			out.append("Heals %s for %d health." % ["yourself" if me else "one friend, or yourself,", heals(u, s)])
 		"healall":
-			out.append("Heals your whole party for %d health." % heals(u, s))
+			out.append("Heals your whole party for %d health." % heals(u, s) if not s.has("beads") or u.beads > 0 else "Heals your whole party, more for every full bead.")
 		"ward", "wardall":
 			if s.has("mends"):
 				out.append("Heals %s for %d health." % ["yourself" if me else "one friend, or yourself,", heals(u, s)])
@@ -87,6 +89,8 @@ static func facts(u: Dictionary, s: Dictionary) -> String:
 			out.append("Takes %d stress away from everyone in your party." % calms(u, s))
 		"guard":
 			out.append("Until your next turn, blows meant for your friends hit you instead, and do about %d%% less damage." % (roundi((1.0 - Rules.GUARD_TAKEN * (0.75 if u.shield else 1.0)) * 20.0) * 5))
+		"lead":
+			out.append("One friend gets another turn right away, and does %d%% more damage in it. It takes %d full beads." % [_pct(Rules.EDGE - 1.0), int(s.beads)])
 		"show":
 			out.append("Lights up one enemy for three turns. Nobody misses it, and it takes %d%% more damage." % _pct(Rules.SHOWN - 1.0))
 		_:
@@ -100,7 +104,11 @@ static func facts(u: Dictionary, s: Dictionary) -> String:
 		out.append("Ends %s." % " and ".join(s.cures))
 	if s.get("seals", false):
 		out.append("Stops bleeding.")
-	if s.has("calms"):
+	if s.has("bead") and kind == "hit":
+		out.append("Every full bead makes it %d%% stronger. The beads stay full." % _pct(float(s.bead) / float(s.power)))
+	if s.has("beads") and kind == "healall":
+		out.append("Spends every full bead.")
+	if s.has("calms") and calms(u, s) > 0:
 		out.append("Takes %d stress away from everyone." % calms(u, s))
 	if s.has("lifts"):
 		out.append("Everyone does %d%% more damage." % _pct(s.lifts - 1.0))

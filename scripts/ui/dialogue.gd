@@ -14,6 +14,7 @@ extends CanvasLayer
 # The scene that owns it passes on the input: advance(), choose(i) or tap(point). Up / Down move
 # through the answers here.
 
+const Doubles = preload("res://scripts/data/doubles.gd")
 const Sound = preload("res://scripts/core/sound.gd")
 const UI = preload("res://scripts/ui/ui_theme.gd")
 const Settings = preload("res://scripts/core/settings.gd")
@@ -74,9 +75,10 @@ func _ready() -> void:
 func open(who_, name_: String, pages_: Array, options_: Array, cb_: Callable) -> void:
 	plain = false
 	who = who_
-	speaker = name_
-	pages = pages_
-	options = options_
+	var co = get_parent().get("company") if get_parent() != null else null
+	speaker = name_ if co == null or co.party.leader() == null or co.party.leader().name == name_ else Doubles.tell(co, name_)
+	pages = Doubles.tell(co, pages_)
+	options = Doubles.tell(co, options_)
 	cb = cb_
 	page = 0
 	typed = 0.0

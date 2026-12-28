@@ -59,6 +59,9 @@ func fight(company, place: String, foe_ids: Array, guests := [], ease := 1.0, so
 	rules = Rules.new()
 	duel = solo
 	rules.begin(company.party, foe_ids, guests, ease, solo)
+	for u in rules.units:
+		if u.who == null and not u.foe:
+			u.name = company.Doubles.tell(company, u.name)
 	var list: Array = []
 	for u in rules.units:
 		if not u.foe:
@@ -81,6 +84,8 @@ func fight(company, place: String, foe_ids: Array, guests := [], ease := 1.0, so
 			foes[i].aura(Skills.FOES[foe_ids[i]].aura)
 		if foe_ids[i] == "swallower":       # its bar hangs above the waving hand, not across it
 			foes[i].height += 11.0
+	for u in rules.living(false):
+		u["felt"] = rules.stress_stage(u)
 	lift = LIFT
 	hint.visible = false
 	_over = Node2D.new()
@@ -132,7 +137,16 @@ func _loop() -> void:
 			node_of(d).modulate = Color(0.34, 0.34, 0.38)
 			headline = "%s is dead." % d.name
 			await _pause(1.4)
+		var f = node_of(u)
 		var s: Dictionary = rules.start_turn(u)
+		if s.has("ran"):                    # one less of us: everybody after them moves up
+			var kept := {}
+			for i in nodes:
+				if i != s.ran:
+					kept[i - 1 if i > s.ran else i] = nodes[i]
+			nodes = kept
+			await _ran_off(u, f, s)
+			continue
 		if s.poison > 0:
 			_number(u, str(s.poison), HEAL_COL if u.foe else HURT_COL)
 			if _learned():
@@ -203,6 +217,7 @@ func _loop() -> void:
 			continue
 		await _show_act(u, what[0], what[1])
 		rules.end_turn(u)
+		_show_nerves()
 		actor = {}
 	state = "over"
 
@@ -253,7 +268,7 @@ func _show_act(u: Dictionary, what: String, target) -> void:
 	elif rules.winds_up(u):
 		kind = ""
 		Sound.act("rears:" + u.id, from_x)
-		headline = Skills.FOES[u.id].get("rears", ("The %s grips his sword. Defend!" if Skills.FOES[u.id].has("winds") else "The %s raises its blade. Defend, or stun it!") % u.name.to_lower())
+		headline = Skills.FOES[u.id].get("raises", Skills.FOES[u.id].get("rears", ("The %s grips his sword. Defend!" if Skills.FOES[u.id].has("winds") else "The %s raises its blade. Defend, or stun it!") % u.name.to_lower()))
 	elif rules.murmurs(u):
 		Sound.play("murmur", from_x)
 		headline = "%s %s" % [u.name, "weeps, and everybody hears it" if u.id == "weeper" else "murmurs names"]
@@ -265,14 +280,17 @@ func _show_act(u: Dictionary, what: String, target) -> void:
 			Sound.act(("heavy:" if u.raised else "attack:") + u.id, from_x)
 		if u.foe and randf() < Sound.OFTEN.get(Sound.throat(a.file)[0], 0.15):
 			Sound.voice(a.file, from_x, -4.0)
-		headline = "%s strikes at %s" % [u.name, target.name]
+		headline = "%s %s" % [u.name, Skills.BLOWS.get(u.get("cls", "") if not u.foe else u.id, Skills.BLOWS.get(u.id, "strikes at %s")) % target.name]
 	var aim = target
 	if kind == "all":
 		aim = rules.living(not u.foe)[0]
 	var land := func():
 		var worst := 0
 		var got: Array = []
+		var full: int = rules.beads()
 		var done: Array = rules.act(u, what, target)
+		if rules.beads() > full:           # the beadkeeper counts
+			Sound.play("bead", from_x, -5.0)
 		Sound.landed((node_of(aim) if aim is Dictionary and node_of(aim) != null else a).position.x, done.is_empty() or done.any(func(r): return not r.get("miss", false)))
 		while not rules.joined.is_empty():
 			_join(rules.joined.pop_front())
@@ -312,8 +330,10 @@ func _call_out(u: Dictionary, what: String, s: Dictionary) -> void:
 	var n := ""
 	if what == "skill":
 		n = s.name
-	elif not u.foe or what != "attack":
+	elif what != "attack":
 		return
+	elif not u.foe:
+		n = Skills.STRIKES.get(u.get("cls", ""), Skills.STRIKES.get(u.id, "Strike"))
 	elif u.plan != "":
 		n = Skills.FOE_MOVES[u.plan].name
 	elif rules.drums(u):
@@ -377,7 +397,7 @@ func _look_of(u: Dictionary, what: String, s: Dictionary, aim) -> Array:
 	if u.raised:
 		return ["move", "mother_heavy" if u.id == "mother" else "cleaver_heavy", [_guarded(u, aim)]]
 	if rules.murmurs(u):
-		return ["move", "murmurs", them]
+		return ["move", "weeps" if u.id == "weeper" else "murmurs", them]
 	if not rules.borrowed(u).is_empty():
 		return ["move", "borrowed", [_guarded(u, aim)]]
 	return ["attack", u.id if u.foe else u.cls, [_guarded(u, aim)]]
@@ -426,6 +446,32 @@ func _result(by: Dictionary, r: Dictionary) -> void:
 		_number(r.on, "hardened", WARD_COL, -14.0)      # above the number, if it mends too
 	elif r.has("word"):
 		_number(r.on, r.word, DREAM_COL if r.get("bad", false) else UI.GOLD)
+
+
+# Somebody lost their nerve: they turn round and run, out of the picture. They are not in the rules any more.
+func _ran_off(u: Dictionary, f, s: Dictionary) -> void:
+	for k in [["poison", "poison"], ["cut", "cut"], ["burn", "burn"]]:      # (what bit them first is already counted)
+		if s.get(k[0], 0) > 0:
+			f.struck(0.4)
+	headline = "%s can't bear it any more and runs away!" % u.name
+	hud.queue_redraw()
+	Sound.play("heart", f.position.x)
+	f.face(true)
+	var tw: Tween = f.create_tween().set_parallel()
+	tw.tween_property(f, "position:x", -80.0, 1.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(f, "modulate:a", 0.0, 0.3).set_delay(0.8)
+	if f.shadow != null:
+		tw.tween_property(f.shadow, "modulate:a", 0.0, 0.3).set_delay(0.5)
+	await _pause(1.6)
+
+
+# A small sign over whoever has just become Shaken, or is Breaking.
+func _show_nerves() -> void:
+	for u in rules.living(false):
+		var k: int = rules.stress_stage(u)
+		if k > int(u.get("felt", 0)) and _learned() and node_of(u) != null:
+			_sign(u, ["", "shaken", "breaking"][k])
+		u["felt"] = k
 
 
 func _down(u: Dictionary) -> void:
@@ -561,6 +607,9 @@ func _number(u: Dictionary, text: String, col: Color, lift := 0.0) -> void:
 	l.add_theme_constant_override("outline_size", 4)
 	l.size = Vector2(120, 14)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var wide := l.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+	if lift == 0.0:
+		_beside = [u, (18.0 + wide) if is_same(_held, u) else wide / 2.0, Time.get_ticks_msec()]
 	if is_same(_held, u):                # beside the bottle, not over it
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_rise(l, u, lift, 18.0 + l.size.x / 2.0)
@@ -589,16 +638,17 @@ func _show_item(u: Dictionary, id: String) -> void:
 		t.queue_free())
 
 
-# The sign of an ailment rises beside the number, never over it; a second one beside the first.
-const SIGN_ASIDE := 22.0
-const SIGN_STEP := 16.0
+# The sign of an ailment rises right beside the number that came with it; a second one beside the first.
+const SIGN_STEP := 14.0
+var _beside := [{}, 0.0, 0]          # whose number rose last, where it ends (from their middle), and when
 
 func _sign(u: Dictionary, id: String, nth := 0) -> void:
 	var t := TextureRect.new()
 	t.texture = UI.icon("ail_" + id, false)
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.size = Vector2(14, 14)
-	_rise(t, u, 0.0, SIGN_ASIDE + SIGN_STEP * nth)
+	var along := is_same(_beside[0], u) and Time.get_ticks_msec() - int(_beside[2]) < 100      # without a number: over the head
+	_rise(t, u, 3.0, (float(_beside[1]) + 9.0 if along else 0.0) + SIGN_STEP * nth)
 
 
 func _rise(l: Control, u: Dictionary, lift: float, aside := 0.0) -> void:
@@ -772,7 +822,7 @@ func _skills(at: int) -> void:
 	var list: Array = []
 	for s in rules.skills(actor):
 		var c: int = rules.cost(actor, s)
-		list.append({"icon": UI.icon(s.icon), "title": s.name, "sub": "%d %s" % [c, actor.pool_name], "sub_col": _pool_col(actor).lightened(0.35), "rows": Tells.card(actor, s), "ok": actor.pool >= c})
+		list.append({"icon": UI.icon(s.icon), "title": s.name, "sub": "%d %s" % [c, actor.pool_name] + (", %d bead%s" % [s.beads, "" if int(s.beads) == 1 else "s"] if s.has("beads") else ""), "sub_col": _pool_col(actor).lightened(0.35), "rows": Tells.card(actor, s), "ok": rules.ready(actor, s)})
 		list[-1]["new"] = teach != null and teach.tip(s.name) != ""
 	_deal(list + [_back_card()], at)
 
@@ -995,7 +1045,7 @@ func _process(dt: float) -> void:
 				effects.linger(nodes[i], 1.0 if u.hp > 0 and u.burn_t > 0 else 0.0, u.hp > 0 and u.cut_t > 0, u.hp > 0 and u.poison_t > 0)
 	hud.position = stage.position + Vector2(0, lift)
 	var now := [_note(), side_now(), headline, called, cards.visible, state, cards.pick, rules.round_no, rules.order.size(), "" if actor.is_empty() else actor.name,
-		rules.units.map(func(u): return [u.hp, u.pool, u.mind, u.poison_t, u.weak_t, u.edge_t, u.ward_t, u.bare_t, u.cut_t, u.burn_t, u.dream_t, u.mute_t, u.shown_t, u.regrow_t, u.soak, u.stun, u.wounds.size()])].hash()
+		rules.units.map(func(u): return [u.hp, u.pool, u.mind, u.poison_t, u.weak_t, u.edge_t, u.ward_t, u.bare_t, u.cut_t, u.burn_t, u.dream_t, u.mute_t, u.shown_t, u.again, u.regrow_t, u.soak, u.stun, u.wounds.size()])].hash()
 	if now != _drawn:                   # the panel is drawn again only when something on it changed
 		_drawn = now
 		hud.queue_redraw()
@@ -1057,6 +1107,7 @@ func _draw_actor(p: Vector2) -> void:
 	var face := UI.portrait(node_of(actor).file)
 	if face != null:
 		hud.draw_texture_rect(face, Rect2(p, Vector2(64, 64)), false)
+	_draw_beads(actor, p + Vector2(7, 53), 10.0, 3.0)
 	var x := p + Vector2(71, 0)
 	UI.draw_text(hud, _short(actor.name), x + Vector2(0, 9), 10, UI.GOLD)
 	var sick: Array = Ailments.of(actor).slice(0, 3)      # beside the name, over the bars
@@ -1116,6 +1167,18 @@ func _meter(p: Vector2, word: String, num: String, part: float, col: Color, lit 
 		hud.draw_rect(Rect2(p + Vector2(78.0 * a, 11), Vector2(maxf(1.0, 78.0 * (b - a)), 3)), UI.PARCHMENT if change < 0.0 else col.lightened(0.45))
 
 
+# The beadkeeper's string, along the foot of the picture: full beads are bright.
+func _draw_beads(u: Dictionary, p: Vector2, step: float, half: float) -> void:
+	if u.cls != "beadkeeper" or u.hp <= 0:
+		return
+	hud.draw_rect(Rect2(p + Vector2(-half, -1), Vector2(step * (rules.BEADS - 1) + half * 4.0, half * 2.0 + 2.0)), Color(0.05, 0.035, 0.03, 0.85))
+	for i in rules.BEADS:
+		var at := p + Vector2(step * i, 0)
+		var on: bool = i < u.beads
+		hud.draw_rect(Rect2(at, Vector2(half, half) * 2.0), Color("8f5c38") if on else Color("35271f"))
+		hud.draw_rect(Rect2(at, Vector2(half, half) * (1.5 if on else 1.0)), Color("d9a066") if on else Color("46352a"))
+
+
 func _draw_party() -> void:
 	var list: Array = rules.units.filter(func(u): return not u.foe)
 	var w := 624.0 / maxi(list.size(), 3)
@@ -1129,6 +1192,7 @@ func _draw_party() -> void:
 		var face := UI.portrait(node_of(u).file)
 		if face != null:
 			hud.draw_texture(face, p + Vector2(2, 2), Color(0.4, 0.36, 0.36) if down else Color.WHITE)
+		_draw_beads(u, p + Vector2(4, 30), 6.0, 2.0)
 		UI.draw_text(hud, _short(u.name), p + Vector2(42, 9), 9, UI.DIM if down else (UI.GOLD if on else UI.PARCHMENT))
 		var bw := minf(w - 52.0, 90.0)
 		UI.draw_bar(hud, p + Vector2(42, 15), Vector2(bw, 5), float(u.hp) / u.max_hp, UI.HP_COL)
@@ -1185,6 +1249,8 @@ func _draw_order() -> void:
 		var face := UI.portrait(node_of(u).file)
 		if face != null:
 			hud.draw_texture_rect_region(face, r.grow(-1), Rect2(5, 1, 23, 23))
+		if u.again > 0 and i == (0 if is_same(u, actor) else 1):      # an extra turn
+			Ailments.draw(hud, "again", r.position + Vector2(17, 17))
 		if touched.any(func(q): return is_same(q, u)):       # when will the one we aim at act?
 			hud.draw_rect(Rect2(r.position + Vector2(0.5, 0.5), r.size - Vector2.ONE), UI.GOLD, false, 1.0)
 			hud.draw_rect(Rect2(r.position + Vector2(4, 27), Vector2(17, 2)), UI.GOLD)

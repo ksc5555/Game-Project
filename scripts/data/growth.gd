@@ -218,7 +218,7 @@ static func useless(c, k: String) -> bool:
 static func auto(c) -> void:
 	while c.points > 0:
 		var wish: Array = [c.class_def().main[0], "end", c.class_def().main[1], c.class_def().main[0]]
-		var k: String = wish[c.points % 4]
+		var k: String = wish[(c.points + 2 * (c.level % 2)) % 4]      # level by level it comes out the same as all at once
 		for q in [k, c.class_def().main[0], "end", c.class_def().main[1], "wil", "lck", "dex", "str", "int"]:
 			if spend(c, q):
 				break

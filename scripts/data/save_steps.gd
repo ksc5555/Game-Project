@@ -24,7 +24,7 @@ const CharS = preload("res://scripts/data/character_data.gd")
 const NOTES := {
 	"": ["stage", "contract", "follow", "map_at", "map_from", "map_goal"],
 	"[]": ["met", "lessons", "beaten", "bounties", "bounties_done", "bounties_known", "contracts_done", "fallen", "farewells", "guild",
-		"guild_on", "lab_bars", "lab_heard", "lab_seen", "map_seen", "map_won", "mend_words", "owed", "told_kin", "walked"],
+		"guild_on", "lab_bars", "lab_heard", "lab_seen", "map_seen", "map_won", "mend_words", "owed", "run_seen", "told_kin", "walked"],
 	"{}": ["lab", "told"],
 	"0": ["alert", "deaths", "edge", "ending", "guest_hp", "guest_max", "mend_first", "prep", "street", "village", "way"],
 }

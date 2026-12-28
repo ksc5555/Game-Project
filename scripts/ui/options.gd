@@ -26,7 +26,15 @@ const KEYS := [["Arrows or WASD", "walk, choose"], ["Up or W", "through a gate o
 	["I", "the pack"], ["Q", "quests"], ["G", "gear"], ["C", "the company"], ["R", "front or back row (in the company)"], ["X", "let somebody go (in the company)"],
 	["L", "level up"], ["M", "the map"], ["H", "hunt (on the war map)"],
 	["T", "light a torch, or skip a lesson"], ["O", "settings"], ["F11, Cmd + F, Ctrl + F", "full screen"]]
-const CREDITS := ["Music by Chris \"Torone\" CB (CC BY 4.0)", "Sounds: Kenney and rubberduck (CC0)", "All the names and links are in CREDITS.md."]
+const CREDITS := [["Music", "Chris \"Torone\" CB, Mega Pixel Music Lab, Yubatake (CC BY 4.0)"],
+	["", "Marcelo Fernandez (CC BY 3.0 and 4.0)"],
+	["", "RandomMind, SubspaceAudio, isaiah658, Spring Spring, yd (CC0)"],
+	["Recorded sounds", "Work With Sounds / La Fonderie (CC BY 4.0), Jnn (CC BY 2.1 JP)"],
+	["", "Kenney, rubberduck, StarNinjas, qubodup and many more (CC0)"],
+	["Lettering", "Almendra by Ana Sanfelippo, changed (SIL Open Font License)"],
+	["Pictures", "Made with the help of PixelLab, an AI tool for pixel art"],
+	["Engine", "Godot Engine, by its contributors (godotengine.org/license)"]]
+const CREDITS_END := "Every name, link and licence is in Credits.txt and Licences.txt, beside the game."
 const DARKER := 0.09                # for each step below the middle
 const LIGHTER := 0.022              # and above it
 
@@ -189,7 +197,9 @@ func _paint() -> void:
 				UI.draw_text(sheet, UI.cap(KEYS[i][1]), r.position + Vector2(0, 16), 9, UI.PARCHMENT, WIDE - 10, 2)
 		"credits":
 			for i in CREDITS.size():
-				UI.draw_text(sheet, CREDITS[i], o + Vector2(0, 140 + i * 22), 11, UI.PARCHMENT, SIZE.x, 1)
+				UI.draw_text(sheet, CREDITS[i][0], o + Vector2(40, 80 + i * 26), 11, UI.GOLD)
+				UI.draw_text(sheet, CREDITS[i][1], o + Vector2(150, 80 + i * 26), 11, UI.PARCHMENT)
+			UI.draw_text(sheet, CREDITS_END, o + Vector2(0, 310), 10, UI.DIM, SIZE.x, 1)
 		"quit":
 			var words := ["The game is saved first."] if _can_save() else ["The game cannot be saved here.", "You go on from the last \"Saved\"."]
 			for i in words.size():

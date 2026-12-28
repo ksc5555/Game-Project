@@ -33,6 +33,8 @@ func _init() -> void:
 			var left := 0.0
 			var low := RUNS
 			_dead = 0
+			_turns = [0, 0, 0]
+			_ran = 0
 			_shaken = 0.0
 			_heads = 0
 			for cls in Cfg.CLASSES:
@@ -54,7 +56,7 @@ func _init() -> void:
 						left += maxf(l, 0.0)
 						won += 1 if l > 0.0 else 0
 				n += Cfg.CLASSES.size() * MORE
-			line += "\n  %s %d: won %d%% (worst class %d/%d), health left %d%%, calm lost %d%%, dead per 100: %d" % [id, way, 100 * won / n, low, RUNS, 100 * left / maxi(1, won), 100 * _shaken / maxi(1, _heads), 100 * _dead / n]
+			line += "\n  %s %d: won %d%% (worst class %d/%d), health left %d%%, calm lost %d%%, dead per 100: %d, turns shaken %d%% breaking %d%%, ran per 100: %d" % [id, way, 100 * won / n, low, RUNS, 100 * left / maxi(1, won), 100 * _shaken / maxi(1, _heads), 100 * _dead / n, 100 * _turns[1] / maxi(1, _turns[0] + _turns[1] + _turns[2]), 100 * _turns[2] / maxi(1, _turns[0] + _turns[1] + _turns[2]), 100 * _ran / n]
 			if off == 0 and won < n * goal:      # the boss with four people: about 0.6
 				bad += 1
 				line += "  TOO HARD"
@@ -118,6 +120,8 @@ func _grown(c, lvl: int, dress: int) -> void:
 
 
 var _dead := 0
+var _turns := [0, 0, 0]                # turns taken Steady, Shaken, Breaking
+var _ran := 0                          # who ran away
 var _shaken := 0.0                     # calm lost, and by how many people
 var _heads := 0
 # Health left (0..1), or -1 when lost. Between two fights they catch their breath, as in the game.
@@ -128,6 +132,9 @@ func _play(cls: String, size: int, id: String, way: int, ease_: float, lvl: int)
 	for c in co.party.members:
 		_grown(c, lvl, int(OS.get_environment("DW_GEAR")) if OS.has_environment("DW_GEAR") else lvl)
 	co.flags["map_won"] = ["depot", "fort"]
+	if OS.has_environment("DW_CALM"):        # they come from another place, and nobody has slept
+		for c in co.party.members:
+			c.mind = int(c.max_mind() * float(OS.get_environment("DW_CALM")))
 	var first := true
 	var waves: Array = M.fights(co, id, way)
 	var guest_hp := -1
@@ -141,7 +148,7 @@ func _play(cls: String, size: int, id: String, way: int, ease_: float, lvl: int)
 			u.hp -= int(u.max_hp * float(M.TALES[id].ways[way].get("hurt", 0.0)) * (1.0 if first else 0.0))
 		first = false
 		for u in r.units:
-			if u.who == null and u.id == "niamh" and guest_hp >= 0:
+			if u.who == null and u.id == M.HELP.get(id, "") and guest_hp >= 0:
 				u.hp = guest_hp
 		r.mortal = true
 		r.cheer = Cfg.MIND_GAIN.war_victory
@@ -149,6 +156,8 @@ func _play(cls: String, size: int, id: String, way: int, ease_: float, lvl: int)
 		while r.result() == "" and turns < 600:
 			turns += 1
 			var u: Dictionary = r.next()
+			if not u.foe and u.who != null:
+				_turns[r.stress_stage(u)] += 1
 			if r.start_turn(u).lose or u.hp <= 0:
 				continue
 			var a: Array = ["attack", r.choose_foe(u)] if u.foe else r.choose_hero(u)
@@ -156,9 +165,16 @@ func _play(cls: String, size: int, id: String, way: int, ease_: float, lvl: int)
 			r.end_turn(u)
 		if r.result() != "won":
 			return -1.0
+		_ran += r.ran.size()
 		r.finish(wave < waves.size() - 1)
+		co.party.battle_done()
+		co.party.ease_need("thirst", 9.0)
+		co.party.ease_need("tiredness", 9.0)
+		for c in co.party.runaways():       # as main._welcome
+			if c.away == c.READY:
+				c.come_back()
 		for u in r.units:
-			if u.who == null and u.id == "niamh":
+			if u.who == null and u.id == M.HELP.get(id, ""):
 				guest_hp = u.hp + int(ceil((u.max_hp - u.hp) * M.REST_BOSS)) if u.hp > 0 else 0
 		for c in co.party.members:           # as main._breathe
 			if c.hp <= 0:

@@ -1,7 +1,13 @@
 # Changelog
 
-## Not released yet
+## 28 December 2026: Version 0.6.9
 
+- Stress matters now. Somebody who is Shaken or Breaking hits softer and misses more, and may panic. A friend who is Breaking may even run away. They miss the next fight and then find you again. You never run.
+- Heavy hits, wounds that bleed, a friend going down and a friend in panic cause stress. Beating demons and winning calm people down.
+- After a retreat the company sometimes talks about it.
+- A friend's panic does not shake a Shieldbearer, and heavy hits cause a Monk only half the stress.
+- The Bent halo now also works in battle.
+- The credits name everybody they should, in the game too, and the licences lie beside the game in `Licences.txt`.
 - Classes: every tank has more health than every other class, the Shieldbearer the most. Ninja, Stalker and Runesmith have less health and live by dodging, hiding or hitting hard.
 - Every class has one trait that no other class has. It stands on the class card.
 - The Runesmith fights with Stamina instead of Faith. Classes with Mana, Faith or Qi no longer show a Stamina that they never use.
@@ -15,7 +21,19 @@
 - Chests: Dexterity and Luck help less with every point. A Ninja or Stalker opens a lock at most 75 times in 100, everybody else 60, and the locks further down always stay harder.
 - The race page names the god each people prays to.
 - Elder Osric has a new face, with wild hair.
-- Demons are a little tougher, so that the fights stay as hard as they were.
+- The strength of the demons fits the new classes and the new stress, so that the fights stay about as hard as they were.
+- The end of Act 1 is new. The queen presents the Dawnlit Staff, and Bishop Aldith knows how she was chosen. She holds the fort, and she fights beside you against the Raid Captain. Niamh leaves after the prologue and promises to find you again.
+- The Raid Captain has a name: Baalzakar.
+- A new place on the war map: the Edge of the Dead Wood, where the queen's army fights.
+- Many answers in conversations fit better.
+- Shi Yue has a new look and a class of her own: the Beadkeeper, a ram who counts every hit on a string of beads.
+- You never meet a companion of your own class and sex: a woman Runesmith finds Mesfin in the Abyss, not Mulu.
+- Everybody has a new size. The Mountain Dwellers are new: Runesmith and Shieldbearer, with runes on hammer and shield.
+- The Archer, the Arbalister, the guards, Guildmaster Hale, Bishop Aldith and many people of the city look better.
+- The skills and attacks of all classes, demons and monsters have new, simpler effects and their own sounds. Attacks are named after what you see.
+- Every boss prepares his strongest move in his own way.
+- The Oathsworn's Rally is a shout. The Stalker's From the wall poisons.
+- The Forge Priest and Envoy Makeda are out of the game until they are reworked.
 
 ## 27 December 2026: Version 0.6.8.1.5
 

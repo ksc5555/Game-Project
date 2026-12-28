@@ -53,6 +53,7 @@ P
 grep -hiE "error" "$WORK/win.txt" "$WORK/mac.txt" | head -5 || true
 # ---- pack, with the credits ----
 cp CREDITS.md "$WORK/win/Credits.txt"; cp CREDITS.md "$WORK/mac/Credits.txt"
+cp LICENCES.txt "$WORK/win/Licences.txt"; cp LICENCES.txt "$WORK/mac/Licences.txt"
 (cd "$WORK/win" && ditto -c -k --norsrc . "$OUT/Unclaimed-$V-Windows.zip")
 (cd "$WORK/mac" && ditto -c -k . "$OUT/Unclaimed-$V-Mac.zip")
 ls -la "$OUT"; echo "work folder: $WORK"

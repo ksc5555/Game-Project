@@ -34,7 +34,7 @@ const MEETS := {
 		"cast": {"gecko": {"file": FOLK + "gecko_b.png", "name": "Pedlar Isko", "x": 380.0, "left": true}, "dwarf": {"file": FOLK + "dwarf_c.png", "name": "Pedlar's porter", "x": 448.0, "left": true, "back": true}},
 		"steps": [["say", "gecko", ["Good day, good day! I sell honest goods at roadside prices. I would sell them in the city, but the city wants a permit."]], ["say", "dwarf", ["He had a permit. He sold it."]]],
 		"ask": "What will you buy?", "ways": [
-			{"text": "Four rations for 6 gold.", "gold": -6, "gain": {"rations": 4}, "say": "Four rations, please. And no, I don't want the pie."},
+			{"text": "Four rations for 6 gold.", "gold": -6, "gain": {"rations": 4}, "say": "Four rations, please. Fresh ones, if you have any."},
 			{"text": "One medicine for 8 gold.", "gold": -8, "gain": {"medicine": 1}, "say": "I'll take that bottle. The one that still has its cork."},
 			{"text": "Nothing today.", "say": "Maybe next time. Keep off the road after dark."}],
 		"end": [["say", "gecko", ["It was a pleasure! If you find anything strange out there, remember that I buy strange things too."]]]},

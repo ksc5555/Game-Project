@@ -43,6 +43,7 @@ const Camp = preload("res://scripts/data/camp.gd")
 const Skills = preload("res://scripts/data/skills.gd")
 const Prologue = preload("res://scripts/data/prologue.gd")
 const Deaths = preload("res://scripts/data/deaths.gd")
+const Retreats = preload("res://scripts/data/retreats.gd")
 const BattleS = preload("res://scripts/battle/battle_scene.gd")
 
 const CAM_POS := Vector2(0, -112)   # ground (y 0) sits 68 px above the bottom of the screen
@@ -389,6 +390,8 @@ func _streets(part: int, side: int, at := -1.0, words := "") -> void:
 			_streets(part, side, 236.0))
 		return
 	company.flags["street"] = part
+	for who in company.party.all_back():
+		words = (words + " " if words != "" else "") + "%s was waiting for us at the gate." % who
 	if company.flags.get("on_map", true):      # we have just come in by the gate
 		_moment = "the day you came to Morrowgard"
 	company.flags["on_map"] = false
@@ -438,7 +441,7 @@ func _errand(id: String) -> void:
 		_found = []
 		var on := func():
 			if q.has("at"):                 # it happened out there
-				_map(([q.home] + ([] if company.party.find(id) != null else ["%s goes ahead to the guild." % QuestsS.who(id).name]) + learnt) if won else q.fail)
+				_map(company.Doubles.tell(company, ([q.home] + ([] if company.party.find(id) != null else ["%s goes ahead to the guild." % QuestsS.who(id).name]) + learnt) if won else q.fail))
 				return
 			_streets(CityS.City.PEOPLE[id].part, 1, CityS.City.PEOPLE[id].x - 58.0)
 			if not won:
@@ -519,6 +522,7 @@ func _descend() -> void:
 func _ulric_scene(then: Callable) -> void:
 	company.flags["ulric_told"] = true
 	company.flags["ulric"] = true
+	company.party.all_back()             # (Mulu, above all)
 	_story("q_ulric_mulu" if company.party.find("mulu") in company.party.living() else "q_ulric_alone", then)
 
 
@@ -550,7 +554,7 @@ func _below(cell: int, side: int, at := -1.0, words := []) -> void:
 	_along(f, side)
 	f.open(company, cell, side, at)
 	f.needs.say(words + notes)
-	f.stepped.connect(func(c, s, x): _below(c, s, x))
+	f.stepped.connect(func(c, s, x): _welcome(Laby.room(cell)[0], func(): _below(c, s, x)))
 	f.fight.connect(func(foes): _lab_fight(cell, side, f._x(f.leader), foes))
 	f.out.connect(func(): _way_up(func(): _back_up(true, "We're out, and the air is fresh again. We found %s gold%s" % ["%d", ", and everyone is alive." if company.party.the_dead().is_empty() else ". Now we have to carry our dead to the cathedral."])))
 	f.lifted.connect(func(): _way_up(func():
@@ -611,6 +615,9 @@ func _back_up(with_bag: bool, words: String) -> void:
 # home = where "Back to the city" leads, when the map was opened inside it.
 func _map(words := [], home := Callable()) -> void:
 	company.flags["on_map"] = true
+	if company.party.runaways().any(func(c): return c.away == c.READY):
+		_welcome(Missions.NODES[company.flags.get("map_at", Missions.START)].place, func(): _map(words, home))
+		return
 	company.save()
 	var m = MapS.new()
 	m.home = home
@@ -674,13 +681,14 @@ func _mission_fight(id: String, way: Dictionary, list: Array) -> void:
 		company.party.battle_done()
 		_breathe(Missions.REST_BOSS if id == Missions.BOSS else Missions.REST, list.size() > 1)
 		_found += _spoils(list[0])
+		var at: String = Missions.NODES[id].place
 		if list.size() > 1:                # the next rank of the Raid Captain, or deeper into the mine
 			var calm := way.duplicate()
 			calm.erase("hurt")               # what we prepared only helps in the first fight
-			_story("m_%s_%s" % [id, Missions.between(id, list.size() - 1)], func(): _mission_fight(id, calm, list.slice(1)))
+			_welcome(at, func(): _story("m_%s_%s" % [id, Missions.between(id, list.size() - 1)], func(): _mission_fight(id, calm, list.slice(1))))
 		else:
 			company.flags.erase("guest_hp")      # whoever was knocked down stands again
-			_story("m_%s_after" % id, func(): _mission_won(id, way)), float(way.get("hurt", 0.0)), _map, Missions.fierce(id, list[0], not help.is_empty()), list.size() > 1)
+			_welcome(at, func(): _story("m_%s_after" % id, func(): _mission_won(id, way))), float(way.get("hurt", 0.0)), _map, Missions.fierce(id, list[0], not help.is_empty()), list.size() > 1)
 
 
 func _mission_won(id: String, way: Dictionary) -> void:
@@ -764,12 +772,35 @@ func _why_beaten(boss: bool) -> String:
 # We ran from a fight: back to where we came from, and it costs (the blows at our backs: rules.parting_blow).
 # Calm for everybody; on the map two rations and the demons are warned, in the Abyss a third of the gold in the bag.
 const RAN := {"calm": 5, "rations": 2, "bag": 0.34}
+const RUN_TALK := 0.4               # how often somebody says something about it (retreats.gd)
+var run_talk := RUN_TALK
+
+func _talk_after(where: String, below: bool, then: Callable) -> void:
+	if randf() >= run_talk:
+		then.call()
+		return
+	Retreats.place = where
+	_story("f_%d" % Retreats.pick(company, below), then)
+
+
+# Whoever ran away from a fight and has found us again: a scene for each, and then on.
+func _welcome(where: String, then: Callable) -> void:
+	var here: Array = company.party.runaways().filter(func(c): return c.away == c.READY)
+	if here.is_empty():
+		then.call()
+		return
+	here[0].come_back()
+	Retreats.place = where
+	_story("j_" + here[0].id, func(): _welcome(where, then))
+
+
 func _run_from(below: bool, back: Callable, place: String) -> void:
 	_found = []
 	if not quest.is_empty():             # as if it was lost: they wait for us
 		back.call()
 		return
 	company.party.battle_done()
+	company.party.all_back()             # now everybody ran, and to the same place
 	for c in company.party.living():
 		c.lose_mind(RAN.calm)
 	if not below and not company.flags.get("on_map", false):      # in the forest: they still wait on the path
@@ -779,9 +810,10 @@ func _run_from(below: bool, back: Callable, place: String) -> void:
 		if place == FIRST.place:             # the first fight: "Are you all right?" (prologue.gd, regroup)
 			_story("b_" + place, back)
 			return
-		back.call()
-		if screen.get("needs") != null:
-			screen.needs.say(["We got away, but they are still there."])
+		_talk_after(place, false, func():
+			back.call()
+			if screen.get("needs") != null:
+				screen.needs.say(["We got away, but they are still there."]))
 		return
 	if below:
 		var l: Dictionary = Laby.run(company)
@@ -791,14 +823,16 @@ func _run_from(below: bool, back: Callable, place: String) -> void:
 		var to: Array = l.get("safe", [])
 		if to.is_empty() or int(to[0]) == int(l.cell) or not Laby.waiting(company, int(to[0])).is_empty():
 			to = [Laby.START, -1, 320.0]
-		_below(int(to[0]), int(to[1]), float(to[2]), ["We ran back to the last safe room." + (" %d gold fell out of the bag." % fell if fell > 0 else "")])
+		_talk_after(Laby.room(int(to[0]))[0], true, func():
+			_below(int(to[0]), int(to[1]), float(to[2]), ["We ran back to the last safe room." + (" %d gold fell out of the bag." % fell if fell > 0 else "")]))
 		return
 	company.flags["map_at"] = company.flags.get("map_from", Missions.START)
 	company.flags["map_goal"] = ""
 	var lost := mini(RAN.rations, int(company.party.supplies.rations))
 	company.party.supplies.rations = int(company.party.supplies.rations) - lost
 	company.flags["alert"] = mini(2, Missions.alert(company) + 1)
-	_map(["We got away" + (", but we dropped %d ration%s." % [lost, "" if lost == 1 else "s"] if lost > 0 else "."), "The demons are warned. Alert: %s." % Missions.ALERTS[company.flags.alert].to_lower()])
+	var words := ["We got away" + (", but we dropped %d ration%s." % [lost, "" if lost == 1 else "s"] if lost > 0 else "."), "The demons are warned. Alert: %s." % Missions.ALERTS[company.flags.alert].to_lower()]
+	_talk_after(Missions.NODES[company.flags.map_at].place, false, func(): _map(words))
 
 
 # Where the leader fell, a talk if somebody has been counting (deaths.gd), and the choice: the same fight
@@ -921,6 +955,7 @@ func _fight(place: String, foes: Array, guests: Array, then: Callable, hurt := 0
 	elif company.flags.get("on_map", false):
 		b.rising = Growth.rising.bind(company, _asked, Missions.level(company.flags.get("map_at", Missions.START)))
 		b.taught = Growth.taught.bind(company, _asked, Missions.level(company.flags.get("map_at", Missions.START)))
+	b.rules.gentle = not below and quest.is_empty() and not company.flags.get("on_map", false)
 	if company.flags.get("on_map", false) and not below:
 		b.rules.cheer = Cfg.MIND_GAIN.war_victory
 	for u in b.rules.living(true):
@@ -936,17 +971,18 @@ func _fight(place: String, foes: Array, guests: Array, then: Callable, hurt := 0
 	for u in b.rules.living(true):
 		u.hp -= int(u.max_hp * hurt)
 	for u in b.rules.living(false):
-		if u.id == "niamh":                 # Niamh brings her wounds along from the last fight
+		if u.id in HELPERS:                 # they bring their wounds along from the last fight
 			u.hp = clampi(int(company.flags.get("guest_hp", u.max_hp)), 0, u.max_hp)
 			if u.hp <= 0:
 				b.node_of(u).fall().custom_step(9.0)
 
 
-# Who was knocked down (story scenes read it), and how Niamh came out of it.
+# Who was knocked down (story scenes read it), and how the helper came out of it.
+const HELPERS := ["niamh", "saintess"]
 func _remember(rules, more := false) -> void:
 	company.flags["fallen"] = rules.fallen().map(func(u): return "leader" if rules._leads(u) else u.id)
 	for u in rules.units:
-		if u.id == "niamh":
+		if u.id in HELPERS:
 			company.flags["guest_hp"] = maxi(0 if more else 1, u.hp)
 			company.flags["guest_max"] = u.max_hp
 

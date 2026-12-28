@@ -20,13 +20,14 @@ const LIST := {
 	"bare":    {"key": "bare_t", "name": "Armour broken", "is": "", "cure": ""},
 	"lit":     {"key": "shown_t", "name": "Lit up", "is": "lit up", "cure": ""},
 	"edge":    {"key": "edge_t", "good": true, "name": "Stronger", "is": "stronger", "cure": ""},
+	"again":   {"key": "again", "good": true, "name": "Goes again", "is": "led by the flock", "cure": ""},
 	"ward":    {"key": "ward_t", "good": true, "name": "Hardened", "is": "hardened", "cure": ""},
 }
 
 
 # What rises off somebody who has just got one: after the lessons it is the sign and no word.
 const RISES := {"stunned": "stun", "poisoned": "poison", "bleeding": "cut", "burning": "burn", "silenced": "mute", "weakened": "weak",
-	"brittle": "weak", "bad dream": "dream", "armour broken": "bare", "armour cracked": "bare", "lit up": "lit", "strengthened": "edge", "fiercer": "edge", "hardened": "ward"}
+	"brittle": "weak", "bad dream": "dream", "armour broken": "bare", "armour cracked": "bare", "lit up": "lit", "strengthened": "edge", "fiercer": "edge", "hardened": "ward", "goes again": "again"}
 
 
 # What somebody has, the worst first.
@@ -68,6 +69,8 @@ static func tell(u: Dictionary, id: String, cures: bool) -> String:
 			what = "cannot dodge, and takes %d%% more damage" % roundi((Rules.SHOWN - 1.0) * 100.0)
 		"edge":
 			what = "does %d%% more damage" % roundi((Rules.EDGE - 1.0) * 100.0)
+		"again":
+			what = "gets one more turn right away"
 		"ward":
 			what = "takes %d less damage from every blow" % u.ward
 	var line := "%s %s and %s." % ["This enemy" if u.foe else u.name, "has broken armour" if id == "bare" else "is " + ("brittle" if id == "weak" and u.brittle else a.is), what]

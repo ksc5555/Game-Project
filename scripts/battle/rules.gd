@@ -46,10 +46,13 @@ const LAST_BLOW := 1.4              # runesmith: against somebody below half
 const SHELL := 0.9                 # tidespear: x every blow
 const UNSEEN := 0.45                # stalker: how often a demon that picked them really goes for them
 const OX_BLOOD := 1.25              # monk: below half health
+const OX_CALM := 0.5                # monk: x the stress of a heavy blow
 const QUICK_FEET := 20.0            # ninja: more dodge
+const BEADS := 5                    # beadkeeper: so many beads on the string
 const LONG_THROW := 1.25            # slinger: against the back row
-#   and in their places: alchemist (burns longer), arcanist (stun weakens), shieldbearer (no stun), talisman (the first
-#   blow tears a charm), druid and lamplighter (heal every turn), tidecaller (soaks)
+#   and in their places: alchemist (burns longer), arcanist (stun weakens), shieldbearer (no stun, and a friend's
+#   panic does not reach them: _nerve), talisman (the first
+#   blow tears a charm), beadkeeper (counts blows, _blow), druid and lamplighter (heal every turn), tidecaller (soaks)
 
 const IN_THE_DARK := 0.88           # x accuracy of the party once its torch is out
 const BORROWED := 0.7               # a borrowed blow is a weaker one
@@ -143,7 +146,7 @@ func _foe(id: String) -> Dictionary:
 func _clean() -> Dictionary:
 	return {"defend": false, "guard": false, "counter": 0.0, "stun": false, "poison": 0, "poison_t": 0, "ward": 0, "ward_t": 0, "lift": 1.0, "soak": 0,
 		"weak_t": 0, "brittle": false, "edge_t": 0, "bare": 0, "bare_t": 0, "wounds": [], "bleed": BLEED, "dead": false, "out": false, "use": 0, "item": "medicine", "beat": 0, "raised": false,
-		"turns": 0, "plan": "", "mark": {}, "blow": 0.0, "called": false, "cut": 0, "cut_t": 0, "burn": 0, "burn_t": 0, "dream_t": 0, "mute_t": 0, "shown_t": 0, "regrow": 0, "regrow_t": 0, "safe": [], "paper": false}
+		"turns": 0, "plan": "", "mark": {}, "blow": 0.0, "called": false, "cut": 0, "cut_t": 0, "burn": 0, "burn_t": 0, "dream_t": 0, "mute_t": 0, "shown_t": 0, "regrow": 0, "regrow_t": 0, "safe": [], "paper": false, "beads": 0, "again": 0}
 
 
 ######################################### Turns ##############################################
@@ -287,6 +290,8 @@ func start_turn(u: Dictionary) -> Dictionary:
 		u.regrow_t -= 1
 		out["grown"] = mini(u.regrow, u.max_hp - u.hp)
 		u.hp += out.grown
+	if out.has("cut") and not u.foe and u.hp > 0:
+		_dread(u, _loss("cut"))
 	u.pool = mini(u.max_pool, u.pool + int(round(REST * u.rest * _breath(u))))
 	if u.hp > 0 and not u.foe and not out.lose:
 		_nerve(u, out)
@@ -362,6 +367,7 @@ func end_turn(u: Dictionary) -> void:
 	u.edge_t = maxi(0, u.edge_t - 1)
 	u.mute_t = maxi(0, u.mute_t - 1)
 	u.shown_t = maxi(0, u.shown_t - 1)
+	u.again = 0
 
 
 # Exhausted people may nod off; people at the end of their nerves panic, rage or find resolve.
@@ -372,10 +378,20 @@ func _nerve(u: Dictionary, out: Dictionary) -> void:
 		return
 	if stress_stage(u) < 2 or rng.randf() >= Cfg.NERVE_CHANCE:
 		return
+	if mortal and not doomed and ran.is_empty() and u.who != null and not _leads(u) and rng.randf() < runs:
+		out.lose = true
+		out.word = "runs away"
+		out["ran"] = units.find(u)
+		ran.append(u)
+		units.remove_at(out.ran)
+		return
 	var roll := rng.randf()
 	if roll < 0.5:
 		out.lose = true
 		out.word = "panics"
+		for y in living(false):
+			if not is_same(y, u) and y.cls != "shieldbearer":
+				_dread(y, _loss("panic"))
 	elif roll < 0.85:
 		out.word = "rages"
 		out["rage"] = true
@@ -390,9 +406,23 @@ func stress_stage(u: Dictionary) -> int:
 	return party.stress_stage(1.0 - float(u.mind) / maxf(1.0, u.max_mind))
 
 
-func _dread(u: Dictionary, amount: int) -> void:
-	var m := 1.0 if u.who == null else float(Cfg.RACES[u.who.race].mods.get("mind_loss", 1.0))
-	u.mind = maxi(0, u.mind - int(round(amount * m * (1.0 - u.resist) * party.need_mult("stress"))))
+var gentle := false                 # the prologue: fewer things to be afraid of
+var runs := Cfg.RUNS_AWAY           # how many of those who break run; the tests change it
+var ran: Array = []                 # who lost their nerve and ran away; no longer among the units
+
+func _loss(why: String) -> int:
+	return int(Cfg.MIND_LOSS_SOFT[why] if gentle else Cfg.MIND_LOSS[why])
+
+
+func _calm(u: Dictionary, amount: int) -> void:
+	u.mind = mini(u.max_mind, u.mind + amount)
+
+
+func _dread(u: Dictionary, amount: float) -> void:
+	if u.id == "saintess":              # her goddess stands behind her
+		return
+	var m: float = 1.0 if u.who == null else u.who.fear()
+	u.mind = maxi(0, u.mind - int(round(amount * (1.0 if gentle else Cfg.DREAD) * m * (1.0 - u.resist) * party.need_mult("stress"))))
 
 
 ######################################### Reach ##############################################
@@ -412,7 +442,22 @@ func cost(u: Dictionary, s: Dictionary) -> int:
 
 
 func can_skill(u: Dictionary) -> bool:
-	return not skill(u).is_empty() and u.mute_t == 0 and u.pool >= cost(u, skill(u))
+	return not skill(u).is_empty() and u.mute_t == 0 and ready(u, skill(u))
+
+
+# Is there strength enough, are the beads full, and is there somebody to lead?
+func ready(u: Dictionary, s: Dictionary) -> bool:
+	return u.pool >= cost(u, s) and u.beads >= int(s.get("beads", 0)) and (s.kind != "lead" or living(u.foe).size() > 1)
+
+
+# How strong a skill is in these hands: full beads add to it.
+static func power(u: Dictionary, s: Dictionary) -> float:
+	return float(s.get("power", 1.0)) + float(s.get("bead", 0.0)) * u.beads
+
+
+# All full beads of the party (battle.gd listens for the click of a new one).
+func beads() -> int:
+	return living(false).reduce(func(n, u): return n + u.beads, 0)
 
 
 # Who a command can be aimed at. Short weapons reach the back row only when the front is gone.
@@ -423,6 +468,8 @@ func targets(u: Dictionary, command: String) -> Array:
 		return [u]
 	if command == "item" and u.item == "medicine":
 		return living(u.foe) + ([] if u.foe else helpable())
+	if kind == "lead":
+		return living(u.foe).filter(func(x): return not is_same(x, u))
 	if command == "item" or kind in ["heal", "ward", "edge"]:
 		return living(u.foe)
 	if command == "defend" or kind in ["guard", "healall", "wardall", "edgeall", "all", "calm"]:
@@ -487,7 +534,19 @@ func act(u: Dictionary, command: String, target = null) -> Array:
 						for x in living(u.foe):
 							x.regrow = roundi(s.again * u.mends * u.grow)
 							x.regrow_t = 2
-					return living(u.foe).map(func(x): return _mend(x, roundi(s.power * u.mends * u.grow)))
+					var much := roundi(power(u, s) * u.mends * u.grow)
+					if s.has("calms"):
+						for x in living(u.foe):
+							x.mind = mini(x.max_mind, x.mind + roundi(s.calms * u.beads * u.firm))
+					if s.has("beads"):
+						u.beads = 0
+					return living(u.foe).map(func(x): return _mend(x, much))
+				"lead":
+					u.beads -= int(s.beads)
+					target.edge_t = maxi(target.edge_t, 1)
+					target.again = 1
+					order.push_front(target)
+					return [{"on": target, "word": "goes again"}]
 				"edgeall":
 					for x in living(u.foe):
 						x.edge_t = 3 if not is_same(u, x) else 4
@@ -698,6 +757,10 @@ func _blow(u: Dictionary, x: Dictionary, s: Dictionary) -> Dictionary:
 		x.paper = false
 		return {"on": x, "dmg": 0, "crit": false, "word": "a charm tears"}
 	x.hp -= dmg
+	if u.foe and not x.foe:
+		for y in living(false):
+			if y.cls == "beadkeeper":
+				y.beads = mini(BEADS, y.beads + 1)
 	x.soak = 1 if s.get("soaks", false) else 0         # the water runs off with the blow
 	if doomed and (x.foe or round_no < 2):     # he never falls, and nobody falls before their first round is over
 		x.hp = maxi(x.hp, 1)
@@ -711,6 +774,13 @@ func _blow(u: Dictionary, x: Dictionary, s: Dictionary) -> Dictionary:
 		elif lit and not snuffed and Skills.FOES[u.id].has("gnaws"):
 			eaten += int(Skills.FOES[u.id].gnaws)
 			out["word"] = "eats the light"
+		if x.hp > 0 and dmg >= x.max_hp * Cfg.HEAVY_HIT:
+			_dread(x, _loss("heavy") * (OX_CALM if x.cls == "monk" else 1.0))
+	if x.foe and x.hp <= 0 and not u.foe:       # one less of them
+		_calm(u, Cfg.MIND_GAIN.kill)
+		if int(Skills.FOES[x.id].get("fear", 0)) >= Cfg.BIG:
+			for y in living(false):
+				_calm(y, Cfg.MIND_GAIN.big)
 	if x.hp > 0:
 		if rng.randf() < stun_chance(u, s) and not (doomed and x.foe and round_no > 5) and not _resists(x, out) and not _spared(x, "stun", out):      # nothing holds the black knight for long
 			x.stun = true
@@ -747,7 +817,7 @@ func _blow(u: Dictionary, x: Dictionary, s: Dictionary) -> Dictionary:
 			_wound(x, out)
 	elif not x.foe:                             # seeing a friend fall
 		for y in living(false):
-			_dread(y, Cfg.MIND_LOSS.ally_down)
+			_dread(y, _loss("ally_down"))
 	return out
 
 
@@ -755,11 +825,11 @@ func _blow(u: Dictionary, x: Dictionary, s: Dictionary) -> Dictionary:
 func chance(u: Dictionary, x: Dictionary) -> float:
 	if x.shown_t > 0:
 		return 100.0
-	return clampf(u.acc * (IN_THE_DARK if snuffed and not u.foe else 1.0) - x.eva, 30.0, 97.0)
+	return clampf(u.acc * (IN_THE_DARK if snuffed and not u.foe else 1.0) - x.eva - (0.0 if u.foe else Cfg.STRESS_MISS[stress_stage(u)]), 30.0, 97.0)
 
 
 func _damage(u: Dictionary, x: Dictionary, s: Dictionary, luck: float) -> int:
-	var v: float = u.atk * float(s.get("power", 1.0)) * luck * match_up(u, x, s)
+	var v: float = u.atk * power(u, s) * luck * match_up(u, x, s)
 	if u.weak_t > 0:
 		v *= WEAK
 	if u.edge_t > 0:
@@ -767,6 +837,8 @@ func _damage(u: Dictionary, x: Dictionary, s: Dictionary, luck: float) -> int:
 	v *= u.lift * (SOAKED if x.soak > 0 else 1.0) * (SHOWN if x.shown_t > 0 else 1.0)
 	if u.beat > 0 and living(true).any(func(x): return Skills.FOES[x.id].get("drums", false)):
 		v *= 1.0 + BEAT * u.beat
+	if not u.foe:
+		v *= Cfg.STRESS_DMG[stress_stage(u)]
 	v *= _trait(u, x)
 	if not s.get("pierce", false):
 		v -= x.def - x.bare if x.bare > 0 else maxf(0.0, x.def)      # broken armour: every blow finds the gap
@@ -966,6 +1038,14 @@ func choose_hero(u: Dictionary) -> Array:
 				return ["skill", hurt[0]]
 			if u in hurt:
 				return ["skill", u]
+		if s.kind == "lead":                 # whoever strikes hardest goes again
+			var best_friend := targets(u, "skill").filter(func(x): return not x.stun)
+			best_friend.sort_custom(func(a, b): return a.atk > b.atk)
+			if not best_friend.is_empty() and hurt.size() < 2:
+				return ["skill", best_friend[0]]
+			continue
+		if s.kind == "healall" and s.has("beads") and u.beads < 3:
+			continue
 		if s.kind == "healall" and hurt.size() >= 2:
 			return ["skill", null]
 		if s.kind == "wardall" and living(true).size() > 1 and living(false).all(func(x): return x.ward_t == 0):
@@ -974,7 +1054,7 @@ func choose_hero(u: Dictionary) -> Array:
 			return ["skill", null]
 		if s.kind == "guard" and u.hp > u.max_hp * 0.5 and not hurt.is_empty():
 			return ["skill", null]
-		if s.kind == "calm" and living(false).any(func(x): return stress_stage(x) == 2):
+		if s.kind == "calm" and (living(false).any(func(x): return stress_stage(x) == 2) or living(false).filter(func(x): return stress_stage(x) > 0).size() > 1):
 			return ["skill", null]
 		if s.kind == "show" and living(false).size() > 1:      # worth it only on somebody who will stand for a while
 			var big := targets(u, "skill").filter(func(x): return x.shown_t == 0 and x.hp > u.atk * 3.0)
@@ -1008,7 +1088,9 @@ func choose_hero(u: Dictionary) -> Array:
 # when the whole fight is over: with more = true another wave follows, and they stay down (0).
 var cheer: int = Cfg.MIND_GAIN.victory         # how much a won fight calms (less on the war map)
 func finish(more := false) -> void:
-	for u in units:
+	for u in ran:
+		u.who.away = Cfg.AWAY + 1           # this fight counts as the first (party_state.battle_done)
+	for u in units + ran:
 		if u.who == null:
 			continue
 		if u.dead:

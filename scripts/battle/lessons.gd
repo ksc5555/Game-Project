@@ -39,7 +39,7 @@ const LIST := [
 	{"id": "retreat", "read": true, "on": true, "title": "Retreat", "say": {
 		"read": "Is a fight going badly? You can always try to run."}},
 	{"id": "stress", "read": true, "title": "Stress", "say": {
-		"read": "When this bar is full, people may panic."}},
+		"read": "The fuller this bar is, the worse they fight. They may even panic."}},
 	{"id": "suits", "read": true, "title": "Strong and weak", "say": {
 		"read": "\"Strong\" on a card does more damage. \"Weak\" does less."}},
 ]
@@ -102,11 +102,14 @@ const TIPS := {
 	"Dance of the Wave": "Good when they stand together.",
 	"Dance of the Undertow": "Good against the most dangerous one.",
 	"Dance of Dusk Rain": "Good when there are many.",
-	"Frog poison": "Good against an enemy with a lot of health.",
+	"Poisoned cut": "Good against an enemy with a lot of health.",
 	"From the wall": "Good against those who hide behind the others.",
 	"Dust in the eyes": "Good at the start of a fight.",
 	"Iron body": "Good when a friend is badly hurt.",
 	"Ox charge": "Good for finishing an enemy.",
+	"Open Palm": "Best with a full string.",
+	"Lead the Flock": "Choose whoever hits hardest, or a healer.",
+	"Count the Breath": "Wait for a few beads first.",
 	"Ox Breath": "Use it before you are badly hurt.",
 	"Silent cut": "Good against those who hide behind the others.",
 	"Twin knives": "Each cut can hit or miss.",

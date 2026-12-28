@@ -142,6 +142,7 @@ func _go() -> void:
 	main._below(rooms[1], -1)                  # from one room of monsters into another
 	await process_frame
 	ok(int(run.safe[0]) == L.START, "a room with monsters is not remembered")
+	main.run_talk = 0.0                        # (the talks after a retreat: test_stress.gd)
 	run.bag = 30
 	main._run_from(true, Callable(), "")
 	await process_frame

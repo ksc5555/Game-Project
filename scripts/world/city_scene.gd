@@ -202,7 +202,7 @@ func _marks(free: bool) -> void:
 
 func name_of(id: String) -> String:
 	var d: Dictionary = City.person(company, id)
-	return d.name if d.has("name") else _candidate(id).name
+	return d.name if d.has("name") else company.Doubles.name_of(company, id)
 
 
 func speak(id: String) -> void:
@@ -416,9 +416,8 @@ func _bishop(f, lines: Array) -> void:
 		var cost := 0 if free_ else mini(company.gold, City.MEND * hurt.size())      # an empty purse is no reason to bleed
 		list.append({"text": "Heal our wounds. (%s)" % ("the first time is free" if free_ else ("%d gold" % cost if cost > 0 else "pay when you can"))})
 		acts.append(func(): _mend(f, hurt, cost))
-	if list.is_empty():
-		talk.open(f, name_of("bishop"), lines, [], Callable())
-		return
+	list.append({"text": "Do you know the Dawnlit Staff?"})
+	acts.append(func(): talk.open(f, name_of("bishop"), City.PEOPLE.bishop.saint, [], Callable()))
 	talk.open(f, name_of("bishop"), lines, list + [{"text": "Not now, thank you."}], func(i):
 		if i >= 0 and i < acts.size():
 			acts[i].call())

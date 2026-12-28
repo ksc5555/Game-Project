@@ -93,13 +93,26 @@ func toggle_row(c) -> void:
 func in_row(row: String, living_only := true) -> Array:
 	var out: Array = []
 	for c in members:
-		if row_of(c) == row and (c.alive() or not living_only):
+		if row_of(c) == row and ((c.alive() and c.away == 0) or not living_only):
 			out.append(c)
 	return out
 
 
+# Who is with us, and alive.
 func living() -> Array:
-	return members.filter(func(c): return c.alive())
+	return members.filter(func(c): return c.alive() and c.away == 0)
+
+
+# Who ran away from a fight; and everybody is back again (their names).
+func runaways() -> Array:
+	return members.filter(func(c): return c.alive() and c.away != 0)
+
+
+func all_back() -> Array:
+	var names: Array = runaways().map(func(c): return c.name)
+	for c in runaways():
+		c.come_back()
+	return names
 
 
 func the_dead() -> Array:
@@ -225,12 +238,15 @@ func battle_done() -> Array:
 	var notes: Array = []
 	var before := _stages()
 	_raise(Cfg.BATTLE_NEEDS)
+	for c in runaways():
+		c.away = c.away - 1 if c.away > 1 else c.READY
 	_report_stages(before, notes)
 	return notes
 
 
 # A hub: everyone fed, watered and rested (supplies are bought, not used, there).
 func rest_at_hub() -> void:
+	all_back()
 	for n in Cfg.NEED_ORDER:
 		needs[n] = 0.0
 	for c in living():
@@ -290,7 +306,8 @@ static func effects(n: String, st: int) -> Array:
 # What a need (or "stress") does to the party now: "Hungry: 15% less damage, ...", or "" while all is well.
 func burden(n: String) -> String:
 	if n == "stress":
-		return "Breaking: may panic and lose a turn." if stress_stage(stress()) == 2 else ""
+		var k := stress_stage(stress())
+		return "" if k == 0 else "%s: %d%% less damage, and %s." % [Cfg.STRESS_STAGES[k], roundi((1.0 - Cfg.STRESS_DMG[k]) * 100.0), "may panic or run away" if k == 2 else "misses more often"]
 	return "" if stage(n) == 0 else "%s: %s." % [stage_name(n), ", ".join(effects(n, stage(n)))]
 
 

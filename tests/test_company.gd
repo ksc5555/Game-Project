@@ -27,13 +27,13 @@ func ok(cond: bool, what: String) -> void:
 func _no_twins() -> void:
 	const City = preload("res://scripts/data/city.gd")
 	var places: Array = City.PARTS.map(func(p): return p.place)
-	for cls in Cfg.CLASSES.keys().filter(func(c): return not c in ["lamplighter", "forgepriest"]):      # (no hero can be one)
+	for cls in Cfg.CLASSES.keys().filter(func(c): return not c in ["lamplighter", "beadkeeper", "forgepriest"]):      # (no hero can be one)
 		for sex in ["m", "f"]:
 			var co = CompanyS.found({"name": "Edda", "cls": cls, "sex": sex})
 			var seen: Array = [co.party.leader().look()]
 			for id in City.PEOPLE:
 				var d: Dictionary = City.PEOPLE[id]
-				if not d.has("x") or id == "mulu" or d.has("home") and Cfg.CANDIDATES.any(func(c): return c.id == id and c.cls == cls):      # (the story of Mulu calls her a daughter)
+				if not d.has("x") or d.has("home") and Cfg.CANDIDATES.any(func(c): return c.id == id and c.cls == cls):
 					continue
 				var file: String = City.person(co, id).file if d.has("file") else ""
 				if file == "":
@@ -51,7 +51,7 @@ func _no_twins() -> void:
 	ok(City.person(me, "maren").name == "Oisin" and "Oisin" in City.person(me, "maren").first[0], "Aisling is Oisin then")
 	me = CompanyS.found({"name": "Edda", "cls": "monk", "sex": "f"})
 	me.add_candidate("yue")
-	ok(me.party.find("yue").sex == "m", "and Shi Yue a man")
+	ok(me.party.find("yue").sex == "f" and me.party.find("yue").cls == "beadkeeper", "Shi Yue stays Shi Yue: nobody else looks like her")
 
 
 func _init() -> void:
@@ -149,7 +149,7 @@ func _races_and_classes() -> void:
 				ok(ch.race == r and ch.max_hp() > 0 and ch.max_mind() > 0 and ch.power() > 0 and ch.defence() > 0, "%s works" % c)
 				ok(ResourceLoader.exists(ch.look()), "%s %s has a sprite" % [c, sx])
 				ok((ch.magic_pool() == "") == (ch.max_magic() == 0), "%s magic pool" % c)
-	ok(seen.size() == 16 and Cfg.CLASSES.size() == 18 and not "lamplighter" in seen and not "forgepriest" in seen, "sixteen classes to pick, the lamplighter, and the forge priest for later")
+	ok(seen.size() == 16 and Cfg.CLASSES.size() == 19 and not "lamplighter" in seen and not "beadkeeper" in seen and not "forgepriest" in seen, "sixteen classes to pick, the lamplighter, and the forge priest for later")
 	var priest = CharS.from_dict(CharS.make("t", "T", "forgepriest", "f").to_dict())
 	ok(priest.cls == "forgepriest" and priest.max_hp() > 0 and ResourceLoader.exists(priest.look()), "an old save with a forge priest still loads")
 	# Lowlanders get one free point; nobody else does.
@@ -266,8 +266,8 @@ func _night() -> void:
 
 # The people of the city stand as tall as their race should (Cfg.DRAWN_AT), hats and packs aside.
 func _heights() -> void:
-	var tall := {"frog_a": [44, 50], "frog_b": [44, 50], "gecko": [49, 54], "adv_scout_a": [49, 55], "brunna": [47, 53],
-		"rabbit_a": [57, 62], "man_a": [57, 62], "queen": [57, 62], "guildmaster": [57, 62], "adv_duellist_b": [59, 64]}
+	var tall := {"frog_a": [55, 60], "frog_b": [55, 60], "gecko": [54, 60], "adv_scout_a": [58, 63], "brunna": [55, 60], "adv_tunneller_a": [58, 64],
+		"rabbit_a": [58, 64], "man_a": [60, 68], "queen": [60, 68], "guildmaster": [60, 68], "adv_duellist_b": [65, 75], "adv_boar_a": [68, 74]}
 	for n in tall:
 		var h: float = load("res://assets/sprites/characters/city/%s.png" % n).get_image().get_used_rect().size.y * float(Cfg.DRAWN_AT.get(n, 1.0))
 		ok(h >= tall[n][0] and h <= tall[n][1], "%s is as tall as their race (%.0f)" % [n, h])
