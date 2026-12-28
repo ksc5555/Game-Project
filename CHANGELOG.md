@@ -1,6 +1,13 @@
 # Changelog
 
-## 27 December 2026: Version 0.6.8
+## 27 December 2026: Version 0.6.8.1
+
+- The title screen and the creation pages fit every window, also after a change to full screen.
+- The arrows reach every button of the creation pages and of the saved companies: Next, Back, Begin, Play and Delete.
+  Backspace leads to the name instead of leaving the page, and the Delete key takes a letter away too.
+- The Tideborn talk in real water: a short bubble and splash under every note.
+
+## 27 December 2026: Version 0.6.8 (never published, its changes came with 0.6.8.1)
 
 - A title screen: Start, Settings and Quit. Saved companies are shown as cards.
 - The settings and the creation of a character have the same look as the gear page.

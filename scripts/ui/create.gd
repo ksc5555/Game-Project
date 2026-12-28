@@ -26,7 +26,8 @@ const TEXT := UI.PARCHMENT
 const ROW_CLASS := 0
 const ROW_SEX := 1
 const ROW_NAME := 2
-const ROWS := 3
+const ROW_NEXT := 3                  # the button at the lower right
+const ROW_BACK := 4                  # the one at the upper right
 const CAMP := preload("res://assets/sprites/ui/city/gear_camp.png")
 const LAYERS := "res://assets/sprites/scenes/layers/%s/%s.png"
 const HOMES := {"lowlander": ["village_peace", 60], "sylvan": ["forest_edge", 250], "mountain_dweller": ["mountain_pass", 60], "tideborn": ["stone_bridge", 190], "beastfolk": ["queens_fields", 300]}      # what is behind them, and which part of it
@@ -69,7 +70,10 @@ var _blink := 0.0
 func _ready() -> void:
 	layer = 5
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	UI.veil(self, Color(0.05, 0.04, 0.045))
+	var dark := UI.veil(self, Color(0.05, 0.04, 0.045))
+	dark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, -600)      # (the page moves to the middle, the dark is everywhere)
+	_middle()
+	get_viewport().size_changed.connect(_middle)
 	back = _sheet(_paint_back)
 	for sx in Cfg.SEXES:
 		var s := Sprite2D.new()
@@ -83,6 +87,10 @@ func _ready() -> void:
 	card = _layer()
 	get_tree().paused = true
 	_refresh()
+
+
+func _middle() -> void:
+	offset = UI.centred(self, Vector2(640, 360))
 
 
 func _sheet(paint: Callable) -> Node2D:
@@ -272,7 +280,12 @@ func _race_page() -> void:
 		f.position = Vector2(st.get_center().x - (used.position.x + used.size.x / 2.0) * 1.5, st.end.y - 30.0 - used.end.y * 1.5)
 		f.modulate = Color.WHITE if i == race_i else Color(0.62, 0.62, 0.66)
 		tabs.add_child(f)
-		hits.append({"rect": st, "act": func(): turn("class") if race_i == i else pick_race(i)})
+		hits.append({"rect": st, "act": func():
+			row = ROW_CLASS
+			if race_i == i:
+				turn("class")
+			else:
+				pick_race(i)})
 	_text(Cfg.RACES[_race()].about, ABOUT.position + Vector2(12, 25), 484, TEXT, 10)
 	hits.append({"rect": NEXT, "act": turn.bind("class")})
 	hits.append({"rect": BACK, "act": leave})
@@ -292,8 +305,7 @@ func _paint_race() -> void:
 	front.draw_colored_polygon(PackedVector2Array([Vector2(mid - 6, ABOUT.position.y + 1), Vector2(mid + 6, ABOUT.position.y + 1), Vector2(mid, ABOUT.position.y - 6)]), GOLD)
 	UI.draw_text(front, Cfg.RACES[_race()].name, ABOUT.position + Vector2(12, 20), 13, GOLD)
 	UI.draw_text(front, "In battle:  " + Cfg.RACES[_race()].text, ABOUT.position + Vector2(0, 19), 9, UI.GOOD_COL, ABOUT.size.x - 12, 2)
-	UI.draw_button(front, NEXT, "Next", true)
-	UI.draw_button(front, BACK, "Back")
+	_buttons("Next")
 
 
 # The classes of the picked race, two beside each other, each with its weapon.
@@ -359,8 +371,15 @@ func _paint_class() -> void:
 	UI.draw_button(front, NAME, "", row == ROW_NAME)
 	UI.draw_text(front, "Name", NAME.position + Vector2(8, 13), 9, DIM)
 	UI.draw_text(front, shown, NAME.position + Vector2(44, 13), 10, GOLD if row == ROW_NAME else TEXT)
-	UI.draw_button(front, NEXT, "Next", true)
-	UI.draw_button(front, BACK, "Back")
+	_buttons("Next")
+
+
+# Enter does what is lit: the lower button, unless the arrows are on Back.
+func _buttons(on_: String, lit := true) -> void:
+	UI.draw_button(front, NEXT, on_, row == ROW_NEXT or (lit and row != ROW_BACK))
+	UI.draw_button(front, BACK, "Back", row == ROW_BACK)
+	_focus(NEXT, row == ROW_NEXT)
+	_focus(BACK, row == ROW_BACK)
 
 
 # The keyboard is here: a gold line below.
@@ -395,9 +414,9 @@ func _stats_page() -> void:
 	s.position = Vector2(LEFT.get_center().x - (used.position.x + used.size.x / 2) * 3.0, FLOOR_Y - used.end.y * 3.0)
 	for i in Cfg.ATTRS.size():
 		var k: String = Cfg.ATTRS[i]
-		hits.append({"rect": _minus(i), "act": func(): pick = i; take(k)})
-		hits.append({"rect": _plus(i), "act": func(): pick = i; add(k)})
-		hits.append({"rect": _attr(i), "act": func(): pick = i; _refresh()})
+		hits.append({"rect": _minus(i), "act": func(): row = ROW_CLASS; pick = i; take(k)})
+		hits.append({"rect": _plus(i), "act": func(): row = ROW_CLASS; pick = i; add(k)})
+		hits.append({"rect": _attr(i), "act": func(): row = ROW_CLASS; pick = i; _refresh()})
 	hits.append({"rect": BACK, "act": turn.bind("class")})
 	hits.append({"rect": NEXT, "act": _begin})
 
@@ -426,7 +445,8 @@ func _paint_stats() -> void:
 		var k: String = Cfg.ATTRS[i]
 		var r := _attr(i)
 		var mine := int(put.get(k, 0)) > 0
-		_box(front, r, GOLD if i == pick else UI.BRONZE.darkened(0.6), i == pick)
+		var on := i == pick and row < ROW_NEXT
+		_box(front, r, GOLD if on else UI.BRONZE.darkened(0.6), on)
 		UI.draw_text(front, Cfg.ATTR_NAMES[k], r.position + Vector2(10, 14), 10, GOLD if i == pick else TEXT)
 		_sign(_minus(i), false, mine)
 		_sign(_plus(i), true, c.points > 0 and c.attrs[k] < Growth.most(c, k))
@@ -450,8 +470,7 @@ func _paint_stats() -> void:
 	UI.draw_text(front, Cfg.ATTR_NAMES[a], INFO.position + Vector2(12, 20), 13, GOLD)
 	UI.draw_text(front, Cfg.ATTR_WORDS[a], INFO.position + Vector2(12, 36), 9, TEXT)
 	UI.draw_text(front, "Nothing for this class." if brings.is_empty() else "+1:  " + ",  ".join(brings), INFO.position + Vector2(112, 20), 9, DIM if brings.is_empty() else UI.GOOD_COL)
-	UI.draw_button(front, NEXT, "Begin", c.points == 0)
-	UI.draw_button(front, BACK, "Back")
+	_buttons("Begin", c.points == 0)
 
 
 func _short(v: float) -> String:
@@ -509,7 +528,7 @@ func _process(dt: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		for h in hits:
-			if h.rect.has_point(event.position):
+			if h.rect.has_point(event.position - offset):
 				get_viewport().set_input_as_handled()
 				h.act.call()
 				return
@@ -531,21 +550,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.echo:
 		return
 	match k:
-		KEY_UP, KEY_W:
-			row = posmod(row - 1, ROWS)
-			_refresh()
-		KEY_DOWN, KEY_S:
-			row = posmod(row + 1, ROWS)
-			_refresh()
+		KEY_UP, KEY_W, KEY_DOWN, KEY_S:
+			_up_down(-1 if k in [KEY_UP, KEY_W] else 1)
 		KEY_LEFT, KEY_A:
 			_change(-1)
 		KEY_RIGHT, KEY_D:
 			_change(1)
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E:
 			get_viewport().set_input_as_handled()
-			turn("stats")
+			turn("race" if row == ROW_BACK else "stats")
 			return
-		KEY_ESCAPE, KEY_BACKSPACE:
+		KEY_BACKSPACE, KEY_DELETE:           # straight to the name
+			row = ROW_NAME
+			_type_name(event, k)
+			_refresh()
+		KEY_ESCAPE:
 			get_viewport().set_input_as_handled()
 			turn("race")
 			return
@@ -554,15 +573,37 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+# Back is above everything, the classes stand two beside each other, and the bar is below them.
+func _up_down(d: int) -> void:
+	var n: int = Cfg.RACES[_race()].classes.size()
+	if row == ROW_CLASS and cls_i + d * 2 >= 0 and cls_i + d * 2 < n:
+		pick_class(cls_i + d * 2)
+		return
+	if d < 0:
+		row = ROW_BACK if row == ROW_CLASS else (ROW_CLASS if row != ROW_BACK else ROW_BACK)
+	else:
+		row = ROW_CLASS if row == ROW_BACK else mini(row + 1, ROW_NEXT)
+	_refresh()
+
+
 func _race_key(k: int, echo: bool) -> void:
 	match k:
-		KEY_LEFT, KEY_A, KEY_UP, KEY_W, KEY_RIGHT, KEY_D, KEY_DOWN, KEY_S:
+		KEY_LEFT, KEY_A, KEY_RIGHT, KEY_D:
 			get_viewport().set_input_as_handled()
-			pick_race(race_i + (-1 if k in [KEY_LEFT, KEY_A, KEY_UP, KEY_W] else 1))
+			row = ROW_CLASS
+			pick_race(race_i + (-1 if k in [KEY_LEFT, KEY_A] else 1))
+		KEY_UP, KEY_W, KEY_DOWN, KEY_S:      # Back, the races, Next
+			get_viewport().set_input_as_handled()
+			var all := [ROW_BACK, ROW_CLASS, ROW_NEXT]
+			row = all[clampi(all.find(row) + (-1 if k in [KEY_UP, KEY_W] else 1), 0, 2)]
+			_refresh()
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E:
 			if not echo:
 				get_viewport().set_input_as_handled()
-				turn("class")
+				if row == ROW_BACK:
+					leave()
+				else:
+					turn("class")
 		KEY_ESCAPE, KEY_BACKSPACE:
 			if not echo:
 				get_viewport().set_input_as_handled()
@@ -572,19 +613,28 @@ func _race_key(k: int, echo: bool) -> void:
 # The last page. True if the key was used.
 func _stats_key(k: int, echo: bool) -> bool:
 	match k:
-		KEY_UP, KEY_W, KEY_DOWN, KEY_S:
-			pick = posmod(pick + (-1 if k in [KEY_UP, KEY_W] else 1), Cfg.ATTRS.size())
+		KEY_UP, KEY_W, KEY_DOWN, KEY_S:      # Back, the attributes, Begin
+			var last: int = Cfg.ATTRS.size()
+			var at := -1 if row == ROW_BACK else (last if row == ROW_NEXT else pick)
+			at = clampi(at + (-1 if k in [KEY_UP, KEY_W] else 1), -1, last)
+			row = ROW_BACK if at < 0 else (ROW_NEXT if at == last else ROW_CLASS)
+			pick = clampi(at, 0, last - 1)
 			_refresh()
 		KEY_RIGHT, KEY_D, KEY_EQUAL, KEY_KP_ADD:
-			add(Cfg.ATTRS[pick])
+			if row == ROW_CLASS:
+				add(Cfg.ATTRS[pick])
 		KEY_LEFT, KEY_A, KEY_MINUS, KEY_KP_SUBTRACT:
-			take(Cfg.ATTRS[pick])
+			if row == ROW_CLASS:
+				take(Cfg.ATTRS[pick])
 		KEY_ESCAPE, KEY_BACKSPACE:
 			turn("class")
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E:
 			if not echo:                    # the key that turned the page must not begin the game
 				get_viewport().set_input_as_handled()
-				_begin()
+				if row == ROW_BACK:
+					turn("class")
+				else:
+					_begin()
 			return false
 		_:
 			return false
@@ -593,7 +643,7 @@ func _stats_key(k: int, echo: bool) -> bool:
 
 # Letters, space, apostrophe and hyphen go into the name. True if the key was used.
 func _type_name(event: InputEventKey, k: int) -> bool:
-	if k == KEY_BACKSPACE:
+	if k in [KEY_BACKSPACE, KEY_DELETE]:
 		hero_name = hero_name.substr(0, maxi(0, hero_name.length() - 1))
 		return true
 	var ch := char(event.unicode) if event.unicode > 0 else ""
@@ -604,9 +654,19 @@ func _type_name(event: InputEventKey, k: int) -> bool:
 	return true
 
 
+# Left and right: through the classes, and along the bar: man, woman, name, Next.
 func _change(step: int) -> void:
 	match row:
 		ROW_CLASS:
 			pick_class(cls_i + step)
+			return
 		ROW_SEX:
-			pick_sex(sex_i + step)
+			if sex_i + step >= 0 and sex_i + step < Cfg.SEXES.size():
+				pick_sex(sex_i + step)
+				return
+			row = ROW_NAME if step > 0 else ROW_SEX
+		ROW_NAME:
+			row += step
+		ROW_NEXT:
+			row = ROW_NAME if step < 0 else ROW_NEXT
+	_refresh()

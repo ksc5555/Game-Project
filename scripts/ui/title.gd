@@ -1,7 +1,8 @@
 extends CanvasLayer
 # The title screen: the name of the game over the snowy mountain pass, and Start, Settings and Quit.
 # Start goes straight to the creation of a hero, or, if there are saves, to the three companies.
-#   Up / Down (Left / Right among the companies)  choose     Enter  take     X  delete a company     Esc  back
+#   Up / Down  choose     Enter  take     Esc  back     among the companies: Left / Right  which one,
+#   Up / Down  Back, Play or Delete (or X)
 # It closes by itself as soon as a game is running.
 
 signal start(slot: int)             # play this company, or found a new one there
@@ -20,6 +21,7 @@ const LIT := Color(0.15, 0.106, 0.078)
 
 var page := "title"                 # title, slots
 var pick := 0
+var on_ := "play"                    # which button, among the companies: play, drop, back
 var cos: Array = []                 # the company in each slot, or null
 var sheet: Node2D
 var back: Node2D
@@ -35,9 +37,8 @@ func _ready() -> void:
 	back = Node2D.new()
 	back.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sheet = Node2D.new()
-	for q in [back, sheet]:
-		add_child(q)
-		q.position = UI.centred(self, VIEW)
+	add_child(back)
+	add_child(sheet)
 	back.draw.connect(_paint_place)
 	sheet.draw.connect(_paint)
 
@@ -47,24 +48,32 @@ func _process(dt: float) -> void:
 		queue_free()
 		return
 	_t += dt
+	sheet.position = UI.centred(self, VIEW)      # (the window can change its size at any time)
 	back.queue_redraw()
 	sheet.queue_redraw()
 
 
 ########################################### Painting #########################################
 
-# The snowy pass, in three layers that drift a little against each other.
+# The snowy pass, in three layers that drift a little against each other. It fills the whole window: it stands on
+# the lower edge, and above it, on a high screen, the sky is dark.
 func _paint_place() -> void:
+	var full: Vector2 = get_viewport().get_visible_rect().size
 	var sway := sin(_t * 0.12)
+	var top := -12.0
 	for l in [["far", 4.0], ["mid", 9.0], ["ground", 14.0]]:
-		back.draw_texture(_pic(LAYERS % [PLACE, l[0]]), Vector2(roundf(-24.0 + sway * l[1]), -12))
+		var tex := _pic(LAYERS % [PLACE, l[0]])
+		top = maxf(-12.0, full.y - tex.get_height())
+		back.draw_texture(tex, Vector2(roundf((full.x - tex.get_width()) / 2.0 + sway * l[1]), top))
 	for i in 46:                            # snow
 		var a := fposmod(_t * (0.05 + (i % 5) * 0.012) + i * 0.381, 1.0)
-		var x := fposmod(i * 73.0 + sin(_t * 0.7 + i) * 9.0 + a * 46.0, 640.0)
+		var x := fposmod(i * 73.0 + sin(_t * 0.7 + i) * 9.0 + a * 46.0, full.x)
 		var big := 1.0 + float(i % 3 == 0)
-		back.draw_rect(Rect2(Vector2(x, a * 370.0 - 5.0).round(), Vector2(big, big)), Color(0.85, 0.9, 1.0, 0.55))
-	UI.shade(back, Rect2(0, 0, 640, 170), 0.85, 0.0)
-	UI.shade(back, Rect2(0, 250, 640, 110), 0.0, 0.8)
+		back.draw_rect(Rect2(Vector2(x, a * (full.y + 10.0) - 5.0).round(), Vector2(big, big)), Color(0.85, 0.9, 1.0, 0.55))
+	if top > 0.0:
+		UI.shade(back, Rect2(0, 0, full.x, top), 1.0, 1.0)
+	UI.shade(back, Rect2(0, maxf(top, 0.0), full.x, 170), 1.0 if top > 0.0 else 0.85, 0.0)
+	UI.shade(back, Rect2(0, full.y - 110, full.x, 110), 0.0, 0.8)
 
 
 var _pics := {}                     # kept, or they are gone again before they are painted
@@ -125,10 +134,10 @@ func _slot(i: int) -> Rect2:
 func _paint_slots() -> void:
 	sheet.draw_rect(Rect2(-400, -300, 1440, 960), Color(0.02, 0.015, 0.015, 0.78))
 	sheet.draw_string(UI.TITLE_FONT, Vector2(24, 25), "Choose a company", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UI.GOLD)
-	UI.draw_button(sheet, BACK, "Back")
+	UI.draw_button(sheet, BACK, "Back", on_ == "back")
 	for i in cos.size():
 		var r := _slot(i)
-		var on := i == pick
+		var on := i == pick and on_ != "back"
 		sheet.draw_rect(r.grow(1), Color(0.02, 0.015, 0.015))
 		sheet.draw_rect(r, UI.GOLD if on else UI.BRONZE.darkened(0.5))
 		sheet.draw_rect(r.grow(-1), LIT if on else DARK)
@@ -154,8 +163,8 @@ func _paint_slots() -> void:
 			if not m.is_leader and f != null and k < 4:
 				sheet.draw_texture_rect(f, Rect2(x + 28 + k * 35, 236, 32, 32), false, Color(0.8, 0.78, 0.78))
 				k += 1
-		UI.draw_button(sheet, _play(i), "Play", on)
-		UI.draw_button(sheet, _drop(i), "Delete")
+		UI.draw_button(sheet, _play(i), "Play", on and on_ == "play")
+		UI.draw_button(sheet, _drop(i), "Delete", on and on_ == "drop")
 
 
 const BACK := Rect2(552, 9, 64, 18)
@@ -177,11 +186,18 @@ func _count() -> int:
 func turn(to: String) -> void:
 	page = to
 	pick = 0
+	on_ = "play"
 	Sound.ui("ui_pick")
 
 
 func enter() -> void:
 	if page == "slots":
+		if on_ == "back":
+			turn("title")
+			return
+		if on_ == "drop":
+			remove.emit(pick + 1)
+			return
 		if cos[pick] == null and (pick + 1) in CompanyS.used_slots():
 			remove.emit(pick + 1)
 			return
@@ -206,10 +222,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		_tap(event.position - sheet.position)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
+			KEY_UP, KEY_W, KEY_DOWN, KEY_S when page == "slots":
+				_up_down(-1 if event.physical_keycode in [KEY_UP, KEY_W] else 1)
 			KEY_UP, KEY_W, KEY_LEFT, KEY_A:
 				pick = posmod(pick - 1, _count())
+				_still_there()
 			KEY_DOWN, KEY_S, KEY_RIGHT, KEY_D:
 				pick = posmod(pick + 1, _count())
+				_still_there()
 			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E:
 				enter()
 			KEY_X:
@@ -226,6 +246,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+# Among the companies: Back is above them, Delete is beside Play.
+func _up_down(d: int) -> void:
+	var all := ["back", "play", "drop"] if cos[pick] != null else ["back", "play"]
+	on_ = all[clampi(all.find(on_) + d, 0, all.size() - 1)]
+
+
+func _still_there() -> void:
+	if on_ == "back" or cos[pick] == null:
+		on_ = "play"
+
+
 func _tap(at: Vector2) -> void:
 	if page == "title":
 		for i in WORDS.size():
@@ -240,6 +271,7 @@ func _tap(at: Vector2) -> void:
 	for i in cos.size():
 		if _slot(i).has_point(at):
 			pick = i
+			on_ = "play"
 			if cos[i] != null and _drop(i).has_point(at):
 				remove.emit(i + 1)
 			else:

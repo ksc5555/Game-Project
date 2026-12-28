@@ -12,9 +12,11 @@ Keyboard: arrows to walk, E to talk, Enter to choose, O for settings and saving.
 
 - A title screen, with your saved companies as cards.
 - The settings and the creation of your character have a new look. Every race stands in its own landscape.
+- You can use all these pages with the arrow keys and Enter alone, and they fit every window and full screen.
 - When you get out of the burning village, everybody reaches level 2, and three short boxes show you how to spend the points.
 - Experience has a bar. It fills up after every battle you win.
 - The first battle explains whose turn it is before anybody attacks.
+- The Tideborn sound more like water when they talk.
 - "Skip the lessons" now really skips all of them.
 - Many lines in the story that did not fit together are fixed.
 
