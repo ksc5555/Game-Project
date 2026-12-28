@@ -89,7 +89,7 @@ static func count(company, dead: Array) -> Array:
 			continue
 		var more := false
 		for d in dead:
-			var f: String = {"ironclad": "orc", "twinblade": "orc", "ironogre": "ogre"}.get(d, d)      # an orc in iron is still an orc
+			var f: String = {"ironclad": "orc", "twinblade": "orc", "ironogre": "ogre"}.get(d, d)      # an orc is an orc, in iron or in furs
 			if int(b.got.get(f, 0)) < int(LIST[b.id].kill.get(f, 0)):
 				b.got[f] = int(b.got.get(f, 0)) + 1
 				more = true

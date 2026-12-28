@@ -121,15 +121,27 @@ func _gear(co) -> void:
 	root.add_child(g)
 	g.open(co)
 	var seen: Array = [g.slot]
-	for i in 30:
-		await _key(KEY_DOWN)
-		if g.slot != seen[-1]:
-			seen.append(g.slot)
-		if g.slot == "t1" and i < 29:
-			await _shot("gear")
-	ok(Gear.SLOTS.all(func(s): return s in seen), "Down reaches every slot: %s" % [seen])
-	await _key(KEY_UP)
-	ok(g.pick >= 0 and g.pick < maxi(1, g.list.size()), "and Up goes back")
+	for k in [KEY_UP, KEY_RIGHT, KEY_DOWN]:
+		await _key(k)
+		seen.append(g.slot)
+	ok(Gear.SLOTS.all(func(s): return s in seen), "the arrows reach every slot: %s" % [seen])
+	co.stash.assign(["coin", "lens"])
+	g.fill()
+	await _key(KEY_RIGHT)
+	ok(g.zone == "bag", "and the bag")
+	await _shot("gear")
+	var id: String = g.list[g.pick].id
+	await _key(KEY_ENTER)
+	ok(co.party.leader().gear.t2 == id and co.stash.size() == 1, "Enter wears it")
+	for k in [KEY_LEFT, KEY_ENTER]:
+		await _key(k)
+	ok(co.party.leader().gear.t2 == "" and co.stash.size() == 2, "and takes it off")
+	for i in 3:
+		await _key(KEY_UP)
+	ok(g.zone == "faces", "Up leads to the faces")
+	await _key(KEY_DOWN)
+	ok(g.zone == "slots", "and Down back")
+	co.stash.clear()
 	g.close()
 	await process_frame
 

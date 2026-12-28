@@ -59,7 +59,7 @@ func _init() -> void:
 	for c in L.CHESTS:
 		ok(L.letter(c) == "v", "chest at %d" % c)
 	for c in L.ADVENTURERS:
-		ok(c in cells and not L.FOES.has(c) and ResourceLoader.exists(L.ADVENTURERS[c].file) and not L.letter(c) in ["v", "c", "u", "t", "d", "s"], "adventurer at %d" % c)
+		ok(c in cells and not L.FOES.has(c) and ResourceLoader.exists(L.ADVENTURERS[c].file) and (c == L.ULRIC or not L.letter(c) in ["v", "c", "u", "t", "d", "s"]), "adventurer at %d" % c)      # Ulric waits at the stair
 	for c in L.MARKS:
 		ok(c in cells and not L.FOES.has(c) and not L.ADVENTURERS.has(c), "mark at %d" % c)
 	var co = CompanyS.found({"name": "T", "cls": "oathsworn", "sex": "m"})

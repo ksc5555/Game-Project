@@ -83,7 +83,7 @@ const WEIGHT_EAST := [15.0, 42.0, 39.0, 4.0]    # ... and from level 5 on
 const BOSS_PRIZE := "horn"          # only the Raid Captain has it
 const DEEP := ["tooth", "shackle", "tally", "warden"]      # only from the Abyss
 const WEIGHT_CHEST := [40.0, 38.0, 17.0, 5.0]
-const IRON := {"goblin": 0.3, "orc": 1.0, "cleaver": 1.0, "drummer": 1.0, "ogre": 2.0, "ironogre": 3.0, "ironclad": 2.0, "captain": 3.0, "twinblade": 2.0}      # demon iron on them; a part is a chance
+const IRON := {"goblin": 0.3, "orc": 1.0, "cleaver": 1.0, "drummer": 1.0, "ogre": 2.0, "ironogre": 3.0, "ironclad": 2.0, "captain": 3.0, "twinblade": 1.0}      # demon iron on them; a part is a chance
 const WORDS := {"str": "Strength", "end": "Endurance", "dex": "Dexterity", "int": "Intellect", "wil": "Will", "lck": "Luck", "hp": "Health", "stamina": "Stamina", "magic": "Mana, Faith or Qi",
 	"mind": "Calm", "atk": "Attack", "acc": "Accuracy", "eva": "Dodge", "spd": "Speed", "crit": "Critical"}
 

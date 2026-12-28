@@ -13,7 +13,6 @@ const City = preload("res://scripts/data/city.gd")
 const Ending = preload("res://scripts/data/ending.gd")
 const ShopS = preload("res://scripts/ui/shop.gd")
 const BoardS = preload("res://scripts/ui/board.gd")
-const MAP := Rect2(380, 28, 52, 17)  # the map button
 const PlacesS = preload("res://scripts/ui/places.gd")
 const Passage = preload("res://scripts/ui/passage.gd")
 const Stroller = preload("res://scripts/world/stroller.gd")
@@ -37,9 +36,7 @@ func world():
 
 func open(co, part_: int, side: int, at := -1.0) -> void:
 	super(co, part_, side, at)
-	_map_button = Node2D.new()
-	_map_button.draw.connect(func(): UI.draw_button(_map_button, MAP, "Map"))
-	stage.add_child(_map_button)
+	needs.has_map = true
 	crowd(self, City.PARTS[part].place)
 	if part == City.CATHEDRAL:
 		_lay_out()
@@ -122,9 +119,8 @@ func open_places() -> void:
 		war_map.emit())
 
 
-var _map_button: Node2D
 func _tap(at: Vector2) -> void:
-	if not talk.talking and _map_button.visible and MAP.has_point(at - stage.position):
+	if not talk.talking and needs.visible and needs.map().has_point(at - needs.position):
 		open_places()
 		return
 	if not talk.talking and _line != null and _line.visible and _line_rect().has_point(at - stage.position):

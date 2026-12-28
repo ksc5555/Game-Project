@@ -1,15 +1,14 @@
 extends CanvasLayer
-# "Are you sure?" One question on a small note over a shop, before gold is spent or something is given away.
+# "Are you sure?" One question in a small box over a shop, before gold is spent or something is given away.
 #   Left / Right   choose a button      Enter / tap   press it      Esc   no
 # The keys are not written on the screen: only the buttons.
 
 const UI = preload("res://scripts/ui/ui_theme.gd")
 const VIEW := Vector2(640, 360)
 const Stall = preload("res://scripts/ui/stall.gd")
-const NOTE := preload("res://assets/sprites/ui/book/note.png")
 const BOX := Rect2(212, 100, 216, 144)
-const YES := Rect2(228, 192, 88, 25)
-const NO := Rect2(324, 192, 88, 25)
+const YES := Rect2(228, 204, 88, 22)
+const NO := Rect2(324, 204, 88, 22)
 const WIDE := 122.0                 # room for the words beside the picture
 
 var icon := ""
@@ -53,22 +52,23 @@ func answer(yes_: bool) -> void:
 
 
 func _paint() -> void:
-	Stall.twice(sheet, NOTE, BOX.position)
+	sheet.draw_rect(BOX.grow(3), Color(0.02, 0.015, 0.015, 0.8))
+	Stall.box(sheet, BOX, UI.GOLD)
 	Stall.twice(sheet, UI.icon(icon), Vector2(227, 111))
 	for l in ink:
 		sheet.draw_string(UI.hand(), l[1], l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, l[2], l[3])
-	Stall.strap(sheet, YES, words[0], yes)
-	Stall.strap(sheet, NO, words[1], not yes)
+	UI.draw_button(sheet, YES, words[0], yes)
+	UI.draw_button(sheet, NO, words[1], not yes)
 
 
 # The words, on as many lines as they need: [words, where, size, colour]. A long name gets smaller letters.
 func _lines(big := 17, small := 13) -> Array:
 	var out := []
 	var y := 134.0 if text != "" else 142.0      # alone, it stands beside the middle of the picture
-	var parts := [[title, big, Stall.INK]]
+	var parts := [[title, big, UI.GOLD]]
 	var fits := UI.hand().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, small).x <= WIDE
 	for t in [text] if fits else text.replace(". ", ".|").split("|"):      # too long: every sentence on its own line
-		parts.append([t, small, Stall.PALE])
+		parts.append([t, small, UI.PARCHMENT])
 	for part in parts:
 		var row := ""
 		for w in part[0].split(" ", false):

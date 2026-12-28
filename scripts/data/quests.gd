@@ -178,7 +178,7 @@ const LOG := {
 static func _abyss(company) -> Dictionary:
 	var f: Dictionary = company.flags
 	return _quest("quest", "The lost expedition", Laby.MISSING, [
-		["Tell Ulric Stone that we will look for her. He waits near the nest on floor 1.", true, ""],
+		["Tell Ulric Stone that we will look for her. He waits at the foot of the stair, at the beginning of floor 1.", true, ""],
 		["Get past the big rat in the nest.", f.get("lab_mother", false), ""],
 		["Go through the gate behind the nest.", f.get("lab_gate", false), ""],
 		["Look for Mulu in the cells on floor 2.", f.get("lab_mulu", false), ""]], {"icon": "hammer", "from": "Ulric Stone", "pay": "%d XP" % Laby.RESCUE})

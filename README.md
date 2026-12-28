@@ -102,6 +102,6 @@ DW_AUTOTEST=1 DW_FROM=act1 DW_LAB=1 godot --headless --fixed-fps 30 --path .  # 
 `tests/autotest.gd`.
 
 ## Credits
-The font Grenze is used under the SIL Open Font License (`assets/fonts/grenze_OFL.txt`). The quest book and the board use
-a changed copy of Almendra Bold under the same licence (`assets/fonts/unclaimed_hand_OFL.txt`).
+The game is written in a changed copy of Almendra Bold, under the SIL Open Font License
+(`assets/fonts/unclaimed_hand_OFL.txt`).
 Music and recorded sounds, with their authors and licences, are listed in [CREDITS.md](CREDITS.md).

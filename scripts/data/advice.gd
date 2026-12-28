@@ -214,7 +214,7 @@ static func place(company) -> String:
 	return ""
 
 
-# ---- the chosen quest: picked in the quest book, shown with a gold pin on the maps ----
+# ---- the chosen quest: picked in the quest book, shown with a gold pin on the city map ----
 
 # The one the signs lead to: chosen in the book, or else the main quest, or else whatever is still to do.
 static func followed(company) -> Dictionary:
@@ -229,7 +229,7 @@ static func followed(company) -> Dictionary:
 	return main
 
 
-# What has a pin on the maps: the chosen quest, unless the settings say no.
+# What has a pin on the city map: the chosen quest, unless the settings say no.
 static func pinned(company) -> Array:
 	var q := followed(company)
 	return [q] if Settings.value("pins") and not q.is_empty() else []

@@ -19,11 +19,18 @@ const Cfg = preload("res://scripts/core/cfg.gd")
 const Gear = preload("res://scripts/data/gear.gd")
 const Growth = preload("res://scripts/data/growth.gd")
 const Guide = preload("res://scripts/ui/guide.gd")
+const Stall = preload("res://scripts/ui/stall.gd")
+const CAMP := preload("res://assets/sprites/ui/city/gear_camp.png")
 const VIEW := Vector2(640, 360)
-const LEFT := Rect2(8, 52, 178, 284)
-const MID := Rect2(194, 52, 262, 284)
-const RIGHT := Rect2(464, 52, 168, 284)
-const ROW := 23.0
+const CARD := Rect2(24, 44, 286, 246)       # the picture they stand in (as on the gear page)
+const LIST := Rect2(326, 62, 290, 20)       # the first attribute
+const ROW := 21.0
+const NUMBERS := Vector2(326, 214)
+const INFO := Rect2(24, 300, 592, 46)
+const LATER := Rect2(552, 9, 64, 18)
+const DONE := Rect2(524, 314, 80, 18)
+const DARK := Color(0.086, 0.067, 0.059)
+const LIT := Color(0.15, 0.106, 0.078)
 const KEEP := ["points", "hp", "stamina", "magic", "mind"]
 
 var company
@@ -124,65 +131,61 @@ func next() -> void:
 
 ########################################### Painting #########################################
 
-func _paint() -> void:
-	_hot = []
-	if people.is_empty():
-		return
-	var glow := 0.5 + 0.5 * sin(_t * 3.0)
-	sheet.draw_rect(Rect2(0, 6, 640, 36), Color(UI.GOLD, 0.05 + 0.04 * glow))
-	for y in [6.0, 41.0]:
-		var half := 300.0 * minf(1.0, _t * 2.5)
-		sheet.draw_rect(Rect2(320.0 - half, y, half * 2.0, 1), Color(UI.GOLD, 0.7))
-	UI.draw_text(sheet, "Level up!", Vector2(0, 32), 20, UI.GOLD.lightened(0.25 * glow), 640, 1)
-	_paint_person()
-	_paint_points()
-	_paint_numbers()
+func _box(r: Rect2, edge: Color, lit := false) -> void:
+	sheet.draw_rect(r, edge)
+	sheet.draw_rect(r.grow(-1), LIT if lit else DARK)
 
 
 func _more() -> bool:
 	return range(people.size()).any(func(i): return i != who and people[i].points > 0)
 
 
-func _paint_person() -> void:
-	UI.draw_panel(sheet, LEFT)
-	var p := LEFT.position
-	var c = hero()
+func _paint() -> void:
+	_hot = []
+	if people.is_empty():
+		return
+	var glow := 0.5 + 0.5 * sin(_t * 3.0)
+	sheet.draw_string(UI.TITLE_FONT, Vector2(24, 25), "Level up", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UI.GOLD.lightened(0.3 * glow))
+	UI.draw_button(sheet, LATER, "Later")
+	_hot.append({"rect": LATER, "call": close})
 	for i in people.size():
-		var r := Rect2(p + Vector2(8 + i * 33, 8), Vector2(30, 30))
-		sheet.draw_rect(r, UI.GOLD if i == who else UI.BRONZE.darkened(0.45))
-		sheet.draw_rect(r.grow(-1), Color(0.17, 0.145, 0.135))
+		var r := Rect2(326 + i * 40, 4, 34, 34)
+		_box(r, UI.GOLD if i == who else UI.BRONZE.darkened(0.45), i == who)
 		var f := UI.portrait(people[i].look())
 		if f != null:
-			sheet.draw_texture_rect_region(f, r.grow(-1), Rect2(2, 2, 28, 28), Color.WHITE if i == who else Color(0.55, 0.53, 0.53))
+			sheet.draw_texture(f, r.position + Vector2.ONE, Color.WHITE if i == who else Color(0.55, 0.53, 0.53))
 		if people[i].points > 0:            # still something to choose
-			sheet.draw_rect(Rect2(r.end - Vector2(6, 6), Vector2(5, 5)), UI.GOLD)
+			UI.draw_arrow_up(sheet, r.end - Vector2(6, 11), UI.GOLD)
 		_hot.append({"rect": r, "call": set_who.bind(i)})
-	var foot := p + Vector2(LEFT.size.x / 2.0, 186)
+	_paint_person()
+	_paint_points()
+	_paint_numbers()
+	_paint_info()
+
+
+func _paint_person() -> void:
+	var c = hero()
+	sheet.draw_rect(CARD.grow(2), Color(0.04, 0.03, 0.03))
+	sheet.draw_rect(CARD.grow(1), UI.BRONZE.darkened(0.45))
+	sheet.draw_texture(CAMP, CARD.position)
+	var foot := Vector2(167, 270)
 	for i in 7:                             # a soft light behind them
-		sheet.draw_circle(foot - Vector2(0, 66), 70.0 - i * 9.0, Color(UI.GOLD, 0.018))
-	if not _looks.has(c.look()):            # kept: a picture that nobody holds turns white
-		var pic: Texture2D = load(c.look())
-		_looks[c.look()] = [pic, pic.get_image().get_used_rect()]
-	var tex: Texture2D = _looks[c.look()][0]
-	var used: Rect2i = _looks[c.look()][1]
-	sheet.draw_set_transform((foot - Vector2(used.get_center().x, used.end.y) * 2.0).round(), 0.0, Vector2(2, 2))
-	sheet.draw_texture(tex, Vector2.ZERO)
-	sheet.draw_set_transform(Vector2.ZERO)
-	for i in 14:                            # sparks that rise
-		var a := fposmod(_t * 0.45 + i * 0.37, 1.0)
-		sheet.draw_rect(Rect2((foot + Vector2(-60.0 + fposmod(i * 47.0, 120.0), -a * 128.0)).round(), Vector2(2, 2)), Color(UI.GOLD, 0.7 * (1.0 - a)))
-	UI.draw_text(sheet, c.name, p + Vector2(0, 206), 12, UI.GOLD, LEFT.size.x, 1)
-	UI.draw_text(sheet, "%s %s" % [c.race_name(), c.class_title()], p + Vector2(0, 219), 8, UI.DIM, LEFT.size.x, 1)
+		sheet.draw_circle(foot - Vector2(0, 90), 108.0 - i * 13.0, Color(UI.GOLD, 0.016))
+	Stall.person(sheet, c.look(), foot.x, foot.y)
+	for i in 22:                            # sparks that rise
+		var a := fposmod(_t * 0.4 + i * 0.37, 1.0)
+		sheet.draw_rect(Rect2((foot + Vector2(-100.0 + fposmod(i * 47.0, 200.0), -a * 200.0)).round(), Vector2(2, 2)), Color(UI.GOLD, 0.7 * (1.0 - a)))
 	var before: int = company.risen.get(c.id, c.level)      # opened with L: nothing new, only points
+	var p := CARD.position
+	UI.shade(sheet, Rect2(p + Vector2(0, 0), Vector2(CARD.size.x, 44)), 0.8, 0.0)
+	UI.draw_text(sheet, c.name, p + Vector2(10, 19), 13, UI.GOLD)
+	UI.draw_text(sheet, c.class_title(), p + Vector2(10, 32), 9, UI.PARCHMENT)
+	var word := "Level %d" % c.level
+	UI.draw_text(sheet, word, p + Vector2(0, 19), 13, UI.GOLD if before < c.level else UI.PARCHMENT, CARD.size.x - 10, 2)
 	if before < c.level:
-		UI.draw_text(sheet, "Level %d  to  %d" % [before, c.level], p + Vector2(0, 243), 14, UI.PARCHMENT, LEFT.size.x, 1)
-		var n: int = c.level - before
 		var hp := int((c.level - 1) * Growth.each(c, 0)) - int((before - 1) * Growth.each(c, 0))
-		UI.draw_text(sheet, "Health +%d,  Attack +%.1f" % [hp, n * Growth.each(c, 1)], p + Vector2(0, 259), 8, UI.GOOD_COL, LEFT.size.x, 1)
-		UI.draw_text(sheet, "Healing, shields and poison +%d%%" % roundi(n * Growth.SKILL * 100.0), p + Vector2(0, 271), 8, UI.GOOD_COL, LEFT.size.x, 1)
-	else:
-		UI.draw_text(sheet, "Level %d" % c.level, p + Vector2(0, 247), 14, UI.PARCHMENT, LEFT.size.x, 1)
-var _looks := {}                    # file -> [picture, where the figure stands in it]
+		UI.draw_text(sheet, "+%d Health" % hp, p + Vector2(0, 32), 9, UI.GOOD_COL, CARD.size.x - 10, 2)
+		UI.draw_text(sheet, "+%s Attack" % _short(snappedf((c.level - before) * Growth.each(c, 1), 0.1)), p + Vector2(0, 45), 9, UI.GOOD_COL, CARD.size.x - 10, 2)
 
 
 func _short(v: float) -> String:
@@ -190,78 +193,60 @@ func _short(v: float) -> String:
 
 
 func _paint_points() -> void:
-	UI.draw_panel(sheet, MID)
-	var p := MID.position
 	var c = hero()
-	UI.draw_text(sheet, "%d point%s to spend" % [c.points, "" if c.points == 1 else "s"] if c.points > 0 else "All points are spent", p + Vector2(0, 19), 11, UI.GOLD if c.points > 0 else UI.DIM, MID.size.x, 1)
+	UI.draw_text(sheet, "%d point%s to spend" % [c.points, "" if c.points == 1 else "s"] if c.points > 0 else "All points are spent", LIST.position + Vector2(0, -7), 11, UI.GOLD if c.points > 0 else UI.DIM)
 	for i in Cfg.ATTRS.size():
 		var k: String = Cfg.ATTRS[i]
-		var r := Rect2(p + Vector2(6, 28 + i * ROW), Vector2(MID.size.x - 12, ROW - 2))
+		var r := Rect2(LIST.position + Vector2(0, i * ROW), LIST.size)
 		var on := i == pick
-		sheet.draw_rect(r, UI.GOLD if on else UI.BRONZE.darkened(0.55))
-		sheet.draw_rect(r.grow(-1), Color(0.19, 0.135, 0.095) if on else Color(0.1, 0.082, 0.077))
 		var new: int = _put[who].get(k, 0)
-		UI.draw_text(sheet, Cfg.ATTR_NAMES[k], r.position + Vector2(9, 15), 11, UI.GOLD if on else UI.PARCHMENT)
-		var minus := Rect2(r.position + Vector2(182, 2), Vector2(17, 17))
-		var plus := Rect2(r.position + Vector2(228, 2), Vector2(17, 17))
+		_box(r, UI.GOLD if on else UI.BRONZE.darkened(0.6), on)
+		UI.draw_text(sheet, Cfg.ATTR_NAMES[k], r.position + Vector2(10, 14), 10, UI.GOLD if on else UI.PARCHMENT)
+		var minus := Rect2(r.position + Vector2(208, 2), Vector2(16, 16))
+		var plus := Rect2(r.position + Vector2(268, 2), Vector2(16, 16))
 		_button(minus, "-", new > 0)
 		_button(plus, "+", c.points > 0 and c.attrs[k] < Growth.most(c, k))
-		UI.draw_text(sheet, str(c.attr(k)), Vector2(minus.end.x, r.position.y + 15), 12, UI.GOOD_COL if new > 0 else UI.PARCHMENT, 29, 1)
+		UI.draw_text(sheet, str(c.attr(k)), Vector2(minus.end.x, r.position.y + 15), 13, UI.GOOD_COL if new > 0 else UI.PARCHMENT, 44, 1)
 		_hot.append({"rect": minus, "call": func(): pick = i; take(k)})
 		_hot.append({"rect": plus, "call": func(): pick = i; add(k)})
 		_hot.append({"rect": r, "call": func(): pick = i})
-	_paint_words(p + Vector2(12, 28 + Cfg.ATTRS.size() * ROW + 4))
-
-
-# The chosen attribute: what it is for, and exactly what one more point would bring to this person.
-func _paint_words(p: Vector2) -> void:
-	var k: String = Cfg.ATTRS[pick]
-	var wide := MID.size.x - 24
-	sheet.draw_rect(Rect2(p, Vector2(wide, 1)), UI.BRONZE.darkened(0.3))
-	var y := 14.0
-	for line in UI.wrap(Cfg.ATTR_WORDS[k], 10, wide):
-		UI.draw_text(sheet, line, p + Vector2(0, y), 10, UI.PARCHMENT)
-		y += 12.0
-	if hero().attrs[k] >= Growth.most(hero(), k):
-		UI.draw_text(sheet, "It cannot go any higher now.", p + Vector2(0, y + 4), 9, UI.DIM)
-		return
-	var brings: Array = Growth.brings(hero(), k)
-	UI.draw_text(sheet, "One more point:", p + Vector2(0, y + 4), 9, UI.GOLD)
-	for line in UI.wrap(",  ".join(brings) if not brings.is_empty() else "Nothing for this class.", 9, wide):
-		UI.draw_text(sheet, line, p + Vector2(0, y + 16), 9, UI.GOOD_COL if not brings.is_empty() else UI.DIM)
-		y += 11.0
 
 
 func _button(r: Rect2, word: String, ok: bool) -> void:
-	sheet.draw_rect(r, UI.GOLD if ok else UI.BRONZE.darkened(0.55))
-	sheet.draw_rect(r.grow(-1), Color(0.24, 0.17, 0.11) if ok else Color(0.08, 0.066, 0.062))
+	_box(r, UI.GOLD if ok else UI.BRONZE.darkened(0.6), ok)
 	var col: Color = UI.GOLD if ok else UI.BRONZE.darkened(0.3)      # drawn, not written: a letter never sits in the middle
-	sheet.draw_rect(Rect2(r.position + Vector2(5, 8), Vector2(7, 1)), col)
+	sheet.draw_rect(Rect2(r.position + Vector2(4, 7), Vector2(8, 2)), col)
 	if word == "+":
-		sheet.draw_rect(Rect2(r.position + Vector2(8, 5), Vector2(1, 7)), col)
+		sheet.draw_rect(Rect2(r.position + Vector2(7, 4), Vector2(2, 8)), col)
 
 
-# Every number as it was, and as it is with the new points.
+# Every number as it is with the new points; what has risen is green.
 func _paint_numbers() -> void:
-	UI.draw_panel(sheet, RIGHT)
-	var p := RIGHT.position
 	var was: Dictionary = _was[who].sheet
 	var now: Dictionary = Gear.sheet(hero())
-	UI.draw_text(sheet, "What changes", p + Vector2(0, 20), 11, UI.GOLD, RIGHT.size.x, 1)
-	var y := 42.0
+	var i := 0
 	for k in now:
-		var a := snappedf(was[k], 0.1)
-		var b := snappedf(now[k], 0.1)
-		UI.draw_text(sheet, k, p + Vector2(10, y), 9, UI.PARCHMENT if a != b else UI.DIM)
-		UI.draw_text(sheet, _short(b), p + Vector2(0, y), 9, UI.GOOD_COL if b > a else UI.PARCHMENT, 118, 2)
-		if a != b:
-			UI.draw_text(sheet, ("+" if b > a else "") + _short(snappedf(b - a, 0.1)), p + Vector2(0, y), 9, UI.GOOD_COL, RIGHT.size.x - 10, 2)
-		y += 15.0
-	var done := Rect2(p + Vector2(10, RIGHT.size.y - 32), Vector2(RIGHT.size.x - 20, 22))
-	for b in [[done, "Next" if _more() else "Done", next, hero().points == 0]]:
-		UI.draw_panel(sheet, b[0], UI.GOLD if b[3] else UI.EDGE, Color(0.19, 0.135, 0.095))
-		UI.draw_text(sheet, b[1], b[0].position + Vector2(0, 15), 10, UI.GOLD if b[3] else UI.PARCHMENT, b[0].size.x, 1)
-		_hot.append({"rect": b[0], "call": b[2]})
+		var up: bool = snappedf(now[k], 0.1) > snappedf(was[k], 0.1)
+		var r := Rect2(NUMBERS + Vector2(roundf(i % 3 * 99.4), i / 3 * 26), Vector2(92, 23))
+		_box(r, UI.GOOD_COL.darkened(0.45) if up else UI.BRONZE.darkened(0.6))
+		UI.draw_text(sheet, k, r.position + Vector2(6, 15), 8, UI.PARCHMENT if up else UI.DIM)
+		UI.draw_text(sheet, _short(snappedf(now[k], 0.1)), r.position + Vector2(0, 16), 10, UI.GOOD_COL if up else UI.PARCHMENT, 86, 2)
+		i += 1
+
+
+# The bar at the bottom: what the chosen attribute is for, exactly what one more point would bring, and the button.
+func _paint_info() -> void:
+	var k: String = Cfg.ATTRS[pick]
+	_box(INFO, UI.GOLD)
+	var p := INFO.position + Vector2(12, 0)
+	UI.draw_text(sheet, Cfg.ATTR_NAMES[k], p + Vector2(0, 20), 13, UI.GOLD)
+	UI.draw_text(sheet, Cfg.ATTR_WORDS[k], p + Vector2(0, 36), 9, UI.PARCHMENT)
+	var brings: Array = Growth.brings(hero(), k)
+	var full: bool = hero().attrs[k] >= Growth.most(hero(), k)
+	var words: String = "It cannot go any higher now." if full else ("Nothing for this class." if brings.is_empty() else "+1:  " + ",  ".join(brings))
+	UI.draw_text(sheet, words, p + Vector2(100, 20), 9, UI.DIM if full or brings.is_empty() else UI.GOOD_COL)
+	UI.draw_button(sheet, DONE, "Next" if _more() else "Done", hero().points == 0)
+	_hot.append({"rect": DONE, "call": next})
 
 
 ############################################ Input ###########################################

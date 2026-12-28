@@ -183,7 +183,7 @@ const MARKS := {
 }
 # Other adventurers. They stand on squares where nothing else waits.
 const FOLK := "res://assets/sprites/characters/city/"
-const ULRIC := 47                   # the quiet square before the big rat's nest
+const ULRIC := START                # at the foot of the stair: everybody meets him first
 const ADVENTURERS := {
 	22: {"id": "agnes", "name": "Agnes Thorne", "file": FOLK + "adv_hunter_a.png",
 		"first": ["Stop! Is that a torch? Good, then you are people. My name is Agnes Thorne.", "Do you see the wet ones with a mouth like a bell? They will put your torch out. Kill them first, whatever else is standing in the room.",
@@ -194,7 +194,7 @@ const ADVENTURERS := {
 			"There is a barred door by the steps. Lift the bar from the inside, and your next trip will be much shorter."],
 		"again": ["Lift the bar by the steps. Your legs will thank you."]},
 	ULRIC: {"id": "ulric", "name": "Ulric Stone", "file": FOLK + "adv_mercenary_a.png",      # he asks us to find Mulu
-		"first": ["Keep your voice down. The big rat is in the next room. I am Ulric Stone. There were five of us. We went past her on tiptoe while she was asleep, and our smith opened the gate behind her nest.",
+		"first": ["Wait, please! I am Ulric Stone. There were five of us. At the end of this floor a big rat has her nest. We went past her on tiptoe while she was asleep, and our smith opened the gate behind it.",
 			"In the last room on the second floor, something knew our names. It said Harrow, and Harrow was gone. Then it said Ann. I did not wait for mine. I ran, all the way up here.",
 			"Our smith was still alive when I ran. Her name is Mulu. I cannot go back for her, and I cannot go home without her. Will you look for her?"],
 		"again": ["Will you look for Mulu? She is in the cells on the second floor, if she is still alive."],
@@ -268,7 +268,7 @@ static func letter(cell: int) -> String:
 
 
 # The picture and the name of a room.
-# Whether somebody stands here. Ulric leaves his place when Mulu is found: he waits at the stair up (main.gd, _ulric_scene).
+# Whether somebody stands here. Ulric does not simply stand here once Mulu is found: then his scene comes (main.gd, _ulric_scene).
 static func stands(company, cell: int) -> bool:
 	return ADVENTURERS.has(cell) and not (cell == ULRIC and company.flags.get("lab_mulu", false))
 

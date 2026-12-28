@@ -6,41 +6,37 @@ extends RefCounted
 
 const UI_DIR := "res://assets/sprites/ui/"
 const TITLE_FONT := preload("res://assets/fonts/unclaimed_gothic.ttf")
-const BODY_FONT := preload("res://assets/fonts/grenze.ttf")      # Grenze, free under the OFL (grenze_OFL.txt)
-const GROW := 2                 # Grenze is small for its size: added to every size asked for
+const FONT := preload("res://assets/fonts/unclaimed_hand.ttf")      # Almendra Bold with our figures, free under the OFL (unclaimed_hand_OFL.txt)
+const GROW := 1                 # added to every size asked for
 
-# The font of everything but titles: medium weight, figures of one height, clear gaps between
-# words. Letters may stand on a quarter of a pixel, or their spacing goes uneven at this size.
+static func _font(top := 0, bottom := 0) -> FontVariation:
+	var f: FontFile = FONT
+	f.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
+	f.hinting = TextServer.HINTING_NONE
+	f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_ONE_QUARTER      # or the gaps between letters go uneven
+	var v := FontVariation.new()
+	v.base_font = f
+	v.set_spacing(TextServer.SPACING_SPACE, 1)
+	v.set_spacing(TextServer.SPACING_TOP, top)
+	v.set_spacing(TextServer.SPACING_BOTTOM, bottom)
+	return v
+
+
+# The font of everything but the large titles.
 static var _body: FontVariation
 
 static func body() -> FontVariation:
 	if _body == null:
-		var f: FontFile = BODY_FONT
-		f.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
-		f.hinting = TextServer.HINTING_NONE
-		f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_ONE_QUARTER
-		_body = FontVariation.new()
-		_body.base_font = f
-		_body.variation_opentype = {"wght": 500}
-		_body.opentype_features = {"lnum": 1}
-		_body.set_spacing(TextServer.SPACING_SPACE, 1)
+		_body = _font(3, 2)
 	return _body
 
 
 # What is written on paper: the quest book and the board.
-const HAND_FONT := preload("res://assets/fonts/unclaimed_hand.ttf")      # Almendra Bold with our figures, free under the OFL (unclaimed_hand_OFL.txt)
-
 static var _hand: FontVariation
 
 static func hand() -> Font:
 	if _hand == null:
-		var f: FontFile = HAND_FONT
-		f.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
-		f.hinting = TextServer.HINTING_NONE
-		f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_ONE_QUARTER
-		_hand = FontVariation.new()
-		_hand.base_font = f
-		_hand.set_spacing(TextServer.SPACING_SPACE, 1)
+		_hand = _font()
 	return _hand
 
 
@@ -105,8 +101,8 @@ static func label(text: String, size: int, col: Color, title: bool = false) -> L
 		l.add_theme_font_override("font", body())
 	l.add_theme_font_size_override("font_size", size if title else size + GROW)
 	l.add_theme_color_override("font_color", col)
-	l.add_theme_constant_override("outline_size", 3)
-	l.add_theme_color_override("font_outline_color", Color(0.03, 0.02, 0.02, 0.95))
+	l.add_theme_constant_override("outline_size", 3 if title else 2)
+	l.add_theme_color_override("font_outline_color", Color(0.03, 0.02, 0.02, 0.95 if title else 0.7))
 	if not title:                   # the font leaves a lot of air between lines
 		l.add_theme_constant_override("line_spacing", -3)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -264,7 +260,7 @@ static func draw_arrow_up(on: CanvasItem, at: Vector2, col: Color) -> void:
 static func draw_text(on: CanvasItem, text: String, at: Vector2, size: int, col: Color, w := -1.0, align := 0) -> void:
 	var f := body()
 	size += GROW
-	on.draw_string_outline(f, at, text, align as HorizontalAlignment, w, size, 3, Color(0.03, 0.02, 0.02, 0.9))
+	on.draw_string_outline(f, at, text, align as HorizontalAlignment, w, size, 2, Color(0.03, 0.02, 0.02, 0.7))
 	on.draw_string(f, at, text, align as HorizontalAlignment, w, size, col)
 
 

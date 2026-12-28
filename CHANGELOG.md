@@ -1,5 +1,17 @@
 # Changelog
 
+## Not released yet
+
+- New pages in one dark style: gear with the hero in the middle, level up, the city map with eight pictures, the blacksmith,
+  the three shops, the jobs board and the question box. The whole game uses one font.
+- Everybody has a softer shadow that grows paler away from the feet, with a dark pool under them.
+- The mist on the war map looks like rolling smoke. The gold quest pin is gone from that map, the quest sign is smaller and
+  the "Next" sign has no box.
+- The Raid Captain and the Armoured ogre wear better armour, and the captain has a longer cleaver. The Twin-blade orc wears
+  furs instead of iron, so he counts as hide now: less defence, more health, and one piece of demon iron instead of two.
+- The demons on the jobs board and in the quest book are drawn in plain brown ink, and the wax seal is darker.
+- Ulric Stone waits at the foot of the stair, at the start of the Abyss.
+
 ## 27 December 2026: Version 0.6.6
 
 - Saves carry over: a company from version 0.6 or later opens in every new version. Before the first save after an update,

@@ -29,7 +29,7 @@ const LIST := {
 	"village": ["Finding your way", "Follow the arrow marked Next.", Rect2(438, 27, 198, 33)],
 	"talk": ["Talking", "Stand beside somebody and press E.", Rect2()],
 	"level": ["Level up", "Spend your points. You can undo it until you close.", Rect2(198, 76, 254, 166), Vector2(170, 252)],
-	"gear": ["Gear", "Each person wears their own gear. The rest is in the bag.", Rect2(8, 32, 196, 306), Vector2(236, 120)],
+	"gear": ["Gear", "Each person wears their own gear. The bag is shared.", Rect2(24, 44, 286, 246), Vector2(330, 120)],
 	"doors": ["The Abyss", "Up and Down take the doors in the middle.", Rect2()],
 	"abyss": ["Your torch", "Light keeps demons away. Tap here for a new torch.", Rect2()],
 	"lab_bag": ["Gold", "What you find is yours once you climb out.", Rect2(), Vector2(170, 60)],

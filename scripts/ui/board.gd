@@ -18,6 +18,7 @@ const Skills = preload("res://scripts/data/skills.gd")
 const Bounties = preload("res://scripts/data/bounties.gd")
 const Laby = preload("res://scripts/data/labyrinth.gd")
 const Sound = preload("res://scripts/core/sound.gd")
+const Stall = preload("res://scripts/ui/stall.gd")
 const VIEW := Vector2(640, 360)
 const COLS := 5
 const CARD := Vector2(108, 112)
@@ -32,9 +33,9 @@ const NAIL := preload("res://assets/sprites/ui/board/nail.png")
 const SEAL := preload("res://assets/sprites/ui/board/seal.png")
 const PAPERS := [preload("res://assets/sprites/ui/board/paper_0.png"), preload("res://assets/sprites/ui/board/paper_1.png"), preload("res://assets/sprites/ui/board/paper_2.png"), preload("res://assets/sprites/ui/board/paper_3.png"), preload("res://assets/sprites/ui/board/paper_4.png"), preload("res://assets/sprites/ui/board/paper_5.png")]
 const EDGES := [preload("res://assets/sprites/ui/board/edge_0.png"), preload("res://assets/sprites/ui/board/edge_1.png"), preload("res://assets/sprites/ui/board/edge_2.png"), preload("res://assets/sprites/ui/board/edge_3.png"), preload("res://assets/sprites/ui/board/edge_4.png"), preload("res://assets/sprites/ui/board/edge_5.png")]
-const LEAVE := Rect2(562, 8, 70, 18)
-const INFO := Rect2(8, 304, 624, 48)
-const DO := Rect2(500, 316, 120, 24)
+const LEAVE := Stall.LEAVE
+const INFO := Rect2(24, 303, 592, 49)
+const DO := Rect2(524, 319, 80, 18)
 const DONE := Color(0.62, 0.72, 0.45)
 
 var company
@@ -206,11 +207,18 @@ var _ink_on: Node2D
 func _paint() -> void:
 	_words.clear()
 	_ink_on.queue_redraw()
-	sheet.draw_string(UI.hand(), Vector2(10, 21), "Jobs", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UI.GOLD)
-	_button(LEAVE, "Leave")
-	var have: int = Bounties.SLOTS - Bounties.room(company)
-	sheet.draw_string(UI.hand(), Vector2(0, 20), "Taken: %d of %d" % [have, Bounties.SLOTS], HORIZONTAL_ALIGNMENT_RIGHT, 548, 13, UI.GOLD if have >= Bounties.SLOTS else UI.PARCHMENT)
 	_twice(BOARD, WOOD.position)
+	UI.shade(sheet, Rect2(0, 280, 640, 16), 0.0, 0.85)
+	Stall.top(sheet)
+	sheet.draw_string(UI.TITLE_FONT, Vector2(24, 25), "Jobs", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UI.GOLD)
+	UI.draw_button(sheet, LEAVE, "Leave")
+	var have: int = Bounties.SLOTS - Bounties.room(company)
+	UI.draw_text(sheet, "Taken", Vector2(0, 22), 10, UI.PARCHMENT, 466, 2)
+	for i in Bounties.SLOTS:                # one box for each job we can have
+		var q := Rect2(474 + i * 16, 12, 12, 12)
+		Stall.box(sheet, q, UI.GOLD if i < have else UI.BRONZE.darkened(0.3), i < have)
+		if i < have:
+			sheet.draw_rect(q.grow(-3), UI.GOLD)
 	for i in papers.size():
 		if _seen(i) and i != pick:
 			_card(papers[i], i)
@@ -220,21 +228,23 @@ func _paint() -> void:
 		if a[1]:
 			var c: Vector2 = a[0].get_center()
 			sheet.draw_colored_polygon(PackedVector2Array([c + Vector2(-9, 6 * a[2]), c + Vector2(9, 6 * a[2]), c + Vector2(0, -7 * a[2])]), UI.GOLD)
-	UI.draw_panel(sheet, INFO)
+	sheet.draw_rect(Rect2(0, 296, 640, 64), Color(0.03, 0.022, 0.022))
+	Stall.box(sheet, INFO, UI.GOLD)
 	if papers.is_empty():
 		UI.draw_text(sheet, "No papers today.", INFO.position + Vector2(12, 28), 10, UI.PARCHMENT)
 		return
 	var p: Dictionary = papers[pick]
 	var where: String = "%s, demons level %d" % [M.NODES[p.id].name, M.level(p.id)] if p.job else ("In the Abyss" if _deep(p.id) else "On the roads and in battles")
-	_note(p.name if p.job else UI.cap(Bounties.LIST[p.id].name.trim_prefix("Abyss: ")), 17, 12, UI.GOLD)
-	_note("%d gold%s" % [p.gold, "   %d XP" % p.xp if p.xp > 0 else ""], 17, 11, UI.GOLD, 2)
-	_note(City.CONTRACTS[p.id].about if p.job else Bounties.LIST[p.id].about, 32, 10, UI.PARCHMENT)
-	_note(where, 45, 9, UI.DIM.lightened(0.15))
+	var at := INFO.position + Vector2(12, 0)
+	UI.draw_text(sheet, p.name if p.job else UI.cap(Bounties.LIST[p.id].name.trim_prefix("Abyss: ")), at + Vector2(0, 18), 12, UI.GOLD)
+	UI.draw_text(sheet, City.CONTRACTS[p.id].about if p.job else Bounties.LIST[p.id].about, at + Vector2(0, 31), 9, UI.PARCHMENT)
+	UI.draw_text(sheet, where, at + Vector2(0, 43), 8, UI.DIM)
+	UI.draw_text(sheet, "%d gold%s" % [p.gold, "   %d XP" % p.xp if p.xp > 0 else ""], INFO.position + Vector2(0, 18), 10, UI.GOLD, 488, 2)
 	var why: String = {"done": "Hale pays for this", "shut": "We have four jobs" if Bounties.room(company) <= 0 else "Finish the other first", "taken": "Taken" if p.job else ""}.get(p.state, "")
 	if deed() != "":
-		_button(DO, deed(), deed() == "Take it")
+		UI.draw_button(sheet, DO, deed(), deed() == "Take it")
 	else:
-		sheet.draw_string(UI.hand(), DO.position + Vector2(-20, 16), why, HORIZONTAL_ALIGNMENT_RIGHT, DO.size.x + 28, 13, DONE if p.state != "shut" else UI.DIM)
+		UI.draw_text(sheet, why, INFO.position + Vector2(0, 32), 9, DONE if p.state != "shut" else UI.DIM, INFO.size.x - 12, 2)
 
 
 # The board's art is painted at half size, like the demons' pictures: one size of pixel for all of it.
@@ -245,23 +255,13 @@ func _twice(pic: Texture2D, at: Vector2, col := Color.WHITE) -> void:
 var _sketches := {}
 func _sketch(file: String) -> Texture2D:
 	if not _sketches.has(file):
-		_sketches[file] = load("res://assets/sprites/ui/board/foe_%s.png" % file)
+		_sketches[file] = load("res://assets/sprites/ui/book/who_%s.png" % file)
 	return _sketches[file]
 
 
 # Ink on paper: no dark edge round the letters.
 func _ink(text: String, at: Vector2, size: int, col: Color, w: float) -> void:
 	_words.append([text, at.round(), size + 3, col.lightened(0.12), w, HORIZONTAL_ALIGNMENT_CENTER])
-
-
-# A line under the board, in the same hand as the papers.
-func _note(text: String, y: float, size: int, col: Color, align := 0) -> void:
-	sheet.draw_string(UI.hand(), INFO.position + Vector2(12, y), text, align as HorizontalAlignment, 468, size + 3, col)
-
-
-func _button(r: Rect2, text: String, on := false) -> void:
-	UI.draw_button(sheet, r, "", on)
-	sheet.draw_string(UI.hand(), r.position + Vector2(0, r.size.y / 2.0 + 4.0).round(), text, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 13, UI.GOLD if on else UI.PARCHMENT)
 
 
 func _card(p: Dictionary, i: int) -> void:

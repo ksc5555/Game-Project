@@ -33,7 +33,6 @@ const GearS = preload("res://scripts/ui/gear_screen.gd")
 const Advice = preload("res://scripts/data/advice.gd")
 const PackS = preload("res://scripts/ui/pack.gd")
 const QuestLogS = preload("res://scripts/ui/quest_log.gd")
-const PIN := preload("res://assets/sprites/ui/pin.png")
 const LevelS = preload("res://scripts/ui/level_up.gd")
 const CampS = preload("res://scripts/world/camp_scene.gd")
 const VIEW := Vector2(640, 360)
@@ -394,33 +393,8 @@ func _draw_marks() -> void:
 			taken.append(box)
 			marks.draw_rect(box, Color(0.04, 0.03, 0.03, 0.72))
 			UI.draw_text(marks, M.NODES[id].name, q, 8, UI.GOLD if on else UI.PARCHMENT)
-	if not going:
-		_pins()
 	var flag: Texture2D = preload("res://assets/sprites/warmap/nodes/party_banner.png")
 	marks.draw_texture(flag, (_banner - Vector2(32, 57 + (absf(sin(_t * 9.0)) * 2.0 if going else 0.0))).round())
-
-
-# The quest that is chosen in the quest book: a gold pin over the place.
-func _pins() -> void:
-	var at_ := {}
-	for q in Advice.pinned(company):
-		var id: String = Advice.spot(company, q)
-		if id != "":
-			at_[id] = [q.name] + at_.get(id, [])
-	for id in at_:
-		var tip: Vector2 = M.NODES[id].at + Vector2(0, -10.0 + 1.5 * sin(_t * 3.0))
-		if M.NODES[id].at.distance_to(_banner) < 24.0:      # our banner stands there
-			tip.x += 22.0
-		marks.draw_texture(PIN, (tip - Vector2(5, 14)).round())
-		if id != pick:
-			continue
-		var names: Array = at_[id].slice(0, 3)
-		for k in names.size():
-			var w := UI.text_w(names[k], 8)
-			var x := clampf(tip.x - w / 2.0, 4.0 - _map.position.x, VIEW.x - 4.0 - w - _map.position.x)
-			var y: float = M.NODES[id].at.y - 29.0 - k * 11.0
-			marks.draw_rect(Rect2(x - 3, y - 9, w + 6, 12), Color(0.04, 0.03, 0.03, 0.72))
-			UI.draw_text(marks, names[k], Vector2(x, y), 8, UI.GOLD)
 
 
 ######################################### The Mist ###########################################
@@ -476,7 +450,7 @@ const Tracker = preload("res://scripts/ui/tracker.gd")
 func _track() -> void:
 	var now: Dictionary = Advice.sign_(company)
 	if not now.is_empty():
-		Tracker.draw(hud, Vector2(438, 62), now.title, now.todo)
+		Tracker.draw(hud, Vector2(636.0 - Tracker.W, 62), now.title, now.todo)
 
 
 func _draw_hud() -> void:

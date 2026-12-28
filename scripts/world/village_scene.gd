@@ -245,7 +245,7 @@ var _line: Node2D                   # the sign at the right
 var _flag: Node2D                   # "Next", over the way there
 const Tracker = preload("res://scripts/ui/tracker.gd")
 const Advice = preload("res://scripts/data/advice.gd")
-const LINE := Rect2(438, 27, 198, 17)      # its place and width; it grows with the words
+const LINE := Rect2(640.0 - Tracker.W - 4.0, 29, Tracker.W, 17)      # its place and width; it grows with the words
 
 
 # {part, id, words, flag}: where the story goes on (flag = the word over it, if not "Next"). {} = nothing to show.
@@ -283,8 +283,9 @@ func _show_next(dt: float, free: bool) -> void:
 			_flag.draw.connect(func():
 				var word: String = _next.get("flag", "Next")
 				var w := UI.text_w(word, 9) + 12.0
-				_flag.draw_rect(Rect2(-w / 2.0, -9, w, 12), Color(0.04, 0.03, 0.03, 0.8))
 				UI.draw_text(_flag, word, Vector2(-w / 2.0, 0), 9, UI.GOLD, w, 1)
+				for i in 5:                 # its dark edge, then the arrow
+					_flag.draw_rect(Rect2(Vector2(-5 + i, 3 + i), Vector2(11 - i * 2, 2)), Color(0.04, 0.03, 0.03, 0.8))
 				for i in 4:
 					_flag.draw_rect(Rect2(Vector2(-3 + i, 4 + i), Vector2(7 - i * 2, 1)), UI.GOLD))
 			stage.add_child(_flag)

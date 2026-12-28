@@ -1,5 +1,5 @@
 extends CanvasLayer
-# A shop, seen from inside: the seller behind the counter, seen from close by, the goods on it (a red tag: we need it), and what they say about the chosen one.
+# A shop, seen from inside: the seller behind the counter, seen from close by, the goods on it (a red price: we need it), and what they say about the chosen one.
 # The game stands still while it is open.
 #
 #   Arrows, or tap           choose        Enter / tap again   buy        Esc   leave
@@ -17,7 +17,7 @@ const VIEW := Vector2(640, 360)
 const Stall = preload("res://scripts/ui/stall.gd")
 const BACKS := {"nell": preload("res://assets/sprites/ui/stall/shop_nell.png"), "hob": preload("res://assets/sprites/ui/stall/shop_hob.png"), "ottla": preload("res://assets/sprites/ui/stall/shop_ottla.png")}
 const COUNTERS := {"nell": preload("res://assets/sprites/ui/stall/counter_nell.png"), "hob": preload("res://assets/sprites/ui/stall/counter_hob.png"), "ottla": preload("res://assets/sprites/ui/stall/counter_ottla.png")}
-const BUY := Rect2(290, 326, 220, 26)
+const BUY := Rect2(290, 328, 220, 22)
 const CLOSE := 5.0                  # how large the seller is drawn
 const HEAD := 52.0                  # where the top of their head is
 
@@ -113,7 +113,8 @@ func _paint() -> void:
 			cols = [UI.GOLD, UI.PARCHMENT, UI.PARCHMENT, UI.PARCHMENT]
 			cols[said.size() - 1] = UI.BAD_COL
 	Stall.speech(sheet, said, Vector2(222, 74), 236.0, cols)
-	Stall.say(sheet, who.name, Vector2(14, 24), 14, UI.GOLD)
+	Stall.top(sheet)
+	sheet.draw_string(UI.TITLE_FONT, Vector2(24, 25), who.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UI.GOLD)
 	Stall.purse(sheet, company.gold)
 
 	# ---- the goods on the counter ----
@@ -121,8 +122,8 @@ func _paint() -> void:
 		var k: Array = goods[i]
 		var tag := 2 if company.gold < int(k[2]) else (1 if Advice.need(company, k[0]) == 2 else 0)
 		Stall.goods(sheet, _spot(i), Advice.ICONS[k[0]], "%d gold" % k[2], i == pick, tag, 19.0)
-	Stall.strap(sheet, BUY, "Buy %s" % g[3].get_slice(",", 0) if can_buy() else "Not enough gold", can_buy())
-	Stall.say(sheet, "You have %d" % company.party.supplies[g[0]], Vector2(BUY.end.x + 14, BUY.position.y + 17), 11, UI.PARCHMENT)
+	UI.draw_button(sheet, BUY, "Buy %s" % g[3].get_slice(",", 0) if can_buy() else "Not enough gold", can_buy())
+	UI.draw_text(sheet, "You have %d" % company.party.supplies[g[0]], Vector2(BUY.end.x + 14, BUY.position.y + 17), 11, UI.PARCHMENT)
 
 
 func _spot(i: int) -> Vector2:

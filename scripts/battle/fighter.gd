@@ -6,7 +6,7 @@ extends Node2D
 const Sound = preload("res://scripts/core/sound.gd")
 const Cfg = preload("res://scripts/core/cfg.gd")
 const LIGHT := preload("res://assets/shaders/scene_light.gdshader")
-const SHADOW := preload("res://assets/shaders/cast_shadow.gdshader")
+const SHADOW := preload("res://assets/shaders/soft_shadow.gdshader")
 
 const FLOATING := "res://assets/sprites/characters/floating/"      # what floats beside them (the Arcanist's orb): <name>.png, and <name>_body.png without it
 
@@ -71,15 +71,18 @@ func setup(file_: String, foe_: bool, back_: bool, sc: Dictionary, shadows: Node
 		mat.set_shader_parameter("earth", Color(Cfg.FOE_ASH.r, Cfg.FOE_ASH.g, Cfg.FOE_ASH.b, Cfg.FOE_EARTH * (0.5 if t.r > 1.25 * g else 1.0)))
 	var m: Color = sc.mist
 	mat.set_shader_parameter("haze", Color(m.r, m.g, m.b, Cfg.BATTLE_BACK_HAZE if back else 0.0))
-	# Contact: a dark line right under the shoes and hems, so nobody seems to float.
+	# Contact: the shadow right in front of the shoes and hems, the darkest, so nobody seems to float.
+	var near := Transform2D(Vector2(k, 0), Vector2(-float(sc.shadow_lean) * 0.35 * k, -0.35 * k), Vector2(0, -1.5))
 	var cm := ShaderMaterial.new()
 	cm.shader = SHADOW
 	cm.set_shader_parameter("body", body)
-	cm.set_shader_parameter("low", 0.07)
+	cm.set_shader_parameter("low", 0.11)
+	cm.set_shader_parameter("lay", near)
+	cm.set_shader_parameter("soft", 2.0)
+	cm.set_shader_parameter("fade", 0.0)
 	contact = _picture(tex, off, cm)
-	contact.scale = Vector2.ONE * k
-	contact.position = Vector2(0, 2)
-	contact.self_modulate = Color(0.05, 0.04, 0.05, 0.8)
+	contact.transform = near
+	contact.self_modulate = Color(0.05, 0.035, 0.045, 0.62)
 	contact.visible = _hover == 0.0
 	add_child(contact)
 	sprite = _picture(tex, off, mat)
@@ -88,22 +91,24 @@ func setup(file_: String, foe_: bool, back_: bool, sc: Dictionary, shadows: Node
 	if _standing() != file:
 		orb = _picture(load(FLOATING + file.get_file()), off, mat)
 		sprite.add_child(orb)
-	# Shadow: the same picture turned upside down at the feet, squashed and leaning away from the light.
+	# Shadow: the same picture turned upside down at the feet, squashed and leaning away from the light,
+	# and a soft pool round the feet, stronger where the place is dark.
 	shadow = Node2D.new()
 	var sm := ShaderMaterial.new()
 	sm.shader = SHADOW
 	sm.set_shader_parameter("body", body)
 	var s := _picture(tex, off, sm)
 	s.transform = Transform2D(Vector2(k, 0), Vector2(-float(sc.shadow_lean) * float(sc.shadow_length) * k, -float(sc.shadow_length) * k), Vector2(0, -3))
+	sm.set_shader_parameter("lay", s.transform)
 	s.self_modulate = Color.WHITE     # the shadow group gives the colour
 	shadow.add_child(s)
-	var blob := Polygon2D.new()
-	var pts := PackedVector2Array()
-	for i in 20:
-		pts.append(Vector2(cos(i * TAU / 20.0) * used.size.x * k * 0.3, sin(i * TAU / 20.0) * 3.0 - 1.0))
-	blob.polygon = pts
-	blob.color = Color.WHITE
-	shadow.add_child(blob)
+	var pool := lerpf(0.13, 0.21, clampf((0.92 - float(sc.brightness)) / 0.1, 0.0, 1.0))
+	for i in 6:
+		var ring := Polygon2D.new()
+		var size_ := Vector2(used.size.x * k * 0.44, 6.0) * (1.0 - i * 0.14)
+		ring.polygon = PackedVector2Array(range(28).map(func(n): return Vector2(cos(n * TAU / 28.0), sin(n * TAU / 28.0)) * size_ + Vector2(0, 1)))
+		ring.color = Color(1, 1, 1, pool)
+		shadow.add_child(ring)
 	shadows.add_child(shadow)
 
 

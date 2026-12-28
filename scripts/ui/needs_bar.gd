@@ -3,7 +3,7 @@ extends Node2D
 # an icon, its stage in words and a bar that empties. The mark on a bar is where the next stage
 # begins. On the road and in the city the supplies and the purse stand at the right.
 # A change of stage is said once, in a line below. Tapping the strip opens the pack,
-# tapping the book beside it the quest page, tapping the cog the settings.
+# tapping the book beside it the quest page, tapping the cog the settings, tapping the map the map of the city.
 
 const Sound = preload("res://scripts/core/sound.gd")
 const UI = preload("res://scripts/ui/ui_theme.gd")
@@ -17,6 +17,7 @@ const SUPPLY_ICONS := {"rations": "bread", "water": "water", "medicine": "medici
 
 var party
 var gold := -1                      # below 0: no supplies or purse shown (battles)
+var has_map := false                # in the capital: a small map beside the cog
 var stress := -1.0                  # battles pass their own; below 0 = ask the party
 var _t := 0.0
 var _said: Array = []
@@ -73,9 +74,14 @@ func _input(event: InputEvent) -> void:
 		get_tree().call_group("settings", "toggle")
 
 
+# The map: a tap opens the map of the city (city_scene.gd).
+func map() -> Rect2:
+	return Rect2(cog().end.x - 2.0, 2, 24, 26) if has_map else Rect2()
+
+
 # Somebody has points to spend: a tap on the words opens the level-up screen.
 func rise() -> Rect2:
-	return Rect2(CELL * 4 + 66, 6, 88, 17) if gold >= 0 and _points() > 0 else Rect2()
+	return Rect2(CELL * 4 + (86 if has_map else 66), 6, 84 if has_map else 88, 17) if gold >= 0 and _points() > 0 else Rect2()
 
 
 func _points() -> int:
@@ -97,6 +103,8 @@ func _draw() -> void:
 	var k: int = party.stress_stage(s)
 	_cell(i, "dread", Cfg.STRESS_STAGES[k], 1.0 - s, 1.0 - Cfg.STRESS_AT[1], k, HURTS.stress[k])
 	draw_texture(UI.icon("cog", true), cog().position + Vector2(5, 5))
+	if has_map:
+		draw_texture(UI.icon("map", true), map().position + Vector2(4, 5))
 	if gold >= 0:
 		draw_texture(UI.icon("book", true), book().position + Vector2(5, 5))
 		if _points() > 0:

@@ -4,18 +4,13 @@ extends RefCounted
 # Used by scripts/ui/shop.gd and scripts/ui/gear_screen.gd.
 
 const UI = preload("res://scripts/ui/ui_theme.gd")
-const TAGS := [preload("res://assets/sprites/ui/stall/tag.png"), preload("res://assets/sprites/ui/stall/tag_red.png"), preload("res://assets/sprites/ui/stall/tag_off.png")]
-const TAB := preload("res://assets/sprites/ui/book/tab.png")
-const TAB_ON := preload("res://assets/sprites/ui/book/tab_on.png")
-const STRAP := preload("res://assets/sprites/ui/book/strap.png")
-const STRAP_OFF := preload("res://assets/sprites/ui/book/strap_off.png")
+const DARK := Color(0.086, 0.067, 0.059)
+const LIT := Color(0.15, 0.106, 0.078)
 
-const LEAVE := Rect2(556, 5, 76, 24)
+const LEAVE := Rect2(552, 9, 64, 18)
 const INK := Color("2a1a19")
 const PALE := Color("553a30")
 const RED := Color("9a1a12")
-const GREEN := Color("3f6420")
-const LIGHT := Color(1.0, 0.92, 0.78)
 
 
 static func twice(on: Node2D, t: Texture2D, at: Vector2, tint := Color.WHITE) -> void:
@@ -40,7 +35,8 @@ static func person(on: Node2D, file: String, x: float, foot: float, left := fals
 	var s := Vector2(u.size) * 3.0
 	if shadow:
 		on.draw_set_transform(Vector2(x, foot - 1), 0.0, Vector2(1.0, 0.16))
-		on.draw_circle(Vector2.ZERO, s.x * 0.4, Color(0.03, 0.01, 0.01, 0.5))
+		for i in 6:                     # a soft pool, as in the streets
+			on.draw_circle(Vector2.ZERO, s.x * 0.46 * (1.0 - i * 0.14), Color(0.03, 0.01, 0.01, 0.17))
 		on.draw_set_transform(Vector2.ZERO)
 	var r := Rect2(Vector2(x - s.x / 2.0, foot - s.y).round(), s)
 	if left:                            # drawn the other way round
@@ -57,18 +53,23 @@ static func behind(on: Node2D, file: String, x: float, top: float, big: float) -
 	on.draw_texture_rect_region(_people[file][0], Rect2(Vector2(x - s.x / 2.0, top).round(), s), Rect2(u))
 
 
+# The dark frame of every page.
+static func box(on: Node2D, r: Rect2, edge: Color, lit := false) -> void:
+	on.draw_rect(r, edge)
+	on.draw_rect(r.grow(-1), LIT if lit else DARK)
+
+
 # What somebody says: a dark box with a small point towards them.
 static func speech(on: Node2D, lines: Array, at: Vector2, w: float, cols := [], point := 14.0) -> void:
 	var r := Rect2(at, Vector2(w, lines.size() * 17.0 + 13.0))
-	on.draw_rect(r, Color("6e4e32"))
-	on.draw_rect(r.grow(-1), Color(0.065, 0.045, 0.045, 0.94))
+	box(on, r, UI.BRONZE)
 	for k in 5:
-		on.draw_rect(Rect2(at + Vector2(-2 - k * 2, point + k), Vector2(2, 10 - k * 2)), Color("6e4e32") if k > 3 else Color(0.065, 0.045, 0.045))
+		on.draw_rect(Rect2(at + Vector2(-2 - k * 2, point + k), Vector2(2, 10 - k * 2)), UI.BRONZE if k > 3 else DARK)
 	for k in lines.size():
 		say(on, lines[k], at + Vector2(10, 20 + k * 17), 12, cols[k] if k < cols.size() else UI.PARCHMENT)
 
 
-# One thing, standing at a point. tag: 0 paper, 1 red cloth (needed), 2 worn (too dear). mark: a small arrow, or nothing.
+# One thing, standing at a point, its price below. tag: 0 plain, 1 red (needed), 2 pale (too dear). mark: a small arrow, or nothing.
 static func goods(on: Node2D, at_: Vector2, icon: String, price: String, chosen: bool, tag := 0, tag_y := 3.0, mark := Color.TRANSPARENT, whose: Texture2D = null) -> void:
 	var foot := at_.y
 	var at := Vector2(at_.x - 28.0, foot - 54.0)
@@ -86,9 +87,9 @@ static func goods(on: Node2D, at_: Vector2, icon: String, price: String, chosen:
 		on.draw_rect(f.grow(1), INK)
 		on.draw_rect(f, Color(0.2, 0.15, 0.13))
 		on.draw_texture_rect(whose, f, false, Color.WHITE if chosen else Color(0.75, 0.7, 0.68))
-	var g := Vector2(at_.x - 30.0, foot + tag_y)
-	twice(on, TAGS[tag], g)
-	on.draw_string(UI.hand(), g + Vector2(12, 13), price, HORIZONTAL_ALIGNMENT_CENTER, 44, 13, [INK, LIGHT, Color("2a1a19")][tag])
+	var g := Rect2(at_.x - 30.0, foot + tag_y, 60, 17)
+	box(on, g, UI.GOLD if chosen else [UI.BRONZE.darkened(0.45), UI.BAD_COL.darkened(0.3), UI.BRONZE.darkened(0.6)][tag], chosen)
+	UI.draw_text(on, price, g.position + Vector2(0, 12), 9, UI.GOLD if chosen and tag != 2 else [UI.PARCHMENT, UI.BAD_COL.lightened(0.25), UI.DIM][tag], 60, 1)
 
 
 # The same picture in one colour.
@@ -107,28 +108,29 @@ static func _flat(on: Node2D, t: Texture2D, at: Vector2) -> void:
 
 
 static func tab(on: Node2D, r: Rect2, text: String, chosen: bool) -> void:
-	on.draw_texture_rect(TAB_ON if chosen else TAB, Rect2(r.position, Vector2(r.size.x, 36 if chosen else 28)), false)
-	say(on, text, r.position + Vector2(0, 22 if chosen else 19), 11, UI.GOLD if chosen else UI.PARCHMENT, r.size.x, 1)
+	UI.draw_button(on, r, text, chosen)
+	if chosen:
+		on.draw_rect(Rect2(r.position + Vector2(0, r.size.y + 1), Vector2(r.size.x, 2)), UI.GOLD)
 
 
-static func strap(on: Node2D, r: Rect2, text: String, can: bool) -> void:
-	on.draw_texture_rect(STRAP if can else STRAP_OFF, r, false)
-	say(on, text, r.position + Vector2(0, 17), 12, UI.GOLD if can else UI.DIM, r.size.x, 1)
+# The dark strip behind the tabs, the purse and the way out.
+static func top(on: Node2D) -> void:
+	on.draw_rect(Rect2(0, 0, 640, 36), Color(0.05, 0.038, 0.036, 0.92))
+	UI.shade(on, Rect2(0, 36, 640, 10), 0.8, 0.0)
 
 
 # Gold (and iron) at the top, and the way out.
 static func purse(on: Node2D, gold: int, iron := -1) -> void:
-	on.draw_texture(UI.icon("coin", true), Vector2(494 if iron < 0 else 446, 9))
-	say(on, str(gold), Vector2(514 if iron < 0 else 466, 23), 11, UI.PARCHMENT)
+	on.draw_texture(UI.icon("coin", true), Vector2(494 if iron < 0 else 446, 10))
+	UI.draw_text(on, str(gold), Vector2(514 if iron < 0 else 465, 23), 11, UI.PARCHMENT)
 	if iron >= 0:
-		on.draw_texture(UI.icon("iron", true), Vector2(496, 9))
-		say(on, str(iron), Vector2(516, 23), 11, UI.PARCHMENT)
-	on.draw_texture_rect(TAB, LEAVE, false)
-	say(on, "Leave", LEAVE.position + Vector2(0, 17), 11, UI.PARCHMENT, LEAVE.size.x, 1)
+		on.draw_texture(UI.icon("iron", true), Vector2(500, 10))
+		UI.draw_text(on, str(iron), Vector2(519, 23), 11, UI.PARCHMENT)
+	UI.draw_button(on, LEAVE, "Leave")
 
 
-# "becomes": a small arrow of ink between two numbers.
+# "becomes": a small arrow between two numbers.
 static func becomes(on: Node2D, at: Vector2) -> void:
-	on.draw_rect(Rect2(at + Vector2(-4, 0), Vector2(10, 2)), PALE)
+	on.draw_rect(Rect2(at + Vector2(-4, 0), Vector2(10, 2)), UI.BRONZE)
 	for k in 3:
-		on.draw_rect(Rect2(at + Vector2(6 + k * 2, k * 2 - 4), Vector2(2, 10 - k * 4)), PALE)
+		on.draw_rect(Rect2(at + Vector2(6 + k * 2, k * 2 - 4), Vector2(2, 10 - k * 4)), UI.BRONZE)

@@ -60,7 +60,7 @@ static func _short(u: Dictionary, s: Dictionary, kind: String) -> String:
 		"show":
 			return "nobody misses it"
 	var much := "%d damage" % _damage(u, s) if not s.has("hits") else "%d x %d damage" % [s.hits, _damage(u, s)]
-	for e in [["bare", "breaks armour"], ["poison", "poisons"], ["stun", "may stun"], ["weak", "may weaken"], ["burn", "may burn"]]:
+	for e in [["bare", "splits armour"], ["poison", "poisons"], ["stun", "may stun"], ["weak", "may weaken"], ["burn", "may burn"]]:
 		if s.has(e[0]):
 			return much + ", " + e[1]
 	return much

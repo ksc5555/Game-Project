@@ -1,6 +1,6 @@
 extends CanvasLayer
 # The quest book: what we have promised to do on the left, the chosen quest on the right.
-# The quest that is chosen here is the one the gold pin on the maps and the signs in the streets lead to
+# The quest that is chosen here is the one the gold pin on the city map and the signs in the streets lead to
 # (advice.gd: followed). Opens with Q, or a tap on the book beside the needs.
 #
 #   Up / Down, tap, or the arrows below   another quest      Left / Right / Tab   finished ones
