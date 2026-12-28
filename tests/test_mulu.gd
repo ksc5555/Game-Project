@@ -88,6 +88,17 @@ func _go() -> void:
 	for c in main.get_children():
 		if c.get_script() == main.CreateS:
 			c.queue_free()
+	for no in [1, 0]:                        # Ulric asks us, the first time we come down
+		_start(["anselm", "isolde"], {"stage": "act1", "queen": true})
+		said.clear()
+		main._descend()
+		ok(await _until(func(): return main.screen.get_script() == main.LabyS, no), "his scene leads into the Abyss")
+		ok("Wait! Please, wait!" in said and L.ADVENTURERS[L.ULRIC][["yes", "no"][no]][-1] in said, "he asks, and hears our answer")
+		ok(main.company.flags.get("ulric", false) == (no == 0) and not main.company.flags.has("ulric_said"), "the quest comes only with a yes")
+		ok(main.QuestsS.all(main.company).any(func(q): return q.name == "The lost expedition") == (no == 0), "and so it is in the book")
+		ok(L.stands(main.company, L.ULRIC), "he still stands there")
+		main._descend()
+		ok(main.screen.get_script() == main.LabyS, "he runs up to us only once")
 	_start(["anselm", "isolde", "jun"])
 	var co = main.company
 	ok(L.steps(co, L.GATE, true) == -1, "the way down is shut")

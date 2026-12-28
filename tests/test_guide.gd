@@ -74,6 +74,7 @@ func _go():
 	for i in 8: await process_frame
 	ok(guide() == null, "the camp: no lesson")
 	paused = false
+	main.company.flags["ulric"] = true       # his scene has been played (test_mulu.gd)
 	main._descend(); await shot("doors")
 	main._below(31, -1, 320.0); await shot("abyss")
 	main._below(31, -1, 320.0); await shot("lab_bag")

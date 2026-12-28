@@ -156,7 +156,7 @@ func _run(steps: Array) -> void:
 				company.flags[s[4]] = maxi(0, await _say(s[1], s[2], s[3]))
 			"reply":
 				var r: Array = s[2][int(company.flags[s[1]])]
-				await _say(r[0], [r[1]])
+				await _say(r[0], r.slice(1))
 			"thanks":                       # a quest is done: worked out before anybody joins, and shown at the end ("complete")
 				_learnt = Guild.thanks(company, s[1])
 			"complete":

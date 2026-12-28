@@ -156,6 +156,7 @@ func _screens(along: bool) -> void:
 	await _talk_until(func(): return not main.screen.talk.talking)
 	main._streets(camp, 1, 500.0)
 	ok(not main.screen.people.has("feldor"), "he has gone ahead")
+	main.company.flags["ulric"] = true       # his scene has been played (test_mulu.gd)
 	main._descend()
 	ok(not main.screen.walkers.any(func(w): return w.id == "feldor") and L.waiting(co, L.ARM).is_empty(), "not while his quest is switched off")
 	co.flags["follow"] = "The Other Arm"

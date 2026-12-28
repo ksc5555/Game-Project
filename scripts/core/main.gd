@@ -535,7 +535,17 @@ func _descend() -> void:
 	company.keep("the gate of the Abyss, before you went down")
 	Laby.begin(company)
 	_dice.randomize()
-	_below(Laby.START, -1, 320.0, ["Mind the last step."])
+	var met := "lab_adv%d" % Laby.ULRIC
+	if company.flags.get("ulric", false) or company.flags.get("lab_mulu", false) or met in company.flags.get("met", []):
+		_below(Laby.START, -1, 320.0, ["Mind the last step."])
+		return
+	_story("q_ulric_asks", func():       # the first time: he runs up to us and asks. After a "Not now" he can be asked again.
+		company.flags["met"] = company.flags.get("met", []) + [met]
+		var yes: bool = int(company.flags.ulric_said) == 0
+		company.flags.erase("ulric_said")
+		if yes:
+			company.flags["ulric"] = true
+		_below(Laby.START, -1, 320.0, ["In the quest book: The lost expedition."] if yes else ["Ulric Stone stays by the stair."]))
 
 
 # After the rescue Ulric Stone waits at the foot of the stair up: he and Mulu, or only he if she did not come along.
