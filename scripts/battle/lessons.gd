@@ -1,5 +1,6 @@
 extends RefCounted
-# The lessons of the first two fights. In the first one (LIST) one new thing each time it is our turn, and what was not
+# The lessons of the first two fights. The first of all is the order of turns, before anybody acts, demons too.
+# Then (LIST) one new thing each time it is our turn, and what was not
 # explained yet stays dimmed; only Retreat is always open. In the second (TOUR) a demon's first blow leaves one of us
 # bleeding: every ailment is shown over their head, one by one, and then the wound has to be closed (CURE).
 # battle.gd asks which cards are open and what to say; main.gd starts it (due()).
@@ -15,8 +16,8 @@ extends RefCounted
 const Ailments = preload("res://scripts/battle/ailments.gd")
 
 const LIST := [
-	{"id": "welcome", "read": true, "on": true, "title": "Turns", "say": {
-		"read": "Everyone acts in turn, from left to right. Now it is %s."}},
+	{"id": "welcome", "read": true, "title": "Turns", "say": {      # before anybody acts
+		"read": "Everyone acts in turn, from left to right. %s goes first."}},
 	{"id": "attack", "must": "attack", "title": "Attack", "say": {
 		"menu": "Free to use.",
 		"target": "Pick a demon."}},
@@ -173,7 +174,7 @@ func next(closed: Array) -> void:
 
 # The bar that skills use up: explained just before the skills, and again for everyone who has another one (Mana, Faith, Qi).
 func pool(named: String) -> bool:
-	if not knows("health") or named == "" or knows("pool_" + named):
+	if knows("skip") or not knows("health") or named == "" or knows("pool_" + named):
 		return false
 	var first: bool = not known.any(func(l): return l.begins_with("pool_"))
 	now = {"id": "pool_" + named, "read": true, "on": not knows("skills"), "title": named, "say": {"read":
@@ -184,7 +185,7 @@ func pool(named: String) -> bool:
 
 # Somebody has something that nobody has had before: [what, its name, what it does]. Only after the lesson about all of them. True = this is the lesson of this turn, and any other waits.
 func ail(id: String, called: String, tells: String) -> bool:
-	if not knows("cure") or knows("ail_" + id):
+	if knows("skip") or not knows("cure") or knows("ail_" + id):
 		return false
 	now = {"id": "ail_" + id, "read": true, "picture": id, "title": called, "say": {"read": tells}}
 	return true

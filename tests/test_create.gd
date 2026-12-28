@@ -35,13 +35,13 @@ func _go() -> void:
 			var c = CreateS.new()
 			root.add_child(c)
 			c.done.connect(func(h): made = h)
-			ok(c.page == "race" and c.hits.size() == Cfg.RACE_ORDER.size() + 1, "first the races")
+			ok(c.page == "race" and c.hits.size() == Cfg.RACE_ORDER.size() + 2, "first the races")
 			for k in r:
 				key(KEY_RIGHT)
 			ok(c.race_i == r, "one race to the right")
 			for l in c.card.get_children():
 				if l is Label:
-					ok(l.position.y + c._height(l) < (280.0 if l.position.y < 240.0 else 302.0), "race: fits, %s" % l.text)
+					ok(l.position.y + c._height(l) < 344.0, "race: fits, %s" % l.text)
 					ok(not Cfg.RACES[Cfg.RACE_ORDER[r]].classes.any(func(q): return Cfg.CLASSES[q].name in l.text), "no class is told yet")
 			key(KEY_ENTER)
 			ok(c.page == "class", "then its classes")

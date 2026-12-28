@@ -123,6 +123,8 @@ func _loop() -> void:
 	await _pause(0.7)
 	while rules.result() == "":
 		var u: Dictionary = rules.next()
+		if teach != null and not auto and not teach.knows("welcome"):
+			await _explain_turns(u)
 		while not rules.gone.is_empty():
 			var d: Dictionary = rules.gone.pop_front()
 			Sound.hush(-60.0, 2.2)
@@ -562,6 +564,20 @@ func _rise(l: Control, u: Dictionary, lift: float) -> void:
 
 ######################################### Asking #############################################
 
+# The very first lesson: how turns work, before anybody has acted. first = who will, a demon perhaps.
+func _explain_turns(first: Dictionary) -> void:
+	actor = first
+	headline = ""
+	teach.next([])
+	cards.visible = false
+	state = "read"
+	hud.queue_redraw()
+	await _read_on
+	teach.done()
+	state = "wait"
+	actor = {}
+
+
 signal _answered(what: Array)
 
 func _ask() -> Array:
@@ -625,9 +641,9 @@ const NOTE_W := 400.0
 
 # The words of the lesson: [title, lines], or [].
 func _note() -> Array:
-	if actor.is_empty() or actor.foe:
+	if actor.is_empty() or (actor.foe and state != "read"):
 		return []
-	var w: Array = [] if teach == null else teach.words(state, _short(actor.name), str(actor.pool_name))
+	var w: Array = [] if teach == null else teach.words(state, "The " + actor.name.to_lower() if actor.foe else _short(actor.name), str(actor.pool_name))
 	if state == "skills" and cards.pick < rules.skills(actor).size():      # the one that is lit: what it does, and for whoever is new to it, when it is good
 		var s: Dictionary = rules.skills(actor)[cards.pick]
 		w = [s.name, "%s %s" % [Tells.facts(actor, s), "" if teach == null else teach.tip(s.name)]]
@@ -967,6 +983,8 @@ func _draw_hud() -> void:
 		_draw_note()
 	else:
 		_draw_party()
+		if state == "read":             # how turns work, before anybody acts
+			_draw_note()
 
 
 # Only until the lesson about ailments is over: what is wrong with whoever acts, or with the one who is aimed at, and what

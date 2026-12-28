@@ -7,6 +7,7 @@ extends CanvasLayer
 # Emits done({name, cls, sex, put}); the class decides the race.
 
 signal done(hero: Dictionary)
+signal back_out                    # back to the title
 
 const Cfg = preload("res://scripts/core/cfg.gd")
 const CharS = preload("res://scripts/data/character_data.gd")
@@ -26,14 +27,23 @@ const ROW_CLASS := 0
 const ROW_SEX := 1
 const ROW_NAME := 2
 const ROWS := 3
-const LEFT := Rect2(14, 84, 290, 214)
-const CARD := Rect2(312, 84, 314, 214)
+const CAMP := preload("res://assets/sprites/ui/city/gear_camp.png")
+const LAYERS := "res://assets/sprites/scenes/layers/%s/%s.png"
+const HOMES := {"lowlander": ["village_peace", 60], "sylvan": ["forest_edge", 250], "mountain_dweller": ["mountain_pass", 60], "tideborn": ["stone_bridge", 190], "beastfolk": ["queens_fields", 300]}      # what is behind them, and which part of it
+const LEFT := Rect2(24, 44, 286, 246)       # the picture they stand in, as on the gear page
+const CARD := Rect2(326, 44, 290, 246)
+const INFO := Rect2(24, 300, 592, 46)       # the bar at the bottom
+const LIST := Rect2(326, 62, 290, 20)       # the first attribute
+const NUMBERS := Vector2(326, 214)
+const NEXT := Rect2(524, 314, 80, 18)
+const BACK := Rect2(552, 9, 64, 18)
+const DARK := Color(0.086, 0.067, 0.059)
+const LIT := Color(0.15, 0.106, 0.078)
 const SHOWS := {"lowlander": ["arbalister", "f"], "sylvan": ["druid", "m"], "mountain_dweller": ["runesmith", "m"], "tideborn": ["tidespear", "f"], "beastfolk": ["monk", "m"]}      # who stands for the race
-const STAND := Rect2(14, 38, 120, 184)      # the place of the first race; the others stand beside it
-const ABOUT := Rect2(14, 230, 612, 70)
-const CLASS_Y := 50.0
+const STAND := Rect2(24, 44, 114, 208)      # the place of the first race; the others stand beside it
+const ABOUT := Rect2(24, 262, 592, 84)
 const FLOOR_Y := 270.0              # where the two figures stand
-const FIGURE_X := {"m": 92.0, "f": 226.0}   # middle of each figure, weapon included
+const FIGURE_X := {"m": 98.0, "f": 236.0}   # middle of each figure, weapon included
 const FIGURE_W := 134.0
 const UNPICKED := Color(0.42, 0.42, 0.48)
 
@@ -45,9 +55,8 @@ var sex_i := 0
 var hero_name := ""
 var pick := 0                       # which attribute, there
 var put := {}                       # attribute -> points put in
-var title: Label
-var rule: Control                   # the line under the title
-var panels: Array = []              # the two frames, not there on the page of the races
+var back: Node2D                    # painted behind the figures: places and frames
+var front: Node2D                   # and in front of them: words, buttons and numbers
 var tabs: Control                   # rebuilt on every change: race, class and bottom rows
 var card: Control                   # rebuilt on every change: the class card
 var hits: Array = []                # [{rect, act}] what a click does
@@ -61,23 +70,7 @@ func _ready() -> void:
 	layer = 5
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	UI.veil(self, Color(0.05, 0.04, 0.045))
-	title = UI.label("Create your character", 18, GOLD, true)
-	title.position = Vector2(0, 6)
-	title.size = Vector2(640, 22)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_child(title)
-	rule = UI.divider(300)
-	rule.position = Vector2(170, 29)
-	add_child(rule)
-	_panel(LEFT)
-	_panel(CARD)
-	var ground := ColorRect.new()
-	ground.color = Color(0.16, 0.14, 0.12)
-	ground.position = Vector2(LEFT.position.x + 8, FLOOR_Y)
-	ground.size = Vector2(LEFT.size.x - 16, 3)
-	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(ground)
-	panels.append(ground)
+	back = _sheet(_paint_back)
 	for sx in Cfg.SEXES:
 		var s := Sprite2D.new()
 		s.centered = false
@@ -85,20 +78,19 @@ func _ready() -> void:
 		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(s)
 		figures[sx] = s
+	front = _sheet(_paint_front)
 	tabs = _layer()
 	card = _layer()
 	get_tree().paused = true
 	_refresh()
 
 
-func _panel(r: Rect2) -> void:
-	var p := Panel.new()
-	p.add_theme_stylebox_override("panel", UI.panel_box())
-	p.position = r.position
-	p.size = r.size
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(p)
-	panels.append(p)
+func _sheet(paint: Callable) -> Node2D:
+	var n := Node2D.new()
+	n.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	n.draw.connect(paint)
+	add_child(n)
+	return n
 
 
 func _layer() -> Control:
@@ -170,6 +162,13 @@ func take(k: String) -> void:
 	_refresh()
 
 
+func leave() -> void:
+	Sound.ui("ui_pick")
+	get_tree().paused = false
+	back_out.emit()
+	queue_free()
+
+
 func _begin() -> void:
 	Sound.ui("ui_pick")
 	get_tree().paused = false
@@ -185,10 +184,6 @@ func _refresh() -> void:
 			box.remove_child(n)
 			n.queue_free()
 	hits.clear()
-	title.text = {"race": "Choose your race", "class": "Choose your class", "stats": "Your stats"}[page]
-	rule.visible = page != "race"
-	for p in panels:
-		p.visible = page != "race"
 	match page:
 		"race":
 			_race_page()
@@ -199,15 +194,72 @@ func _refresh() -> void:
 			_bottom_row()
 			_figures()
 			_class_card()
+	back.queue_redraw()
+	front.queue_redraw()
+
+
+# ---- what every page shares ----
+
+func _box(on: Node2D, r: Rect2, edge: Color, lit := false) -> void:
+	on.draw_rect(r, edge)
+	on.draw_rect(r.grow(-1), LIT if lit else DARK)
+
+
+func _frame(r: Rect2, edge: Color) -> void:
+	back.draw_rect(r.grow(2), Color(0.04, 0.03, 0.03))
+	back.draw_rect(r.grow(1), edge)
+
+
+var _pics := {}                     # kept, or they are gone again before they are painted
+
+func _pic(file: String) -> Texture2D:
+	if not _pics.has(file):
+		_pics[file] = load(file)
+	return _pics[file]
+
+
+func _paint_back() -> void:
+	if page == "race":
+		for i in Cfg.RACE_ORDER.size():
+			var st := _stand(i)
+			var home: Array = HOMES[Cfg.RACE_ORDER[i]]
+			_frame(st, UI.GOLD if i == race_i else UI.BRONZE.darkened(0.5))
+			for l in ["far", "mid", "ground"]:
+				back.draw_texture_rect_region(_pic(LAYERS % [home[0], l]), st, Rect2(home[1], 152, st.size.x, st.size.y), Color(0.8, 0.8, 0.8) if i == race_i else Color(0.3, 0.29, 0.3))
+			_pool(Vector2(st.get_center().x, st.end.y - 31), 38.0)
+		return
+	_frame(LEFT, UI.BRONZE.darkened(0.45))
+	back.draw_texture(CAMP, LEFT.position)
+	for sx in ([_sex()] if page == "stats" else Cfg.SEXES.keys()):
+		var at := Vector2(LEFT.get_center().x if page == "stats" else FIGURE_X[sx], FLOOR_Y - 2)
+		if sx == _sex():
+			for i in 7:                     # a soft light behind the chosen one
+				back.draw_circle(at - Vector2(0, 74), 88.0 - i * 11.0, Color(UI.GOLD, 0.016))
+		_pool(at, 46.0)
+
+
+func _pool(at: Vector2, wide: float) -> void:
+	back.draw_set_transform(at, 0.0, Vector2(1.0, 0.16))
+	for i in 6:
+		back.draw_circle(Vector2.ZERO, wide * (1.0 - i * 0.14), Color(0.03, 0.01, 0.01, 0.17))
+	back.draw_set_transform(Vector2.ZERO)
+
+
+func _paint_front() -> void:
+	front.draw_string(UI.TITLE_FONT, Vector2(24, 25), {"race": "Choose your race", "class": "Choose your class", "stats": "Your stats"}[page], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UI.GOLD)
+	match page:
+		"race":
+			_paint_race()
+		"class":
+			_paint_class()
+		"stats":
+			_paint_stats()
 
 
 # The five races side by side, and what there is to know about the picked one.
 func _race_page() -> void:
 	for sx in figures:
 		figures[sx].visible = false
-	var paint := Node2D.new()
-	tabs.add_child(paint)
-	paint.draw.connect(_paint_races.bind(paint))
 	for i in Cfg.RACE_ORDER.size():
 		var st := _stand(i)
 		var who: Array = SHOWS[Cfg.RACE_ORDER[i]]
@@ -217,107 +269,111 @@ func _race_page() -> void:
 		f.scale = Vector2(1.5, 1.5)
 		f.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		var used: Rect2i = f.texture.get_image().get_used_rect()
-		f.position = Vector2(st.get_center().x - (used.position.x + used.size.x / 2.0) * 1.5, st.end.y - 28.0 - used.end.y * 1.5)
+		f.position = Vector2(st.get_center().x - (used.position.x + used.size.x / 2.0) * 1.5, st.end.y - 30.0 - used.end.y * 1.5)
 		f.modulate = Color.WHITE if i == race_i else Color(0.62, 0.62, 0.66)
 		tabs.add_child(f)
-		_word(Cfg.RACES[Cfg.RACE_ORDER[i]].name, Vector2(st.position.x, st.end.y - 20), st.size.x, GOLD if i == race_i else TEXT.darkened(0.3), 10).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		hits.append({"rect": st, "act": func(): turn("class") if race_i == i else pick_race(i)})
-	var d: Dictionary = Cfg.RACES[_race()]
-	var x := ABOUT.position.x + 12
-	_text(d.about, Vector2(x, ABOUT.position.y + 5), ABOUT.size.x - 24, TEXT, 10)
-	_text("In battle", Vector2(x, ABOUT.end.y - 21), 58, GOLD, 10)
-	_text(d.text, Vector2(x + 64, ABOUT.end.y - 21), ABOUT.size.x - 90, TEXT, 10)
-	_button(Rect2(526, 308, 100, 20), "Next", true, false, turn.bind("class"))
+	_text(Cfg.RACES[_race()].about, ABOUT.position + Vector2(12, 25), 484, TEXT, 10)
+	hits.append({"rect": NEXT, "act": turn.bind("class")})
+	hits.append({"rect": BACK, "act": leave})
 
 
 func _stand(i: int) -> Rect2:
-	return Rect2(STAND.position + Vector2(i * (STAND.size.x + 3.0), 0), STAND.size)
+	return Rect2(STAND.position + Vector2(i * (STAND.size.x + 5.5), 0), STAND.size)
 
 
-func _paint_races(on: Node2D) -> void:
+func _paint_race() -> void:
 	for i in Cfg.RACE_ORDER.size():
 		var st := _stand(i)
-		UI.draw_panel(on, st, GOLD if i == race_i else UI.BRONZE.darkened(0.5), Color(0.15, 0.108, 0.078) if i == race_i else Color(0.075, 0.062, 0.06))
-		on.draw_rect(Rect2(st.position + Vector2(10, st.size.y - 28), Vector2(st.size.x - 20, 2)), UI.BRONZE.darkened(0.2 if i == race_i else 0.6))
-	UI.draw_panel(on, ABOUT, GOLD, Color(0.15, 0.108, 0.078))
+		UI.shade(front, Rect2(st.position + Vector2(0, st.size.y - 30), Vector2(st.size.x, 30)), 0.0, 0.95)
+		UI.draw_text(front, Cfg.RACES[Cfg.RACE_ORDER[i]].name, Vector2(st.position.x, st.end.y - 8), 11, GOLD if i == race_i else TEXT.darkened(0.25), st.size.x, 1)
+	_box(front, ABOUT, GOLD)
 	var mid := _stand(race_i).get_center().x      # a small tip: these words are about them
-	on.draw_colored_polygon(PackedVector2Array([Vector2(mid - 6, ABOUT.position.y), Vector2(mid + 6, ABOUT.position.y), Vector2(mid, ABOUT.position.y - 6)]), GOLD)
+	front.draw_colored_polygon(PackedVector2Array([Vector2(mid - 6, ABOUT.position.y + 1), Vector2(mid + 6, ABOUT.position.y + 1), Vector2(mid, ABOUT.position.y - 6)]), GOLD)
+	UI.draw_text(front, Cfg.RACES[_race()].name, ABOUT.position + Vector2(12, 20), 13, GOLD)
+	UI.draw_text(front, "In battle:  " + Cfg.RACES[_race()].text, ABOUT.position + Vector2(0, 19), 9, UI.GOOD_COL, ABOUT.size.x - 12, 2)
+	UI.draw_button(front, NEXT, "Next", true)
+	UI.draw_button(front, BACK, "Back")
 
 
-# The classes of the picked race, each with its weapon.
+# The classes of the picked race, two beside each other, each with its weapon.
+func _tab(i: int) -> Rect2:
+	return Rect2(CARD.position + Vector2(i % 2 * 147, i / 2 * 26), Vector2(143, 23))
+
+
 func _class_row() -> void:
-	var list: Array = Cfg.RACES[_race()].classes
-	var paint := Node2D.new()
-	tabs.add_child(paint)
-	var x := (640.0 - list.size() * 144.0 + 4.0) / 2.0
-	for i in list.size():
-		var b := Rect2(x + i * 144.0, CLASS_Y, 140, 24)
-		_button(b, "", i == cls_i, row == ROW_CLASS and i == cls_i, func():
+	for i in Cfg.RACES[_race()].classes.size():
+		hits.append({"rect": _tab(i), "act": func():
 			row = ROW_CLASS
-			pick_class(i))
-		_word(Cfg.CLASSES[list[i]].name, b.position + Vector2(32, 3), 104, GOLD if i == cls_i else TEXT.darkened(0.25), 10)
-		var t := TextureRect.new()
-		t.texture = UI.icon(Skills.ATTACK_ICON.get(list[i], "sword"), true)
-		t.position = b.position + Vector2(10, 4)
-		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		t.modulate = Color.WHITE if i == cls_i else Color(0.75, 0.75, 0.75)
-		tabs.add_child(t)
-	_word(Cfg.RACES[_race()].name, Vector2(0, 32), 640, TEXT, 10).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			pick_class(i)})
 
 
-func _word(t: String, at: Vector2, w: float, col: Color, size := 8) -> Label:
-	var l := UI.label(t, size, col)
-	tabs.add_child(l)
-	l.position = at
-	l.size = Vector2(w, 14)
-	return l
+func _sex_box(i: int) -> Rect2:
+	return Rect2(INFO.position.x + 12 + i * 68, 314, 62, 18)
 
 
-# Back, man or woman, name, and Next.
+const NAME := Rect2(180, 314, 200, 18)
+
 func _bottom_row() -> void:
-	var y := 308.0
-	_button(Rect2(14, y, 60, 20), "Back", false, false, turn.bind("race"))
+	hits.append({"rect": BACK, "act": turn.bind("race")})
 	for i in Cfg.SEXES.size():
-		_button(Rect2(94 + i * 64, y, 60, 20), Cfg.SEXES.values()[i], i == sex_i, row == ROW_SEX, func():
+		hits.append({"rect": _sex_box(i), "act": func():
 			row = ROW_SEX
-			pick_sex(i))
+			pick_sex(i)})
+	hits.append({"rect": NAME, "act": func():
+		row = ROW_NAME
+		_refresh()})
+	hits.append({"rect": NEXT, "act": turn.bind("stats")})
+
+
+func _paint_class() -> void:
+	var list: Array = Cfg.RACES[_race()].classes
+	for i in list.size():
+		var r := _tab(i)
+		_box(front, r, GOLD if i == cls_i else UI.BRONZE.darkened(0.6), i == cls_i)
+		front.draw_texture(UI.icon(Skills.ATTACK_ICON.get(list[i], "sword"), true), r.position + Vector2(8, 4), Color.WHITE if i == cls_i else Color(0.7, 0.7, 0.7))
+		UI.draw_text(front, Cfg.CLASSES[list[i]].name, r.position + Vector2(30, 16), 10, GOLD if i == cls_i else TEXT)
+		_focus(r, row == ROW_CLASS and i == cls_i)
+	var k: Dictionary = Cfg.CLASSES[_cls()]
+	var p := LEFT.position
+	UI.shade(front, Rect2(p, Vector2(LEFT.size.x, 44)), 0.85, 0.0)
+	UI.draw_text(front, k.name, p + Vector2(10, 19), 13, GOLD)
+	UI.draw_text(front, k.lineage if k.lineage != "" else Cfg.RACES[_race()].name, p + Vector2(10, 32), 9, TEXT)
+	UI.draw_text(front, "Front or back row" if k.either_row else str(k.row).capitalize() + " row", p + Vector2(0, 19), 9, TEXT, LEFT.size.x - 10, 2)
+	var c = CharS.make("leader", "", _cls(), _sex())
+	var pools := [["Health", c.max_hp()], ["Stamina", c.max_stamina()]]
+	if c.magic_pool() != "":
+		pools.append([c.magic_name(), c.max_magic()])
+	for i in pools.size():
+		var r := Rect2(CARD.position.x + i * 99.4, 267, 92, 23).abs()
+		_box(front, r, UI.BRONZE.darkened(0.6))
+		UI.draw_text(front, pools[i][0], r.position + Vector2(6, 15), 8, DIM)
+		UI.draw_text(front, str(pools[i][1]), r.position + Vector2(0, 16), 10, TEXT, 86, 2)
+	_box(front, INFO, GOLD)
+	for i in Cfg.SEXES.size():
+		UI.draw_button(front, _sex_box(i), Cfg.SEXES.values()[i], i == sex_i)
+		_focus(_sex_box(i), row == ROW_SEX and i == sex_i)
 	var shown: String = hero_name if hero_name != "" or row == ROW_NAME else Cfg.DEFAULT_NAMES[Cfg.RACE_ORDER[race_i]][_sex()]
 	if row == ROW_NAME and fmod(_blink, 1.0) < 0.5:
 		shown += "_"
-	_button(Rect2(230, y, 170, 20), "Name:  " + shown, false, row == ROW_NAME, func():
-		row = ROW_NAME
-		_refresh())
-	_button(Rect2(526, y, 100, 20), "Next", true, false, turn.bind("stats"))
+	UI.draw_button(front, NAME, "", row == ROW_NAME)
+	UI.draw_text(front, "Name", NAME.position + Vector2(8, 13), 9, DIM)
+	UI.draw_text(front, shown, NAME.position + Vector2(44, 13), 10, GOLD if row == ROW_NAME else TEXT)
+	UI.draw_button(front, NEXT, "Next", true)
+	UI.draw_button(front, BACK, "Back")
 
 
-# One clickable box. picked = the current choice; focus = the keyboard is on this row.
-func _button(r: Rect2, t: String, picked: bool, focus: bool, act: Callable) -> void:
-	var p := Panel.new()
-	p.add_theme_stylebox_override("panel", UI.button_box(picked))
-	p.position = r.position
-	p.size = r.size
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tabs.add_child(p)
-	var l := UI.label(t, 8, GOLD if picked or focus else DIM)
-	tabs.add_child(l)               # before sizing, so it measures the text at the right font size
-	l.position = r.position
-	l.size = r.size
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	if focus:
-		var line := ColorRect.new()
-		line.color = GOLD
-		line.position = r.position + Vector2(8, r.size.y)
-		line.size = Vector2(r.size.x - 16, 1)
-		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tabs.add_child(line)
-	hits.append({"rect": r, "act": act})
+# The keyboard is here: a gold line below.
+func _focus(r: Rect2, here: bool) -> void:
+	if here:
+		front.draw_rect(Rect2(r.position + Vector2(8, r.size.y), Vector2(r.size.x - 16, 1)), GOLD)
 
 
 func _figures() -> void:
 	for sx in figures:
 		var s: Sprite2D = figures[sx]
 		s.visible = true
+		s.scale = Vector2(SCALE, SCALE)
 		s.texture = load(Cfg.look(_cls(), sx))
 		var used: Rect2i = s.texture.get_image().get_used_rect()
 		s.position = Vector2(FIGURE_X[sx] - roundf(used.position.x + used.size.x / 2.0) * SCALE, FLOOR_Y - (Cfg.ROSTER_FEET + 1) * SCALE)
@@ -333,90 +389,97 @@ func _stats_page() -> void:
 	hits.clear()
 	for sx in figures:
 		figures[sx].visible = sx == _sex()
-	var s: Sprite2D = figures[_sex()]
-	s.position.x += FIGURE_X.m - FIGURE_X[_sex()]
-	var c = _made()
-	_text("%s, %s %s" % [c.name, c.race_name(), c.class_title()], Vector2(20, 54), 600, GOLD, 10).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var now: Dictionary = Gear.sheet(c)
-	var mine := put
-	put = {}
-	var was: Dictionary = Gear.sheet(_made())
-	put = mine
-	var y := LEFT.position.y + 14
-	for k in now:
-		var a := snappedf(was[k], 0.1)
-		var b := snappedf(now[k], 0.1)
-		_text(k, Vector2(172, y), 60, TEXT if a != b else DIM, 9)
-		_text(_short(b), Vector2(222, y), 36, UI.GOOD_COL if b > a else TEXT, 9).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		if a != b:
-			_text("+" + _short(snappedf(b - a, 0.1)), Vector2(258, y), 38, UI.GOOD_COL, 9).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		y += 19.0
-	var head := "%d point%s to spend" % [c.points, "" if c.points == 1 else "s"] if c.points > 0 else "All points are spent"
-	_text(head, Vector2(CARD.position.x, CARD.position.y + 3), CARD.size.x, GOLD if c.points > 0 else DIM, 11).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var s: Sprite2D = figures[_sex()]       # bigger here, as on the level up page
+	var used: Rect2i = s.texture.get_image().get_used_rect()
+	s.scale = Vector2(3, 3)
+	s.position = Vector2(LEFT.get_center().x - (used.position.x + used.size.x / 2) * 3.0, FLOOR_Y - used.end.y * 3.0)
 	for i in Cfg.ATTRS.size():
 		var k: String = Cfg.ATTRS[i]
-		var r := Rect2(CARD.position + Vector2(7, 23 + i * 27), Vector2(CARD.size.x - 14, 26))
-		_box(r, GOLD if i == pick else UI.BRONZE.darkened(0.55), Color(0.19, 0.135, 0.095) if i == pick else Color(0.1, 0.082, 0.077))
-		_text(Cfg.ATTR_NAMES[k], r.position + Vector2(7, 5), 60, GOLD if i == pick else TEXT, 10)
-		var words := _text(Cfg.ATTR_WORDS[k], r.position + Vector2(66, 0), 158, DIM)
-		words.position.y = r.position.y + roundf((r.size.y - _height(words)) / 2.0) - 1
-		var minus := Rect2(r.position + Vector2(229, 4), Vector2(17, 17))
-		var plus := Rect2(r.position + Vector2(276, 4), Vector2(17, 17))
-		_sign(minus, false, int(put.get(k, 0)) > 0)
-		_sign(plus, true, c.points > 0 and c.attrs[k] < Growth.most(c, k))
-		_text(str(c.attrs[k]), Vector2(minus.end.x, r.position.y + 3), 30, UI.GOOD_COL if int(put.get(k, 0)) > 0 else TEXT, 12).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		hits.append({"rect": minus, "act": func(): pick = i; take(k)})
-		hits.append({"rect": plus, "act": func(): pick = i; add(k)})
-		hits.append({"rect": r, "act": func(): pick = i; _refresh()})
-	_button(Rect2(14, 308, 100, 20), "Back", false, false, turn.bind("class"))
-	_button(Rect2(526, 308, 100, 20), "Begin", true, false, _begin)
+		hits.append({"rect": _minus(i), "act": func(): pick = i; take(k)})
+		hits.append({"rect": _plus(i), "act": func(): pick = i; add(k)})
+		hits.append({"rect": _attr(i), "act": func(): pick = i; _refresh()})
+	hits.append({"rect": BACK, "act": turn.bind("class")})
+	hits.append({"rect": NEXT, "act": _begin})
+
+
+func _attr(i: int) -> Rect2:
+	return Rect2(LIST.position + Vector2(0, i * 21.0), LIST.size)
+
+
+func _minus(i: int) -> Rect2:
+	return Rect2(_attr(i).position + Vector2(208, 2), Vector2(16, 16))
+
+
+func _plus(i: int) -> Rect2:
+	return Rect2(_attr(i).position + Vector2(268, 2), Vector2(16, 16))
+
+
+func _paint_stats() -> void:
+	var c = _made()
+	var p := LEFT.position
+	UI.shade(front, Rect2(p, Vector2(LEFT.size.x, 44)), 0.85, 0.0)
+	UI.draw_text(front, c.name, p + Vector2(10, 19), 13, GOLD)
+	UI.draw_text(front, "%s, %s" % [c.race_name(), c.class_title()], p + Vector2(10, 32), 9, TEXT)
+	UI.draw_text(front, "Level 1", p + Vector2(0, 19), 13, TEXT, LEFT.size.x - 10, 2)
+	UI.draw_text(front, "%d point%s to spend" % [c.points, "" if c.points == 1 else "s"] if c.points > 0 else "All points are spent", LIST.position + Vector2(0, -7), 11, GOLD if c.points > 0 else DIM)
+	for i in Cfg.ATTRS.size():
+		var k: String = Cfg.ATTRS[i]
+		var r := _attr(i)
+		var mine := int(put.get(k, 0)) > 0
+		_box(front, r, GOLD if i == pick else UI.BRONZE.darkened(0.6), i == pick)
+		UI.draw_text(front, Cfg.ATTR_NAMES[k], r.position + Vector2(10, 14), 10, GOLD if i == pick else TEXT)
+		_sign(_minus(i), false, mine)
+		_sign(_plus(i), true, c.points > 0 and c.attrs[k] < Growth.most(c, k))
+		UI.draw_text(front, str(c.attrs[k]), Vector2(_minus(i).end.x, r.position.y + 15), 13, UI.GOOD_COL if mine else TEXT, 44, 1)
+	var now: Dictionary = Gear.sheet(c)
+	var spent := put
+	put = {}
+	var was: Dictionary = Gear.sheet(_made())
+	put = spent
+	var n := 0
+	for k in now:
+		var up: bool = snappedf(now[k], 0.1) > snappedf(was[k], 0.1)
+		var r := Rect2(NUMBERS + Vector2(roundf(n % 3 * 99.4), n / 3 * 26), Vector2(92, 23))
+		_box(front, r, UI.GOOD_COL.darkened(0.45) if up else UI.BRONZE.darkened(0.6))
+		UI.draw_text(front, k, r.position + Vector2(6, 15), 8, TEXT if up else DIM)
+		UI.draw_text(front, _short(snappedf(now[k], 0.1)), r.position + Vector2(0, 16), 10, UI.GOOD_COL if up else TEXT, 86, 2)
+		n += 1
+	_box(front, INFO, GOLD)
+	var a: String = Cfg.ATTRS[pick]
+	var brings: Array = Growth.brings(c, a)
+	UI.draw_text(front, Cfg.ATTR_NAMES[a], INFO.position + Vector2(12, 20), 13, GOLD)
+	UI.draw_text(front, Cfg.ATTR_WORDS[a], INFO.position + Vector2(12, 36), 9, TEXT)
+	UI.draw_text(front, "Nothing for this class." if brings.is_empty() else "+1:  " + ",  ".join(brings), INFO.position + Vector2(112, 20), 9, DIM if brings.is_empty() else UI.GOOD_COL)
+	UI.draw_button(front, NEXT, "Begin", c.points == 0)
+	UI.draw_button(front, BACK, "Back")
 
 
 func _short(v: float) -> String:
 	return str(int(v)) if v == floorf(v) else "%.1f" % v
 
 
-func _box(r: Rect2, edge: Color, fill: Color) -> void:
-	for b in [[r, edge], [r.grow(-1), fill]]:
-		var q := ColorRect.new()
-		q.position = b[0].position
-		q.size = b[0].size
-		q.color = b[1]
-		q.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card.add_child(q)
-
-
 # A plus or a minus, drawn: a letter never sits in the middle.
 func _sign(r: Rect2, plus: bool, ok: bool) -> void:
-	_box(r, GOLD if ok else UI.BRONZE.darkened(0.55), Color(0.24, 0.17, 0.11) if ok else Color(0.08, 0.066, 0.062))
+	_box(front, r, GOLD if ok else UI.BRONZE.darkened(0.6), ok)
 	var col: Color = GOLD if ok else UI.BRONZE.darkened(0.3)
-	_box(Rect2(r.position + Vector2(5, 8), Vector2(7, 1)), col, col)
+	front.draw_rect(Rect2(r.position + Vector2(4, 7), Vector2(8, 2)), col)
 	if plus:
-		_box(Rect2(r.position + Vector2(8, 5), Vector2(1, 7)), col, col)
+		front.draw_rect(Rect2(r.position + Vector2(7, 4), Vector2(2, 8)), col)
 
 
+# The card of the picked class: these words wrap, so they are labels.
 func _class_card() -> void:
 	var k: Dictionary = Cfg.CLASSES[_cls()]
-	var r: Dictionary = Cfg.RACES[_race()]
-	var c = CharS.make("leader", "", _cls(), _sex())
-	var x := CARD.position.x + 14
-	var w := CARD.size.x - 28
-	var y := CARD.position.y + 9
-	_text(k.name, Vector2(x, y), w, GOLD, 14, true)
-	var where: String = "Front or back row" if k.either_row else str(k.row).capitalize() + " row"
-	var tag := _text((k.lineage + "  -  " if k.lineage != "" else "") + where, Vector2(x, y + 5), w, DIM)
-	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	y += 27
-	y += _height(_text(k.text, Vector2(x, y), w, TEXT, 10)) + 10
+	var x := CARD.position.x
+	var y := CARD.position.y + 58
+	y += _height(_text(k.text, Vector2(x, y), CARD.size.x, TEXT, 10)) + 9
 	for line in [["In battle", k.fight], ["Weak spot", k.weak], ["You are", Village.LIVES.get(Village.role(_cls()), Village.RESTS)]]:
 		_text(line[0], Vector2(x, y), 58, GOLD, 10)
-		y += _height(_text(line[1], Vector2(x + 64, y), w - 64, TEXT, 10)) + 5
-	var pools := "Health %d      Stamina %d" % [c.max_hp(), c.max_stamina()]
-	if c.magic_pool() != "":
-		pools += "      %s %d" % [c.magic_name(), c.max_magic()]
-	_text(pools, Vector2(x, CARD.end.y - 46), w, TEXT, 10)
-	_text("%s:  %s" % [r.name, r.text], Vector2(x, CARD.end.y - 24), w, DIM)
+		y += _height(_text(line[1], Vector2(x + 62, y), CARD.size.x - 62, TEXT, 10)) + 6
+	lowest = y
 
+
+var lowest := 0.0                    # where the card's last line ends (a test looks at it)
 
 func _text(t: String, pos: Vector2, w: float, col: Color, size := 8, title := false) -> Label:
 	var l := UI.label(t, size, col, title)
@@ -500,6 +563,10 @@ func _race_key(k: int, echo: bool) -> void:
 			if not echo:
 				get_viewport().set_input_as_handled()
 				turn("class")
+		KEY_ESCAPE, KEY_BACKSPACE:
+			if not echo:
+				get_viewport().set_input_as_handled()
+				leave()
 
 
 # The last page. True if the key was used.

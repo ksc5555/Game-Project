@@ -1,7 +1,13 @@
 # Changelog
 
-## Not released yet
+## 27 December 2026: Version 0.6.8
 
+- A title screen: Start, Settings and Quit. Saved companies are shown as cards.
+- The settings and the creation of a character have the same look as the gear page.
+- Whoever gets out of the burning village reaches level 2 at once, and spends the points before the road begins.
+  Three short boxes explain that page.
+- "Skip the lessons" now skips the ones about Stamina and ailments too.
+- The first battle explains the order of turns before anybody acts, demons too.
 - Experience has a bar: it fills up for everybody after a won battle, and stands on the level up, gear and company pages.
 - Lines that contradicted each other are fixed: nobody but the hero remembers the undone day, the lost delvers have names of
   their own (Corwin, Ann and Piers), and travellers are no longer told that they grew up in the village.

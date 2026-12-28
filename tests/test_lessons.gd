@@ -38,6 +38,7 @@ func _go() -> void:
 	paused = false
 	await process_frame
 	_words()
+	await _demon_first()
 	await _first()
 	await _skip()
 	await _runs()
@@ -114,6 +115,23 @@ func _tough(b) -> void:
 		u.hp = 900
 
 
+# A demon is faster than all of us: the lesson about turns still comes before its blow.
+func _demon_first() -> void:
+	_found("forest")
+	var b = _start("forest_deep", ["hound", "imp"])
+	for u in b.rules.units:
+		u.spd = 60 if u.foe else 1
+	var had: Array = b.rules.living(false).map(func(u): return u.hp)
+	while b.state != "read":
+		await process_frame
+	ok(b.actor.foe and b.teach.now.id == "welcome", "a demon goes first, and still the lesson comes before")
+	ok(b._note()[1][0].contains("The horned hound goes first") or b._note()[1][-1].contains("goes first"), "it says who: %s" % [b._note()])
+	ok(b.rules.living(false).map(func(u): return u.hp) == had, "nobody was hurt yet")
+	await _key(KEY_ENTER)
+	await _asked(b)
+	ok(b.state == "menu" and b.teach.now.id == "attack" and not b.actor.foe, "then they act, and our first turn teaches Attack")
+
+
 func _first() -> void:
 	_found("forest")
 	var b = _start("forest_deep", ["hound", "imp"])
@@ -125,6 +143,7 @@ func _first() -> void:
 	await _key(KEY_1)
 	ok(b.state == "read", "a number does nothing yet")
 	await _key(KEY_ENTER)
+	await _asked(b)                         # (a demon may be faster)
 	ok(b.state == "menu" and b.teach.now.id == "attack" and _open(b) == [true, false, false, false, true], "only attack is open, and running away always")
 	ok(b.cards.list[2].sub == "later" and b.cards.list[2].veil, "the pack is dark")
 	await _shot("2_attack")
@@ -318,6 +337,7 @@ func _skip() -> void:
 	_tough(b)
 	await _asked(b)
 	await _key(KEY_T)
+	await _asked(b)
 	ok(b.state == "menu" and not false in _open(b) and b._note().is_empty(), "T skips everything")
 	ok(Lessons.due(main.company) == null, "for good")
 	_found("forest")
@@ -326,6 +346,7 @@ func _skip() -> void:
 	await _asked(b)
 	b._tap(Vector2(320, 100))
 	await process_frame
+	await _asked(b)
 	ok(b.state == "menu" and b.teach.now.id == "attack", "a tap reads on")
 	b._tap(b._skip_rect(b._note()[1].size()).get_center() + b.hud.position)
 	await process_frame

@@ -6,8 +6,15 @@ extends CanvasLayer
 const UI = preload("res://scripts/ui/ui_theme.gd")
 const Sound = preload("res://scripts/core/sound.gd")
 const Settings = preload("res://scripts/core/settings.gd")
-const SIZE := Vector2(330, 332)
-const ROW := 18.0
+const SIZE := Vector2(640, 360)
+const ROW := 27.0
+const WIDE := 288.0
+const LEFT := Vector2(24, 50)         # Sound and Picture; beside them Game, and below it the buttons
+const RIGHT := Vector2(328, 50)
+const PLACE := [[0, 0], [0, 22], [0, 49], [0, 76], [0, 118], [0, 140], [0, 167], [1, 0], [1, 22], [1, 49], [1, 76], [1, 118], [1, 145], [1, 172], [1, 199]]      # each row: which side, how far down
+const BACK := Rect2(552, 9, 64, 18)
+const DARK := Color(0.086, 0.067, 0.059)
+const LIT := Color(0.15, 0.106, 0.078)
 # [title, kind, what]   kinds: head, volume, level, switch, list, page
 const ROWS := [
 	["Sound", "head", ""], ["Music", "volume", "Music"], ["Sounds", "volume", "Sounds"], ["Voices", "volume", "Voices"],
@@ -157,63 +164,72 @@ func _corner() -> Vector2:
 
 
 func _row(i: int) -> Rect2:
-	return Rect2(_corner() + Vector2(16, 34 + i * ROW), Vector2(SIZE.x - 32, ROW))
+	return Rect2(_corner() + (LEFT if PLACE[i][0] == 0 else RIGHT) + Vector2(0, PLACE[i][1]), Vector2(WIDE, ROW - 4.0))
 
 
 func _bar(i: int) -> Rect2:
-	return Rect2(_corner().x + (SIZE.x - 140) / 2.0, _row(i).position.y + 5, 140, 8)       # in the middle of the panel
+	return Rect2(_row(i).position + Vector2(118, 8), Vector2(130, 7))
 
 
 func _paint() -> void:
-	sheet.draw_rect(Rect2(Vector2.ZERO, sheet.get_viewport_rect().size), Color(0, 0, 0, 0.6))
+	sheet.draw_rect(Rect2(Vector2.ZERO, sheet.get_viewport_rect().size), Color(0.02, 0.015, 0.015))
 	var o := _corner()
-	UI.draw_panel(sheet, Rect2(o, SIZE))
-	UI.draw_text(sheet, {"": "Settings", "keys": "Controls", "credits": "Credits", "quit": "Quit the game?"}[page], o + Vector2(0, 24), 14, UI.GOLD, SIZE.x, 1)
-	var foot := "Esc  back"
+	sheet.draw_string(UI.TITLE_FONT, o + Vector2(24, 25), {"": "Settings", "keys": "Controls", "credits": "Credits", "quit": "Quit the game?"}[page], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UI.GOLD)
+	UI.draw_button(sheet, Rect2(o + BACK.position, BACK.size), "Back")
 	match page:
 		"":
-			foot = "Arrows  choose and change      Enter  open      Esc  close"
 			for i in ROWS.size():
 				_paint_row(i)
+			UI.draw_text(sheet, "Arrows  choose and change          Enter  open          Esc  close", o + Vector2(0, 340), 9, UI.DIM, SIZE.x, 1)
 		"keys":
-			for i in KEYS.size():
-				UI.draw_text(sheet, KEYS[i][0], o + Vector2(20, 48 + i * 16.5), 9, UI.GOLD)
-				UI.draw_text(sheet, UI.cap(KEYS[i][1]), o + Vector2(134, 48 + i * 16.5), 9, UI.PARCHMENT)
+			for i in KEYS.size():               # two columns
+				var r := Rect2(o + (LEFT if i < 9 else RIGHT) + Vector2(0, (i % 9) * ROW), Vector2(WIDE, ROW - 4.0))
+				_box(r)
+				UI.draw_text(sheet, KEYS[i][0], r.position + Vector2(10, 16), 10, UI.GOLD)
+				UI.draw_text(sheet, UI.cap(KEYS[i][1]), r.position + Vector2(0, 16), 9, UI.PARCHMENT, WIDE - 10, 2)
 		"credits":
 			for i in CREDITS.size():
-				UI.draw_text(sheet, CREDITS[i], o + Vector2(0, 70 + i * 18), 9, UI.PARCHMENT, SIZE.x, 1)
+				UI.draw_text(sheet, CREDITS[i], o + Vector2(0, 140 + i * 22), 11, UI.PARCHMENT, SIZE.x, 1)
 		"quit":
 			var words := ["The game is saved first."] if _can_save() else ["The game cannot be saved here.", "You go on from the last \"Saved\"."]
 			for i in words.size():
-				UI.draw_text(sheet, words[i], o + Vector2(0, 118 + i * 16), 9, UI.PARCHMENT, SIZE.x, 1)
-			foot = "Enter  %s      Esc  stay" % ("save and quit" if _can_save() else "quit")
-	UI.draw_text(sheet, foot, o + Vector2(0, SIZE.y - 9), 8, UI.DIM, SIZE.x, 1)
+				UI.draw_text(sheet, words[i], o + Vector2(0, 150 + i * 20), 11, UI.PARCHMENT, SIZE.x, 1)
+			UI.draw_text(sheet, "Enter  %s          Esc  stay" % ("save and quit" if _can_save() else "quit"), o + Vector2(0, 210), 10, UI.GOLD, SIZE.x, 1)
+
+
+func _box(r: Rect2, lit := false) -> void:
+	sheet.draw_rect(r, UI.GOLD if lit else UI.BRONZE.darkened(0.6))
+	sheet.draw_rect(r.grow(-1), LIT if lit else DARK)
 
 
 func _paint_row(i: int) -> void:
 	var r := _row(i)
 	var on := i == pick
 	var what: String = ROWS[i][2]
+	var kind: String = ROWS[i][1]
 	var col: Color = UI.GOLD if on else UI.PARCHMENT
-	if ROWS[i][1] == "head":
-		UI.draw_text(sheet, ROWS[i][0], r.position + Vector2(0, 13), 8, UI.DIM)
-		sheet.draw_rect(Rect2(r.position + Vector2(44, 10), Vector2(r.size.x - 44, 1)), UI.BRONZE.darkened(0.5))
+	if kind == "head":
+		UI.draw_text(sheet, ROWS[i][0], r.position + Vector2(0, 14), 12, UI.GOLD)
+		sheet.draw_rect(Rect2(r.position + Vector2(UI.text_w(ROWS[i][0], 12) + 10.0, 10), Vector2(r.size.x - UI.text_w(ROWS[i][0], 12) - 10.0, 1)), UI.BRONZE.darkened(0.4))
 		return
-	if on:
-		sheet.draw_rect(r, Color(0.19, 0.135, 0.095))
-	UI.draw_text(sheet, ROWS[i][0], r.position + Vector2(10, 13), 10, col)
+	_box(r, on)
+	if kind == "page":                      # a button: its word stands in the middle
+		UI.draw_text(sheet, ROWS[i][0], r.position + Vector2(0, 16), 10, col, r.size.x, 1)
+		return
+	if kind == "save":
+		UI.draw_text(sheet, _said if _said != "" else ROWS[i][0], r.position + Vector2(0, 16), 10, col, r.size.x, 1)
+		return
+	UI.draw_text(sheet, ROWS[i][0], r.position + Vector2(10, 16), 10, col)
 	var b := _bar(i)
-	match ROWS[i][1]:
+	match kind:
 		"volume":
 			UI.draw_bar(sheet, b.position, b.size, Sound.volume(what), UI.GOLD if on else UI.BRONZE)
-			UI.draw_text(sheet, "%d" % roundi(Sound.volume(what) * 10.0), b.position + Vector2(0, 8), 9, UI.PARCHMENT, 164, 2)
+			UI.draw_text(sheet, "%d" % roundi(Sound.volume(what) * 10.0), Vector2(r.position.x, r.position.y + 16), 10, col, WIDE - 12, 2)
 		"level":
 			UI.draw_bar(sheet, b.position, b.size, (int(Settings.value(what)) - 1) / 8.0, UI.GOLD if on else UI.BRONZE)
-			UI.draw_text(sheet, "%d" % Settings.value(what), b.position + Vector2(0, 8), 9, UI.PARCHMENT, 164, 2)
-		"save":
-			UI.draw_text(sheet, _said, b.position + Vector2(0, 8), 10, UI.PARCHMENT, b.size.x, 1)
+			UI.draw_text(sheet, "%d" % Settings.value(what), Vector2(r.position.x, r.position.y + 16), 10, col, WIDE - 12, 2)
 		"switch", "list":
-			var word: String = Settings.value(what) if ROWS[i][1] == "list" else ("On" if (DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN if what == "full" else Settings.value(what)) else "Off")
+			var word: String = Settings.value(what) if kind == "list" else ("On" if (DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN if what == "full" else Settings.value(what)) else "Off")
 			UI.draw_text(sheet, word, b.position + Vector2(0, 8), 10, col, b.size.x, 1)
 			for side in 2:                  # little arrows: it can be changed
 				var x := b.position.x + (2.0 if side == 0 else b.size.x - 2.0)
@@ -258,7 +274,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _tap(at: Vector2) -> void:
-	if not Rect2(_corner(), SIZE).has_point(at):      # beside the panel: close it
+	if not Rect2(_corner(), SIZE).has_point(at) or Rect2(_corner() + BACK.position, BACK.size).has_point(at):
 		_back()
 		return
 	if page == "":

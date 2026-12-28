@@ -16,6 +16,7 @@ extends Node2D
 const Sound = preload("res://scripts/core/sound.gd")
 const Settings = preload("res://scripts/core/settings.gd")
 const OptionsS = preload("res://scripts/ui/options.gd")
+const TitleS = preload("res://scripts/ui/title.gd")
 const Cfg = preload("res://scripts/core/cfg.gd")
 const CompanyS = preload("res://scripts/data/company.gd")
 const MenuS = preload("res://scripts/ui/menu.gd")
@@ -138,68 +139,29 @@ func _along(n: Node, side: int) -> void:
 
 func _title() -> void:
 	Sound.place("title")
-	var used: Array = CompanyS.used_slots()
-	if used.is_empty():
-		CompanyS.slot = 1
-		_create()
-		return
-	var list: Array = []
-	for n in range(1, Cfg.SAVE_SLOTS + 1):
-		if n in used:
-			var co = CompanyS.load_saved(CompanyS.slot_path(n))
-			list.append({"text": co.summary() + ("   (last played)" if n == used[0] and used.size() > 1 else "") if co != null else CompanyS.why_not(CompanyS.slot_path(n)), "ok": co != null})
-		else:
-			list.append({"text": "Empty  -  begin a new company"})
-	list.append({"text": "Begin again in a used slot"})
-	list.append({"text": "Delete a save"})
-	menu.open("Unclaimed", "Choose a company.", list, func(r):
-		if r[0] == Cfg.SAVE_SLOTS:
-			_begin_again(used)
-			return
-		if r[0] == Cfg.SAVE_SLOTS + 1:
-			_delete(used)
-			return
-		CompanyS.slot = r[0] + 1
-		if CompanyS.slot in used:
+	var t = TitleS.new()
+	t.start.connect(func(n):
+		t.queue_free()
+		CompanyS.slot = n
+		if n in CompanyS.used_slots():
 			company = CompanyS.load_saved()
 			_resume()
 		else:
 			_create())
-
-
-# Replacing or deleting an old company is always asked twice.
-func _give_up(used: Array, title: String, question: String, yes: String, then: Callable) -> void:
-	var slots: Array = used.duplicate()
-	slots.sort()
-	var list: Array = slots.map(func(n):
+	t.remove.connect(func(n):
 		var co = CompanyS.load_saved(CompanyS.slot_path(n))
-		return {"text": co.summary() if co != null else CompanyS.why_not(CompanyS.slot_path(n))})
-	menu.open(title, question, list + [{"text": "None. Go back.", "back": true}], func(r):
-		if r[0] == slots.size():
-			_title()
-			return
-		menu.open("Are you sure?", "This company will be gone for good:\n" + str(list[r[0]].text), [{"text": "No, keep it.", "back": true}, {"text": yes}], func(r2):
-			if r2[0] == 0:
-				_title()
-			else:
-				then.call(slots[r[0]])))
-
-
-func _begin_again(used: Array) -> void:
-	_give_up(used, "Begin again", "Which company should be replaced?", "Yes, replace it.", func(n):
-		CompanyS.slot = n
-		_create())
-
-
-func _delete(used: Array) -> void:
-	_give_up(used, "Delete a save", "Which company should be deleted?", "Yes, delete it.", func(n):
-		CompanyS.delete_slot(n)
-		_title())
+		menu.open("Are you sure?", "This company will be gone for good:\n" + (co.summary() if co != null else CompanyS.why_not(CompanyS.slot_path(n))), [{"text": "No, keep it.", "back": true}, {"text": "Yes, delete it."}], func(r):
+			if r[0] == 1:
+				CompanyS.delete_slot(n)
+				t.queue_free()
+				_title()))
+	add_child(t)
 
 
 func _create() -> void:
 	var cr = CreateS.new()
 	cr.done.connect(_founded)
+	cr.back_out.connect(_title)
 	add_child(cr)
 
 
@@ -388,16 +350,21 @@ func _again() -> void:
 			_story("escape", func():
 				_story("west_end", func():
 					_breathe(0.6)
+					Growth.reward(company, Growth.NEED[0])      # out of the village, alive: everybody reaches level 2 (the page opens on the road)
 					company.flags["stage"] = "trek"
 					company.keep("the start of the road to Morrowgard")
 					company.save()
 					_trek(0, -1)))))
 
 
+const GOT_OUT := "We got out alive. After a night like this, nobody is who they were this morning."
+
 # The road to the capital: the night forest, the mountain pass, the last hill.
 func _trek(part: int, side: int, at := -1.0) -> void:
 	var f = TrekS.new()
 	_walk_screen(f, part, side, at, _trek)
+	if part == 0 and not company.risen.is_empty():
+		f.talk.read(f.leader, "", [GOT_OUT])
 	f.done.connect(func():
 		_stage_is("city")
 		_city())

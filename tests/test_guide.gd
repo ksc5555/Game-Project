@@ -28,11 +28,16 @@ func shot(id: String) -> void:
 	if g == null:
 		return
 	ok(paused and Rect2(0, 0, 640, 360).encloses(g.box()) and Rect2(0, 0, 640, 360).encloses(g.lit), id + ": the game waits, all of it is on the screen")
-	ok(g.lines().size() <= 1, id + ": one line")
+	ok(g.lines().size() <= (2 if id == "level" else 1), id + ": short")
+	var after: String = g.NEXT.get(id, "")
 	g.close()
 	await process_frame
 	await process_frame
-	ok(guide() == null and id in main.company.flags.lessons, id + " is learned")
+	ok(id in main.company.flags.lessons, id + " is learned")
+	if after != "":                   # the next one follows by itself
+		await shot(after)
+		return
+	ok(guide() == null, id + ": nothing is left behind")
 
 func _go():
 	await process_frame

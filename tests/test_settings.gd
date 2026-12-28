@@ -111,8 +111,8 @@ func _go() -> void:
 	ok(not o.is_open and not paused, "closed, and it goes on")
 	await _tap(b.needs.cog().get_center() + b.needs.global_position)
 	ok(o.is_open, "the cog opens it too")
-	await _tap(Vector2(4, 200))
-	ok(not o.is_open, "a tap beside it closes it")
+	await _tap(o._corner() + o.BACK.get_center())
+	ok(not o.is_open, "Back closes it")
 	# --- saving by hand ---
 	main._streets(5, 1, 240.0)
 	await process_frame

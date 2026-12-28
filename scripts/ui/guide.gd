@@ -1,6 +1,6 @@
 extends CanvasLayer
 # A short lesson outside of battles, the first time something new is seen: walking and the signs in the village, the gear,
-# a level-up. After the village falls there are only the lessons of the Abyss. One box and a gold frame round what it
+# a level-up (on the road, right after the village falls). After that there are only the lessons of the Abyss. One box and a gold frame round what it
 # speaks of. The game waits.
 #
 #   Enter / tap   go on        T   skip all lessons
@@ -17,6 +17,7 @@ const Cfg = preload("res://scripts/core/cfg.gd")
 const NeedsS = preload("res://scripts/ui/needs_bar.gd")
 const ABYSS := ["doors", "abyss", "lab_bag", "lab_rest", "chest"]      # these are for later; all others end with the village
 const Deaths = preload("res://scripts/data/deaths.gd")
+const NEXT := {"level": "level_line", "level_line": "level_back"}      # one after the other
 const DO := ["walk", "talk"]         # these are done, not read: the game goes on, and the box stays until it was tried
 
 # id -> [title, words, what the gold frame goes round, where the box stands (if not in the usual place)]
@@ -28,7 +29,9 @@ const LIST := {
 	"keys": ["Settings and controls", "The cog opens the settings. These are the keys:", Rect2()],
 	"village": ["Finding your way", "Follow the arrow marked Next.", Rect2(438, 27, 198, 33)],
 	"talk": ["Talking", "Stand beside somebody and press E.", Rect2()],
-	"level": ["Level up", "Spend your points. You can undo it until you close.", Rect2(198, 76, 254, 166), Vector2(170, 252)],
+	"level": ["Level up", "You are stronger now, and you have points to spend. Press + to use one.", Rect2(322, 40, 298, 172), Vector2(14, 120)],
+	"level_line": ["What does it do?", "This line tells you, before you choose.", Rect2(22, 298, 596, 50), Vector2(170, 226)],
+	"level_back": ["Changed your mind?", "Press - to take a point back, until you close this page.", Rect2(530, 60, 28, 150), Vector2(216, 226)],
 	"gear": ["Gear", "Each person wears their own gear. The bag is shared.", Rect2(24, 44, 286, 246), Vector2(330, 120)],
 	"doors": ["The Abyss", "Up and Down take the doors in the middle.", Rect2()],
 	"abyss": ["Your torch", "Light keeps demons away. Tap here for a new torch.", Rect2()],
@@ -51,7 +54,7 @@ static func tell(on: Node, co, id_: String, frame := Rect2()) -> bool:
 	if not co.flags.has("lessons") and co.flags.get("stage", "") == "village":      # a new game
 		co.flags["lessons"] = []
 	var known = co.flags.get("lessons")
-	if known == null or "skip" in known or id_ in known or not (id_ in ABYSS or co.flags.get("stage", "") in Deaths.BEFORE):
+	if known == null or "skip" in known or id_ in known or not (id_ in ABYSS or co.flags.get("stage", "") in Deaths.BEFORE or (id_.begins_with("level") and co.flags.get("stage", "") == "trek")):
 		return false
 	if id_ in DO:
 		if on.get_tree().get_first_node_in_group("guide") != null:      # it is there already
@@ -87,6 +90,8 @@ func close() -> void:
 		get_tree().paused = _was
 	company.save()
 	queue_free()
+	if NEXT.has(id):
+		tell(get_parent(), company, NEXT[id])
 
 
 func _process(dt: float) -> void:
