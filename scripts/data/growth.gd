@@ -208,6 +208,11 @@ static func brings(c, k: String) -> Array:
 	return out
 
 
+# Does this attribute do nothing at all for this class? (An archer's Intellect.) They may still raise it; the pages say so.
+static func useless(c, k: String) -> bool:
+	return k in ["str", "int"] and brings(c, k).is_empty()
+
+
 # A sensible way to spend every point (only for tests: the player always chooses).
 # Never Speed: that is for the player to want.
 static func auto(c) -> void:

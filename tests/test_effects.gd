@@ -44,7 +44,8 @@ func _list() -> Array:
 	out.append(["weeps", "oathsworn", "attack", ["weeper"], "weeper"])
 	out.append(["murmurs", "oathsworn", "attack", ["unremembered"], "unremembered"])
 	out.append(["borrows", "oathsworn", "attack", ["hollow"], "hollow"])
-	out.append(["medicine", "oathsworn", "item", ["goblin"], ""])
+	for id in Skills.ITEMS:
+		out.append([id, "oathsworn", "item", ["goblin"], ""])
 	return out
 
 
@@ -128,8 +129,8 @@ func _one(i: int, l: Array, shots: String, show: bool) -> void:
 			if Skills.SKILLS[l[1]][q].name == l[0]:
 				u.use = q
 	if l[2] == "item":
-		co.party.supplies["medicine"] = 1
-		u.item = "medicine"
+		co.party.supplies[l[0]] = 1
+		u.item = l[0]
 	if l[0].ends_with(" heavy"):
 		u.raised = true
 	if Skills.FOE_MOVES.has(l[0]):

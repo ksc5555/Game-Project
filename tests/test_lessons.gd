@@ -260,7 +260,7 @@ func _second() -> void:
 		ok(b.state == "read" and b.teach.now.picture == Lessons.TOUR.keys()[i] and b._note()[1].size() == 1, "shown: " + Lessons.TOUR.keys()[i])
 		await _shot("c_%d_%s" % [i, b.teach.now.picture])
 		await _key(KEY_ENTER)
-	ok(Lessons.TOUR.size() == Ailments.LIST.size() and Lessons.TOUR.keys().all(func(k): return Ailments.LIST.has(k)), "every ailment there is")
+	ok(Lessons.TOUR.size() == Ailments.LIST.size() - 1 and not Lessons.TOUR.has("lit") and Lessons.TOUR.keys().all(func(k): return Ailments.LIST.has(k)), "every ailment there is (only a lamplighter lights somebody up, and his card says so)")
 	ok(b.state == "menu" and b.teach.now.id == "cure" and _open(b) == [false, false, true, false, true], "now the pack, and nothing else")
 	await _shot("d_cure_1")
 	await _key(KEY_ENTER)

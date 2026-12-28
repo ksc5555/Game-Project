@@ -13,7 +13,7 @@ extends RefCounted
 
 const DIR := "res://assets/sprites/characters/"
 const START := "city"
-const FIERCE := {"fort": 1.3, "captain": 1.28}       # a last stand: tougher demons, but only when the one in HELP fights beside the company
+const FIERCE := {"fort": 1.3, "captain": 1.32}       # a last stand: tougher demons, but only when the one in HELP fights beside the company
 const HELP := {"captain": "niamh", "fort": "saintess"}      # who fights beside the company there, in the story spot
 const BOSS := "captain"
 const RANK_EASE := 0.88            # the Raid Captain's two ranks are weaker than he is

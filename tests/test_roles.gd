@@ -54,7 +54,7 @@ func _go() -> void:
 			for id in ROLES.values():
 				ok(seen.has(id) == (id != ROLES.get(cls, "")), "%s %s: %s" % [cls, sex, id])
 	for id in ROLES.values():
-		ok(Village.PEOPLE.elder.home.has(id) and Village.LIVES.has(id), id + " has words")
+		ok(Village.PEOPLE.elder.home.has(id), id + " has words")
 	for id in Village.PEOPLE:
 		for cls in ROLES:
 			var d: Dictionary = Village.PEOPLE[id]

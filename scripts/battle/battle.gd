@@ -135,6 +135,8 @@ func _loop() -> void:
 		var s: Dictionary = rules.start_turn(u)
 		if s.poison > 0:
 			_number(u, str(s.poison), HEAL_COL if u.foe else HURT_COL)
+			if _learned():
+				_sign(u, "poison")
 			effects.poison(node_of(u))
 			node_of(u).struck(0.4)
 			await _pause(0.45)
@@ -143,6 +145,8 @@ func _loop() -> void:
 				continue
 		if s.get("cut", 0) > 0:
 			_number(u, str(s.cut), HEAL_COL if u.foe else HURT_COL)
+			if _learned():
+				_sign(u, "cut")
 			effects.bleed(node_of(u))
 			node_of(u).struck(0.4)
 			await _pause(0.45)
@@ -151,6 +155,8 @@ func _loop() -> void:
 				continue
 		if s.get("burn", 0) > 0:
 			_number(u, str(s.burn), HEAL_COL if u.foe else HURT_COL)
+			if _learned():
+				_sign(u, "burn")
 			effects.burn(node_of(u))
 			node_of(u).struck(0.4)
 			await _pause(0.45)
@@ -229,8 +235,8 @@ func _show_act(u: Dictionary, what: String, target) -> void:
 		_number(u, "Defend", UI.PARCHMENT)
 		headline = "%s holds back and breathes" % u.name
 	elif what == "item":
-		_number(u, Skills.ITEMS[u.item].name, UI.PARCHMENT, -14.0)
 		headline = "%s opens the pack" % u.name
+		_show_item(target, u.item)
 	elif u.plan != "":
 		var m: Dictionary = Skills.FOE_MOVES[u.plan]
 		kind = ""
@@ -394,7 +400,16 @@ func _result(by: Dictionary, r: Dictionary) -> void:
 		if r.get("counter", false):
 			_number(by, "Counter", UI.GOLD, -14.0) if not is_same(by, r.on) else null
 		_number(r.on, ("%d!" if r.crit else "%d") % r.dmg, HIT_COL if r.on.foe else HURT_COL)
-		if r.has("word"):
+		if _learned():                      # every ailment this blow has caused
+			var signs: Array = [] if not Ailments.RISES.has(r.get("word", "")) else [Ailments.RISES[r.word]]
+			signs += (["stun"] if r.get("stun", false) else []) + (["poison"] if r.get("poison", false) else [])
+			for i in signs.size():
+				_sign(r.on, signs[i], i)
+			if r.has("word") and not Ailments.RISES.has(r.word):
+				_number(r.on, r.word, HURT_COL if r.word.ends_with("wound") else UI.GOLD, -14.0)
+			if r.get("stun", false):
+				effects.daze(f)
+		elif r.has("word"):
 			_number(r.on, r.word, HURT_COL if r.word.ends_with("wound") or r.word in ["bleeding", "burning", "bad dream"] else UI.GOLD, -14.0)
 		elif r.get("stun", false):
 			_number(r.on, "stunned", UI.DIM, -14.0)
@@ -538,11 +553,7 @@ func _learned() -> bool:
 # A word, a number or the sign of an ailment that rises off someone.
 func _number(u: Dictionary, text: String, col: Color, lift := 0.0) -> void:
 	if _learned() and Ailments.RISES.has(text):
-		var t := TextureRect.new()
-		t.texture = UI.icon("ail_" + Ailments.RISES[text], false)
-		t.size = Vector2(14, 14)
-		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		_rise(t, u, lift)
+		_sign(u, Ailments.RISES[text])
 		return
 	text = UI.cap(text)
 	var l := UI.label(text, 11 if text.is_valid_int() or text.ends_with("!") else 9, col)
@@ -550,11 +561,48 @@ func _number(u: Dictionary, text: String, col: Color, lift := 0.0) -> void:
 	l.add_theme_constant_override("outline_size", 4)
 	l.size = Vector2(120, 14)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if is_same(_held, u):                # beside the bottle, not over it
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_rise(l, u, lift, 18.0 + l.size.x / 2.0)
+		return
 	_rise(l, u, lift)
 
 
-func _rise(l: Control, u: Dictionary, lift: float) -> void:
-	l.position = (_top(node_of(u)) + Vector2(-l.size.x / 2.0, -24 + lift)).round()
+# What came out of the pack pops up right over the head of whoever gets it; what it does rises beside it (_number).
+var _held := {}                      # who has something over their head just now
+
+func _show_item(u: Dictionary, id: String) -> void:
+	var t := TextureRect.new()
+	t.texture = UI.icon(Skills.ITEMS[id].icon)
+	t.size = t.texture.get_size()
+	t.pivot_offset = t.size / 2.0
+	t.position = (_top(node_of(u)) + Vector2(-t.size.x / 2.0, -34)).round()
+	t.scale = Vector2.ZERO
+	stage.add_child(t)
+	_held = u
+	var tw := create_tween()
+	tw.tween_property(t, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(0.7)
+	tw.tween_property(t, "modulate:a", 0.0, 0.25)
+	tw.tween_callback(func():
+		_held = {}
+		t.queue_free())
+
+
+# The sign of an ailment rises beside the number, never over it; a second one beside the first.
+const SIGN_ASIDE := 22.0
+const SIGN_STEP := 16.0
+
+func _sign(u: Dictionary, id: String, nth := 0) -> void:
+	var t := TextureRect.new()
+	t.texture = UI.icon("ail_" + id, false)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.size = Vector2(14, 14)
+	_rise(t, u, 0.0, SIGN_ASIDE + SIGN_STEP * nth)
+
+
+func _rise(l: Control, u: Dictionary, lift: float, aside := 0.0) -> void:
+	l.position = (_top(node_of(u)) + Vector2(aside - l.size.x / 2.0, -24 + lift)).round()
 	stage.add_child(l)
 	var tw := create_tween()
 	tw.tween_property(l, "position:y", l.position.y - 14.0, 0.8).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
@@ -590,6 +638,7 @@ func _ask() -> Array:
 	if may_ail and not teach.knows("cure"):      # the lesson about ailments begins when one of us bleeds
 		for u in rules.living(false).filter(func(x): return x.cut_t > 0):
 			patient = u
+		rules.opens = patient.is_empty()         # the wound closed while its owner was stunned: the next sharp blow opens another
 	teach.touring = false                # (if it stopped by itself, there is nothing to cure)
 	if not patient.is_empty():
 		teach.wounded()
@@ -1111,7 +1160,7 @@ func _marks_of(u: Dictionary, ails := true) -> String:
 		w.append("%s wound" % Cfg.INJURY_NAMES[loc])
 	if ails:
 		w += Ailments.of(u).map(func(id): return Ailments.named(u, id))
-	for e in [["soak", "Soaked"], ["shown_t", "Lit up"], ["regrow_t", "Growing back"]]:
+	for e in [["soak", "Soaked"], ["regrow_t", "Growing back"]]:
 		if u[e[0]] > 0:
 			w.append(e[1])
 	return ", ".join(w.slice(0, 2))

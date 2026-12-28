@@ -1,5 +1,18 @@
 # Changelog
 
+## Not released yet
+
+- Classes: every tank has more health than every other class, the Shieldbearer the most. Ninja, Stalker and Runesmith have less health and live by dodging, hiding or hitting hard.
+- Every class has one trait that no other class has. It stands on the class card.
+- The Runesmith fights with Stamina instead of Faith. Classes with Mana, Faith or Qi no longer show a Stamina that they never use.
+- New descriptions of all classes and races. No weak spots on the cards any more.
+- The stats pages say "No benefit" where an attribute does nothing for that class.
+- Lit up has its own sign: a burning lantern.
+- The sign of an ailment rises beside the damage, never over it.
+- What comes out of the pack pops up over the head of whoever gets it. The pink leaves are gone.
+- The lesson about ailments always comes. It was lost if the wounded one was stunned.
+- Demons are a little tougher, so that the fights stay as hard as they were.
+
 ## 27 December 2026: Version 0.6.8.1.5
 
 - The Black Knight has 30% more health in his first round when the hero fights alone or with three friends.

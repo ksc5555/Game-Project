@@ -153,9 +153,8 @@ static func sheet(c, slot := "", id = "") -> Dictionary:
 	var was = c.gear.get(slot)
 	if slot != "":
 		c.gear[slot] = id
-	var d := {"Health": c.max_hp(), "Stamina": c.max_stamina()}
-	if c.magic_pool() != "":
-		d[c.magic_name()] = c.max_magic()
+	var d := {"Health": c.max_hp()}
+	d[c.magic_name() if c.magic_pool() != "" else "Stamina"] = c.max_magic() if c.magic_pool() != "" else c.max_stamina()
 	d.merge({"Calm": c.max_mind(), "Attack": c.power(), "Defence": c.defence(), "Accuracy": c.accuracy(), "Dodge": c.evasion(), "Speed": c.speed(), "Critical": c.crit()})
 	if slot != "":
 		c.gear[slot] = was

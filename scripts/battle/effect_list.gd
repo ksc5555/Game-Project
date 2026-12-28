@@ -163,7 +163,7 @@ const MOVES := {
 	"aura_shell": {"col": "demon", "move": "still", "own": [["rise_demon", "feet", 0.0], ["ring_demon", "ground", 0.0], ["ring_demon", "ground", 0.3]], "dim": 0.35, "shake": 3.0, "lag": 0.4, "rest": 0.9},
 	"aura_break": {"col": "demon", "move": "strike", "body": "great", "own": [["rise_demon", "feet", 0.0]], "swing": [["smash_demon", "chest", 0.0]], "hit": [HIT, ["crack_demon", "ground", 0.0], ["cloud_dust", "feet", 0.05]], "dim": 0.4, "shake": 8.0, "lag": 0.16},
 	"aura_wave": {"col": "demon", "move": "strike", "body": "great", "own": [["rise_demon", "feet", 0.0]], "swing": [["slash_demon", "chest", 0.0]], "area": [["ring_demon", "ground", 0.0], ["dust_roll", "feet", 0.0]], "hit": [HIT], "dim": 0.4, "shake": 7.0},
-	"item": {"col": "petal", "move": "still", "hit": [["rise_petal", "feet", 0.0]], "rest": 0.7},
+	"item": {"col": "gold", "move": "still", "hit": [["rise_gold", "feet", 0.0]], "rest": 0.7},
 }
 
 const SKILLS := {
@@ -209,7 +209,7 @@ const SKILLS := {
 	# --- Beastfolk
 	"Iron body": {"col": "stone", "move": "still", "own": [["shell_steel", "feet", 0.0], ["ring_dust", "ground", 0.0], ["cloud_dust", "feet", 0.0]], "dim": 0.7, "shake": 4.0, "rest": 0.9},
 	"Ox charge": {"col": "dust", "move": "strike", "own": [["cloud_dust", "feet", 0.0], ["ring_dust", "ground", 0.0]], "hit": [["crack_dust", "chest", 0.0], ["ring_dust", "ground", 0.0], ["dust_roll", "feet", 0.0]], "dim": 0.6, "shake": 8.0},
-	"Ox Breath": {"col": "petal", "move": "still", "own": [["rise_petal", "feet", 0.0], ["shell_stone", "feet", 0.1]], "dim": 0.7, "rest": 1.0},
+	"Ox Breath": {"col": "gold", "move": "still", "own": [["rise_gold", "feet", 0.0], ["shell_stone", "feet", 0.1]], "dim": 0.7, "rest": 1.0},
 	"Silent cut": {"col": "steel", "move": "blink", "own": [["cloud_ink", "feet", 0.0]], "swing": [["slash_steel", "chest", 0.0]], "hit": [HIT, ["burst_steel", "chest", 0.04]], "dim": 0.45, "shake": 6.0},
 	"Twin knives": {"col": "steel", "move": "strike", "swing": [["slash_steel", "chest", 0.0], ["slash_steel_up", "chest", 0.13]], "hit": [HIT, ["blood", "chest", 0.13]], "dim": 0.8},
 	"Smoke Veil": {"col": "ink", "move": "cast", "own": [["cloud_ink", "feet", 0.1]], "swing": [["cloud_ink", "feet", 0.0], ["cloud_ink", "behind", 0.1]], "lag": 0.3, "dim": 0.6, "rest": 0.9},
@@ -221,7 +221,7 @@ const SKILLS := {
 	# --- people of the story
 	"Show the Way": {"col": "gold", "move": "cast", "own": [["ring_gold", "ground", 0.05]], "swing": [["lamp", "feet", 0.0]], "lag": 0.45, "dim": 0.45, "rest": 1.0},
 	"Lamp Oil": {"col": "forge", "move": "cast", "fly": ["flask_oil", 44.0, 0.42], "hit": [["split_forge", "chest", 0.0], ["rise_forge", "feet", 0.1]], "dim": 0.6, "shake": 3.0, "rest": 0.9},
-	"Grow Back": {"col": "petal", "move": "still", "own": [["shell_water", "feet", 0.0], ["rise_petal", "feet", 0.35]], "dim": 0.7, "lag": 0.45, "rest": 1.0},
+	"Grow Back": {"col": "gold", "move": "still", "own": [["shell_water", "feet", 0.0], ["rise_gold", "feet", 0.35]], "dim": 0.7, "lag": 0.45, "rest": 1.0},
 	"Dawnstrike": {"col": "gold", "move": "strike", "own": [["rise_gold", "feet", 0.0]], "swing": [["slash_gold", "chest", 0.0]], "area": [["ring_gold", "ground", 0.05]], "hit": [["split_gold", "chest", 0.0]], "dim": 0.45, "shake": 6.0},
 	"Hail the Dawn": {"col": "gold", "move": "cast", "own": [["ring_gold", "ground", 0.1]], "hit": [["rise_gold", "feet", 0.0]], "dim": 0.5, "rest": 1.0},
 	"Hold the line": {"col": "gold", "move": "still", "own": [["shell_gold", "feet", 0.0], ["ring_gold", "ground", 0.0]], "dim": 0.65, "rest": 0.9},

@@ -47,14 +47,14 @@ func _go() -> void:
 				var lines := UI.wrap(words + " " + Lessons.TIPS[s.name], 10, BOX).size()
 				ok(words != "" and lines <= 4, who + "fits the box (%d lines)" % lines)
 			if s.get("kind", "hit") in ["hit", "row", "all"]:
-				var real: float = r._damage(u, foe, s, 1.0) / r.match_up(u, foe, s)
+				var real: float = r._damage(u, foe, s, 1.0) / r.match_up(u, foe, s) / r._trait(u, foe)      # the card is for any enemy; the target's own card counts the trait in
 				ok(absf(real - Tells._damage(u, s)) <= 1.0, who + "the damage is true: %s, %d" % [real, Tells._damage(u, s)])
 			elif Tells.heals(u, s) > 0 if s.kind in ["heal", "healall"] or s.has("mends") else false:
 				u.max_hp = 500
-				u.hp = 1
+				u.hp = 251                      # not below half: the Dawnpriest heals more there
 				u.use = Skills.SKILLS[cls].find(s)
 				u.pool = 99
 				r.act(u, "skill", u)
-				ok(u.hp == 1 + Tells.heals(u, s), who + "the healing is true")
+				ok(u.hp == 251 + Tells.heals(u, s), who + "the healing is true")
 	print("ALL PASSED (%d checks)" % checks if fails == 0 else "FAILED: %d" % fails)
 	quit(0 if fails == 0 else 1)

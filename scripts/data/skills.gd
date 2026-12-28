@@ -46,7 +46,7 @@ const BODY := {
 
 const SKILLS := {
 	"lamplighter": [
-		{"name": "Show the Way", "cost": 8, "kind": "show", "icon": "torch", "text": "Turn the lantern on one enemy. Nobody misses it for three turns."},
+		{"name": "Show the Way", "cost": 8, "kind": "show", "icon": "lantern", "text": "Turn the lantern on one enemy. Nobody misses it for three turns."},
 		{"name": "Lamp Oil", "deals": "fire", "cost": 10, "kind": "hit", "icon": "fire", "power": 1.45, "burn": 0.6, "text": "Oil first, then the flame."},
 		{"name": "Grow Back", "cost": 10, "kind": "heal", "self": true, "icon": "heart", "power": 28, "again": 9, "text": "Whatever is missing comes back. Only for himself."},
 	],
@@ -102,8 +102,8 @@ const SKILLS := {
 	],
 	"tidespear": [
 		{"name": "Tide Thrust", "cost": 12, "kind": "row", "icon": "spear", "power": 0.85, "stun": 0.15, "text": "Runs through a whole enemy row. It may knock them down."},
-		{"name": "Into the shell", "cost": 8, "kind": "guard", "icon": "shield", "text": "Take every blow meant for the others."},
-		{"name": "Hook", "cost": 9, "kind": "hit", "icon": "glaive", "power": 1.1, "anyrow": true, "weak": 0.9, "bleed": 0.5, "text": "Reaches past the front row and wounds."},
+		{"name": "Into the shell", "cost": 11, "kind": "guard", "icon": "shield", "text": "Take every blow meant for the others."},
+		{"name": "Hook", "cost": 9, "kind": "hit", "icon": "glaive", "power": 1.1, "anyrow": true, "weak": 0.7, "bleed": 0.5, "text": "Reaches past the front row and wounds."},
 	],
 	"tidecaller": [
 		{"name": "Dance of the Wave", "cost": 12, "kind": "row", "icon": "wave", "power": 0.85, "soaks": true, "text": "Water crashes over an enemy row. The next blow hurts them more."},
@@ -150,7 +150,7 @@ const SKILLS := {
 # What Attack looks like on its card.
 const ATTACK_ICON := {"arbalister": "crossbow", "alchemist": "satchel", "dawnpriest": "sun", "archer": "arrows", "arcanist": "orb",
 	"druid": "leaf", "forgepriest": "fire", "runesmith": "hammer", "tidespear": "spear", "tidecaller": "wave", "stalker": "daggers",
-	"monk": "fist", "ninja": "daggers", "slinger": "stone", "talisman": "charm", "niamh": "glaive", "saintess": "sun", "lamplighter": "torch"}
+	"monk": "fist", "ninja": "daggers", "slinger": "stone", "talisman": "charm", "niamh": "glaive", "saintess": "sun", "lamplighter": "lantern"}
 
 # From the pack in the middle of a fight (one each): health, stamina or magic, points off a need.
 #   ends   the ailments it stops: poison, cut, burn, stun, mute (silenced), weak, dream
@@ -222,7 +222,7 @@ const FOES := {
 	"ironogre": {"name": "Armoured ogre", "body": "armour", "terror": true, "file": "war_ogre_iron", "hp": 88, "atk": 16, "def": 7, "acc": 76, "eva": 0, "spd": 2, "row": "front", "reach": false, "fear": 4, "moves": {"slam": [2, 3]}},
 	# more: extra health by how many of the company fight, where SCALE alone makes it too easy.
 	# The black knight, twice: he can be beaten once. Then his Aura breaks out, and nobody wins that one ("fixed").
-	"knight": {"name": "Black Knight", "body": "armour", "terror": true, "file": "nameless_knight", "hp": 150, "more": {1: 1.3, 4: 1.3}, "atk": 62, "def": 4, "acc": 86, "eva": 5, "spd": 8, "row": "front", "reach": true, "kneels": true, "winds": "grips his sword", "moves": {"dread": [1, 6], "sweep": [2, 2], "execute": [3, 4]}},
+	"knight": {"name": "Black Knight", "body": "armour", "terror": true, "file": "nameless_knight", "hp": 150, "more": {1: 1.5, 2: 1.15, 3: 1.15, 4: 1.5}, "atk": 62, "def": 4, "acc": 86, "eva": 5, "spd": 8, "row": "front", "reach": true, "kneels": true, "winds": "grips his sword", "moves": {"dread": [1, 6], "sweep": [2, 2], "execute": [3, 4]}},
 	"knight_aura": {"name": "Black Knight", "body": "armour", "terror": true, "file": "nameless_knight", "hp": 900, "atk": 20, "def": 10, "acc": 100, "eva": 12, "spd": 9, "row": "front", "reach": true, "grows": 24, "fixed": true, "aura": "knight", "moves": {"aura_shell": [1, 4], "aura_wave": [2, 3], "aura_break": [3, 3]}},
 	"captain": {"name": "Raid Captain", "body": "armour", "terror": true, "file": "raid_captain", "hp": 150, "atk": 18, "def": 7, "acc": 84, "eva": 4, "spd": 7, "row": "front", "reach": false, "fear": 4, "moves": {"banner": [2, 5], "execute": [4, 5]}},
 	# An orc with two cleavers, in furs, no iron.
@@ -263,7 +263,7 @@ static func looks(ids: Array, place: String) -> Array:
 const SCALE := {1: 0.45, 2: 0.95, 3: 1.5, 4: 1.8, 5: 2.05}
 
 # On the war map nobody like Niamh stands beside them, so the demons there are weaker by this much.
-const MAP_EASE := 0.8              # a place of level 1; growth.gd toughness() adds the rest
+const MAP_EASE := 0.865              # a place of level 1; growth.gd toughness() adds the rest
 # The prologue: the first fights anybody plays, one wave after another without a real rest.
 const PROLOGUE_EASE := 0.85
 

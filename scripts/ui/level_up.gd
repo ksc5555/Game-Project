@@ -203,7 +203,10 @@ func _paint_points() -> void:
 		var on := i == pick
 		var new: int = _put[who].get(k, 0)
 		_box(r, UI.GOLD if on else UI.BRONZE.darkened(0.6), on)
-		UI.draw_text(sheet, Cfg.ATTR_NAMES[k], r.position + Vector2(10, 14), 10, UI.GOLD if on else UI.PARCHMENT)
+		var idle: bool = Growth.useless(c, k)
+		UI.draw_text(sheet, Cfg.ATTR_NAMES[k], r.position + Vector2(10, 14), 10, UI.GOLD if on else (UI.DIM if idle else UI.PARCHMENT))
+		if idle:
+			UI.draw_text(sheet, "No benefit", r.position + Vector2(90, 14), 8, UI.HP_COL.lightened(0.35), 108, 2)
 		var minus := Rect2(r.position + Vector2(208, 2), Vector2(16, 16))
 		var plus := Rect2(r.position + Vector2(268, 2), Vector2(16, 16))
 		_button(minus, "-", new > 0)
@@ -245,7 +248,7 @@ func _paint_info() -> void:
 	UI.draw_text(sheet, Cfg.ATTR_WORDS[k], p + Vector2(0, 36), 9, UI.PARCHMENT)
 	var brings: Array = Growth.brings(hero(), k)
 	var full: bool = hero().attrs[k] >= Growth.most(hero(), k)
-	var words: String = "It cannot go any higher now." if full else ("Nothing for this class." if brings.is_empty() else "+1:  " + ",  ".join(brings))
+	var words: String = "It cannot go any higher now." if full else ("The %s does not benefit from this." % hero().class_title() if brings.is_empty() else "+1:  " + ",  ".join(brings))
 	UI.draw_text(sheet, words, p + Vector2(100, 20), 9, UI.DIM if full or brings.is_empty() else UI.GOOD_COL)
 	UI.draw_button(sheet, DONE, "Next" if _more() else "Done", hero().points == 0)
 	_hot.append({"rect": DONE, "call": next})

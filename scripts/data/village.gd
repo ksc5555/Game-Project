@@ -72,9 +72,6 @@ const GATE_WAIT := "(The elder wanted to see me. I should talk to him before I g
 
 ######################################### Who you are ########################################
 
-const LIVES := {"bertram": "A guard at the gate of your village", "jun": "A hunter from the village", "isolde": "The apprentice in the village's medicine shop", "anselm": "The acolyte of the village chapel"}
-const RESTS := "A traveller, resting in a small village"
-
 
 # Which villager a leader of this class is ("" = a traveller).
 static func role(cls: String) -> String:

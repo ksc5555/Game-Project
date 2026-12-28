@@ -16,7 +16,6 @@ const Gear = preload("res://scripts/data/gear.gd")
 const Growth = preload("res://scripts/data/growth.gd")
 const Skills = preload("res://scripts/data/skills.gd")
 const Sound = preload("res://scripts/core/sound.gd")
-const Village = preload("res://scripts/data/village.gd")
 const UI = preload("res://scripts/ui/ui_theme.gd")
 const SCALE := 2.0
 const LESS := 3                 # px taken off the font's own line height, so every class fits its card
@@ -304,7 +303,6 @@ func _paint_race() -> void:
 	var mid := _stand(race_i).get_center().x      # a small tip: these words are about them
 	front.draw_colored_polygon(PackedVector2Array([Vector2(mid - 6, ABOUT.position.y + 1), Vector2(mid + 6, ABOUT.position.y + 1), Vector2(mid, ABOUT.position.y - 6)]), GOLD)
 	UI.draw_text(front, Cfg.RACES[_race()].name, ABOUT.position + Vector2(12, 20), 13, GOLD)
-	UI.draw_text(front, "In battle:  " + Cfg.RACES[_race()].text, ABOUT.position + Vector2(0, 19), 9, UI.GOOD_COL, ABOUT.size.x - 12, 2)
 	_buttons("Next")
 
 
@@ -353,9 +351,7 @@ func _paint_class() -> void:
 	UI.draw_text(front, k.lineage if k.lineage != "" else Cfg.RACES[_race()].name, p + Vector2(10, 32), 9, TEXT)
 	UI.draw_text(front, "Front or back row" if k.either_row else str(k.row).capitalize() + " row", p + Vector2(0, 19), 9, TEXT, LEFT.size.x - 10, 2)
 	var c = CharS.make("leader", "", _cls(), _sex())
-	var pools := [["Health", c.max_hp()], ["Stamina", c.max_stamina()]]
-	if c.magic_pool() != "":
-		pools.append([c.magic_name(), c.max_magic()])
+	var pools := [["Health", c.max_hp()], [c.magic_name(), c.max_magic()] if c.magic_pool() != "" else ["Stamina", c.max_stamina()]]
 	for i in pools.size():
 		var r := Rect2(CARD.position.x + i * 99.4, 267, 92, 23).abs()
 		_box(front, r, UI.BRONZE.darkened(0.6))
@@ -447,7 +443,10 @@ func _paint_stats() -> void:
 		var mine := int(put.get(k, 0)) > 0
 		var on := i == pick and row < ROW_NEXT
 		_box(front, r, GOLD if on else UI.BRONZE.darkened(0.6), on)
-		UI.draw_text(front, Cfg.ATTR_NAMES[k], r.position + Vector2(10, 14), 10, GOLD if i == pick else TEXT)
+		var idle: bool = Growth.useless(c, k)
+		UI.draw_text(front, Cfg.ATTR_NAMES[k], r.position + Vector2(10, 14), 10, GOLD if i == pick else (DIM if idle else TEXT))
+		if idle:
+			UI.draw_text(front, "No benefit", r.position + Vector2(90, 14), 8, UI.HP_COL.lightened(0.35), 108, 2)
 		_sign(_minus(i), false, mine)
 		_sign(_plus(i), true, c.points > 0 and c.attrs[k] < Growth.most(c, k))
 		UI.draw_text(front, str(c.attrs[k]), Vector2(_minus(i).end.x, r.position.y + 15), 13, UI.GOOD_COL if mine else TEXT, 44, 1)
@@ -469,7 +468,7 @@ func _paint_stats() -> void:
 	var brings: Array = Growth.brings(c, a)
 	UI.draw_text(front, Cfg.ATTR_NAMES[a], INFO.position + Vector2(12, 20), 13, GOLD)
 	UI.draw_text(front, Cfg.ATTR_WORDS[a], INFO.position + Vector2(12, 36), 9, TEXT)
-	UI.draw_text(front, "Nothing for this class." if brings.is_empty() else "+1:  " + ",  ".join(brings), INFO.position + Vector2(112, 20), 9, DIM if brings.is_empty() else UI.GOOD_COL)
+	UI.draw_text(front, "The %s does not benefit from this." % c.class_title() if brings.is_empty() else "+1:  " + ",  ".join(brings), INFO.position + Vector2(112, 20), 9, DIM if brings.is_empty() else UI.GOOD_COL)
 	_buttons("Begin", c.points == 0)
 
 
@@ -492,7 +491,7 @@ func _class_card() -> void:
 	var x := CARD.position.x
 	var y := CARD.position.y + 58
 	y += _height(_text(k.text, Vector2(x, y), CARD.size.x, TEXT, 10)) + 9
-	for line in [["In battle", k.fight], ["Weak spot", k.weak], ["You are", Village.LIVES.get(Village.role(_cls()), Village.RESTS)]]:
+	for line in [["In battle", k.fight], [k.trait[0], k.trait[1]], ["Race", Cfg.RACES[_race()].text]]:
 		_text(line[0], Vector2(x, y), 58, GOLD, 10)
 		y += _height(_text(line[1], Vector2(x + 62, y), CARD.size.x - 62, TEXT, 10)) + 6
 	lowest = y

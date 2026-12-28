@@ -142,7 +142,7 @@ func _races_and_classes() -> void:
 			ok(not seen.has(c), "%s belongs to one race" % c)
 			seen[c] = true
 			ok(Cfg.CLASSES[c].race == r, "%s knows its race" % c)
-			for f in ["text", "fight", "weapon", "weak"]:
+			for f in ["text", "fight", "weapon", "trait"]:
 				ok(str(Cfg.CLASSES[c][f]) != "", "%s card has %s" % [c, f])
 			for sx in Cfg.SEXES:
 				var ch = CharS.make("t", "T", c, sx)
@@ -164,9 +164,9 @@ func _races_and_classes() -> void:
 	ok(a.attrs.end == Cfg.ATTR_BASE - 2, "Sylvan Endurance -2")
 	# Magic (GDD 3.2): no Mana for Mountain Dwellers, only Qi for Beastfolk.
 	for c in {"arcanist": "mana", "tidecaller": "mana", "dawnpriest": "faith", "druid": "faith", "forgepriest": "faith",
-			"runesmith": "faith", "talisman": "qi", "oathsworn": "", "monk": ""}.keys():
+			"runesmith": "", "talisman": "qi", "oathsworn": "", "monk": ""}.keys():
 		var want: String = {"arcanist": "mana", "tidecaller": "mana", "dawnpriest": "faith", "druid": "faith", "forgepriest": "faith",
-			"runesmith": "faith", "talisman": "qi", "oathsworn": "", "monk": ""}[c]
+			"runesmith": "", "talisman": "qi", "oathsworn": "", "monk": ""}[c]
 		ok(CharS.make("t", "T", c, "m").magic_pool() == want, "%s uses the right pool" % c)
 
 

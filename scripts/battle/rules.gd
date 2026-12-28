@@ -36,6 +36,21 @@ var _made := {}                     # move -> the round somebody last did it in
 var _size := 1.0                    # how tough this fight was made
 var last_used := {}                 # the last blow a hero struck, for those who borrow it
 
+# TRAITS: what only one class can do (Cfg.CLASSES "trait" says it in words; the numbers must agree).
+const OATH := 0.9                   # oathsworn: x harm to everyone else while they stand
+const FIRST_BOLT := 1.3             # arbalister: against somebody unhurt
+const LAST_LIGHT := 1.3             # dawnpriest: mending somebody below half
+const SHARP_EYE := 2.0              # archer: a critical hit (others: CRITICAL)
+const CRITICAL := 1.5
+const LAST_BLOW := 1.4              # runesmith: against somebody below half
+const SHELL := 0.9                 # tidespear: x every blow
+const UNSEEN := 0.45                # stalker: how often a demon that picked them really goes for them
+const OX_BLOOD := 1.25              # monk: below half health
+const QUICK_FEET := 20.0            # ninja: more dodge
+const LONG_THROW := 1.25            # slinger: against the back row
+#   and in their places: alchemist (burns longer), arcanist (stun weakens), shieldbearer (no stun), talisman (the first
+#   blow tears a charm), druid and lamplighter (heal every turn), tidecaller (soaks)
+
 const IN_THE_DARK := 0.88           # x accuracy of the party once its torch is out
 const BORROWED := 0.7               # a borrowed blow is a weaker one
 const BEAT := 0.12                  # each drumbeat: this much more harm by the others ...
@@ -94,6 +109,11 @@ func _hero(c, row: String) -> Dictionary:
 		"resist": clampf(Cfg.RESIST * c.attr("wil"), 0.0, Cfg.RESIST_MOST),
 		"shield": d.get("shield", false) and not c.has_flag("no_shield")}.merged(_clean())
 	u.pool = mini(u.pool, u.max_pool)
+	if c.cls == "ninja":
+		u.eva += QUICK_FEET
+	if c.cls == "shieldbearer":
+		u.safe = ["stun"]
+	u.paper = c.cls == "talisman"
 	u.out = c.hp <= 0                   # went down in an earlier wave, bandaged but not back up
 	return u
 
@@ -123,7 +143,7 @@ func _foe(id: String) -> Dictionary:
 func _clean() -> Dictionary:
 	return {"defend": false, "guard": false, "counter": 0.0, "stun": false, "poison": 0, "poison_t": 0, "ward": 0, "ward_t": 0, "lift": 1.0, "soak": 0,
 		"weak_t": 0, "brittle": false, "edge_t": 0, "bare": 0, "bare_t": 0, "wounds": [], "bleed": BLEED, "dead": false, "out": false, "use": 0, "item": "medicine", "beat": 0, "raised": false,
-		"turns": 0, "plan": "", "mark": {}, "blow": 0.0, "called": false, "cut": 0, "cut_t": 0, "burn": 0, "burn_t": 0, "dream_t": 0, "mute_t": 0, "shown_t": 0, "regrow": 0, "regrow_t": 0, "safe": []}
+		"turns": 0, "plan": "", "mark": {}, "blow": 0.0, "called": false, "cut": 0, "cut_t": 0, "burn": 0, "burn_t": 0, "dream_t": 0, "mute_t": 0, "shown_t": 0, "regrow": 0, "regrow_t": 0, "safe": [], "paper": false}
 
 
 ######################################### Turns ##############################################
@@ -458,7 +478,7 @@ func act(u: Dictionary, command: String, target = null) -> Array:
 					if s.has("again"):
 						target.regrow = roundi(s.again * u.mends * u.grow)
 						target.regrow_t = 2
-					return [_mend(target, roundi(s.power * u.mends * u.grow))]
+					return [_mend(target, roundi(s.power * u.mends * u.grow * (LAST_LIGHT if u.cls == "dawnpriest" and target.hp < target.max_hp / 2.0 else 1.0)))]
 				"show":
 					target.shown_t = 3
 					return [{"on": target, "word": "lit up"}]
@@ -673,7 +693,10 @@ func _blow(u: Dictionary, x: Dictionary, s: Dictionary) -> Dictionary:
 	if not s.get("sure", false) and rng.randf() * 100.0 >= chance(u, x):
 		return {"on": x, "miss": true}
 	var crit: bool = rng.randf() * 100.0 < u.crit
-	var dmg := mini(x.hp, _damage(u, x, s, rng.randf_range(0.85, 1.15) * (1.5 if crit else 1.0)))
+	var dmg := mini(x.hp, _damage(u, x, s, rng.randf_range(0.85, 1.15) * ((SHARP_EYE if u.cls == "archer" else CRITICAL) if crit else 1.0)))
+	if x.paper:                                 # talisman: a charm tears instead
+		x.paper = false
+		return {"on": x, "dmg": 0, "crit": false, "word": "a charm tears"}
 	x.hp -= dmg
 	x.soak = 1 if s.get("soaks", false) else 0         # the water runs off with the blow
 	if doomed and (x.foe or round_no < 2):     # he never falls, and nobody falls before their first round is over
@@ -692,6 +715,9 @@ func _blow(u: Dictionary, x: Dictionary, s: Dictionary) -> Dictionary:
 		if rng.randf() < stun_chance(u, s) and not (doomed and x.foe and round_no > 5) and not _resists(x, out) and not _spared(x, "stun", out):      # nothing holds the black knight for long
 			x.stun = true
 			out["stun"] = true
+			if u.cls == "arcanist":
+				x.weak_t = maxi(x.weak_t, 1)
+				x.brittle = false
 		if rng.randf() < float(s.get("weak", 0.0)) and not _resists(x, out) and not _spared(x, "weak", out):
 			x.weak_t = 2
 			x.brittle = s.get("brittle", false)
@@ -741,6 +767,7 @@ func _damage(u: Dictionary, x: Dictionary, s: Dictionary, luck: float) -> int:
 	v *= u.lift * (SOAKED if x.soak > 0 else 1.0) * (SHOWN if x.shown_t > 0 else 1.0)
 	if u.beat > 0 and living(true).any(func(x): return Skills.FOES[x.id].get("drums", false)):
 		v *= 1.0 + BEAT * u.beat
+	v *= _trait(u, x)
 	if not s.get("pierce", false):
 		v -= x.def - x.bare if x.bare > 0 else maxf(0.0, x.def)      # broken armour: every blow finds the gap
 	v -= x.ward
@@ -751,6 +778,21 @@ func _damage(u: Dictionary, x: Dictionary, s: Dictionary, luck: float) -> int:
 	if x.guard:
 		v *= GUARD_TAKEN * (0.75 if x.shield else 1.0)
 	return maxi(1, int(round(v)))
+
+
+# What the traits of both sides make of a blow.
+func _trait(u: Dictionary, x: Dictionary) -> float:
+	var v := 1.0
+	match u.cls:
+		"arbalister": v = FIRST_BOLT if x.hp >= x.max_hp else 1.0
+		"runesmith": v = LAST_BLOW if x.hp < x.max_hp / 2.0 else 1.0
+		"monk": v = OX_BLOOD if u.hp < u.max_hp / 2.0 else 1.0
+		"slinger": v = LONG_THROW if x.row == "back" else 1.0
+	if x.cls == "tidespear":
+		v *= SHELL
+	if not x.foe and living(false).any(func(y): return y.cls == "oathsworn" and not is_same(x, y)):
+		v *= OATH
+	return v
 
 
 # What the blow leaves behind: an open cut, or fire (Skills.AFTER).
@@ -766,7 +808,7 @@ func _after(u: Dictionary, x: Dictionary, s: Dictionary, crit: bool, out: Dictio
 		if rng.randf() >= e[1] or (e[0] == "cut" and body(x) in ["armour", "slime"]) or _resists(x, out) or _spared(x, e[0], out):
 			continue
 		x[e[0]] = maxi(x[e[0]], maxi(2, int(round(u.atk * Skills.AFTER[e[0]].part))))
-		x[e[0] + "_t"] = Skills.AFTER[e[0]].turns
+		x[e[0] + "_t"] = Skills.AFTER[e[0]].turns + (1 if e[0] == "burn" and u.cls == "alchemist" else 0)
 		if not out.has("word"):
 			out["word"] = e[2]
 	if not crit or u.foe or not x.foe:
@@ -863,6 +905,9 @@ func choose_foe(u: Dictionary) -> Dictionary:
 	if doomed:
 		u.atk += float(Skills.FOES[u.id].grows) * (4.0 * (round_no - 6) if round_no > 6 else 1.0)     # a long duel ends quickly
 		return list.filter(func(x): return _leads(x))[0]
+	if list.size() > 1 and rng.randf() >= UNSEEN:       # gecko skin
+		var seen := list.filter(func(x): return x.cls != "stalker")
+		list = seen if not seen.is_empty() else list
 	list.sort_custom(func(a, b): return a.hp < b.hp)
 	return list[0] if rng.randf() < 0.3 else list[rng.randi() % list.size()]
 

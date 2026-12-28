@@ -18,6 +18,7 @@ const LIST := {
 	"weak":    {"key": "weak_t", "name": "Weak", "is": "weak", "cure": "Herbs end it."},
 	"dream":   {"key": "dream_t", "name": "Bad dream", "is": "caught in a bad dream", "cure": "Herbs end it."},
 	"bare":    {"key": "bare_t", "name": "Armour broken", "is": "", "cure": ""},
+	"lit":     {"key": "shown_t", "name": "Lit up", "is": "lit up", "cure": ""},
 	"edge":    {"key": "edge_t", "good": true, "name": "Stronger", "is": "stronger", "cure": ""},
 	"ward":    {"key": "ward_t", "good": true, "name": "Hardened", "is": "hardened", "cure": ""},
 }
@@ -25,7 +26,7 @@ const LIST := {
 
 # What rises off somebody who has just got one: after the lessons it is the sign and no word.
 const RISES := {"stunned": "stun", "poisoned": "poison", "bleeding": "cut", "burning": "burn", "silenced": "mute", "weakened": "weak",
-	"brittle": "weak", "bad dream": "dream", "armour broken": "bare", "strengthened": "edge", "fiercer": "edge", "hardened": "ward"}
+	"brittle": "weak", "bad dream": "dream", "armour broken": "bare", "armour cracked": "bare", "lit up": "lit", "strengthened": "edge", "fiercer": "edge", "hardened": "ward"}
 
 
 # What somebody has, the worst first.
@@ -63,6 +64,8 @@ static func tell(u: Dictionary, id: String, cures: bool) -> String:
 			what = "gets more stress every turn"
 		"bare":
 			what = "takes %d more damage from every blow" % u.bare
+		"lit":
+			what = "cannot dodge, and takes %d%% more damage" % roundi((Rules.SHOWN - 1.0) * 100.0)
 		"edge":
 			what = "does %d%% more damage" % roundi((Rules.EDGE - 1.0) * 100.0)
 		"ward":

@@ -192,11 +192,11 @@ func _details(c) -> void:
 	y += 16
 	_bar("Health", c.hp, c.max_hp(), UI.HP_COL, y)
 	y += 12
-	_bar("Stamina", c.stamina, c.max_stamina(), UI.STAM_COL, y)
-	y += 12
-	if c.magic_pool() != "":
+	if c.magic_pool() != "":                # what their skills cost: Stamina, or their magic
 		_bar(c.magic_name(), c.magic, c.max_magic(), UI.pool_col(c.magic_name()), y)
-		y += 12
+	else:
+		_bar("Stamina", c.stamina, c.max_stamina(), UI.STAM_COL, y)
+	y += 12
 	_bar("Calm", c.mind, c.max_mind(), Color(0.5, 0.38, 0.6), y)
 	y += 12
 	if c.level < Growth.MAX:
