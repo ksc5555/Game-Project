@@ -287,7 +287,7 @@ const NERVE_CHANCE := 0.4           # at Breaking, each turn: panic, rage, (rare
 const RUNS_AWAY := 0.2              # how many of those run (never the leader, one in a fight); they miss AWAY fights and then find us again
 const AWAY := 1
 const BIG := 4                      # a demon of this "fear" is a big one: when it falls, everybody breathes again
-const MIND_GAIN := {"victory": 8, "war_victory": 0, "kill": 2, "big": 4}
+const MIND_GAIN := {"victory": 8, "war_victory": 0, "lab_victory": 4, "kill": 2, "big": 4}
 
 # --- Death (GDD 3.6).
 const RITE_GOLD := 30               # calling someone back at the cathedral
@@ -391,7 +391,8 @@ static var FOE_ASH := Color(1.07, 0.985, 0.92)      # the colour of their skin: 
 static var DREAM_MUTE := 0.0         # extra muting of the creatures of the Abyss (0 = as painted; every picture already keeps the same 60% of its colour)
 const OF_DREAMS := ["dreg", "swallower", "gnaw", "lamp", "snuffer", "borrowed", "hollow", "weeper", "unremembered"]      # creatures of the Abyss: muted, never brown
 const BATTLE_HERO_X := [272.0, 214.0, 156.0, 100.0, 46.0]
-const BATTLE_HERO_X6 := [286.0, 240.0, 192.0, 144.0, 94.0, 42.0]      # closer together when a story character joins a full party
+const ROW_FULL := 3                 # so many in one row: whoever joins now goes to the other one, if there is more room
+const BATTLE_HERO_X6 := [286.0, 239.0, 192.0, 145.0, 92.0, 42.0]      # closer together when a story character joins a full party
 const BATTLE_FOE_X := [372.0, 440.0, 510.0, 584.0]
 const HUGE := ["gnaw_mother", "unremembered"]          # as wide as two: whoever fights beside them stands further back
 const BATTLE_FOE_X_HUGE := [430.0, 526.0, 582.0, 616.0]

@@ -17,8 +17,11 @@ const MapS = preload("res://scripts/ui/laby_map.gd")
 const Growth = preload("res://scripts/data/growth.gd")
 const Dreaming = preload("res://scripts/world/dreaming.gd")
 const DARK := preload("res://assets/shaders/torch_dark.gdshader")
-const DIM_FULL := 0.62              # how black the corners are with a fresh torch, and without one
-const DIM_NONE := 0.93
+const DIM_FULL := 0.55              # how black the corners are with a fresh torch, and without one
+const DIM_NONE := 0.97
+const GLOOM := 0.42                 # ... and even beside the party, once it is out
+const REACH_FULL := 5.8             # how far the light goes (x 128 px)
+const REACH_NONE := 2.3
 
 var lab := true
 var rooms
@@ -145,15 +148,20 @@ func _make_veil() -> void:
 
 var _lift := 0.0                    # a lantern held up high: 0 to 1
 
+var _left := -1.0                   # how much of the torch is left as we see it: it follows softly
+
 func _shine() -> void:
-	var left := clampf(float(L.run(company).torch) / L.LOW, 0.0, 1.0)      # it only sinks in the last five squares
+	var now := L.left(company)
+	_left = now if _left < 0.0 else move_toward(_left, now, get_process_delta_time() * 0.8)
+	var left := _left
 	var full := get_viewport().get_visible_rect().size if is_inside_tree() else VIEW
 	_veil.size = full                   # exactly the screen: no edge inside it, nothing over the next room
 	_veil.position = -stage.position
 	var m: ShaderMaterial = _veil.material
 	m.set_shader_parameter("area", full)
 	m.set_shader_parameter("amount", lerpf(DIM_NONE, DIM_FULL, left) * (1.0 - 0.75 * _lift))
-	m.set_shader_parameter("reach", 128.0 * lerpf(3.0, 5.6, left) * (1.0 + 0.012 * sin(_t * 9.0) + 0.008 * sin(_t * 23.0)))
+	m.set_shader_parameter("gloom", GLOOM * (1.0 - left) * (1.0 - _lift))
+	m.set_shader_parameter("reach", 128.0 * lerpf(REACH_NONE, REACH_FULL, left) * (1.0 + 0.012 * sin(_t * 9.0) + 0.008 * sin(_t * 23.0)))
 	m.set_shader_parameter("torch", Vector2(_x(leader) + ground.position.x + (ART.x - VIEW.x) / 2.0, 250.0) + stage.position)
 
 
@@ -164,6 +172,23 @@ func _pointer(at: Vector2, turned_: float) -> Node2D:
 	n.z_index = 1
 	stage.add_child(n)
 	return n
+
+
+# Without a torch the dark gnaws at everyone, by the second.
+var _dark_t := 0.0
+var _dark_n := 0
+func _fear(dt: float) -> void:
+	if leaving or talk.talking or large != null or L.glow(company) != "dark":
+		return
+	_dark_t += dt
+	if _dark_t < L.DARK_EVERY:
+		return
+	_dark_t = 0.0
+	for c in company.party.living():
+		c.lose_mind(L.DARK_MIND)
+	if _dark_n % 5 == 0:
+		needs.say(["The dark is getting to us. Light a torch!" if int(company.party.supplies.torches) > 0 else "The dark is getting to us, and we have no torch left."])
+	_dark_n += 1
 
 
 func _ways() -> Array:
@@ -203,6 +228,7 @@ func _process(dt: float) -> void:
 	if leader == null or _veil == null:
 		return
 	_shine()
+	_fear(dt)
 	if _calm > 0.5 and not leaving:      # one lesson a room, and not while somebody talks
 		_teach()
 	if _low != null:

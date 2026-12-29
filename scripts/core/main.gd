@@ -584,7 +584,7 @@ func _lab_fight(cell: int, side: int, x: float, foes: Array) -> void:
 			l.gear.append(id)
 		var left: String = Gear.ITEMS[id].name if id != "" and boss == "" else (Gear.ITEMS[Laby.PRIZES[cell]].name if boss != "" else "")
 		company.party.battle_done()
-		var learnt: Array = Growth.learn(company, list, level)
+		var learnt: Array = Growth.learn(company, list + screen.rules.came, level)
 		_breathe(Laby.BREATH)
 		if boss == "mother":
 			company.flags.merge({"lab_mother": true, "lab_gate": true}, true)
@@ -956,8 +956,9 @@ func _fight(place: String, foes: Array, guests: Array, then: Callable, hurt := 0
 		b.rules.mild = FIRST.mild
 		b.rules.sure_flasks = true
 	if below:                               # as _lab_fight, _errand and _spoils will count it
-		b.rising = Growth.rising.bind(company, foes, Laby.LEVEL[Laby.storey(int(company.flags.lab.cell))])
-		b.taught = Growth.taught.bind(company, foes, Laby.LEVEL[Laby.storey(int(company.flags.lab.cell))])
+		var deep: int = Laby.LEVEL[Laby.storey(int(company.flags.lab.cell))]
+		b.rising = func(): return Growth.rising(company, foes + b.rules.came, deep)
+		b.taught = func(): return Growth.taught(company, foes + b.rules.came, deep)
 	elif not quest.is_empty():
 		if not quest.get("solo", false):
 			b.rising = Growth.rising.bind(company, quest.foes, maxi(Guild.MIN_LEVEL, Growth.company_level(company)))
@@ -972,9 +973,12 @@ func _fight(place: String, foes: Array, guests: Array, then: Callable, hurt := 0
 		u.max_hp = int(u.max_hp * float(quest.get("tough", 1.0)))
 		u.hp = u.max_hp
 	if below:                               # by torchlight, or without it
+		b.rules.cheer = Cfg.MIND_GAIN.lab_victory
 		b.rules.lit = int(company.flags.lab.torch) > 0
 		b.rules.snuffed = not b.rules.lit
-		b.stage.modulate = Color.WHITE if b.rules.lit else b.DARK
+		if Laby.boss(company, int(company.flags.lab.cell)) == "" or not Laby.run(company).get("wander", []).is_empty():
+			b.rules.prowlers = Laby.PROWLERS[Laby.storey(int(company.flags.lab.cell))]
+		b.stage.modulate = Color.WHITE.lerp(b.DARK, (1.0 - Laby.left(company)) * b.DIMS) if b.rules.lit else b.DARK
 	b.rules.mortal = (below or company.flags.get("on_map", false)) and quest.is_empty()
 	for u in b.rules.living(false):
 		u.atk *= 1.0 + float(company.flags.get("edge", 0.0))

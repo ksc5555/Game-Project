@@ -1,5 +1,15 @@
 # Changelog
 
+## After 0.6.9.3 (not in a download yet)
+
+- The Abyss gets darker with every square the torch burns, and so do the fights there.
+- Without a torch, more monsters can join in the middle of a fight. At most two, and never beside a boss.
+- The Abyss costs more calm: on every square, every two seconds without a torch, and every round of a fight in the dark. A won fight there calms less.
+- Shi Yue's prayer beads can be seen on her portrait and over her head, and her card says how she fills them.
+- Whoever joins goes to the other row when three already stand in theirs.
+- The sign for "goes again" hangs under the face and no longer covers it.
+- New signs beside the health bars for resting and for taking the blows.
+
 ## 28 December 2026: Version 0.6.9.3
 
 - Whoever chooses the capital on the war map gets there without a scene on the way. People on the road only wait at the place that was chosen.

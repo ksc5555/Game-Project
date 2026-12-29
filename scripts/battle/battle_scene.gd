@@ -87,6 +87,9 @@ func setup(place: String, hero_list: Array, foe_list: Array) -> void:
 	row.y_sort_enabled = true
 	ground.add_child(row)
 	var spots: Array = Cfg.BATTLE_HERO_X if hero_list.size() <= Cfg.PARTY_MAX else Cfg.BATTLE_HERO_X6
+	if hero_list.size() > Cfg.PARTY_MAX:                  # the wider step lies between the two rows
+		var ahead := hero_list.filter(func(h): return not h.back).size()
+		spots = range(hero_list.size()).map(func(i): return Cfg.BATTLE_HERO_X6[i] + (4.0 if i < ahead else -4.0))
 	for i in mini(hero_list.size(), spots.size()):
 		heroes.append(_fighter(hero_list[i].file, false, hero_list[i].back, spots[i], row, shadows))
 	for i in mini(foe_list.size(), Cfg.BATTLE_FOE_X.size()):

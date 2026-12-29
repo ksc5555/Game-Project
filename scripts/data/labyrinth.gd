@@ -113,13 +113,19 @@ const WANDERERS := [
 	[["rat", "rat", "rat"], ["rat", "rat", "dreg"], ["snuffer", "rat"], ["dreg", "dreg", "snuffer"]],
 	[["weeper", "dreg", "dreg"], ["hollow", "dreg"], ["dreg", "dreg", "dreg", "rat"], ["face", "weeper"]],
 ]
+# Who can come out of the dark in the middle of a fight when no torch burns, on each floor (rules.gd PROWL).
+const PROWLERS := [["dreg", "rat"], ["dreg", "rat"], ["dreg", "dreg", "face"]]
 # On a square already walked: how likely something finds us, on each floor. The light keeps them away.
 const WANDER := {"bright": [0.02, 0.02, 0.03], "low": [0.14, 0.14, 0.17], "dark": [0.28, 0.28, 0.33]}
 const LOW := 5                      # so few squares left: the torch burns low
 const REST_BETWEEN := 3             # squares between two of them
 const TORCH := 16                   # squares one torch burns
 const BREATH := 0.35                # of their health comes back after a fight (0.25 on the roads): there are many fights in one descent
-const DARK_MIND := 2                # stress for everyone, each square in the dark
+# Stress for everyone: each square, by the light and the floor. Without a torch also every DARK_EVERY seconds we stand or
+# walk there (not while somebody talks or a page is open), and every round of a fight (rules.gd DARK_ROUND).
+const SQUARE_MIND := {"bright": [2, 2, 3], "low": [3, 3, 4], "dark": [4, 5, 6]}
+const DARK_MIND := 1
+const DARK_EVERY := 2.0
 # Every chest is locked. Anybody may try, once per chest, but after PICK_TRIES the lock jams until the next
 # descent. Dexterity makes the chance, Luck multiplies it: (PICK_BASE + PICK_STEP for each point of Dexterity
 # above PICK_FROM) x (1 + PICK_LUCK for each point of Luck above the usual). Each point helps less than the one
@@ -405,15 +411,20 @@ static func step(company, cell: int, rng: RandomNumberGenerator) -> Array:
 		elif l.torch == LOW:
 			notes.append("The torch burns low. They will come closer now.")
 	else:
-		for c in company.party.living():
-			c.lose_mind(DARK_MIND)
 		notes.append("The darkness closes in.")
+	for c in company.party.living():
+		c.lose_mind(SQUARE_MIND[glow(company)][storey(cell)])
 	var quiet: bool = letter(cell) in ["s", "t", "u", "d", "c", "v", "n", "g", "x"] or ADVENTURERS.has(cell) or not waiting(company, cell).is_empty()
 	if known and not quiet and l.since > REST_BETWEEN and rng.randf() < WANDER[glow(company)][storey(cell)]:
 		var list: Array = WANDERERS[storey(cell)]
 		l["wander"] = list[rng.randi() % list.size()].duplicate()
 		l.since = 0
 	return notes
+
+
+# How much of the torch is left: 1 = fresh, 0 = out. The room gets darker with it, square by square.
+static func left(company) -> float:
+	return clampf(float(run(company).torch) / TORCH, 0.0, 1.0)
 
 
 # bright, low or dark

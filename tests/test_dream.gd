@@ -78,8 +78,9 @@ func _go() -> void:
 	# on the screen, and what is said about it
 	var quiet: int = range(70, 105).filter(func(c): return L.waiting(co, c).is_empty() and L.letter(c) == "a")[0]
 	L.run(co)["extra"] = -1
-	var before: Array = co.party.members.map(func(c): return [c.hp, c.mind])
+	L.run(co).torch = 99
 	var s = await _enter(quiet)
+	var before: Array = co.party.members.map(func(c): return [c.hp, c.mind])
 	ok(s.dreaming.nobody == null, "nobody too many here")
 	s.dreaming._wait = -1.0
 	Sound.heard.clear()

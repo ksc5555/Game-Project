@@ -33,6 +33,8 @@ var rng := RandomNumberGenerator.new()
 var lit := false                    # a torch burns that can be put out (the Abyss)
 var snuffed := false                # ... and somebody did
 var eaten := 0                      # squares of light the moths have had from the torch
+var prowlers: Array = []            # who may come out of the dark while no torch burns (the Abyss, never beside a boss)
+var came: Array = []                # ... and who did
 var joined: Array = []              # who came running just now (the battle takes them off this list)
 var _made := {}                     # move -> the round somebody last did it in
 var _size := 1.0                    # how tough this fight was made
@@ -57,6 +59,9 @@ const LONG_THROW := 1.25            # slinger: against the back row
 #   blow tears a charm), beadkeeper (counts blows, _blow), druid and lamplighter (heal every turn), tidecaller (soaks)
 
 const IN_THE_DARK := 0.88           # x accuracy of the party once its torch is out
+const DARK_ROUND := 1               # without a torch: stress for everyone, each new round
+const PROWL := 0.25                 # without a torch: how likely something joins the fight, each new round ...
+const PROWL_MOST := 2               # ... this many in one fight at most
 const BORROWED := 0.7               # a borrowed blow is a weaker one
 const BEAT := 0.12                  # each drumbeat: this much more harm by the others ...
 const BEATS := 3                    # ... this many times at most
@@ -71,13 +76,19 @@ func begin(party_, foe_ids: Array, guests: Array, ease := 1.0, solo_ := false) -
 	party = party_
 	solo = solo_
 	rng.randomize()
+	var places := {}                    # a guest looks for room, too (a row of three is full)
+	for g in guests:
+		places[g] = Skills.GUESTS[g].row if solo else party.room(Skills.GUESTS[g].row)
 	for row in ["front", "back"]:
 		for g in guests:
-			if Skills.GUESTS[g].row == row:
+			if row == places[g] and row == Skills.GUESTS[g].row:
 				units.append(_guest(g))
 		for c in party.in_row(row):
 			if c.is_leader or not solo:
 				units.append(_hero(c, row))
+		for g in guests:                # sent over from the other row: behind those who like it here
+			if row == places[g] and row != Skills.GUESTS[g].row:
+				units.append(_guest(g).merged({"row": row}, true))
 	units = units.slice(0, Cfg.PARTY_MAX + Cfg.STORY_SPOT)
 	var k: float = Skills.SCALE[clampi(units.size() - guests.size(), 1, 5)] * ease
 	_size = k
@@ -234,10 +245,35 @@ func next() -> Dictionary:
 			var idx: Array = range(units.size())
 			idx.sort_custom(func(a, b): return roll[a] > roll[b])
 			order = idx.map(func(i): return units[i])
+			if snuffed and round_no > 1:
+				for x in living(false):
+					_dread(x, DARK_ROUND)
+			_prowl()
 		var u: Dictionary = order.pop_front()
 		if u.hp > 0:
 			return u
 	return {}
+
+
+# No torch, and something in the dark has heard us. It acts from the next round on.
+func _prowl() -> void:
+	if prowlers.is_empty() or not snuffed or round_no < 2 or came.size() >= PROWL_MOST:
+		return
+	var there := living(true).size()
+	if there == 0 or there >= PACK or rng.randf() >= PROWL:
+		return
+	came.append(prowlers[rng.randi() % prowlers.size()])
+	_run_in(came[-1])
+
+
+# One more demon, as tough as the others of this fight.
+func _run_in(id: String) -> void:
+	var f := _foe(id)
+	f.max_hp = int(round(f.max_hp * _size))
+	f.hp = f.max_hp
+	f.atk *= _size
+	units.append(f)
+	joined.append(f)
 
 
 # What happens as someone's turn starts: poison bites, guards drop, breath comes back.
@@ -709,12 +745,7 @@ func _do_move(u: Dictionary, target) -> Array:
 		"call":
 			u.called = true
 			for i in mini(int(d.many), PACK - living(true).size()):
-				var f := _foe(d.who)
-				f.max_hp = int(round(f.max_hp * _size))
-				f.hp = f.max_hp
-				f.atk *= _size
-				units.append(f)
-				joined.append(f)
+				_run_in(d.who)
 			return joined.map(func(x): return {"on": x, "word": "joins"})
 	return []
 

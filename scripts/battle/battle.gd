@@ -23,6 +23,7 @@ const NeedsS = preload("res://scripts/ui/needs_bar.gd")
 const PANEL_Y := 282.0              # the panel lies from here to the bottom
 const LIFT := 58.0                  # the scene moves up this far, so the feet stay in view
 const DARK := Color(0.42, 0.42, 0.5)    # the scene without a torch
+const DIMS := 0.4                   # so much of the way there it has sunk when the torch is nearly out
 const STRIP := 10                    # faces in the turn order
 const HIT_COL := Color(0.95, 0.72, 0.5)
 const DREAM_COL := Color(0.72, 0.6, 0.9)     # calm that is lost
@@ -128,6 +129,8 @@ func _loop() -> void:
 	await _pause(0.7)
 	while rules.result() == "":
 		var u: Dictionary = rules.next()
+		if not rules.joined.is_empty():
+			await _prowl()
 		if teach != null and not auto and not teach.knows("welcome"):
 			await _explain_turns(u)
 		while not rules.gone.is_empty():
@@ -291,6 +294,9 @@ func _show_act(u: Dictionary, what: String, target) -> void:
 		var done: Array = rules.act(u, what, target)
 		if rules.beads() > full:           # the beadkeeper counts
 			Sound.play("bead", from_x, -5.0)
+			for x in rules.living(false):
+				if x.cls == "beadkeeper":
+					_number(x, "Bead %d of %d" % [x.beads, rules.BEADS], UI.GOLD, -10.0)
 		Sound.landed((node_of(aim) if aim is Dictionary and node_of(aim) != null else a).position.x, done.is_empty() or done.any(func(r): return not r.get("miss", false)))
 		while not rules.joined.is_empty():
 			_join(rules.joined.pop_front())
@@ -298,7 +304,7 @@ func _show_act(u: Dictionary, what: String, target) -> void:
 			_result(u, r)
 			worst = maxi(worst, int(r.get("dmg", 0)))
 			got.append(r)
-		if rules.snuffed and stage.modulate == Color.WHITE:
+		if rules.snuffed and stage.modulate != DARK:
 			create_tween().tween_property(stage, "modulate", DARK, 0.5)
 		if worst > 0:
 			shake = clampf(worst / 5.0, 1.5, 5.0)
@@ -349,6 +355,17 @@ func _call_out(u: Dictionary, what: String, s: Dictionary) -> void:
 		n = n if n != "" else Skills.STRIKES.get(u.id, "Strike")
 	called = {"who": u.name, "name": n, "foe": u.foe}
 	_called_t = 2.0
+
+
+# Without a torch: something comes out of the dark.
+func _prowl() -> void:
+	while not rules.joined.is_empty():
+		var x: Dictionary = rules.joined.pop_front()
+		_join(x)
+		headline = "Something comes out of the dark: a %s!" % x.name.to_lower()
+		_number(x, "joins", HURT_COL)
+		Sound.voice(node_of(x).file, node_of(x).position.x)
+	await _pause(1.3)
 
 
 # Somebody comes running in the middle of the fight, to the first place that is free.
@@ -818,7 +835,7 @@ func _menu(at: int) -> void:
 	cures = false
 	var list: Array = [
 		{"icon": UI.icon(Skills.ATTACK_ICON.get(actor.cls, "sword")), "title": "Attack", "sub": "free", "rows": Tells.card(actor, {})},
-		{"icon": UI.icon("book"), "title": "Skills", "sub": "%s %d" % [actor.pool_name, actor.pool], "sub_col": _pool_col(actor).lightened(0.35), "text": "What only %s can do." % _short(actor.name).replace("The ", "the ")},
+		{"icon": UI.icon("book"), "title": "Skills", "sub": "%s %d" % [actor.pool_name, actor.pool], "sub_col": _pool_col(actor).lightened(0.35), "text": "Every hit on your party fills a bead." if actor.cls == "beadkeeper" else "What only %s can do." % _short(actor.name).replace("The ", "the ")},
 		{"icon": UI.icon("satchel"), "title": "Pack", "sub": "%d left" % bag, "text": "Medicine, cures, food, water.", "ok": bag > 0},
 		{"icon": UI.icon("shield"), "title": "Defend", "sub": "rests", "rows": ["%d%% less damage" % roundi((1.0 - (Rules.DEFEND_SHIELD if actor.shield else Rules.DEFEND)) * 100.0), "+%d %s" % [Tells.rest(actor), actor.pool_name]]},
 		{"icon": UI.icon("g_feather"), "title": "Retreat", "sub": "%d%%" % roundi(rules.run_chance() * 100.0), "text": "Leave this fight."},
@@ -1143,8 +1160,11 @@ func _draw_actor(p: Vector2) -> void:
 		hud.draw_texture_rect(face, Rect2(p, Vector2(64, 64)), false)
 	_draw_beads(actor, p + Vector2(7, 53), 10.0, 3.0)
 	var x := p + Vector2(71, 0)
-	UI.draw_text(hud, _short(actor.name), x + Vector2(0, 9), 10, UI.GOLD)
 	var sick: Array = Ailments.of(actor).slice(0, 3)      # beside the name, over the bars
+	var tall := 10
+	while tall > 6 and UI.text_w(_short(actor.name), tall) > 79.0 - Ailments.STEP * sick.size():
+		tall -= 1
+	UI.draw_text(hud, _short(actor.name), x + Vector2(0, 9), tall, UI.GOLD)
 	for k in sick.size():
 		Ailments.draw(hud, sick[k], x + Vector2(79 - Ailments.STEP * (sick.size() - k), 2))
 	_meter(x + Vector2(0, 14), "Health", "%d/%d" % [actor.hp, actor.max_hp], float(actor.hp) / actor.max_hp, UI.HP_COL, true, _shown("health"), _gain("health") / maxf(1.0, actor.max_hp))
@@ -1209,8 +1229,8 @@ func _draw_beads(u: Dictionary, p: Vector2, step: float, half: float) -> void:
 	for i in rules.BEADS:
 		var at := p + Vector2(step * i, 0)
 		var on: bool = i < u.beads
-		hud.draw_rect(Rect2(at, Vector2(half, half) * 2.0), Color("8f5c38") if on else Color("35271f"))
-		hud.draw_rect(Rect2(at, Vector2(half, half) * (1.5 if on else 1.0)), Color("d9a066") if on else Color("46352a"))
+		hud.draw_rect(Rect2(at, Vector2(half, half) * 2.0), Color("a8752c") if on else Color("35271f"))
+		hud.draw_rect(Rect2(at, Vector2(half, half) * (1.5 if on else 1.0)), Color("ffd873") if on else Color("46352a"))
 
 
 func _draw_party() -> void:
@@ -1275,6 +1295,7 @@ func _draw_order() -> void:
 		hud.draw_rect(all, Color(UI.GOLD, 0.16))
 		hud.draw_rect(all, UI.GOLD, false, 1.0)
 	var touched := _touched()
+	var again_at := Vector2.ZERO
 	for i in list.size():
 		var u: Dictionary = list[i]
 		var r := Rect2(x + i * 28.0, 5, 25, 25)
@@ -1284,10 +1305,13 @@ func _draw_order() -> void:
 		if face != null:
 			hud.draw_texture_rect_region(face, r.grow(-1), Rect2(5, 1, 23, 23))
 		if u.again > 0 and i == (0 if is_same(u, actor) else 1):      # an extra turn
-			Ailments.draw(hud, "again", r.position + Vector2(17, 17))
+			again_at = r.position + Vector2(6, 24)
 		if touched.any(func(q): return is_same(q, u)):       # when will the one we aim at act?
 			hud.draw_rect(Rect2(r.position + Vector2(0.5, 0.5), r.size - Vector2.ONE), UI.GOLD, false, 1.0)
 			hud.draw_rect(Rect2(r.position + Vector2(4, 27), Vector2(17, 2)), UI.GOLD)
+	if again_at.x > 0.0:                # hangs under the frame, so the face stays free
+		UI.draw_panel(hud, Rect2(again_at, Vector2(13, 12)), UI.GOLD, Color(0.17, 0.145, 0.135))
+		Ailments.draw(hud, "again", again_at + Vector2(3, 2))
 
 
 func _top(f) -> Vector2:
@@ -1322,8 +1346,12 @@ func _draw_over() -> void:
 		if not u.foe:
 			_over.draw_rect(Rect2(p + Vector2(-1, 3), Vector2(28, 2)), Color(0.05, 0.04, 0.04, 0.8))
 			_over.draw_rect(Rect2(p + Vector2(0, 3), Vector2(roundf(26.0 * u.pool / maxi(1, u.max_pool)), 1)), _pool_col(u))
+		if u.cls == "beadkeeper":       # her string of beads, right under the bars
+			_over.draw_rect(Rect2(p + Vector2(-1, 5), Vector2(28, 5)), Color(0.05, 0.04, 0.04, 0.8))
+			for k in rules.BEADS:
+				_over.draw_rect(Rect2(p + Vector2(1 + k * 5, 6), Vector2(3, 3)), Color("ffd873") if k < u.beads else Color("4a382c"))
 		if u.guard or u.defend:
-			_over.draw_colored_polygon(PackedVector2Array([p + Vector2(-11, -2), p + Vector2(-4, -2), p + Vector2(-4, 3), p + Vector2(-7.5, 7), p + Vector2(-11, 3)]), UI.GOLD if u.guard else UI.PARCHMENT)
+			_over.draw_texture_rect(UI.icon("stance_bait" if u.guard else "stance_rest"), Rect2(p + Vector2(-15, -5), Vector2(12, 12)), false)
 		if u.raised:                    # the heavy blow comes next
 			_over.draw_colored_polygon(PackedVector2Array([p + Vector2(-9, -3), p + Vector2(-3, 1), p + Vector2(-9, 5)]), HURT_COL)
 		var sick: Array = Ailments.of(u).slice(0, 3)      # small signs that stand on the bar

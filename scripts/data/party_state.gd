@@ -35,8 +35,8 @@ func can_add() -> bool:
 func add(c) -> bool:
 	if not can_add():
 		return false
+	rows[c.id] = room(c.default_row())
 	members.append(c)
-	rows[c.id] = c.default_row()
 	return true
 
 
@@ -83,6 +83,12 @@ func find(id: String):
 
 func row_of(c) -> String:
 	return rows.get(c.id, c.default_row())
+
+
+# Where somebody new stands: in the row they like, or in the other one if theirs is full and that has more room.
+func room(row: String) -> String:
+	var other := "back" if row == "front" else "front"
+	return other if in_row(row).size() >= Cfg.ROW_FULL and in_row(other).size() < in_row(row).size() else row
 
 
 func toggle_row(c) -> void:
