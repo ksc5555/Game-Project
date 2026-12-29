@@ -107,12 +107,16 @@ const TALES := {
 			{"text": "Go in quietly.", "foes": ["thrall", "thrall", "hound"], "say": "Step softly. This is still a chapel."}],
 		"after": [["say", "leader", ["They were praying, but I don't know to whom. Let's light the proper candles and go."]]]},
 	"fields": {
-		"cast": {"farmer": {"file": DIR + "city/man_b.png", "name": "Old farmer", "x": 356.0, "left": true}},
-		"before": [["say", "farmer", ["Did you know that ash is good for barley? After a year of ash, you get the best barley you have ever seen.", "I only need those horned dogs to let me sow it."]]],
+		"cast": {"guard": {"file": DIR + "city/guard_d.png", "name": "Wounded guard", "x": 470.0, "left": true},
+			"dog": {"file": DIR + "demons/horned_hound_b.png", "name": "Horned hound", "x": 720.0, "foe": true}, "dog2": {"file": DIR + "demons/horned_hound.png", "name": "Horned hound", "x": 790.0, "foe": true, "back": true}},
+		"before": [["run", {"guard": 350.0}, 1.3], ["say", "guard", ["Help! Over here! There are hounds in these fields!", "Four of us came to clear them out so that the farmers can sow again. They bit me in the leg, and I told the others to run."]],
+			["shake", 2.0], ["run", {"dog": 520.0, "dog2": 580.0}, 1.2], ["face", "guard", "right"], ["say", "guard", ["They've smelled the blood. Here they come!"]]],
 		"ask": "How should we deal with the hounds?", "ways": [
-			{"text": "Leave some meat out and wait for them.", "foes": ["hound", "hound", "imp"], "hurt": 0.25, "cost": {"rations": 2}, "say": "That will cost us two rations. It's a cheap price for a whole pack."},
-			{"text": "Walk out and call them. (Loud)", "foes": ["hound", "hound", "imp"], "loud": true, "say": "Here, dogs. Come HERE!"}],
-		"after": [["say", "farmer", ["It's quiet. Listen to that! I had forgotten what it sounds like.", "Go on, take some of last year's grain. I'll soon have more than I can eat."]]], "gain": {"rations": 4}},
+			{"text": "Throw them some meat, then strike.", "foes": ["hound", "hound", "imp"], "hurt": 0.25, "cost": {"rations": 2}, "say": "Get behind us, and throw them this meat. While they eat, we strike."},
+			{"text": "Shout, so that they leave the guard alone. (Loud)", "foes": ["hound", "hound", "imp"], "loud": true, "say": "Here, dogs. Come HERE!"}],
+		"after_cast": {"guard": {"file": DIR + "city/guard_d.png", "name": "Wounded guard", "x": 350.0, "left": true}, "farmer": {"file": DIR + "city/man_b.png", "name": "Old farmer", "x": 700.0, "left": true}},
+		"after": [["say", "guard", ["You came just in time. The leg will heal. Everybody at the queen's fields will hear who saved me."]],
+			["walk", "farmer", 430.0, 1.8], ["say", "farmer", ["Are they gone? Really gone? Then I can sow again. Ash is good for barley, you know.", "Here, take some of last year's grain. And you, soldier, lean on me. I'll walk you back to your friends."]]], "gain": {"rations": 4}},
 	"bridge": {
 		"cast": {"ser": {"file": DIR + "city/guard_e.png", "name": "Bridge warden Tolly", "x": 372.0, "left": true}, "young": {"file": DIR + "city/guard_c.png", "name": "Spearman", "x": 438.0, "left": true, "back": true}},
 		"before": [["say", "ser", ["Halt! Ah, you're ours. Good. I'm tired of shouting that at things that don't stop."]],

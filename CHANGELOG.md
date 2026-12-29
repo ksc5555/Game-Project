@@ -7,6 +7,7 @@
 - The Black Knight comes only once in the second night, and Edda runs up with the children when we arrive in the capital.
 - The guild hall is full of adventurers. First we talk to Guildmaster Hale, and then we take a job from the board.
 - On the hill over the city, the Abyss can be looked at where it is painted.
+- In the burned fields, a wounded guard calls for help while the hounds come closer. The old farmer only comes back when it is safe.
 
 ## 28 December 2026: Version 0.6.9.2
 
