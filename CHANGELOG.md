@@ -1,5 +1,13 @@
 # Changelog
 
+## After 0.6.9.2 (not in a download yet)
+
+- Whoever chooses the capital on the war map gets there without a scene on the way. People on the road only wait at the place that was chosen.
+- Garrick the blacksmith survives the second night. He works at the big forge in the capital and looks after Tilly and Pip.
+- The Black Knight comes only once in the second night, and Edda runs up with the children when we arrive in the capital.
+- The guild hall is full of adventurers. First we talk to Guildmaster Hale, and then we take a job from the board.
+- On the hill over the city, the Abyss can be looked at where it is painted.
+
 ## 28 December 2026: Version 0.6.9.2
 
 - Who stands where: a page to put people in the front or the back row and in any order, with F or the two heads at the top, wherever one walks. A short lesson about it comes in the deep forest, before the first battle.

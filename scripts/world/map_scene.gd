@@ -212,8 +212,9 @@ func act() -> void:
 			_travel(pick)
 
 
-# Along every road to the goal. Emits arrived / city, or ambush on the way.
+# Along every road to the goal. Emits arrived / city, or ambush on the way. People only meet us at the place we chose.
 func _travel(goal: String) -> void:
+	var chosen := goal
 	home = Callable()
 	going = true
 	Sound.ui("ui_pick")
@@ -247,7 +248,7 @@ func _travel(goal: String) -> void:
 		if r[0] == "patrolled" and randf() < M.AMBUSH[M.alert(company)]:
 			ambush.emit(M.roamers(id).pick_random())
 			return
-		var who: String = Meetings.pick(company, M.side(id)) if id != M.START else ""
+		var who: String = Meetings.pick(company, M.side(id)) if id == chosen and id != M.START else ""
 		if who != "":
 			meet.emit(who)
 			return

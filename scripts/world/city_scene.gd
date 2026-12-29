@@ -9,6 +9,7 @@ signal slept                        # to the bedroom upstairs
 signal war_map                      # a look at the war map, from where we stand
 signal out                          # through the city gate, onto the war map
 
+const QuestsS = preload("res://scripts/data/quests.gd")
 const City = preload("res://scripts/data/city.gd")
 const Ending = preload("res://scripts/data/ending.gd")
 const ShopS = preload("res://scripts/ui/shop.gd")
@@ -47,6 +48,8 @@ func open(co, part_: int, side: int, at := -1.0) -> void:
 static func crowd(scene_, place: String) -> void:
 	var row: Node = scene_.ground.get_child(2)
 	for c in City.CROWD.get(place, []):
+		if City.is_out(scene_.company, c[0]):
+			continue
 		var f = scene_._fighter((City.DIR if "/" in c[0] else City.FOLK) + c[0] + ".png", false, true, float(c[1]), row, scene_.ground.get_child(1))
 		var how: Dictionary = c[3] if c.size() > 3 else {}
 		f.place(f.position - Vector2(0, 7.0 if how.is_empty() else FAR))
@@ -213,6 +216,10 @@ func speak(id: String) -> void:
 		var at: Vector2 = City.PEOPLE[id].at
 		leader.position.x = move_toward(leader.position.x, at.x, 60.0)
 		_through(at - (ART - VIEW) / 2.0 - Vector2(0, 40), func(): enter.emit(City.PEOPLE[id].to, -1.0))
+		return
+	if does == "board" and not met("master") and not QuestsS.hired(company):      # first Hale wants to know who we are
+		people["master"].face(false)
+		talk.open(people["master"], name_of("master"), ["You there, by the board! I don't know you yet. Come and talk to me first, and then you can take a job."], [], Callable())
 		return
 	if does == "board" or (does == "gate"):
 		if not met(id):

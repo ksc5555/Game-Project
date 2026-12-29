@@ -86,8 +86,8 @@ const PEOPLE := {
 		"look": ["The gate is still open, and people are still coming in."], "by": {}},
 	"board": {"name": "Wall of names", "part": 0, "at": Vector2(156, 318), "tall": 72.0,
 		"look": ["There are hundreds of little papers with names on them. Under every name, it says: \"Has anyone seen them?\"", "(I should add the names of our people.)"],
-		"by": {"anselm": "Let me write them. I know how each of them spelled their name.", "bertram": "Garrick, Hesper and Osric. ...Give me the pen."},
-		"own": {"anselm": "(I know how each of them spelled their name.)", "bertram": "(Garrick. Hesper. Osric.)"}},
+		"by": {"anselm": "Let me write them. I know how each of them spelled their name.", "bertram": "Osric, old Hesper, and all the others. ...Give me the pen."},
+		"own": {"anselm": "(I know how each of them spelled their name.)", "bertram": "(Osric. Old Hesper. And all the others.)"}},
 	"mirel": {"name": "Ligaya", "part": 0, "x": 232.0, "left": false, "file": FOLK + "frog_a.png",
 		"first": ["Shh, she has only just fallen asleep. We spent forty nights on the river, and now she sleeps in a queue for soup.", "She has never seen our marsh. I tell her stories about it, but I leave out the ending."],
 		"again": ["She smiled at the big fellow with the pack. He pretended not to notice."]},
@@ -123,9 +123,12 @@ const PEOPLE := {
 	"brunna": {"name": "Almaz", "does": "smith", "part": 2, "x": 236.0, "left": false, "file": FOLK + "brunna.png",
 		"first": ["I am Almaz, daughter of Desta. That forge is older than I am, and its fire has never once gone out.", "I had thirty smiths. Only three are left, because the rest marched east with the army. Bring me demon iron, and I'll make your weapons better."],
 		"again": ["Hold it like a tool, not like a prayer. There, that's better.", "Come back when you have some iron. I'll be here. Somebody has to feed the fire."]},
+	"garrick": {"name": "Garrick", "part": 2, "x": 302.0, "left": true, "file": DIR + "village/blacksmith.png",
+		"first": ["You shouted, and I ducked. I still don't know how you knew. But I'm here, so I won't complain.", "Tilly and Pip have nobody else now, so they have me. I work here by day, and in the evening I sit with them until they fall asleep."],
+		"again": ["Almaz lets me make the hinges. She says that nobody has ever asked for that job before.", "Pip wants a real sword. I made him a very good spoon."]},
 	"forge": {"name": "The forge", "part": 2, "at": Vector2(372, 318), "tall": 90.0,
-		"look": ["There is room here for thirty smiths, but only one fire is burning.", "Garrick would have wept with joy at that anvil."],
-		"by": {"bertram": "He would have asked her about her hinges.", "jun": "This is good steel, and it wasn't cheap."}},
+		"look": ["There is room here for thirty smiths, but only one fire is burning.", "Garrick says that he nearly wept with joy when he saw that anvil."],
+		"by": {"bertram": "I bet he has already asked her about her hinges.", "jun": "This is good steel, and it wasn't cheap."}},
 	"arms": {"name": "The wall of arms", "part": 2, "at": Vector2(600, 318), "tall": 80.0,
 		"look": ["Half of the hooks are empty. The army took those weapons when it marched away."], "by": {"jun": "They kept the straightest ones. Somebody here has a good eye."}},
 	# --- Guild street
@@ -194,8 +197,8 @@ const PEOPLE := {
 		"by": {"anselm": "Do not listen to it for too long. It listens back.", "isolde": "People go down there for money. They do it on purpose!", "bertram": "Somebody carved every single fingernail. That's a lot of work for the door of a silver mine."}},
 	# --- Inside the guild
 	"master": {"name": "Guildmaster Hale", "part": GUILD, "x": 176.0, "left": false, "file": FOLK + "guildmaster.png", "does": "master",
-		"first": ["I'm Edric Hale, and I run this guild. I don't know your faces, so you must be new. Everybody is new once.", "The work is on the board. Take up to four jobs. A paper tells you what to kill and what it's worth, and I'm the one who pays."],
-		"again": ["First go to the board, then to the city gate, then come back to me. It's not complicated.", "If you need more people, walk through the city. One of the good ones is here in this hall, and one of them trains out in the street."]},
+		"first": ["I'm Edric Hale, and I run this guild. I don't know your faces, so you must be new. Everybody is new once.", "Now that I know who you are, the board is yours. Take up to four jobs. A paper tells you what to kill and what it's worth, and I'm the one who pays."],
+		"again": ["First go to the board, then to the city gate, then come back to me. It's not complicated.", "If you need more people, go and talk to them. One of the good ones trains out in the street, and another one waits at the old mine."]},
 	"quests": {"name": "The jobs board", "part": GUILD, "at": Vector2(345, 306), "tall": 84.0, "does": "board"},
 	# Aisling, Amihan and Shizu only talk for now: they cannot be asked along yet
 	"maren": {"name": "Aisling", "part": 2, "x": 500.0, "left": false, "file": DIR + "roster/archer_f.png",      # trying a new string
@@ -248,6 +251,12 @@ static func person(company, id: String) -> Dictionary:
 	return d
 
 
+# An adventurer who looks just like the hero is not in today.
+static func is_out(company, who: String) -> bool:
+	var me = company.party.leader()
+	return who == "roster/%s_%s" % [me.cls, me.sex]
+
+
 const CROWD := {
 	"city_refugees": [["guard_a", 74, false], ["rabbit_a", 604, true],
 		["citizens/man_baker", 143, false], ["citizens/washerwoman", 278, false]],
@@ -264,6 +273,9 @@ const CROWD := {
 	"city_labyrinth": [["guard_f", 118, false], ["guard_d", 520, true]],
 	"cathedral": [["man_d", 520, true], ["citizens/nun", 150, false]],
 	"tavern": [["citizens/cook", 86, false]],
+	# adventurers between two jobs (whoever looks like the hero is out today)
+	"city_guildhall": [["roster/slinger_m", 92, false], ["roster/talisman_m", 246, false], ["roster/tidespear_f", 424, true],
+		["roster/stalker_m", 490, true], ["roster/monk_m", 270, false, {"walk": 190.0, "pace": 0.85}], ["roster/druid_f", 556, true, {"far": true}]],
 	# customers
 	"shop_nell": [["citizens/woman_ochre", 96, false], ["citizens/guard_wine", 516, true]],
 	"shop_ottla": [["citizens/rabbit_rust", 116, false], ["dawn_guard_b", 520, true]],

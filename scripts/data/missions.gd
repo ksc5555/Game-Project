@@ -254,7 +254,7 @@ const TALES := {
 			["say", "captain", ["You are from that village. I thought we had burned all of you!"]], ["say", "leader", ["Not all of us."]],
 			["say", "captain", ["The knight left me here to guard the summoning stones, and then he rode on. He said that nobody would come. HE LIED!"]]],
 		"ask": "This is the one who burned our home.", "ways": [
-			{"text": "This is for Osric, for Garrick, and for all of them.", "foes": [], "say": "This is for every name on that wall."},
+			{"text": "This is for Osric, for Hesper, and for all of them.", "foes": [], "say": "This is for every name on that wall."},
 			{"text": "Say nothing, and draw your weapon.", "foes": [], "say": "..."}],
 		"after_cast": {"captain": {"file": DIR + "demons/raid_captain.png", "name": "Baalzakar", "x": 470.0, "foe": true, "down": true}, "saint": {"file": DIR + "story/saintess.png", "name": "The Dawnlit Staff", "x": 330.0},
 			"k1": {"file": DIR + "city/dawn_captain.png", "name": "Captain Godwin", "x": -60.0, "back": true}, "s2": {"file": DIR + "city/guard_c.png", "name": "Soldier", "x": -110.0}, "s3": {"file": DIR + "city/guard_f.png", "name": "Soldier", "x": -160.0, "back": true}},
@@ -400,8 +400,13 @@ static func way(company, from: String, to: String) -> Array:
 	return out
 
 
-# The places on the way (without the start).
-static func path(_company, from: String, to: String) -> Array:
+# The places on the way (without the start), over known places if that is possible.
+static func path(company, from: String, to: String) -> Array:
+	var known: Array = _roads(from, to, seen(company))
+	return known if not known.is_empty() else _roads(from, to, NODES.keys())
+
+
+static func _roads(from: String, to: String, over: Array) -> Array:
 	var come := {from: ""}
 	var next: Array = [from]
 	while not next.is_empty():
@@ -414,7 +419,7 @@ static func path(_company, from: String, to: String) -> Array:
 			return way
 		for r in ROADS:
 			for p in [[r[0], r[1]], [r[1], r[0]]]:
-				if p[0] == a and not come.has(p[1]):
+				if p[0] == a and not come.has(p[1]) and (p[1] == to or p[1] in over):
 					come[p[1]] = a
 					next.append(p[1])
 	return []

@@ -44,6 +44,8 @@ func _no_twins() -> void:
 				seen.append(file)
 			for p in places:
 				for c in City.CROWD.get(p, []):
+					if City.is_out(co, c[0]):
+						continue
 					var file: String = (City.DIR if "/" in c[0] else City.FOLK) + c[0] + ".png"
 					ok(not file in seen and ResourceLoader.exists(file), "twice in the capital: " + file)
 					seen.append(file)

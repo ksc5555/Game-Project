@@ -24,7 +24,8 @@ const HALE := "Guildmaster Hale pays us at the guild."
 # ---- Act 1, place by place: [name, about, icon, opens after, [[words, places (one of them is enough)]]] ----
 const HOME := ["Take back our home", "Demons live in our village now. Every night, their Raid Captain, Baalzakar, calls more of them with his summoning stones.", "sword", "", [
 	["Hear what the queen has to say in the castle court.", []],
-	["Go to the adventurers' guild and take a job from the jobs board.", []],
+	["Go to the adventurers' guild and talk to Guildmaster Hale.", []],
+	["Take a job from the jobs board.", []],
 	["Go to the queen's fields and hear how the war is going. The city gate leads out.", ["meadow"]],
 	["Help the soldiers at the border camp.", ["camp"]],
 	["Go to the old stone bridge.", ["bridge"]],
@@ -53,7 +54,7 @@ static func all(company) -> Array:
 	if f.get("stage", "") != "act1":
 		return out
 	var won: Array = M.won(company)
-	out.append(_places(HOME, won, "main", [f.get("queen", false), hired(company)]))
+	out.append(_places(HOME, won, "main", [f.get("queen", false), "master" in f.get("met", []) or hired(company), hired(company)]))
 	for s in SIDE:
 		if s[3] in won:
 			out.append(_places(s, won, "quest", [f.get("mine_told", false)]))
