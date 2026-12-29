@@ -7,9 +7,11 @@
 - In the Abyss we fight on the side we met them on: if the monsters stand on the left of the room, they stand on the left in the fight.
 - In the deep forest a sign says which key opens the page of who stands where. It no longer opens by itself.
 - The lessons about skills and buffs speak of everyone, not only of the one who acts.
+- Before the first skill a lesson says which kinds there are: attacks, healing, buffs and debuffs.
 - The lesson about buffs comes in the first round, on the first turn of whoever has one. It shows every buff, and the signs beside the health bar where they really stand.
 - "Strong" and "Weak" stand on the cards from the first attack on, and are explained right there instead of in a box of their own.
-- The lesson about looking at a demon frames a demon and its face in the turn row, not ours.
+- The lesson about looking at a demon points at a demon: a gold line along its shape, an arrow, and its picture in the turn order. It no longer shows our own face.
+- The lessons about attacking and defending say what to do.
 - A buff on everyone (Rally, Morning ward) is told of the whole party, not of one person.
 
 ## 29 December 2026: Version 0.6.9.7

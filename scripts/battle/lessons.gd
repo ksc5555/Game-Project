@@ -20,7 +20,7 @@ const LIST := [
 	{"id": "welcome", "read": true, "title": "Turns", "say": {      # before anybody acts
 		"read": "Everyone acts in turn, from left to right. %s goes first."}},
 	{"id": "attack", "must": "attack", "title": "Attack", "say": {
-		"menu": "Free to use.",
+		"menu": "Choose Attack. It costs nothing.",
 		"target": "Pick a demon."}},
 	{"id": "health", "read": true, "on": true, "title": "Health", "say": {
 		"read": "The red bar is health. At zero, you fall."}},
@@ -28,11 +28,13 @@ const LIST := [
 		"read": "If %h falls, the battle is lost."}},
 	{"id": "hit", "title": "Hit or miss", "say": {
 		"target": "The % is your chance to hit. A miss does no damage."}},
+	{"id": "kinds", "read": true, "on": true, "title": "Skills", "rows": true, "say": {      # with a line for each of KINDS
+		"read": "Everyone has their own skills. There are four kinds:"}},
 	{"id": "skills", "must": "skills", "title": "Skills", "say": {
-		"menu": "Everyone has their own special moves. Each one costs %p.",
+		"menu": "Open Skills and use one. Each one costs %p.",
 		"target": "Choose who it is for."}},
 	{"id": "defend", "must": "defend", "title": "Defend", "say": {
-		"menu": "Take less damage, and get %p back."}},
+		"menu": "Now rest: choose Defend. You take less damage and get %p back."}},
 	{"id": "retreat", "read": true, "on": true, "title": "Retreat", "say": {
 		"read": "Is a fight going badly? You can always try to run."}},
 	{"id": "stress", "read": true, "title": "Stress", "say": {
@@ -40,11 +42,18 @@ const LIST := [
 	{"id": "suits", "title": "Strong and weak", "say": {      # while the tags are on the cards: marks()
 		"target": "\"Strong\": you do more damage to that demon. \"Weak\": less."}},
 	{"id": "look", "read": true, "title": "Look at a demon", "say": {
-		"read": "Click a demon, or its face in the turn row, to see its stats."}},
+		"read": "Click this demon, or its picture in the turn order, to see its stats."}},
 	{"id": "pack", "must": "pack", "title": "The pack", "say": {
 		"menu": "Everyone shares it: medicine, food and water.",
 		"items": "Use one, or go back.",
 		"target": "Choose who gets it."}},      # only if nobody ever bled: CURE teaches it, too
+]
+# The kinds of skills: [picture, words].
+const KINDS := [
+	["sword", "Attacks: hit harder, or hit many demons at once."],
+	["heart", "Healing: gives health back."],
+	["ail_ward", "Buffs: make your party stronger."],
+	["ail_weak", "Debuffs: make demons weaker, or stun them."],
 ]
 const SEEN := ["hit", "suits"]      # these come by themselves, when there is something to see on the cards
 # Every ailment (ailments.gd), the one we have first: what it does, and what ends it.
@@ -202,12 +211,13 @@ func next(closed: Array, buffs := false) -> void:
 			return
 		known.append("cure")
 	if buffs and not knows("buff"):      # right away: on the first turn of the first one who has a buff
-		if not knows("health"):          # (what a buff is good for)
-			now = LIST.filter(func(l): return l.id == "health")[0]
-			return
+		for id in ["health", "kinds"]:   # (what a buff is good for, and what else there is)
+			if not knows(id):
+				now = LIST.filter(func(l): return l.id == id)[0]
+				return
 		now = BUFF.duplicate(true)
 		if not knows("skills"):
-			now.say.menu = "Everyone has their own special moves. Each one costs %p. First use a buff: a skill that helps your own party."
+			now.say.menu = "Now use a buff: open Skills and choose one. It costs %p."
 		return
 	for l in LIST:
 		if not knows(l.id) and not l.id in SEEN and not l.id in closed:

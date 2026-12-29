@@ -833,7 +833,12 @@ func _note() -> Array:
 	if state == "skills" and cards.pick < rules.skills(actor).size():      # the one that is lit: what it does, and for whoever is new to it, when it is good
 		var s: Dictionary = rules.skills(actor)[cards.pick]
 		w = [s.name, "%s %s" % [Tells.facts(actor, s), "" if teach == null else teach.tip(s.name)]]
-	return [] if w.is_empty() else [w[0], UI.wrap(w[1], 10, NOTE_W - 24.0)]
+	return [] if w.is_empty() else [w[0], UI.wrap(w[1], 10, NOTE_W - 24.0) + (teach.KINDS.map(func(k): return k[1]) if _listing() else [])]
+
+
+# Does the lesson have a list with pictures under its words?
+func _listing() -> bool:
+	return teach != null and state == "read" and teach.now.has("rows")
 
 
 # Is there a lesson in the box? (Else it only says what the skill does.)
@@ -867,7 +872,10 @@ func _draw_note() -> void:
 	UI.draw_panel(hud, r, UI.GOLD, Color(0.09, 0.07, 0.06, 0.97))
 	UI.draw_text(hud, n[0], r.position + Vector2(12, 16), 12, UI.GOLD)
 	for i in n[1].size():
-		UI.draw_text(hud, n[1][i], r.position + Vector2(12, 31 + i * 13), 10, UI.PARCHMENT)
+		var k: int = i - (n[1].size() - teach.KINDS.size()) if _listing() else -1
+		if k >= 0:
+			hud.draw_texture_rect(UI.icon(teach.KINDS[k][0]), Rect2(r.position + Vector2(14, 21 + i * 13), Vector2(12, 12)), false)
+		UI.draw_text(hud, n[1][i], r.position + Vector2(32 if k >= 0 else 12, 31 + i * 13), 10, UI.PARCHMENT)
 	if state == "read" and teach.now.has("picture"):
 		_picture(hud, teach.now.picture, r.position + Vector2(NOTE_W - 26, 8))
 	if state == "read":
@@ -1149,6 +1157,10 @@ func _process(dt: float) -> void:
 		return
 	_keep_over()
 	_over.queue_redraw()
+	var shown := _to_look_at()
+	for i in rules.units.size():
+		if nodes.get(i) != null:
+			nodes[i].outline(not shown.is_empty() and is_same(rules.units[i], shown))
 	_linger -= dt
 	_called_t -= dt
 	if _called_t <= 0.0:
@@ -1378,6 +1390,14 @@ func _marks_of(u: Dictionary, ails := true) -> String:
 
 
 func _in_order() -> Array:
+	var list := _this_round()
+	var shown := _to_look_at()
+	if not shown.is_empty() and not list.any(func(u): return is_same(u, shown)):      # it has acted in this round: its next turn, so the lesson can show it
+		list = list.slice(0, STRIP - 1) + [shown]
+	return list
+
+
+func _this_round() -> Array:
 	return (([] if actor.is_empty() else [actor]) + rules.order.filter(func(u): return u.hp > 0)).slice(0, STRIP)
 
 
@@ -1408,7 +1428,8 @@ func _draw_order() -> void:
 		if u.again > 0 and i == (0 if is_same(u, actor) else 1):      # an extra turn
 			again_at = r.position + Vector2(6, 24)
 		if not shown.is_empty() and is_same(u, shown):
-			hud.draw_rect(r.grow(2.5), UI.GOLD, false, 2.0)
+			hud.draw_rect(r.grow(2.0), UI.GOLD, false, 2.0)
+			UI.draw_arrow_up(hud, (r.position + Vector2(12, 31.0 + 1.5 * sin(_t * 5.0))).round(), UI.GOLD)
 		if touched.any(func(q): return is_same(q, u)) or is_same(u, looking):       # when will the one we aim at act?
 			hud.draw_rect(Rect2(r.position + Vector2(0.5, 0.5), r.size - Vector2.ONE), UI.GOLD, false, 1.0)
 			hud.draw_rect(Rect2(r.position + Vector2(4, 27), Vector2(17, 2)), UI.GOLD)
@@ -1421,13 +1442,13 @@ func _top(f) -> Vector2:
 	return f.get_global_transform().origin - stage.position + Vector2(0, -f.height)
 
 
-const FRAME_W := 84.0               # as wide as the broadest of the first demons
+const FRAME_W := 84.0               # where a click finds it: as wide as the broadest of the first demons
 
 # The demon that the lesson "Look at a demon" points at: the next one in the turn row, or {}.
 func _to_look_at() -> Dictionary:
-	if state != "read" or teach.now.get("id", "") != "look" or not looking.is_empty():
+	if teach == null or state != "read" or teach.now.get("id", "") != "look" or not looking.is_empty():
 		return {}
-	for u in _in_order() + rules.living(true):
+	for u in _this_round() + rules.living(true):
 		if u.foe and u.hp > 0 and node_of(u) != null:
 			return u
 	return {}
@@ -1451,11 +1472,10 @@ func _touched() -> Array:
 func _draw_over() -> void:
 	var touched := _touched()
 	var shown := _to_look_at()
-	if not shown.is_empty():                # a frame around that demon, down to the edge of the panel
-		var f = node_of(shown)
-		var at := (_top(f) + Vector2(-FRAME_W / 2.0, -12)).round()
-		var low := minf(at.y + f.height + 18.0, PANEL_Y - stage.position.y - 3.0)
-		_over.draw_rect(Rect2(at, Vector2(FRAME_W, roundf(low - at.y))), Color(UI.GOLD, 0.7 + 0.3 * sin(_t * 4.0)), false, 1.0)
+	if not shown.is_empty():                # an arrow over that demon; the line around it is its own (fighter.gd)
+		var tip := (_top(node_of(shown)) + Vector2(0, -14.0 + 3.0 * sin(_t * 5.0))).round()
+		for k in [[3.0, Color(0.05, 0.04, 0.04, 0.9)], [0.0, UI.GOLD]]:      # dark behind it, so it is seen on any backdrop
+			_over.draw_colored_polygon(PackedVector2Array([tip + Vector2(-10 - k[0], -14 - k[0] * 0.6), tip + Vector2(10 + k[0], -14 - k[0] * 0.6), tip + Vector2(0, k[0])]), k[1])
 	for i in rules.units.size():
 		var u: Dictionary = rules.units[i]
 		var f = nodes.get(i)
@@ -1517,7 +1537,7 @@ func _foe_at(at: Vector2) -> Dictionary:
 	var shown := _to_look_at()
 	for u in rules.living(true):
 		var f = node_of(u)
-		var wide := FRAME_W if not shown.is_empty() and is_same(u, shown) else 52.0      # (all of the lesson's frame)
+		var wide := FRAME_W if not shown.is_empty() and is_same(u, shown) else 52.0      # (all of it, in that lesson)
 		if f != null and Rect2(_top(f) + Vector2(-wide / 2.0, -12), Vector2(wide, f.height + 18.0)).has_point(at - stage.position):
 			return u
 	return {}

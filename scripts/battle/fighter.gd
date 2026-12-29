@@ -7,6 +7,7 @@ const Sound = preload("res://scripts/core/sound.gd")
 const Cfg = preload("res://scripts/core/cfg.gd")
 const LIGHT := preload("res://assets/shaders/scene_light.gdshader")
 const SHADOW := preload("res://assets/shaders/soft_shadow.gdshader")
+const OUTLINE := preload("res://assets/shaders/outline.gdshader")
 
 const FLOATING := "res://assets/sprites/characters/floating/"      # what floats beside them (the Arcanist's orb): <name>.png, and <name>_body.png without it
 
@@ -135,6 +136,28 @@ func _picture(tex: Texture2D, off: Vector2, m: ShaderMaterial) -> Sprite2D:
 	return s
 
 
+# A gold line along their shape: a lesson says "click this one". It comes and goes softly.
+var _line: Node2D
+
+func outline(on: bool) -> void:
+	if on == (_line != null):
+		return
+	if not on:
+		_line.queue_free()
+		_line = null
+		return
+	_line = Node2D.new()
+	var m := ShaderMaterial.new()
+	m.shader = OUTLINE
+	for step in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1), Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		var s := _picture(sprite.texture, sprite.offset, m)
+		s.transform = sprite.transform
+		s.position += step * 1.5
+		_line.add_child(s)
+	add_child(_line)
+	move_child(_line, sprite.get_index())
+
+
 # The picture they stand in: their own, or the one without the thing that floats.
 func _standing() -> String:
 	var alone := FLOATING + file.get_file().get_basename() + "_body.png"
@@ -208,6 +231,8 @@ func _process(dt: float) -> void:
 	if fallen:                             # the dead do not breathe, and nothing floats beside them
 		return
 	_t += dt
+	if _line != null:
+		_line.get_child(0).material.set_shader_parameter("line", Color(1.0, 0.8, 0.36, 0.75 + 0.25 * sin(_t * 5.0)))
 	for s in _aura:
 		s.frame = int(_t * AURA_RATE) % AURA_CELS
 	mat.set_shader_parameter("breath", 1.0 if fmod(_t, Cfg.BATTLE_BREATH) > Cfg.BATTLE_BREATH * 0.5 else 0.0)

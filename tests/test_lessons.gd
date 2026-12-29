@@ -59,7 +59,7 @@ func _words() -> void:
 	for l in Lessons.LIST:
 		for s in l.say:
 			ok(l.say[s].length() <= 70, "%s is short (%d)" % [l.id, l.say[s].length()])
-	ok(Lessons.LIST.map(func(l): return l.id) == ["welcome", "attack", "health", "hero", "hit", "skills", "defend", "retreat", "stress", "suits", "look", "pack"], "the order")
+	ok(Lessons.LIST.map(func(l): return l.id) == ["welcome", "attack", "health", "hero", "hit", "kinds", "skills", "defend", "retreat", "stress", "suits", "look", "pack"], "the order")
 	var names := []
 	for cls in Skills.SKILLS:
 		for s in Skills.SKILLS[cls]:
@@ -151,6 +151,9 @@ func _first() -> void:
 	await _shot("3b_stamina")
 	ok(b._shown("pool_Stamina") and not b._shown("health"), "its bar stands in the gold frame")
 	await _key(KEY_ENTER)
+	ok(b.state == "read" and b.teach.now.id == "kinds" and b._note()[1].size() == 5, "then which kinds of skills there are: %s" % [b._note()])
+	await _shot("3d_kinds")
+	await _key(KEY_ENTER)
 	ok(b.state == "menu" and b.teach.now.id == "buff" and _open(b) == [false, true, false, false, true] and b.cards.pick == 1, "the Oathsworn has buffs: right away only skills are open")
 	ok(b.cards.list[2].sub == "later" and b.cards.list[2].veil, "the pack is dark")
 	await _shot("4_buff")
@@ -199,6 +202,10 @@ func _first() -> void:
 			if id == "look":
 				var d: Dictionary = b._to_look_at()
 				ok(not d.is_empty() and d.foe, "it points at a demon, not at us")
+				var row: Array = b._in_order()
+				ok(row.filter(func(u): return is_same(u, d)).size() == 1, "and that demon stands in the turn order, once")
+				var at: int = row.find_custom(func(u): return is_same(u, d))
+				ok(is_same(b._foe_at(b._face_rect(at, row.size()).get_center() + b.hud.position), d), "where a click finds it, too")
 				ok(b._foe_at(b._top(b.node_of(d)) + Vector2(0, 20) + b.stage.position) == d, "and a click there finds it")
 			ok(id != "retreat" or b.cards.pick == 4, "the card it speaks of is lit")
 			await _shot("a_" + id)

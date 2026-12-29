@@ -1036,7 +1036,9 @@ func _battle() -> void:
 			_key(KEY_ENTER if b.teach != null and b.teach.now.get("id", "") == "cure" else KEY_ESCAPE)
 		"skills":
 			_shot("fight_%d_skills" % fights)
-			if b.cards.list[1].ok:
+			if b.teach != null and b.teach.now.get("id", "") == "buff":      # the lit one is a buff, and only those are open
+				_key(KEY_ENTER)
+			elif b.cards.list[1].ok:
 				_key(KEY_2)
 			else:                               # too dear: go back and defend instead
 				b._back()
