@@ -129,7 +129,7 @@ const TALKS := {
 	],
 	"bertram": [
 		{"say": ["I watched that gate for twelve winters. Do you know what I was watching for? Wolves and pedlars.", "Then came the one night that mattered. I was looking the right way, and it made no difference at all."],
-			"answers": [["You held it long enough to save fourteen people.", "Fourteen people. Then I'll learn all their names. That's something I can still do."], ["Nobody could have held it.", "I know. That's what I'm afraid of."]]},
+			"answers": [["You held it long enough to save nine people.", "Nine people. Then I'll learn all their names. That's something I can still do."], ["Nobody could have held it.", "I know. That's what I'm afraid of."]]},
 		{"say": ["This was my father's sword. He never drew it once. He said that was the whole point of a sword."],
 			"answers": [["He would be proud of you.", "He'd say I was holding it wrong. But maybe you're right."], ["The world has changed.", "Then I'll change it back. I'd like to be bored again before I die."]]},
 	],
@@ -159,13 +159,13 @@ const TALKS := {
 	],
 	"tomas": [
 		{"say": ["Back in our hall, we would have a song for this. It's a terrible song. It has forty verses, and they're all about stone."],
-			"answers": [["Sing it for us.", "Ha! I'll sing one verse. Then you'll beg me to stop, and I'll have won."], ["How was the hall lost?", "We dug down, and something else dug up. The song has no verse about that. Someone ought to write one."]]},
+			"answers": [["Sing it for us.", "Ha! I'll sing one verse. Then you'll beg me to stop, and I'll have won."], ["How was the hall lost?", "They came up from below, and nobody was left to hold the gate. The song has no verse about that. Someone ought to write one."]]},
 		{"say": ["Do you know why I stand in front? It's because I'm short. If I stood behind you lot, I'd never see a thing."],
 			"answers": [["And what is the real reason?", "My brother stood in front, and I stood behind him. That's all there is to tell."], ["We're glad to have our wall.", "And the wall is glad to have company. Now go to sleep."]]},
 	],
 	"oona": [
 		{"say": ["This water is tired. It has flowed past bad things for a long way, and nobody has thanked it."],
-			"answers": [["Thank you, water.", "It heard you. Don't laugh, it really did."], ["Is it safe to drink?", "It is now. I asked it to leave the bad things behind."]]},
+			"answers": [["Thank you, water.", "It heard you. Don't laugh! It really did."], ["Is it safe to drink?", "It is now. I asked it to leave the bad things behind."]]},
 		{"say": ["My people say that the first river was a tear cried by the Mother. I used to think it was a sad story."],
 			"answers": [["And what do you think now?", "She wept, and something came to live in her tears. Now I think that is a happy story."], ["What was she crying about?", "Nobody will say. When a story has a hole like that, someone dug it on purpose."]]},
 	],

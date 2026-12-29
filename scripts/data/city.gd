@@ -97,7 +97,7 @@ const PEOPLE := {
 		"again": ["He is mending the roof today. He's very bad at it, and I have never been so happy to look at a bad roof."]},
 	"edda": {"name": "Edda", "part": 0, "x": 322.0, "left": true, "file": DIR + "village/farmer.png",
 		"first": ["They gave me a ladle before they gave me a bed. That suits me fine.", "Eat something. You look like you've died."],
-		"again": ["I need fourteen bowls for our people. I keep setting out more than that."]},
+		"again": ["I need nine bowls for our people. I keep setting out more than that."]},
 	"tilly": {"name": "Tilly", "part": 0, "x": 430.0, "left": true, "file": DIR + "village/girl.png",
 		"first": ["Pip cried, but I didn't.", "You believed me about the light. Nobody else did."],
 		"again": ["Duchess laid an egg today. It was a real one!"]},
@@ -146,8 +146,8 @@ const PEOPLE := {
 		"look": ["The doors are shut again. The council is meeting, and two guards with halberds say we are not invited."],
 		"by": {"anselm": "She read the sergeant's report about our village, and she said it out loud to everyone. That took courage.", "jun": "She speaks well. Now we'll see if she pays well."}},
 	"liese": {"name": "Liese", "part": 4, "x": 480.0, "left": true, "file": FOLK + "woman_a.png",
-		"first": ["Are you new in the city? You look like you came a long way. I had a spare room, but I gave it away this morning.", "Last night I barred my door, like the queen said. Then I took the bar off again, like she said."],
-		"again": ["A rabbit family has the room now. There are six of them, and they are so noisy! I'd forgotten what a full house sounds like."]},
+		"first": ["Are you new in the city? You look like you came a long way. I had a spare room, but I gave it away this morning.", "Last night I barred my door, like the queen told us. Then somebody knocked, and I let them in. She told us that, too."],
+		"again": ["It was a rabbit family who knocked, and they have the room now. There are six of them, and they are so noisy! I'd forgotten what a full house sounds like."]},
 	# --- Delvers' row: everything one needs to go down, and somebody to buy what comes up
 	"nell_door": {"name": "Nell's Goods", "part": 5, "at": Vector2(330, 314), "tall": 92.0, "does": "door", "to": NELL},
 	"ottla_door": {"name": "Dalisay's herb shop", "part": 5, "at": Vector2(134, 314), "tall": 92.0, "does": "door", "to": DALISAY},
@@ -159,7 +159,7 @@ const PEOPLE := {
 		"first": ["Torches, tents, medicine! Everything you need for a good day's delving. I've sold to three crews this morning.", "One torch lasts for sixteen rooms, so count them. When it goes out, everything down there knows where you are.", "Count your steps, too. People laugh about that until they have to find the way back in the dark. Then they come back and buy more torches."],
 		"again": ["Put your chalk marks on the left wall. Then they'll be on your right on the way home, when your pockets are full."]},
 	"ottla": {"name": "Dalisay", "does": "shop", "part": DALISAY, "x": 244.0, "left": false, "file": FOLK + "frog_b.png",
-		"first": ["Sit down, I'll be quick. They come up with cuts, burns and a bag of silver, and all they ask me is how soon they can go down again.", "I used to tell them that it was dangerous. Now I just ask them to pay before they leave.", "There is a cure for everything that crawls down there. Take some with you, and I will see less of you."],
+		"first": ["Sit down. I'll be quick. They come up with cuts, burns and a bag of silver, and all they ask me is how soon they can go down again.", "I used to tell them that it was dangerous. Now I just ask them to pay before they leave.", "There is a cure for everything that crawls down there. Take some with you, and I will see less of you."],
 		"again": ["Yesterday I sewed up a man who was counting his coins the whole time. He never even said ouch. What do you need?"]},
 	"waystone": {"name": "The waystone", "part": 5, "at": Vector2(640, 330), "tall": 84.0,
 		"look": ["A maze is carved into the stone. Everyone who goes down touches it, so the middle is worn smooth."],
@@ -177,7 +177,7 @@ const PEOPLE := {
 	"gao": {"name": "Gao Shan", "part": 6, "x": 100.0, "left": false, "file": FOLK + "adv_boar_a.png",
 		"first": ["Hah! Another crew! Good, the more of you go in front, the fewer things bite me.", "I came for one week. That was two years ago. Every time I want to go home, somebody finds a new staircase."],
 		"below": "lab_adv10", "known": ["Hah! You came back up! Good, the more of you go in front, the fewer things bite me.", "I came for one week. That was two years ago. Every time I want to go home, somebody finds a new staircase."],
-		"again": ["You hit it, it falls over, you look in its nest. What is it? How should I know? I only hit it."]},
+		"again": ["You hit it, it falls over, and you look in its nest. What is it? How should I know? I only hit it."]},
 	"rolf": {"name": "Rolf Carter", "part": 6, "x": 356.0, "left": true, "file": FOLK + "adv_mercenary_c.png",
 		"first": ["Twenty years as a soldier, and all I got was a bad knee. One month of delving, and I bought a house. I should have started sooner.", "Who built the place? Couldn't tell you. Somebody who liked stairs."],
 		"again": ["We found a door yesterday that nobody has opened before. I couldn't sleep all night. I felt like a boy again!"]},
@@ -207,7 +207,7 @@ const PEOPLE := {
 	# Aisling, Amihan and Shizu only talk for now: they cannot be asked along yet
 	"maren": {"name": "Aisling", "part": 2, "x": 500.0, "left": false, "file": DIR + "roster/archer_f.png",      # trying a new string
 		"first": ["I am Aisling. The woods where I was born have been poisoned, so I came here. This bow needed a new string. So did I.", "I can hear every word that is said in this street. Most of it is about money, and the rest is about supper."],
-		"again": ["I have twenty-two arrows and nowhere to go yet. Ask me again when the leaves turn.", "Somebody by the fire is telling a story about a dragon. Last week, it was a large dog."]},
+		"again": ["I have twenty-two arrows and nowhere to go yet. Ask me again when the leaves turn.", "One of the porters is telling a story about a dragon. Last week, it was a large dog."]},
 	"tomas": {"part": GUILD, "x": 512.0, "left": true},
 	"yue": {"part": 3, "x": 236.0, "left": false},             # by the training dummies
 	# --- Inside the cathedral

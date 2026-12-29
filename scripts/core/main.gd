@@ -728,8 +728,10 @@ func _mission_won(id: String, way: Dictionary) -> void:
 	_found = []
 	var was := Missions.alert(company)
 	fl["alert"] = clampi(was + (1 if way.get("loud", false) else -1), 0, 2)
-	if fl.alert > was:
-		words.append("They heard us. Alert: %s." % Missions.ALERTS[fl.alert].to_lower())
+	if way.get("loud", false):
+		words.append("They heard that far away, and more demons are watching the roads now. Alert: %s." % Missions.ALERTS[fl.alert].to_lower())
+	elif fl.alert < was:
+		words.append("The roads are calmer now. Alert: %s." % Missions.ALERTS[fl.alert].to_lower())
 	if id == Missions.BOSS:
 		Missions.scatter(company)
 		fl["act1_won"] = true

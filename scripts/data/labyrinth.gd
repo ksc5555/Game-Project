@@ -189,9 +189,9 @@ const FOLK := "res://assets/sprites/characters/city/"
 const ULRIC := START                # at the foot of the stair: everybody meets him first
 const ADVENTURERS := {
 	22: {"id": "agnes", "name": "Agnes Thorne", "file": FOLK + "adv_hunter_a.png",
-		"first": ["Stop! Is that a torch? Good, then you are people. My name is Agnes Thorne.", "Do you see the wet ones with a mouth like a bell? They will put your torch out. Kill them first, whatever else is standing in the room.",
+		"first": ["Stop! Is that a torch? Good, then you are people. My name is Agnes Thorne.", "Have you met the wet ones with a mouth like a bell? They will put your torch out. Kill them first, whatever else is standing in the room.",
 			"The moths are nearly as bad. They eat the light a little at a time, and you only notice when it is dark."],
-		"known": ["You again! Good, you brought a torch.", "Do you see the wet ones with a mouth like a bell? They will put it out. Kill them first, whatever else is standing in the room.",
+		"known": ["You again! Good, you brought a torch.", "Have you met the wet ones with a mouth like a bell? They will put it out. Kill them first, whatever else is standing in the room.",
 			"The moths are nearly as bad. They eat the light a little at a time, and you only notice when it is dark."],
 		"again": ["Kill the wet ones first. I had two eyes when I learned that."]},
 	32: {"id": "bekele", "name": "Bekele", "file": FOLK + "adv_tunneller_a.png",

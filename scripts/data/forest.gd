@@ -26,7 +26,7 @@ const FIGHTS := {
 const PEOPLE := {
 	"signpost": {"name": "Signpost", "part": 0, "at": Vector2(88, 325), "tall": 116.0,
 		"look": ["This is the old signpost. Somebody has turned it to point the wrong way."],
-		"by": {"jun": "It was right three days ago. I walk past it every morning.", "bertram": "It was probably children. I hope it was children."}},
+		"by": {"jun": "It was right three days ago. I haven't been here since the deer left.", "bertram": "It was probably children. I hope it was children."}},
 	"cart": {"name": "Woodcutter's cart", "part": 0, "at": Vector2(556, 322), "tall": 56.0,
 		"look": ["This is the woodcutter's cart, and it's still loaded. His axe is stuck in the stump.", "Nobody leaves a good axe out in the rain."],
 		"by": {"bertram": "He never came back through the gate last night. I should have said something.", "jun": "His tracks go into the forest, but none of them come back out.", "isolde": "He buys medicine from me every week. This week he didn't come."}},

@@ -539,7 +539,8 @@ func _sixth() -> void:
 		r.begin(_company("oathsworn", ["bertram", "anselm", "isolde", "jun"]).party, ["orc", "goblin"], [g])
 		var ours: Array = r.living(false)
 		ok(ours.size() == Cfg.PARTY_MAX + Cfg.STORY_SPOT and ours.filter(func(u): return u.who != null).size() == Cfg.PARTY_MAX, "a sixth spot for " + g)
-	ok(Cfg.BATTLE_HERO_X6.size() == Cfg.PARTY_MAX + Cfg.STORY_SPOT, "a place to stand for all six")
+	var six: Array = load("res://scripts/battle/battle_scene.gd").six_spots(range(6).map(func(i): return {"file": Cfg.look(["shieldbearer", "oathsworn", "monk", "dawnpriest", "archer", "talisman"][i], "m"), "back": i > 2}))
+	ok(six.size() == Cfg.PARTY_MAX + Cfg.STORY_SPOT and range(5).all(func(i): return six[i] - six[i + 1] > 40.0) and six[0] < Cfg.BATTLE_FOE_X[0], "a place to stand for all six: %s" % [six])
 
 
 # On the ground on the war map: help comes in time, or it does not.

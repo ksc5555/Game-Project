@@ -61,7 +61,7 @@ const OFTEN := {"captain": 0.4, "knight": 0.4, "knight_aura": 0.4}      # how of
 const THROATS := {
 	"imp": ["", 1.0], "horned_hound": ["", 1.0], "thrall": ["", 1.0], "war_goblin": ["", 1.0], "war_orc": ["", 1.0], "orc": ["", 1.0],
 	"war_drummer": ["", 1.0], "war_cleaver": ["", 1.0], "war_ironclad": ["", 1.0], "yue": ["", 1.0], "monk": ["", 1.0], "war_ogre": ["", 1.0], "war_ogre_iron": ["", 1.0], "raid_captain": ["captain", 1.0], "nameless_knight": ["knight", 1.0], "dreg": ["slime", 1.0], "swallower": ["slime", 0.7],
-	"gnaw_rat": ["", 1.0], "gnaw_mother": ["mother", 1.0], "lamp_moth": ["moth", 1.0], "snuffer": ["ghost", 0.9], "borrowed_face": ["ghost", 1.1],
+	"gnaw_rat": ["", 1.0], "gnaw_mother": ["", 1.0], "lamp_moth": ["moth", 1.0], "snuffer": ["ghost", 0.9], "borrowed_face": ["ghost", 1.1],
 	"hollow_face": ["ghost", 1.0], "weeper": ["ghost", 1.2], "unremembered": ["ghost", 0.75],
 }
 

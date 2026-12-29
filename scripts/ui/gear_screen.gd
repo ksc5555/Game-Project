@@ -417,7 +417,7 @@ func _paint_info() -> void:
 	UI.draw_text(sheet, Gear.ITEMS[id].name if bag else Gear.worn_name(c, slot), INFO.position + Vector2(12, 20), 13, col)
 	UI.draw_text(sheet, what, INFO.position + Vector2(12, 36), 9, UI.PARCHMENT)
 	for i in does.size():
-		UI.draw_text(sheet, does[i], INFO.position + Vector2(210 + i % 2 * 145, (27 if does.size() < 3 else 19) + i / 2 * 17), 10, UI.GOOD_COL if does[i].begins_with("+") else (UI.BAD_COL if does[i].begins_with("-") else UI.PARCHMENT))
+		UI.draw_text(sheet, does[i], INFO.position + Vector2(200 + i % 2 * 141, (27 if does.size() < 3 else 19) + i / 2 * 17), 10, UI.GOOD_COL if does[i].begins_with("+") else (UI.BAD_COL if does[i].begins_with("-") else UI.PARCHMENT))
 	if bag and not list[pick].ok:
 		UI.draw_text(sheet, "Too heavy for %s" % c.name, INFO.position + Vector2(0, 27), 9, UI.BAD_COL, INFO.size.x - 12, 2)
 	elif bag or _can_take_off():
@@ -466,7 +466,7 @@ func _paint_rack() -> void:
 				sheet.draw_rect(Rect2(530 - 2 - k * 2, r.position.y + (2 + k * 2 if way < 0 else 10 - k * 2), 4 + k * 4, 2), UI.GOLD)
 			_hot.append({"rect": r, "call": _shelf.bind(way)})
 	if line != "":
-		Stall.speech(sheet, UI.wrap(line, 12, 170.0, true), Vector2(16, 50), 190.0)
+		Stall.speech(sheet, UI.wrap(line, 15, 170.0, true), Vector2(16, 35), 190.0)
 	if list.is_empty():
 		_say("Nothing to sell", PAGE.position + Vector2(0, 26), 13, UI.PARCHMENT, PAGE.size.x, 1)
 		return

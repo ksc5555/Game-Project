@@ -179,7 +179,7 @@ const CLASSES := {
 		"trait": ["Grows back", "An axolotl heals a little every turn."]},
 	# Shi Yue: she joins by her quest (guild.gd)
 	"beadkeeper": {"role": "Support", "name": "Beadkeeper", "race": "beastfolk", "lineage": "Ram", "main": ["end", "wil"],
-		"magic": "", "row": "front", "either_row": true, "hp": 23, "dmg": 14.6, "spd": 6, "armour": "medium",
+		"magic": "qi", "pool": 10, "row": "front", "either_row": true, "hp": 23, "dmg": 14.6, "spd": 6, "armour": "medium",
 		"file": "res://assets/sprites/characters/city/yue.png",
 		"text": "A calm ram with an open hand, who counts every hit on a string of beads.",
 		"weapon": "Prayer beads",
@@ -393,7 +393,10 @@ static var DREAM_MUTE := 0.0         # extra muting of the creatures of the Abys
 const OF_DREAMS := ["dreg", "swallower", "gnaw", "lamp", "snuffer", "borrowed", "hollow", "weeper", "unremembered"]      # creatures of the Abyss: muted, never brown
 const BATTLE_HERO_X := [272.0, 214.0, 156.0, 100.0, 46.0]
 const ROW_FULL := 3                 # so many in one row: whoever joins now goes to the other one, if there is more room
-const BATTLE_HERO_X6 := [286.0, 239.0, 192.0, 145.0, 92.0, 42.0]      # closer together when a story character joins a full party
+const BATTLE_HERO_SIX := [296.0, 34.0]      # when a story character joins a full party: the first and the last spot, and everybody between them gets room by how wide they are painted
+const BATTLE_SIX_ROW := 0.15          # and this much of a person between the two rows
+const BATTLE_SIX_STEP := 8.0          # px that every second one of a row stands further back, so that nobody hides behind the next one
+const BATTLE_SIX_FOES := 18.0         # px that the enemies move away, as long as they fit
 const BATTLE_FOE_X := [372.0, 440.0, 510.0, 584.0]      # the front row begins at the first, the back row never before the third
 const BATTLE_ROW_GAP := 12.0         # extra px between the last of the front row and the first of the back row
 const HUGE := ["gnaw_mother", "unremembered"]          # as wide as two: whoever fights beside them stands further back

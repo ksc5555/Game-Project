@@ -26,7 +26,7 @@ const FIRST := {
 	"kid_hood": {"mountain_dweller": ["Are you in the children's queue, too? ...Oh! You're a grown-up. Sorry."]},
 	"dorrim": {
 		"mountain_dweller": ["Stone hold you, oath-kin. Hold your head up when you say it. Good. They have not taken that from us."],
-		"tideborn": ["You are river folk. You lost your home to water, and I lost mine to stone. Sit down, there is room."]},
+		"tideborn": ["You are river folk. You lost your home to water, and I lost mine to stone. Sit down. There is room."]},
 	# --- the squares and streets
 	"yarrow": {"sylvan": ["Still in leaf, young one? Say it back to me. It has been so long since anybody did."]},
 	"corvin": {"beastfolk": ["Fist and palm, Junior {sib}. Forgive me if I do not bow. It is the leg."]},
@@ -50,7 +50,7 @@ const FIRST := {
 	"bishop": {
 		"sylvan": ["Not many Sylvans come here now. I am glad to see one still in leaf. That is how you say it, isn't it?"],
 		"beastfolk": ["You greeted the altar with fist and palm. She won't mind. In here, everybody is her child."]},
-	"innkeeper": {"beastfolk": ["Junior {sib}! No, no salutes in here, you'll knock the beer over. Sit down!"]},
+	"innkeeper": {"beastfolk": ["Junior {sib}! No, no salutes in here! You'll knock the beer over. Sit down!"]},
 	"oona": {"tideborn": ["Dusk find you, river-kin. Then you can hear it, too. You can hear how quiet it is."]},
 	"sela": {"beastfolk": ["Fist and palm, Senior {sib}. There. Now nobody can say that I have no manners."]},
 }

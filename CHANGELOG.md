@@ -17,10 +17,17 @@
 - Food and water fill us up more in battle.
 - Old Yang sends the wounded to the bishop.
 - Fewer people in the guild, and nobody stands behind Hale or behind Hob's shop any more.
-- Rats no longer squeak. Only their attack is heard.
+- Rats no longer squeak, not even inside the sound of their claws. The Gnaw-mother is heard only when she rears up or calls her brood.
 - The game keeps computers cooler: it draws less often while it waits, and hardly at all while another window is in front. The setting Motion can keep it cool all the time.
 - The pictures of all effects are loaded during the title, so no attack has to wait for them.
 - Two more kinds of damaged saves no longer cause errors.
+- Conversations: lines that contradicted each other are corrected, and so is the grammar. Every people keeps its own way of speaking.
+- Nine people of the village survive, not fourteen.
+- Answers no longer say which one is loud. What a loud answer brings, good and bad, is told afterwards.
+- With a guest in a full company, everybody has room to stand, in battle and in the scenes.
+- Shi Yue spends Qi.
+- The Oathsworn's sword sounds like a cut into flesh.
+- In the forge no words run over the edge of a box or a button.
 
 ## 28 December 2026: Version 0.6.9.5
 

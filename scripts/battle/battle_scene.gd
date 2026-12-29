@@ -66,6 +66,19 @@ static func foe_spots(backs: Array, huge: bool) -> Array:
 	return out
 
 
+# Six on our side: whoever is painted wider gets more room.
+static var _wide := {}               # file -> how wide its painted part is
+static func six_spots(list: Array) -> Array:
+	var w: Array = list.map(func(h):
+		if not _wide.has(h.file):
+			_wide[h.file] = clampf(load(h.file).get_image().get_used_rect().size.x, 30.0, 46.0)      # (a long spear needs no more room)
+		return _wide[h.file])
+	var at := [0.0]
+	for i in range(1, list.size()):
+		at.append(at[-1] + (w[i - 1] + w[i]) / 2.0 + (w[i] * Cfg.BATTLE_SIX_ROW if list[i].back != list[i - 1].back else 0.0))
+	return at.map(func(x): return lerpf(Cfg.BATTLE_HERO_SIX[0], Cfg.BATTLE_HERO_SIX[1], x / at[-1]))
+
+
 func setup(place: String, hero_list: Array, foe_list: Array) -> void:
 	layer = 2
 	Sound.place(place)
@@ -105,15 +118,17 @@ func setup(place: String, hero_list: Array, foe_list: Array) -> void:
 	var row := Node2D.new()
 	row.y_sort_enabled = true
 	ground.add_child(row)
-	var spots: Array = Cfg.BATTLE_HERO_X if hero_list.size() <= Cfg.PARTY_MAX else Cfg.BATTLE_HERO_X6
-	if hero_list.size() > Cfg.PARTY_MAX:                  # the wider step lies between the two rows
-		var ahead := hero_list.filter(func(h): return not h.back).size()
-		spots = range(hero_list.size()).map(func(i): return Cfg.BATTLE_HERO_X6[i] + (4.0 if i < ahead else -4.0))
+	var six := hero_list.size() > Cfg.PARTY_MAX
+	var spots: Array = six_spots(hero_list) if six else Cfg.BATTLE_HERO_X
 	for i in mini(hero_list.size(), spots.size()):
 		heroes.append(_fighter(hero_list[i].file, false, hero_list[i].back, spots[i], row, shadows))
+		if six and hero_list.slice(0, i).filter(func(h): return h.back == hero_list[i].back).size() % 2 == 1:
+			heroes[i].place(heroes[i].home - Vector2(0, Cfg.BATTLE_SIX_STEP))
 	if foe_backs.size() != foe_list.size():      # nobody said who belongs where
 		foe_backs = range(foe_list.size()).map(func(i): return i >= 2)
 	var stand := foe_spots(foe_backs, foe_list[0] in Cfg.HUGE) if not foe_list.is_empty() else []
+	if six and not stand.is_empty() and stand.max() <= Cfg.BATTLE_FOE_X[2] + Cfg.BATTLE_ROW_GAP:
+		stand = stand.map(func(x): return x + Cfg.BATTLE_SIX_FOES)
 	for i in mini(foe_list.size(), Cfg.BATTLE_FOE_X.size()):
 		foes.append(_fighter(foe_list[i] if foe_list[i].begins_with("res://") else Cfg.BATTLE_FOE_DIR + foe_list[i] + ".png", true, foe_backs[i], stand[i], row, shadows))
 	_mist("mist_b", 296.0, -0.021, 0.14 if scene.has("feet") else 0.30)      # less in the streets: feet must show

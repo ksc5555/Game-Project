@@ -326,6 +326,8 @@ static func from_dict(d: Dictionary):
 		c.set(k, int(c.get(k)))
 	c.hp = clampi(c.hp, 0, c.max_hp())      # a class may have less than it had in an older version
 	c.stamina = clampi(c.stamina, 0, c.max_stamina())
+	if c.cls == "beadkeeper" and c.magic == 0:      # a save from when she used Stamina
+		c.magic = int(c.max_magic() * float(c.stamina) / maxf(1.0, c.max_stamina()))
 	c.magic = clampi(c.magic, 0, c.max_magic())
 	c.mind = clampi(c.mind, 0, c.max_mind())
 	return c

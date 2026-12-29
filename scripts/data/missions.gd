@@ -104,14 +104,14 @@ const TALES := {
 			["say", "picket", ["Sergeant, over there! They're early!"]]],
 		"ask": "How should we meet them?", "ways": [
 			{"text": "Hold the fires with the guards.", "foes": ["goblin", "hound", "imp"], "hurt": 0.15, "say": "Keep your backs to the fire, and let them come into the light."},
-			{"text": "Charge at them before they are ready. (Loud)", "foes": ["goblin", "hound"], "loud": true, "say": "We're not waiting for them tonight. GO!"}],
+			{"text": "Charge at them before they are ready.", "foes": ["goblin", "hound"], "loud": true, "say": "We're not waiting for them tonight. GO!"}],
 		"after": [["say", "sergeant", ["Hah! This will be my first good sleep in a month. There is always a place by the fire for you here.", "The bridge is just east of here, and it is still ours. Once you cross it, there is nobody left to ask for help."]]]},
 	"chapel": {
 		"cast": {},
 		"standing": true, "before": [],
 		"ask": "They've seen us! They were waiting between the graves. How do we fight them?", "ways": [
-			{"text": "Ring the chapel bell. They hate that sound. (Loud)", "foes": ["thrall", "thrall", "hound"], "loud": true, "hurt": 0.2, "say": "Wake up, all of you!"},
-			{"text": "Fight them here, without making any noise.", "foes": ["thrall", "thrall", "hound"], "say": "Step softly. This is still a chapel."}],
+			{"text": "Ring the chapel bell. They hate that sound.", "foes": ["thrall", "thrall", "hound"], "loud": true, "hurt": 0.2, "say": "Wake up, all of you!"},
+			{"text": "Fight them here, without making any noise.", "foes": ["thrall", "thrall", "hound"], "say": "Quickly, and no shouting. This is still a chapel."}],
 		"after": [["with", "anselm", "anselm", ["Look at these candles. No priest ever places them in a ring."]], ["say", "leader", ["They were praying, but I don't know to whom. Let's light the proper candles and go."]]]},
 	"fields": {
 		"cast": {"guard": {"file": DIR + "city/guard_d.png", "name": "Wounded guard", "x": 470.0, "left": true},
@@ -120,7 +120,7 @@ const TALES := {
 			["shake", 2.0], ["run", {"dog": 520.0, "dog2": 580.0}, 1.2], ["face", "guard", "right"], ["say", "guard", ["They've smelled the blood. Here they come!"]]],
 		"ask": "How should we deal with the hounds?", "ways": [
 			{"text": "Throw them some meat, then strike.", "foes": ["hound", "hound", "imp"], "hurt": 0.25, "cost": {"rations": 2}, "say": "Get behind us, and throw them this meat. While they eat, we strike."},
-			{"text": "Shout, so that they leave the guard alone. (Loud)", "foes": ["hound", "hound", "imp"], "loud": true, "say": "Here, dogs. Come HERE!"}],
+			{"text": "Shout, so that they leave the guard alone.", "foes": ["hound", "hound", "imp"], "loud": true, "say": "Here, dogs. Come HERE!"}],
 		"after_cast": {"guard": {"file": DIR + "city/guard_d.png", "name": "Wounded guard", "x": 350.0, "left": true}, "farmer": {"file": DIR + "city/man_b.png", "name": "Old farmer", "x": 700.0, "left": true}},
 		"after": [["say", "guard", ["You came just in time. The leg will heal. Everybody at the queen's fields will hear who saved me."]],
 			["walk", "farmer", 430.0, 1.8], ["say", "farmer", ["Are they gone? Really gone? Then I can sow again. Ash is good for barley, you know.", "Here, take some of last year's grain. And you, soldier, lean on me. I'll walk you back to your friends."]]], "gain": {"rations": 4}},
@@ -132,7 +132,7 @@ const TALES := {
 		"ask": "The wardens have been awake for two days. Do we help before we cross?", "ways": [
 			{"text": "Carry their stores up from the cart.", "foes": [], "tired": 0.5, "gain": {"rations": 3, "torches": 1}, "say": "Sit down for an hour, all of you. We'll carry it."},
 			{"text": "Ask what they have seen on the other side.", "foes": [], "say": "You watch that road all day. Tell us everything that moves on it."}],
-		"after": [["say", "ser", ["Their depot lies straight ahead, and the forest is to the north. The burned village is behind all of that.", "But go south first, to the old mine. Demons crawl out of it every night, and the army won't march while they do. Two Mountain Dwellers are down there, too, and they won't leave."]],
+		"after": [["say", "ser", ["Their depot lies straight ahead, and the forest is to the north. The burned village is behind all of that.", "But go south first, to the old mine. Demons climb out of it every night, and five Mountain Dwellers are trapped at the bottom. Their friends are at the entrance, and they can't get them out alone."]],
 			["say", "young", ["We'll keep a lamp burning on the bridge. If you have to run, run towards the lamp."]]]},
 	"field": {
 		"cast": {"cap": {"file": DIR + "city/knight_captain.png", "name": "Captain Harrow", "x": 344.0, "back": true}, "orc": {"file": DIR + "demons/war_cleaver.png", "name": "Orc cleaver", "x": 700.0, "foe": true}, "dog": {"file": DIR + "demons/horned_hound_b.png", "name": "Horned hound", "x": 760.0, "foe": true, "back": true}},
@@ -140,7 +140,7 @@ const TALES := {
 			["say", "orc", ["Your holy woman is alone up there! Nobody is coming to help her!"]]],
 		"ask": "They want to keep the army away from the fort. Where do we stand?", "ways": [
 			{"text": "Stand in the line with the soldiers.", "foes": ["cleaver", "hound", "goblin"], "hurt": 0.25, "say": "We'll stand here, next to you. Nobody takes a step back."},
-			{"text": "Run around the side and hit them hard. (Loud)", "foes": ["cleaver", "goblin"], "loud": true, "say": "Keep them busy, Captain. We're going round!"}],
+			{"text": "Run around the side and hit them hard.", "foes": ["cleaver", "goblin"], "loud": true, "say": "Keep them busy, Captain. We're going round!"}],
 		"after_cast": {"cap": {"file": DIR + "city/knight_captain.png", "name": "Captain Harrow", "x": 372.0, "left": true}, "sold": {"file": DIR + "city/guard_c.png", "name": "Soldier", "x": 440.0, "left": true, "back": true}},
 		"after": [["say", "cap", ["We held. Do you know how long it has been since I could say that?"]], ["say", "sold", ["Captain, there is smoke over the fort! They're attacking her right now!"]],
 			["say", "cap", ["An army is slow, but you are not. Run ahead and tell her that we're coming."]]]},
@@ -157,7 +157,7 @@ const TALES := {
 			["face", "saint", "left"], ["say", "saint", ["You there! Yes, you! Help us!"]], ["with", "anselm", "anselm", ["That is the Saintess, the Dawnlit Staff! That is really HER!"]], ["face", "saint", "right"]],
 		"ask": "There's an ogre coming up the road behind them. What do we do?", "ways": [
 			{"text": "Stand next to the Dawnlit Staff, in front of the gate.", "foes": ["cleaver", "ironclad", "goblin", "drummer"], "say": "We're with you! Tell us where you want us!"},
-			{"text": "Stop the ogre before it reaches the gate. (Loud)", "foes": ["ogre", "ironclad", "drummer"], "loud": true, "say": "Leave the big one to us!"}],
+			{"text": "Stop the ogre before it reaches the gate.", "foes": ["ogre", "ironclad", "drummer"], "loud": true, "say": "Leave the big one to us!"}],
 		"second": [["ironogre", "orc"], ["ironogre", "goblin", "orc"]],      # the other half of them, for each answer
 		"after_cast": {"leader": {"x": 214.0}, "c0": {"x": 168.0, "back": true}, "c1": {"x": 122.0}, "c2": {"x": 76.0, "back": true}, "c3": {"x": 32.0},
 			"saint": {"file": DIR + "story/saintess.png", "name": "The Dawnlit Staff", "x": 352.0, "left": true}, "godwin": {"file": DIR + "city/dawn_captain.png", "name": "Captain Godwin", "x": 408.0, "left": true, "back": true},
@@ -170,20 +170,20 @@ const TALES := {
 			["say", "saint", ["Harrow will leave some soldiers on these walls and bring the rest over the river. Godwin rides with me. I must light the wards of the city again, because I can't leave them dark for long. You can find me at the cathedral.", "Thank you for standing with us. When I prayed just now, my goddess told me something. She said that I will see you again, and that it will be on a battlefield."]],
 			["say", "leader", ["Did she say who wins?"]], ["say", "saint", ["No. She never tells me that part."]]]},
 	"mine": {                              # Bekele and Tekle wait at the way in; Tekle fights beside us, unless he already came along
-		"cast": {"bekele": {"file": DIR + "city/adv_tunneller_a.png", "name": "Bekele", "x": 372.0, "left": true, "back": true}, "tomas": {"file": DIR + "roster/shieldbearer_m.png", "name": "Tekle", "x": 430.0, "left": true}},
-		"before": [["say", "bekele", ["You have weapons! Good. Stay away from that hole!", "I am Bekele, and I used to dig here. Five of our people were on their way to the city when the demons came down the road. So I hid them in the mine. I told them that it was safe."]],
+		"cast": {"bekele": {"file": DIR + "city/adv_tunneller_a.png", "name": "Bekele", "x": 366.0, "left": true, "back": true}, "tomas": {"file": DIR + "roster/shieldbearer_m.png", "name": "Tekle", "x": 462.0, "left": true}},
+		"before": [["say", "bekele", ["You have weapons! Please, we need your help! But keep back from that hole. Demons climb out of it.", "I am Bekele, and I used to dig here. Five of our people were on their way to the city when the demons came down the road. So I hid them in the mine. I told them that it was safe."]],
 			["say", "tomas", ["I'm Tekle Haile. I stayed behind to guard the way in. Then that hole broke open beside the door, and the demons went down after them.", "They've closed the tunnel at the bottom with rocks and beams. They're still alive. Listen."]],
 			["sound", "stone"], ["shake", 2.0], ["wait", 0.9], ["say", "leader", ["Somebody is knocking, far below us."]],
 			["say", "tomas", ["Those rocks won't hold until morning. I'm going down there now. I'd much rather not go alone."]]],
 		"ask": "Then we'll go together. But something is moving in that hole. What do we do?", "ways": [
 			{"text": "Wait beside the hole, and catch them as they climb out.", "foes": ["goblin", "goblin", "imp"], "say": "Nobody makes a sound. Let them come to us."},
-			{"text": "Roll barrels down the hole. (Loud)", "foes": ["goblin", "goblin", "imp"], "hurt": 0.3, "loud": true, "say": "Everybody push! And then get ready!"}],
+			{"text": "Roll barrels down the hole.", "foes": ["goblin", "goblin", "imp"], "hurt": 0.3, "loud": true, "say": "Everybody push! And then get ready!"}],
 		"ranks": [["orc", "goblin", "hound", "goblin"], ["ogre", "goblin", "orc"]],
 		"after_cast": {"bekele": {"file": DIR + "city/adv_tunneller_a.png", "name": "Bekele", "x": -60.0}, "tomas": {"file": DIR + "roster/shieldbearer_m.png", "name": "Tekle", "x": 330.0},
-			"old": {"file": DIR + "city/dwarf_b.png", "name": "Old Gebre", "x": 400.0, "left": true, "hidden": true}, "d1": {"file": DIR + "city/dwarf_d.png", "name": "Mountain Dweller", "x": 452.0, "left": true, "hidden": true, "back": true}, "d2": {"file": DIR + "city/dwarf_e.png", "name": "Mountain Dweller", "x": 506.0, "left": true, "hidden": true}},
+			"old": {"file": DIR + "city/dwarf_b.png", "name": "Old Gebre", "x": 456.0, "left": true, "hidden": true}, "d1": {"file": DIR + "city/dwarf_d.png", "name": "Mountain Dweller", "x": 520.0, "left": true, "hidden": true, "back": true}, "d2": {"file": DIR + "city/dwarf_e.png", "name": "Mountain Dweller", "x": 588.0, "left": true, "hidden": true}},
 		"after": [["say", "tomas", ["It's over! It's me, Tekle! You can come out!"]], ["sound", "stone"], ["shake", 3.0], ["wait", 0.7], ["show", "old", 0.4], ["show", "d1", 0.4], ["show", "d2", 0.4],
 			["say", "old", ["Tekle! We heard you shouting, and we thought that we were dreaming.", "Two of us can't walk. They will need somebody to lean on."]], ["say", "leader", ["Then they can lean on us."]],
-			["run", {"bekele": 300.0}, 1.6], ["say", "bekele", ["Three, and two more in the tunnel. Five! All five of you!", "I told you that it was safe down here. I am so sorry."]], ["say", "old", ["You also came back for us, Bekele. Now stop talking, and show us the way out."]],
+			["run", {"bekele": 392.0}, 1.8], ["say", "bekele", ["Three, and two more in the tunnel. Five! All five of you!", "I told you that it was safe down here. I am so sorry."]], ["say", "old", ["You also came back for us, Bekele. Now stop talking, and show us the way out."]],
 			["face", "bekele", "left"], ["run", {"old": -160.0, "d1": -160.0, "d2": -160.0, "bekele": -160.0}, 2.6],
 			["say", "leader", ["Hold the light over there. The demons dug that one. It goes west, straight towards the city, and somebody has drawn two stone hands beside it."]],
 			["with", "bertram", "bertram", ["Those are the hands over the Abyss. I would know them anywhere."]],
@@ -194,11 +194,11 @@ const TALES := {
 		# Tekle's people are safe already (a company from before version 0.6.9.1): Bekele is alone, and it is his crew
 		"known": {
 			"ranks": [["orc", "goblin", "hound"], ["ogre", "goblin"]],      # smaller waves: nobody extra stands beside us
-			"before": [["say", "bekele", ["You have weapons! Good. Stay away from that hole!", "I am Bekele, and this is my mine. My crew was digging at the bottom when that hole broke open, and the demons went down after them.", "Five people! They have closed the tunnel with rocks and beams. Listen."]],
+			"before": [["say", "bekele", ["You have weapons! Please, I need your help! But keep back from that hole. Demons climb out of it.", "I am Bekele, and this is my mine. My crew was digging at the bottom when that hole broke open, and the demons went down after them.", "Five people! They have closed the tunnel with rocks and beams. Listen."]],
 				["sound", "stone"], ["shake", 2.0], ["wait", 0.9], ["say", "leader", ["Somebody is knocking, far below us."]], ["say", "bekele", ["Those rocks will not hold until morning."]]],
 			"after": [["say", "leader", ["It's over! You can come out!"]], ["sound", "stone"], ["shake", 3.0], ["wait", 0.7], ["show", "old", 0.4], ["show", "d1", 0.4], ["show", "d2", 0.4],
 				["say", "old", ["We heard you, and we thought that we were dreaming.", "Two of us can't walk. They will need somebody to lean on."]], ["say", "leader", ["Then they can lean on us."]],
-				["run", {"bekele": 300.0}, 1.6], ["say", "bekele", ["Three, and two more in the tunnel. Five! All five of you!"]], ["say", "old", ["Stop counting, Bekele, and show us the way out."]],
+				["run", {"bekele": 392.0}, 1.8], ["say", "bekele", ["Three, and two more in the tunnel. Five! All five of you!"]], ["say", "old", ["Stop counting, Bekele, and show us the way out."]],
 				["face", "bekele", "left"], ["run", {"old": -160.0, "d1": -160.0, "d2": -160.0, "bekele": -160.0}, 2.6],
 				["say", "leader", ["Hold the light over there. The demons dug that one. It goes west, straight towards the city, and somebody has drawn two stone hands beside it."]],
 				["with", "bertram", "bertram", ["Those are the hands over the Abyss. I would know them anywhere."]],
@@ -207,23 +207,23 @@ const TALES := {
 		"cast": {},
 		"standing": true, "before": [],
 		"ask": "Everything they stole from us is here, and almost nobody is guarding it. The others can't be far away. What do we do first?", "ways": [
-			{"text": "Set fire to all of it. (Loud)", "foes": ["ironogre", "orc", "drummer"], "loud": true, "hurt": 0.2, "deed": "burnt", "glad": "jun", "sour": "anselm", "say": "Light it. Don't leave a single sack... Wait. What is that coming through the smoke? It's wearing IRON!"},
+			{"text": "Set fire to all of it.", "foes": ["ironogre", "orc", "drummer"], "loud": true, "hurt": 0.2, "deed": "burnt", "glad": "jun", "sour": "anselm", "say": "Light it. Don't leave a single sack... Wait. What is that coming through the smoke? It's wearing IRON!"},
 			{"text": "Take back as much food as we can carry.", "foes": ["orc", "cleaver", "imp"], "gain": {"rations": 6, "water": 2}, "deed": "food", "glad": "anselm", "say": "Fill your packs first. It was our food anyway."}],
 		"after": [["with", "bertram", "bertram", ["They took our hinges, too. Why would they take the hinges?"]], ["say", "leader", ["One of those sacks had Edda's mark on it. They were eating our turnips!", "Hungry soldiers fight badly. That is true for demons, too."]]]},
 	"forest": {
 		"cast": {},
 		"standing": true, "before": [],
 		"ask": "The missing patrol came this way, and these orcs know where they are. How do we fight them?", "ways": [
-			{"text": "Strike first, before they can call for help.", "foes": ["orc", "orc", "hound"], "hurt": 0.15, "say": "Stay quiet. If I stop, you stop."},
-			{"text": "Shout, so that the patrol can hear us. (Loud)", "foes": ["orc", "orc", "hound", "imp"], "loud": true, "say": "If they can hear us, so can everything else. Let's do it anyway."}],
+			{"text": "Strike first, before they can call for help.", "foes": ["orc", "orc", "hound"], "hurt": 0.15, "say": "Now! Don't let them shout for the others!"},
+			{"text": "Shout, so that the patrol can hear us.", "foes": ["orc", "orc", "hound", "imp"], "loud": true, "hurt": 0.35, "say": "PATROL! If you can hear us, throw everything you have at their backs!"}],
 		"after_cast": {"scout": {"file": DIR + "city/guard_b.png", "name": "Lost scout", "x": 420.0, "left": true}, "scout2": {"file": DIR + "city/guard_a.png", "name": "Corporal Bede", "x": 484.0, "left": true, "back": true}},
 		"after": [["say", "scout", ["You came for us! We had stopped believing that anybody would."]], ["say", "scout2", ["There were eight of us. The orcs dragged the other five away to the east, still alive. If you take back that village, we'll hold it for you. We owe you that."]]]},
 	"village": {
 		"cast": {"orc": {"file": DIR + "demons/war_cleaver.png", "name": "Orc cleaver", "x": 500.0, "foe": true}},
 		"before": [["wait", 0.8], ["say", "leader", ["There is the oak. It's still standing.", "And there is the chapel door, hanging from one hinge."]], ["with", "bertram", "bertram", ["I kept that hinge oiled for eleven years."]], ["say", "orc", ["There are more of them? I thought we had burned this village already."]]],
-		"ask": "They are sleeping in the chapel. How do we go in?", "ways": [
+		"ask": "The others are still asleep in the chapel. How do we get to them?", "ways": [
 			{"text": "Take the back lanes, behind the houses.", "foes": ["cleaver", "orc", "drummer", "goblin"], "hurt": 0.2, "say": "We'll go behind the weaver's house and over the wall. Stay close to me."},
-			{"text": "Walk up the middle of the street. (Loud)", "foes": ["cleaver", "twinblade", "drummer", "goblin"], "loud": true, "hurt": 0.2, "say": "No, we'll go in by the front. Let them see us coming."}],
+			{"text": "Walk up the middle of the street.", "foes": ["cleaver", "twinblade", "goblin"], "loud": true, "hurt": 0.2, "say": "We'll go in by the front. Look, their drummer is running away! Let him tell the others who is coming."}],
 		"after": [["wait", 0.6], ["say", "leader", ["It's so quiet. There used to be children on this street.", "We'll bury them all properly, with their names. Then we'll go into the forest and finish this."]], ["with", "anselm", "anselm", ["I have their names. I wrote them on the wall in the city, and I know them by heart now."]]]},
 	"edge": {                              # the queen's army fights in front of the wood
 		"cast": {"leader": {"x": -40.0}, "c0": {"x": -96.0, "back": true}, "c1": {"x": -150.0}, "c2": {"x": -204.0, "back": true}, "c3": {"x": -256.0},
@@ -248,7 +248,7 @@ const TALES := {
 		"before": [["think", "leader", ["I can still hear the battle behind us. Nobody has seen us yet. And there are the prisoners."]], ["say", "orc", ["Who is thirsty? Drink from the cup, and you will never be afraid again."]], ["say", "sold", ["Don't drink it! Bede's brother drank, and then he didn't know his own name!"]],
 			["say", "orc", ["He is strong now. He doesn't need a name."]], ["with", "anselm", "anselm", ["So that is how they make the thralls. They were people. All of them were people."]]],
 		"ask": "There is an ogre behind the stones, and the prisoners are tied up in between. What do we do?", "ways": [
-			{"text": "Run in and break the cup before anybody drinks. (Loud)", "foes": ["ogre", "cleaver", "ironclad"], "loud": true, "say": "NOBODY drinks tonight!"},
+			{"text": "Run in and break the cup before anybody drinks.", "foes": ["ogre", "cleaver", "ironclad"], "loud": true, "say": "NOBODY drinks tonight!"},
 			{"text": "Wait for the drum, and move under its noise.", "foes": ["ironclad", "cleaver", "drummer", "orc"], "hurt": 0.2, "say": "Step when he beats. Stop when he stops."}],
 		"after_cast": {"woman": {"file": DIR + "city/woman_c.png", "name": "Freed prisoner", "x": 372.0, "left": true}, "p1": {"file": DIR + "city/guard_f.png", "name": "Freed soldier", "x": 488.0, "left": true}, "p2": {"file": DIR + "city/guard_b.png", "name": "Freed soldier", "x": 540.0, "left": true, "back": true}, "sold": {"file": DIR + "city/guard_d.png", "name": "Freed soldier", "x": 430.0, "left": true, "back": true}},
 		"after": [["say", "woman", ["I counted the days on this stone. I stopped at nineteen, because I was afraid of the number."]], ["say", "leader", ["Go down to the village. The oak is still standing, and nobody will hurt you there."]],
@@ -273,7 +273,7 @@ const TALES := {
 		"after": [["say", "leader", ["He is dead."]], ["shake", 4.0], ["wait", 0.8],
 			["say", "leader", ["Look at the stones. The red marks have gone out."]],
 			["say", "saint", ["No more of them can come through. Look up! The red is gone from the sky. I can feel the morning."]],
-			["run", {"k1": 396.0, "s2": 440.0, "s3": 492.0}, 2.6], ["face", "k1", "left"], ["face", "s2", "left"], ["face", "s3", "left"],
+			["run", {"k1": 404.0, "s2": 462.0, "s3": 522.0}, 2.6], ["face", "k1", "left"], ["face", "s2", "left"], ["face", "s3", "left"],
 			["say", "s2", ["He's dead! The Dawnlit Staff has killed the Raid Captain!"]], ["say", "k1", ["All hail the Dawnlit Staff!"]], ["shake", 2.0],
 			["say", "saint", ["I struck him down, yes. But not without the help of these people! They broke his ranks, and they stood beside me until he fell."]],
 			["say", "s3", ["Then we owe them our thanks, too! Who are they?"]], ["say", "leader", ["We're from the village that he burned."]], ["say", "s3", ["And they came back to fight him? Three cheers for them!"]], ["shake", 2.0],
@@ -289,7 +289,7 @@ const INSTEAD := [
 	["camp", true, "Go to the camp first. Ask for Sergeant Wyll, and tell him that I haven't forgotten him.", "Sergeant Wyll sent me word about you. He said that you were useful. He has never said that about me."],
 	["edge", false, "I can still hear the battle behind us. Nobody has seen us yet. And there are the prisoners.", "Somebody is fighting at the edge of the wood, so nobody is watching this side. And there are the prisoners."],
 	["bridge", true, "The bridge is just east of here, and it is still ours. Once you cross it, there is nobody left to ask for help.", "You've already been over the bridge? Then you know what we're holding back here."],
-	["mine", true, "But go south first, to the old mine. Demons crawl out of it every night, and the army won't march while they do. Two Mountain Dwellers are down there, too, and they won't leave.", "And thank you for the mine. The army can march now."],
+	["mine", true, "But go south first, to the old mine. Demons climb out of it every night, and five Mountain Dwellers are trapped at the bottom. Their friends are at the entrance, and they can't get them out alone.", "And thank you for the mine. There are no more demons behind us, so the army can march now."],
 	["fort", true, "The Dawnlit Staff is a day ahead of us. She took the frontier fort with twenty guards, and now she has to hold it until the rest of us get there.", "The fort is holding, and that was your work. But the soldiers there need bread and arrows, and the demons want to stop our carts here."],
 	["fort", true, "Your holy woman is alone up there! Nobody is coming to help her!", "No bread for your fort! Nobody gets past us!"],
 	["fort", true, "They want to keep the army away from the fort. Where do we stand?", "They want to keep our carts away from the fort. Where do we stand?"],
@@ -617,7 +617,7 @@ static func scene(company, id: String) -> Dictionary:
 		if t.get("standing", false):
 			more = _stand(company, node, t, place, cast)
 		elif NODES[node].get("dark", false):
-			steps.append(["say", "leader", ["We have one torch. Everybody stay inside the light." if company.flags.get("lit", false) else "We have no torches left, so we'll have to go in blind. Hold on to each other."]])
+			steps.append(["say", "leader", ["The torch is lit. When we go down, everybody stay inside the light." if company.flags.get("lit", false) else "We have no torches left, so we'll have to go in blind. Hold on to each other."]])
 		steps += t.before
 		for d in company.flags.get("deeds", []):
 			if DEEDS.has(d) and DEEDS[d][0] == node:

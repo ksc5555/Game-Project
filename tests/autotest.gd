@@ -1119,6 +1119,7 @@ func _shot(n: String) -> void:
 func _finish() -> void:
 	var co = CompanyS.load_saved()
 	var why := ""
+	var fell: bool = "black" in stories and not "knight_rises" in stories      # the Black Knight won the first round: the gods come at once
 	if co == null:
 		why = "no save"
 	elif not co.party.members.size() in [1 + Cfg.COMPANIONS_MAX, Cfg.PARTY_MAX]:
@@ -1133,9 +1134,9 @@ func _finish() -> void:
 		why = "nobody ate or drank on the road"
 	elif streets != 8:
 		why = "walked %d streets of the city" % streets
-	elif stories != TALES.slice(TALES.find(FIRST[OS.get_environment("DW_FROM")])):
+	elif stories != TALES.slice(TALES.find(FIRST[OS.get_environment("DW_FROM")])).filter(func(t): return not (fell and t in ["knight_rises", "the_fall"])):
 		why = "story scenes: %s" % [stories]
-	elif fights - (lost - lost_out) != FOUGHT[OS.get_environment("DW_FROM")] or co.flags.beaten.size() != 3:
+	elif not fell and fights - (lost - lost_out) != FOUGHT[OS.get_environment("DW_FROM")] or co.flags.beaten.size() != 3:
 		why = "%d fights, %d lost" % [fights, lost]
 	elif not co.flags.get("act1_won", false) or co.flags.map_won.size() != 13:
 		why = "the act was not won: %s" % [co.flags.get("map_won", [])]

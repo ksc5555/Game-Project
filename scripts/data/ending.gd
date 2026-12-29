@@ -24,7 +24,7 @@ const PASS := "The pass to the Sect Lands is snowed shut for a month. We have ti
 const MENDS := [
 	{"name": "the east gate", "edda": ["The new gate is up. I pushed it as hard as I could, and it only laughed at me. Those are good hinges.", "We walk out there every third day to build. The children sleep here until the roofs are on."], "iron": 4},
 	{"name": "the well", "edda": ["The water ran brown for two days, and then it was clear. I cried into the first bucket like a fool.", "We walk out there every third day to build. The children sleep here until the roofs are on."], "supplies": {"water": 6}},
-	{"name": "the chapel roof", "edda": ["The chapel has a roof again. We all slept under it the first night, all fourteen of us, and nobody barred the door.", "We walk out there every third day to build. The children sleep here until the other roofs are on."], "calm": 20},
+	{"name": "the chapel roof", "edda": ["The chapel has a roof again. We all slept under it the first night, all nine of us, and nobody barred the door.", "We walk out there every third day to build. The children sleep here until the other roofs are on."], "calm": 20},
 ]
 
 # ---- the four of the village: what they ask when we let them go (go, last), in the tavern
@@ -135,7 +135,7 @@ const SCENES := {
 			["wait", 1.0],
 			["think", "leader", ["I lay by the longhouse when the sword came down. There isn't even a mark."]],
 			["run", {"edda": 420.0, "girl": 470.0, "boy": 510.0, "guard": 596.0, "garrick": 552.0}, 3.0],
-			["say", "edda", ["The whole city is cheering for the Dawnlit Staff, and for the people who fought beside her. She came to our tents herself, and she told us that it was you. I said that I wouldn't believe it until I saw your face.", "There are fourteen of us, so we brought fourteen spades."]],
+			["say", "edda", ["The whole city is cheering for the Dawnlit Staff, and for the people who fought beside her. She came to our tents herself, and she told us that it was you. I said that I wouldn't believe it until I saw your face.", "There are nine of us, so we brought nine spades."]],
 			["say", "leader", ["Then let's start with Osric."]],
 			["dark", 1.6],
 			["wait", 1.2],
@@ -183,7 +183,7 @@ const SCENES := {
 			["think", "leader", ["The Unclaimed. Even death didn't want to write me down."]],
 			["say", "queen", ["Now, tell me about the orders that the Raid Captain was carrying."]],
 			["say", "leader", ["Orders from somebody called Rhazul. His packs are gathering in the Sect Lands, and the Black Knight has gone there, too.", TUNNEL]],
-			["say", "queen", ["...There is nothing under this city but an old ruin."]],
+			["say", "queen", ["...There is nothing under this city but the Abyss. Rats, silver and old stones. Everybody knows that."]],
 			["think", "leader", ["She said that too quickly."]],
 			["sound", "door"],
 			["say", "guard_1", ["Your Majesty! There's a runner from the mountains. She won't wait!"]],
@@ -275,7 +275,7 @@ static func _free(company) -> String:
 # The lines on the card at the end of the act.
 static func tally(company) -> Array:
 	var party = company.party
-	var lines: Array = ["Fourteen people of your village are alive.", _free(company), "Mended first: %s." % MENDS[clampi(int(company.flags.get("mend_first", 0)), 0, 2)].name]
+	var lines: Array = ["Nine people of your village are alive.", _free(company), "Mended first: %s." % MENDS[clampi(int(company.flags.get("mend_first", 0)), 0, 2)].name]
 	var with: Array = party.living().filter(func(c): return not c.is_leader).map(func(c): return c.name)
 	if not with.is_empty():
 		lines.append("At your side: %s." % ", ".join(with))
