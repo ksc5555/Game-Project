@@ -1,5 +1,11 @@
 # Changelog
 
+## Not released yet
+
+- War map: only the quest we follow is shown, in the quest sign. The others are in the quest book.
+- The pack: medicine is given to one of us. It heals 25, as in battle, and bandages their wounds. Only the bishop removes a wound completely.
+- The old mine: it is clear now which demons dig there, and what they are looking for.
+
 ## 29 December 2026: Version 0.6.9.6
 
 - Old Yang no longer counts our gold out loud in the morning.

@@ -22,7 +22,7 @@ const MIN_LEVEL := 2                # the demons at the bridge are never weaker 
 
 const QUESTS := {
 	# played in the Abyss itself (labyrinth.gd, ARM): he comes along until the slime is found
-	"feldor": {"name": "The Other Arm", "xp": 90, "after": "", "at": "abyss", "deep": true, "note": "Anurak waits on the first stair of the Abyss",
+	"feldor": {"name": "The Other Arm", "xp": 90, "after": "", "at": "abyss", "deep": true,
 		"early": ["Do you see those giant stone hands? Everybody asks me what they are. I tell them that they are hands.", "I only want to know if one of them wears a ring. A ring that size! I would never have to work again."],
 		"ask": ["Anurak, Lamplighter. I walk in front and carry the light, and the crew behind me pays by the trip. I have been down there two hundred times, and I still could not tell you what it is.", "I have a small problem. A slime on the first floor has swallowed my arm. This is the new one. The arm is not the problem.",
 			"My ring was on it. Silver, with my grandmother's name inside. Come down with me and get it back, and I will carry your light for nothing."],

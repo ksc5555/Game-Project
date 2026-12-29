@@ -22,7 +22,6 @@ const UI = preload("res://scripts/ui/ui_theme.gd")
 const Cfg = preload("res://scripts/core/cfg.gd")
 const Skills = preload("res://scripts/data/skills.gd")
 const Guild = preload("res://scripts/data/guild.gd")
-const Bounties = preload("res://scripts/data/bounties.gd")
 const M = preload("res://scripts/data/missions.gd")
 const Growth = preload("res://scripts/data/growth.gd")
 const Meetings = preload("res://scripts/data/meetings.gd")
@@ -463,11 +462,11 @@ func _diamond(p: Vector2, s: float, col: Color) -> void:
 
 const Tracker = preload("res://scripts/ui/tracker.gd")
 
-# The quest we follow, as in the streets.
+# Only the quest we follow, as in the streets. All the others are in the quest book (Q).
 func _track() -> void:
 	var now: Dictionary = Advice.sign_(company)
 	if not now.is_empty():
-		Tracker.draw(hud, Vector2(636.0 - Tracker.W, 62), now.title, now.todo)
+		Tracker.draw(hud, Vector2(636.0 - Tracker.W, 44), now.title, now.todo)
 
 
 func _draw_hud() -> void:
@@ -478,13 +477,6 @@ func _draw_hud() -> void:
 	hud.draw_rect(Rect2(0, -100, 640, 100), Color(UI.TRAY, 0.75))      # above it on a taller screen
 	var al := M.alert(company)
 	UI.draw_text(hud, "Alert: %s" % M.ALERTS[al], Vector2(0, 36), 8, [UI.DIM, UI.GOLD, UI.BAD_COL][al], 634, 2)
-	var y := 47.0
-	for id in Guild.open_(company):
-		UI.draw_text(hud, company.Doubles.tell(company, Guild.QUESTS[id].note) + ("" if Guild.chosen(company, id) else " (quest is off)"), Vector2(0, y), 8, UI.GOLD if Guild.chosen(company, id) else UI.DIM, 634, 2)
-		y += 10.0
-	for b in Bounties.taken(company):      # the papers in the pocket
-		UI.draw_text(hud, Bounties.line(b), Vector2(0, y), 8, DONE if Bounties.done(b) else UI.PARCHMENT, 634, 2)
-		y += 10.0
 	if home.is_valid():
 		UI.draw_button(hud, BACK, "Back to the city")
 	UI.draw_tray(hud, PANEL_Y)

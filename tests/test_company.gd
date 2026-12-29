@@ -232,7 +232,11 @@ func _needs() -> void:
 	# Medicine treats one wounded person each.
 	p.leader().injure("leg")
 	p.supplies.medicine = 1
-	ok(p.treat_wounded() == 1 and p.leader().injuries.leg == "offset", "medicine offsets a wound")
+	var bottles := int(p.supplies.medicine)
+	p.leader().hp = 5
+	ok(p.use_medicine(p.leader()) == 25 and p.leader().hp == 30 and p.leader().injuries.leg == "offset" and int(p.supplies.medicine) == bottles - 1, "medicine outside a fight heals 25 and offsets a wound")
+	p.leader().hp = p.leader().max_hp()
+	ok(not p.needs_medicine(p.leader()) and p.use_medicine(p.leader()) == 0 and int(p.supplies.medicine) == bottles - 1, "nobody wastes a bottle on the healthy")
 
 
 # A night by the fire: food, healing, the tasks, the risk and the talks.

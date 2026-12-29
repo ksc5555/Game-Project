@@ -172,7 +172,7 @@ const TALES := {
 	"mine": {                              # Bekele and Tekle wait at the way in; Tekle fights beside us, unless he already came along
 		"cast": {"bekele": {"file": DIR + "city/adv_tunneller_a.png", "name": "Bekele", "x": 366.0, "left": true, "back": true}, "tomas": {"file": DIR + "roster/shieldbearer_m.png", "name": "Tekle", "x": 462.0, "left": true}},
 		"before": [["say", "bekele", ["You have weapons! Please, we need your help! But keep back from that hole. Demons climb out of it.", "I am Bekele, and I used to dig here. Five of our people were on their way to the city when the demons came down the road. So I hid them in the mine. I told them that it was safe."]],
-			["say", "tomas", ["I'm Tekle Haile. I stayed behind to guard the way in. Then that hole broke open beside the door, and the demons went down after them.", "They've closed the tunnel at the bottom with rocks and beams. They're still alive. Listen."]],
+			["say", "tomas", ["I'm Tekle Haile. I stayed behind to guard the way in. Then that hole broke open beside the door, and the demons went down after them.", "They're the same demons that burned the villages. They want this mine for something.", "They've closed the tunnel at the bottom with rocks and beams. They're still alive. Listen."]],
 			["sound", "stone"], ["shake", 2.0], ["wait", 0.9], ["say", "leader", ["Somebody is knocking, far below us."]],
 			["say", "tomas", ["Those rocks won't hold until morning. I'm going down there now. I'd much rather not go alone."]]],
 		"ask": "Then we'll go together. But something is moving in that hole. What do we do?", "ways": [
@@ -185,24 +185,24 @@ const TALES := {
 			["say", "old", ["Tekle! We heard you shouting, and we thought that we were dreaming.", "Two of us can't walk. They will need somebody to lean on."]], ["say", "leader", ["Then they can lean on us."]],
 			["run", {"bekele": 392.0}, 1.8], ["say", "bekele", ["Three, and two more in the tunnel. Five! All five of you!", "I told you that it was safe down here. I am so sorry."]], ["say", "old", ["You also came back for us, Bekele. Now stop talking, and show us the way out."]],
 			["face", "bekele", "left"], ["run", {"old": -160.0, "d1": -160.0, "d2": -160.0, "bekele": -160.0}, 2.6],
-			["say", "leader", ["Hold the light over there. The demons dug that one. It goes west, straight towards the city, and somebody has drawn two stone hands beside it."]],
-			["with", "bertram", "bertram", ["Those are the hands over the Abyss. I would know them anywhere."]],
-			["say", "leader", ["So they want to get into the Abyss. But what do demons want with silver? The Unbound Tome has to hear about this."]],
+			["say", "leader", ["Hold the light over there. The demons dug this tunnel themselves. It goes west, right under the city walls.", "And look at this drawing. Two stone hands, like the ones over the Abyss."]],
+			["with", "bertram", "bertram", ["The very same. I would know them anywhere."]],
+			["say", "leader", ["So they don't want the castle. They want the Abyss. Why would anybody want to break into that place?", "The Unbound Tome has to hear about this."]],
 			["face", "tomas", "left"], ["say", "tomas", ["Our hall fell because nobody held the gate. I've thought about that every night.", "Tonight I'll sleep. And five people will eat soup because of you."]], ["thanks", "tomas"],
 			["offer", "tomas", ["A wall is only as good as what stands behind it. I'd like to stand in front of you. Shall I come along?"], ["Come with us, Tekle.", "Not now, Tekle."],
 				["Good. Tell me where to put my shield."], ["Then I'll walk them to the city. You will find me at the guild."], -160.0], ["complete"]],
 		# Tekle's people are safe already (a company from before version 0.6.9.1): Bekele is alone, and it is his crew
 		"known": {
 			"ranks": [["orc", "goblin", "hound"], ["ogre", "goblin"]],      # smaller waves: nobody extra stands beside us
-			"before": [["say", "bekele", ["You have weapons! Please, I need your help! But keep back from that hole. Demons climb out of it.", "I am Bekele, and this is my mine. My crew was digging at the bottom when that hole broke open, and the demons went down after them.", "Five people! They have closed the tunnel with rocks and beams. Listen."]],
+			"before": [["say", "bekele", ["You have weapons! Please, I need your help! But keep back from that hole. Demons climb out of it.", "I am Bekele, and this is my mine. My crew was digging at the bottom when that hole broke open, and the demons went down after them.", "They are the same demons that burned the villages. They want this mine for something.", "Five people! They have closed the tunnel with rocks and beams. Listen."]],
 				["sound", "stone"], ["shake", 2.0], ["wait", 0.9], ["say", "leader", ["Somebody is knocking, far below us."]], ["say", "bekele", ["Those rocks will not hold until morning."]]],
 			"after": [["say", "leader", ["It's over! You can come out!"]], ["sound", "stone"], ["shake", 3.0], ["wait", 0.7], ["show", "old", 0.4], ["show", "d1", 0.4], ["show", "d2", 0.4],
 				["say", "old", ["We heard you, and we thought that we were dreaming.", "Two of us can't walk. They will need somebody to lean on."]], ["say", "leader", ["Then they can lean on us."]],
 				["run", {"bekele": 392.0}, 1.8], ["say", "bekele", ["Three, and two more in the tunnel. Five! All five of you!"]], ["say", "old", ["Stop counting, Bekele, and show us the way out."]],
 				["face", "bekele", "left"], ["run", {"old": -160.0, "d1": -160.0, "d2": -160.0, "bekele": -160.0}, 2.6],
-				["say", "leader", ["Hold the light over there. The demons dug that one. It goes west, straight towards the city, and somebody has drawn two stone hands beside it."]],
-				["with", "bertram", "bertram", ["Those are the hands over the Abyss. I would know them anywhere."]],
-				["say", "leader", ["So they want to get into the Abyss. But what do demons want with silver? The Unbound Tome has to hear about this."]]]}},
+				["say", "leader", ["Hold the light over there. The demons dug this tunnel themselves. It goes west, right under the city walls.", "And look at this drawing. Two stone hands, like the ones over the Abyss."]],
+				["with", "bertram", "bertram", ["The very same. I would know them anywhere."]],
+				["say", "leader", ["So they don't want the castle. They want the Abyss. Why would anybody want to break into that place?", "The Unbound Tome has to hear about this."]]]}},
 	"depot": {
 		"cast": {},
 		"standing": true, "before": [],

@@ -10,6 +10,7 @@ extends RefCounted
 # things that move needs. Every call returns a short list of what happened, for the war report.
 
 const Cfg = preload("res://scripts/core/cfg.gd")
+const Skills = preload("res://scripts/data/skills.gd")
 const CharS = preload("res://scripts/data/character_data.gd")
 
 var members: Array = []      # CharacterData, in party order
@@ -265,17 +266,20 @@ func rest_from_road() -> void:
 	needs.thirst = 0.0
 
 
-# Field treatment: one medicine per wounded person, until it runs out.
-func treat_wounded() -> int:
-	var n := 0
-	for c in living():
-		if int(supplies.medicine) <= 0:
-			break
-		if c.injuries.values().has("untreated"):
-			c.treat()
-			supplies.medicine = int(supplies.medicine) - 1
-			n += 1
-	return n
+# Would a bottle of medicine help them? Whoever ran away can't be given one.
+func needs_medicine(c) -> bool:
+	return c.alive() and c.away == 0 and (c.hp < c.max_hp() or c.injuries.values().has("untreated"))
+
+
+# One bottle, outside a fight: it heals as much as in one, and binds their wounds. Returns the health they got back.
+func use_medicine(c) -> int:
+	if int(supplies.medicine) <= 0 or not needs_medicine(c):
+		return 0
+	supplies.medicine = int(supplies.medicine) - 1
+	var before: int = c.hp
+	c.treat()                           # first: a bound wound takes less from the most they can have
+	c.heal(int(Skills.ITEMS.medicine.heal))
+	return c.hp - before
 
 
 func _stages() -> Dictionary:

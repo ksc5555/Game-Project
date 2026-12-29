@@ -555,7 +555,7 @@ func _map(dt: float) -> void:
 	var p = main.company.party
 	while p.stage("thirst") > 0 and p.drink():
 		pass
-	p.treat_wounded()
+	p.wounded().map(p.use_medicine)
 	var low: bool = p.living().any(func(c): return c.hp < c.max_hp() * (0.85 if goal in ["fort", "village", "deadwood", v.M.BOSS] else 0.55) or c.mind < c.max_mind() * 0.35) or p.stage("tiredness") > (0 if goal == v.M.BOSS else 1)
 	if OS.has_environment("DW_KILL") and p.the_dead().is_empty():      # one of them stays dead the whole way
 		for c in p.living().filter(func(m): return not m.is_leader).slice(0, 1):
@@ -917,7 +917,7 @@ func _laby(dt: float) -> void:
 				if v.goal_id == "":
 					v.speak(id)
 				return
-		p.treat_wounded()
+		p.wounded().map(p.use_medicine)
 	# Two dead, or beaten twice: a careful player turns round and carries them up.
 	if trip and TOUR != [31] and (p.the_dead().size() >= 2 or lost - _kept[1] >= 2):
 		TOUR = [31]

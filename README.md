@@ -45,7 +45,7 @@ animations, the phone layout.
 | E or Enter | Talk, look, enter, set out, confirm |
 | 1 to 6 | Pick a card or an answer directly (5 in battle: Retreat) |
 | Esc | Back; where there is nothing to go back from, the settings |
-| I | The pack: eat, drink, treat wounds, make camp |
+| I | The pack: eat, drink, use medicine, make camp |
 | V | In battle: the card of the enemy you look at (or tap the enemy) |
 | L | Level up: spend the points of a new level |
 | Q | The quest book: what to do next, for whom, what it pays |
