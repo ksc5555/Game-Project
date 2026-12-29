@@ -324,9 +324,8 @@ static func from_dict(d: Dictionary):
 	c.gear.weapon = int(c.gear.get("weapon", 0))
 	for k in ["hp", "stamina", "magic", "mind", "level", "points", "xp", "debts", "away"]:
 		c.set(k, int(c.get(k)))
-	if old:
-		c.hp = mini(c.hp, c.max_hp())
-		c.stamina = mini(c.stamina, c.max_stamina())
-		c.magic = mini(c.magic, c.max_magic())
-		c.mind = mini(c.mind, c.max_mind())
+	c.hp = clampi(c.hp, 0, c.max_hp())      # a class may have less than it had in an older version
+	c.stamina = clampi(c.stamina, 0, c.max_stamina())
+	c.magic = clampi(c.magic, 0, c.max_magic())
+	c.mind = clampi(c.mind, 0, c.max_mind())
 	return c

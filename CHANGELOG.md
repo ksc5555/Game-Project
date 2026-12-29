@@ -1,5 +1,12 @@
 # Changelog
 
+## After 0.6.9.1 (not in a download yet)
+
+- On a very wide screen the picture keeps its shape, with black at the sides. Before, one could see past its edge.
+- A damaged save no longer opens with less than nothing: gold, items, levels and points are put right.
+- A wound that lowers somebody's strength counts at once after the fight.
+- Names with accents are drawn in our own letters everywhere.
+
 ## 28 December 2026: Version 0.6.9.1
 
 - The old mine is a rescue in two parts. Bekele and Tekle wait at the way in, and five of their people are trapped below. Tekle fights beside you and can join afterwards. His old quest at the stone bridge is gone.

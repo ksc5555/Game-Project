@@ -79,7 +79,7 @@ func _open(path: String) -> void:
 		if b.id == "yue" and b.cls == "monk":        # she was an ox then: the beadkeeper now, with every point given back
 			ok(a.id == b.id and a.name == b.name and a.cls == "beadkeeper" and a.level == int(b.level) and a.xp == int(b.xp) and (a.hp > 0) == (int(b.hp) > 0) and a.points == (a.level - 1) * preload("res://scripts/data/growth.gd").POINTS, "%s: %s is not put right" % [at, b.name])
 			continue
-		ok(a.id == b.id and a.name == b.name and a.cls == b.cls and a.level == int(b.level) and a.xp == int(b.xp) and a.hp == int(b.hp) and a.points == int(b.points), "%s: %s changed" % [at, b.name])
+		ok(a.id == b.id and a.name == b.name and a.cls == b.cls and a.level == int(b.level) and a.xp == int(b.xp) and a.hp == mini(int(b.hp), a.max_hp()) and a.points == int(b.points), "%s: %s changed" % [at, b.name])
 		for s in ["armour", "t1", "t2"]:
 			ok(a.gear.get(s, "") == b.gear.get(s, ""), "%s: %s lost the %s" % [at, b.name, s])
 	for k in d.party.supplies:

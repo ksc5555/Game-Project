@@ -1099,9 +1099,9 @@ func finish(more := false) -> void:
 		for loc in u.wounds:
 			u.who.injure(loc)
 		u.who.hp = clampi(u.hp, 0 if more else 1, u.who.max_hp())
-		u.who.mind = u.mind
+		u.who.mind = clampi(u.mind, 0, u.who.max_mind())
 		u.who.gain_mind(cheer)
 		if u.who.magic_pool() != "":
-			u.who.magic = u.pool
+			u.who.magic = clampi(u.pool, 0, u.who.max_magic())      # a new wound may have lowered it
 		else:
-			u.who.stamina = u.pool
+			u.who.stamina = clampi(u.pool, 0, u.who.max_stamina())

@@ -66,6 +66,8 @@ var screen: Node                    # the screen currently shown on the stage
 func _ready() -> void:
 	randomize()
 	ThemeDB.fallback_font = preload("res://scripts/ui/ui_theme.gd").body()
+	var big: Font = preload("res://scripts/ui/ui_theme.gd").TITLE_FONT
+	big.fallbacks = [preload("res://scripts/ui/ui_theme.gd").FONT]      # letters the big font has not got (an accent in a name)
 	_stage()
 	get_viewport().size_changed.connect(_lighter)
 	_lighter()

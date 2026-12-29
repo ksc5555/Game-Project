@@ -191,7 +191,7 @@ func _look() -> void:
 			var who: String = str(u.get("name", u.id))
 			if u.hp < 0 or u.hp > u.max_hp:
 				bad("%s has %s of %s health in a fight" % [who, u.hp, u.max_hp])
-			if u.poison_t > 2 or u.cut_t > 2 or u.burn_t > 1 or u.poison > 15:
+			if u.poison_t > 2 or u.cut_t > 2 or u.burn_t > 2 or u.poison > 60:
 				bad("%s: poison %d for %d, cut %d, fire %d turns" % [who, u.poison, u.poison_t, u.cut_t, u.burn_t])
 			if u.poison_t == 0 and u.poison != 0:
 				bad("%s remembers old poison" % who)

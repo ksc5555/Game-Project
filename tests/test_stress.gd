@@ -121,11 +121,13 @@ func _who_is_steadier() -> void:
 		var x: Dictionary = q.living(false)[1]
 		x.cls = cls
 		x.resist = 0.0
-		x.mind = x.max_mind
-		x.max_hp = 100
-		x.hp = 100
-		q._blow(q.living(true)[0], x, {"sure": true, "power": 60.0 / maxf(1.0, q.preview(q.living(true)[0], x, {}).dmg)})
-		lost[cls] = x.max_mind - x.mind
+		lost[cls] = 0
+		for i in 100:                       # one lucky blow says nothing: a hundred of them
+			x.mind = x.max_mind
+			x.max_hp = 100
+			x.hp = 100
+			q._blow(q.living(true)[0], x, {"sure": true, "power": 60.0 / maxf(1.0, q.preview(q.living(true)[0], x, {}).dmg)})
+			lost[cls] += x.max_mind - x.mind
 	ok(lost.monk > 0 and lost.monk < lost.oathsworn, "a heavy blow shakes a Monk less: %s" % [lost])
 	var co = _co()
 	var c = co.party.find("bertram")

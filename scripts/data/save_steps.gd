@@ -19,6 +19,7 @@ const Guild = preload("res://scripts/data/guild.gd")
 const Laby = preload("res://scripts/data/labyrinth.gd")
 
 const CharS = preload("res://scripts/data/character_data.gd")
+const Growth = preload("res://scripts/data/growth.gd")
 
 # What kind of thing each story note is. A damaged one (a word where a list belongs) is dropped, as if it never happened.
 const NOTES := {
@@ -128,10 +129,16 @@ static func tidy(d: Dictionary) -> bool:
 	for k in p.rows.keys():
 		if not p.rows[k] is String or not p.rows[k] in ["front", "back"]:
 			p.rows.erase(k)
+	for k in p.supplies:                   # nobody owns less than nothing
+		p.supplies[k] = maxi(0, int(p.supplies[k]))
 	_mend(d, {"gold": 0, "iron": 0, "stash": [], "fallen": [], "flags": {}, "kept": {}})
+	for k in ["gold", "iron"]:
+		d[k] = maxi(0, int(d[k]))
 	d.fallen = d.fallen.filter(func(x): return x is Dictionary and x.get("id") is String and x.get("name") is String)
 	for c in p.members + p.reserve:
 		c["race"] = Cfg.CLASSES[c.cls].race
+		c["level"] = clampi(int(c.level), 1, Growth.MAX)
+		c["points"] = maxi(0, int(c.points))
 		var hurt: Dictionary = c.injuries
 		for loc in hurt.keys():
 			if not Cfg.INJURY_EFFECTS.has(loc) or not Cfg.INJURY_EFFECTS[loc].has(hurt[loc]):

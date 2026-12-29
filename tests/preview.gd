@@ -322,7 +322,7 @@ func _fill() -> void:
 				var f = main.LabyS.new()
 				main._show(f)
 				f.open(co, boss, -1, 300.0)
-				f.rescue())
+				f.rescue([]))
 
 
 func _map(p: String, n: String, won: Array, here: String) -> void:
