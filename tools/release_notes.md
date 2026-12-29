@@ -10,12 +10,12 @@ Keyboard: arrows to walk, E to talk, Enter to choose, O for settings and saving.
 
 **New in this version**
 
-- **Choose who stands where.** Press F, or tap the two people at the top, to put everybody in the front or the back row. A short lesson explains it before the first battle.
-- **The first battle teaches everything about fighting:** ailments, medicine, buffs, and who is strong or weak against whom.
-- Losing to the Black Knight's first form no longer means trying again: the story goes on. With his Aura he goes for whoever stands guard.
-- Skills say in numbers what they do, and "Strong" and "Weak" have their own tag on a card.
-- The Tidespear hits a single enemy harder.
-- Many small repairs: very wide screens, damaged saves, dark plants after a conversation.
+- **Garrick the blacksmith lives.** After the second night he works at the big forge in the capital and looks after Tilly and Pip, and Edda is there too when you arrive.
+- **The adventurers' guild is alive:** its hall is full of adventurers. Talk to Guildmaster Hale first, and then take a job from the board.
+- **The war map takes you where you want to go.** If you choose the capital, no scene stops you on the way. Demons can still attack on dangerous roads.
+- The burned fields have a new scene: a wounded guard calls for help.
+- The white in everybody's eyes is softer.
+- Small repairs: the Black Knight comes only once in the second night, and the Abyss can be looked at from the hill over the city.
 
 Saved games from 0.6 on still work.
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## After 0.6.9.2 (not in a download yet)
+## 28 December 2026: Version 0.6.9.3
 
 - Whoever chooses the capital on the war map gets there without a scene on the way. People on the road only wait at the place that was chosen.
 - Garrick the blacksmith survives the second night. He works at the big forge in the capital and looks after Tilly and Pip.
