@@ -77,6 +77,9 @@ func _ready() -> void:
 	options.saver = _save_now
 	add_child(options)
 	if not OS.has_environment("DW_AUTOTEST") and not "--script" in OS.get_cmdline_args():
+		add_child(preload("res://scripts/core/pace.gd").new())
+		add_child(preload("res://scripts/core/warm.gd").new())
+	if not OS.has_environment("DW_AUTOTEST") and not "--script" in OS.get_cmdline_args():
 		# a real player starts in full screen; tests keep their window. The Mac ignores it before the window is up.
 		if Settings.value("full"):
 			get_tree().create_timer(0.3).timeout.connect(options.full_screen)
@@ -688,7 +691,7 @@ func _mission_fight(id: String, way: Dictionary, list: Array) -> void:
 		if list.size() > 1:                # the next rank of the Raid Captain, or deeper into the mine
 			var calm := way.duplicate()
 			calm.erase("hurt")               # what we prepared only helps in the first fight
-			_welcome(at, func(): _story("m_%s_%s" % [id, Missions.between(id, list.size() - 1)], func(): _mission_fight(id, calm, list.slice(1))))
+			_welcome(at, func(): _story("m_%s_%s" % [id, Missions.between(id, list.size() - 1, int(company.flags.way))], func(): _mission_fight(id, calm, list.slice(1))))
 		else:
 			company.flags.erase("guest_hp")      # whoever was knocked down stands again
 			_welcome(at, func(): _story("m_%s_after" % id, func(): _mission_won(id, way))), float(way.get("hurt", 0.0)), _map, Missions.fierce(id, list[0], not help.is_empty()), list.size() > 1)
@@ -720,6 +723,7 @@ func _mission_won(id: String, way: Dictionary) -> void:
 		for c in company.party.living():
 			c.gain_mind(int(way.calm))
 		words.append("Everyone feels calmer.")
+	words += Meetings.remember(company, way)
 	words += _found
 	_found = []
 	var was := Missions.alert(company)
@@ -969,6 +973,7 @@ func _fight(place: String, foes: Array, guests: Array, then: Callable, hurt := 0
 	b.rules.gentle = not below and quest.is_empty() and not company.flags.get("on_map", false)
 	if company.flags.get("on_map", false) and not below:
 		b.rules.cheer = Cfg.MIND_GAIN.war_victory
+		b.rules.war = Cfg.WAR_DREAD
 	for u in b.rules.living(true):
 		u.max_hp = int(u.max_hp * float(quest.get("tough", 1.0)))
 		u.hp = u.max_hp

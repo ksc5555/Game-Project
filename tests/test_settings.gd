@@ -81,9 +81,10 @@ func _go() -> void:
 	for i in o.ROWS.size():
 		if o.ROWS[i][1] == "list":
 			o.pick = i
+			var before = Settings.value(o.ROWS[i][2])
 			for k in o.LISTS[o.ROWS[i][2]]:
 				await _key(KEY_RIGHT)
-			ok(Settings.value(o.ROWS[i][2]) == "Normal", "once around the list")
+			ok(Settings.value(o.ROWS[i][2]) == before, "once around the list")
 		elif o.ROWS[i][1] == "level":
 			o.pick = i
 			for k in 12:

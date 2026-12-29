@@ -6,22 +6,29 @@ extends RefCounted
 # until: only as long as this place has not been won
 # way:  text (the answer), say (what the leader says), then what comes of it:
 #       cost / gain (supplies), gold (+ or -), mind (calm for everybody), alert (+ or -)
+#       deed: what is remembered (company.flags.deeds), and comes back later: LATER; glad / sour: who of us likes it, or not
 #       A way that cannot be paid is refused politely (NO).
 
 const Cfg = preload("res://scripts/core/cfg.gd")
 const FOLK := "res://assets/sprites/characters/city/"
 const CHANCE := {"west": 0.6, "east": 0.35}
+const FEEL := 5                     # calm won or lost by a friend who agrees, or does not
+const LATER := {                    # said at once, so that nobody thinks it did not count
+	"bread": "The queen's Third will remember your bread.", "no_bread": "The queen's Third will remember your answer.",
+	"sent_back": "He will remember that you sent him back.", "let_go": "He will remember that you let him go.",
+	"food": "The refugee quarter will eat this week, and Nell can sell her bread for less.",
+	"burnt": "Baalzakar's raiders will go hungry. But so will the capital: bread will cost more."}
 const NO := "I wish we could, but we don't have enough ourselves."
 
 const MEETS := {
-	"march": {"side": "west", "place": "city_hill",
+	"march": {"side": "west", "until": "field", "place": "city_hill",
 		"cast": {"cap": {"file": FOLK + "guard_b.png", "name": "Lieutenant Aldous", "x": -40.0}, "a": {"file": FOLK + "guard_c.png", "name": "Soldier", "x": -90.0, "back": true},
 			"b": {"file": FOLK + "guard_e.png", "name": "Old soldier", "x": -140.0}, "d": {"file": FOLK + "guard_d.png", "name": "Soldier", "x": -190.0, "back": true}},
 		"steps": [["run", {"cap": 520.0, "a": 464.0, "b": 408.0, "d": 352.0}, 2.6], ["face", "cap", "left"], ["say", "cap", ["Make way for the queen's Third! We're forty spears, and we're going to the bridge."]],
 			["face", "b", "left"], ["say", "b", ["There were ninety of us last month. Have you got any bread, friend? The supply wagons are late again."]]],
 		"ask": "The soldiers look at our packs.", "ways": [
-			{"text": "Share two rations with them.", "cost": {"rations": 2}, "mind": 6, "alert": -1, "say": "Here you are. Eat it before your captain counts it."},
-			{"text": "Wish them luck.", "mind": 2, "say": "We don't have much ourselves. Good luck at the river."}],
+			{"text": "Share two rations with them.", "cost": {"rations": 2}, "mind": 6, "alert": -1, "deed": "bread", "glad": "anselm", "sour": "jun", "say": "Here you are. Eat it before your captain counts it."},
+			{"text": "Wish them luck.", "mind": 2, "deed": "no_bread", "glad": "jun", "sour": "anselm", "say": "We don't have much ourselves. Good luck at the river."}],
 		"end": [["say", "cap", ["We'll remember you at the bridge. Third, forward!"]]]},
 	"family": {"side": "west", "place": "forest_edge",
 		"cast": {"deer": {"file": FOLK + "deer_b.png", "name": "Old deerfolk", "x": 372.0, "left": true}, "rabbit": {"file": FOLK + "rabbit_c.png", "name": "Rabbitfolk mother", "x": 432.0, "left": true, "back": true}, "frog": {"file": FOLK + "frog_c.png", "name": "Tideborn nurse", "x": 496.0, "left": true}},
@@ -50,8 +57,8 @@ const MEETS := {
 		"cast": {"man": {"file": FOLK + "guard_d.png", "name": "Young soldier", "x": 400.0, "left": true, "back": true}},
 		"steps": [["say", "man", ["Don't shout! Please. I was at the fort with the Dawnlit Staff. When the ogre came, I ran, and I have been running ever since."]]],
 		"ask": "He has thrown his badge away, but he kept the spear.", "ways": [
-			{"text": "Send him back to the bridge.", "alert": -1, "say": "They need every spear at the bridge. Nobody will ask you when you arrived."},
-			{"text": "Let him go home.", "mind": 5, "say": "Go home, then. We won't say that we saw you."}],
+			{"text": "Send him back to the bridge.", "alert": -1, "deed": "sent_back", "glad": "bertram", "sour": "anselm", "say": "They need every spear at the bridge. Nobody will ask you when you arrived."},
+			{"text": "Let him go home.", "mind": 5, "alert": 1, "deed": "let_go", "glad": "anselm", "sour": "bertram", "say": "Go home, then. We won't say that we saw you."}],
 		"end": [["say", "man", ["She didn't run. She stood in front of the gate and told it to come closer. If you can, please go and help her."]]]},
 	"scouts": {"side": "east", "place": "forest_road",
 		"cast": {"hunter": {"file": FOLK + "adv_hunter_b.png", "name": "Crown scout", "x": 392.0, "left": true}, "elf": {"file": FOLK + "elf_c.png", "name": "Sylvan elder", "x": 456.0, "left": true, "back": true}},
@@ -109,4 +116,28 @@ static func settle(company, id: String) -> Array:
 		company.flags["alert"] = clampi(was + int(way.alert), 0, 2)
 		if company.flags.alert < was:
 			words.append("The demons are less watchful now.")
+		elif company.flags.alert > was:
+			words.append("The bridge is one spear short, and the demons can see it.")
+	return words + remember(company, way)
+
+
+# ---- what is remembered ----
+static func did(company, deed: String) -> bool:
+	return deed in company.flags.get("deeds", [])
+
+
+static func remember(company, way: Dictionary) -> Array:
+	var words: Array = []
+	for k in ["glad", "sour"]:
+		var c = company.party.find(way.get(k, ""))
+		if c != null and c.hp > 0:
+			if k == "glad":
+				c.gain_mind(FEEL)
+				words.append("%s is glad about it." % c.name)
+			else:
+				c.lose_mind(FEEL)
+				words.append("%s doesn't like it." % c.name)
+	if way.has("deed"):
+		company.flags["deeds"] = company.flags.get("deeds", []) + [way.deed]
+		words.append(LATER[way.deed])
 	return words

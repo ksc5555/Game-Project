@@ -20,6 +20,7 @@ const CardsS = preload("res://scripts/ui/cards.gd")
 const Settings = preload("res://scripts/core/settings.gd")
 const RiseS = preload("res://scripts/battle/rise_light.gd")
 const NeedsS = preload("res://scripts/ui/needs_bar.gd")
+const EnemyCard = preload("res://scripts/battle/enemy_card.gd")
 const PANEL_Y := 282.0              # the panel lies from here to the bottom
 const LIFT := 58.0                  # the scene moves up this far, so the feet stay in view
 const DARK := Color(0.42, 0.42, 0.5)    # the scene without a torch
@@ -48,6 +49,8 @@ var cards
 var needs
 var hud: Node2D                     # the panel and everything on it; does not move with the scene
 var _drawn := 0
+var _looked := 0.0                  # seconds until everybody is looked at again
+var _chosen: Array = []
 var called := {}                    # the name plate at the top: {who, name, foe}, for as long as _called_t lasts
 var _called_t := 0.0
 var headline := ""                  # one line over the panel: what is happening
@@ -72,6 +75,7 @@ func fight(company, place: String, foe_ids: Array, guests := [], ease := 1.0, so
 	for i in them.size():
 		if foe_ids[i] == "yue":            # the duel
 			them[i] = company.look_of("yue", them[i])
+	foe_backs = foe_ids.map(func(id): return Skills.FOES[id].row == "back")
 	setup(place, list, them)
 	Sound.music(Sound.battle_music(foe_ids, place))
 	Sound.fight(self, true)
@@ -368,18 +372,33 @@ func _prowl() -> void:
 # Somebody comes running in the middle of the fight, to the first place that is free.
 func _join(u: Dictionary) -> void:
 	var xs: Array = Cfg.BATTLE_FOE_X_HUGE if rules.units.any(func(x): return x.foe and Skills.FOES[x.id].file in Cfg.HUGE) else Cfg.BATTLE_FOE_X
-	var taken: Array = rules.living(true).filter(func(x): return node_of(x) != null).map(func(x): return node_of(x).home.x)
-	for i in xs.size():
-		var x: float = xs[i] + (ART.x - VIEW.x) / 2.0
-		if not taken.any(func(t): return absf(t - x) < 5.0):
-			var f = _fighter(Cfg.BATTLE_FOE_DIR + Skills.looks([u.id], "")[0] + ".png", true, i >= 2, xs[i], foes[0].get_parent(), foes[0].shadow.get_parent())
-			foes.append(f)
-			for k in rules.units.size():
-				if is_same(rules.units[k], u):
-					nodes[k] = f
-			f.position.x += 90.0
-			f.create_tween().tween_property(f, "position", f.home, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-			return
+	var there: Array = rules.living(true).filter(func(x): return node_of(x) != null)
+	var side := (ART.x - VIEW.x) / 2.0
+	var back: bool = u.row == "back"
+	var free: Array = []                # free spots, the right row first
+	for i in ([2, 3, 1, 0] if back else [0, 1, 2, 3]):
+		var x: float = xs[i] + (Cfg.BATTLE_ROW_GAP if back and i == 2 else 0.0)
+		if not there.any(func(t): return absf(node_of(t).home.x - side - x) < 25.0):
+			free.append(x)
+	# never in front of the front row, never behind the back row
+	var right: Array = free.filter(func(x): return there.all(func(t): return t.row == u.row or (node_of(t).home.x - side < x) == back))
+	var at: float = right[0] if not right.is_empty() else 0.0
+	if right.is_empty():                # no room in that row: everybody moves up a little
+		there.sort_custom(func(a, b): return node_of(a).home.x < node_of(b).home.x)
+		var all: Array = there + [u]
+		var spots := foe_spots(all.map(func(t): return t.row == "back"), xs == Cfg.BATTLE_FOE_X_HUGE)
+		at = spots[-1]
+		for i in there.size():
+			var n = node_of(there[i])
+			n.home.x = spots[i] + side
+			n.create_tween().tween_property(n, "position:x", n.home.x, 0.4)
+	var f = _fighter(Cfg.BATTLE_FOE_DIR + Skills.looks([u.id], "")[0] + ".png", true, back, at, foes[0].get_parent(), foes[0].shadow.get_parent())
+	foes.append(f)
+	for k in rules.units.size():
+		if is_same(rules.units[k], u):
+			nodes[k] = f
+	f.position.x += 90.0
+	f.create_tween().tween_property(f, "position", f.home, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 # Which effect shows this act, and on whom: [function of effects.gd, name, the units]. [] = nothing to see.
@@ -1095,6 +1114,18 @@ func _pool_col(u: Dictionary) -> Color:
 
 ######################################### Drawing ############################################
 
+# Is this a demon that the blow we are aiming cannot reach?
+func _out_of_reach(u: Dictionary) -> bool:
+	return state == "target" and u.foe and u.hp > 0 and choices.any(func(x): return x.foe) and not choices.any(func(x): return is_same(x, u))
+
+
+# For its card: why whoever is on turn cannot strike it. "" = they can.
+func _why_not(u: Dictionary) -> String:
+	if actor.is_empty() or actor.foe or not u.foe or rules.targets(actor, "attack").any(func(x): return is_same(x, u)):
+		return ""
+	return "%s can't reach the back row while a demon stands in front." % actor.name
+
+
 func _process(dt: float) -> void:
 	super(dt)
 	if _over == null:
@@ -1105,6 +1136,14 @@ func _process(dt: float) -> void:
 	_called_t -= dt
 	if _called_t <= 0.0:
 		called = {}
+	hud.position = stage.position + Vector2(0, lift)
+	# While the player thinks, ten looks a second are enough, unless something was chosen.
+	_looked -= dt
+	var chosen := [state, cards.pick, cards.visible, looking.is_empty(), stage.position]
+	if state != "wait" and _looked > 0.0 and chosen == _chosen:
+		return
+	_looked = 0.1
+	_chosen = chosen
 	for i in rules.units.size():        # the lantern stays on whoever it was turned on
 		var f = nodes.get(i)
 		var on: bool = rules.units[i].hp > 0 and rules.units[i].shown_t > 0
@@ -1114,14 +1153,22 @@ func _process(dt: float) -> void:
 			else:
 				f.remove_meta("shown")
 			f.create_tween().tween_property(f, "modulate", Color(1.26, 1.13, 0.86) if on else Color.WHITE, 0.4)
+		var far: bool = _out_of_reach(rules.units[i])      # while one aims: whoever is behind the others goes dark
+		if f != null and far != f.has_meta("far"):
+			if far:
+				f.set_meta("far", true)
+			else:
+				f.remove_meta("far")
+			f.dim(far)
 	if _linger <= 0.0:                  # whoever burns or bleeds shows it all the time
 		_linger = 0.3
 		for i in rules.units.size():
 			var u: Dictionary = rules.units[i]
 			if nodes.get(i) != null and (u.burn_t > 0 or u.cut_t > 0 or u.poison_t > 0 or nodes[i].has_meta("sick") or nodes[i].has_meta("alight") or nodes[i].has_meta("cut")):
 				effects.linger(nodes[i], 1.0 if u.hp > 0 and u.burn_t > 0 else 0.0, u.hp > 0 and u.cut_t > 0, u.hp > 0 and u.poison_t > 0)
-	hud.position = stage.position + Vector2(0, lift)
-	var now := [_note(), side_now(), headline, called, cards.visible, state, cards.pick, rules.round_no, rules.order.size(), "" if actor.is_empty() else actor.name,
+	if not looking.is_empty() and (looking.hp <= 0 or not cards.visible):
+		looking = {}
+	var now := [looking.get("name", ""), rules.units.find_custom(func(u): return is_same(u, looking)), _note(), side_now(), headline, called, cards.visible, state, cards.pick, rules.round_no, rules.order.size(), "" if actor.is_empty() else actor.name,
 		rules.units.map(func(u): return [u.hp, u.pool, u.mind, u.poison_t, u.weak_t, u.edge_t, u.ward_t, u.bare_t, u.cut_t, u.burn_t, u.dream_t, u.mute_t, u.shown_t, u.hunted_t, u.again, u.regrow_t, u.soak, u.stun, u.wounds.size()])].hash()
 	if now != _drawn:                   # the panel is drawn again only when something on it changed
 		_drawn = now
@@ -1156,7 +1203,10 @@ func _draw_hud() -> void:
 	if cards.visible:
 		_draw_actor(Vector2(10, PANEL_Y + 6))
 		_draw_ailing()
-		_draw_note()
+		if looking.is_empty():
+			_draw_note()
+		else:
+			EnemyCard.draw(hud, looking, node_of(looking).file, rules.body(looking), _why_not(looking))
 	else:
 		_draw_party()
 		if state == "read":             # how turns work, before anybody acts
@@ -1310,13 +1360,20 @@ func _marks_of(u: Dictionary, ails := true) -> String:
 	return ", ".join(w.slice(0, 2))
 
 
+func _in_order() -> Array:
+	return (([] if actor.is_empty() else [actor]) + rules.order.filter(func(u): return u.hp > 0)).slice(0, STRIP)
+
+
+func _face_rect(i: int, many: int) -> Rect2:
+	return Rect2(634.0 - many * 28.0 + i * 28.0, 5, 25, 25)
+
+
 # Faces from left to right: who acts now, then the rest of this round.
 func _draw_order() -> void:
-	var list: Array = ([] if actor.is_empty() else [actor]) + rules.order.filter(func(u): return u.hp > 0)
-	list = list.slice(0, STRIP)
-	var x := 634.0 - list.size() * 28.0
+	var list := _in_order()
+	var x := _face_rect(0, list.size()).position.x
 	UI.draw_text(hud, ("Round %d of %d" % [rules.round_no, rules.hold]) if rules.hold > 0 else "Round %d" % rules.round_no, Vector2(x - 63, 20), 8, UI.DIM, 54, 2)
-	if state == "read" and teach.now.get("id", "") == "welcome":               # the first lesson is about these faces
+	if state == "read" and teach.now.get("id", "") in ["welcome", "look"]:      # these lessons are about these faces
 		var all := Rect2(x - 4, 1, list.size() * 28.0 + 5, 33)
 		hud.draw_rect(all, Color(UI.GOLD, 0.16))
 		hud.draw_rect(all, UI.GOLD, false, 1.0)
@@ -1324,7 +1381,7 @@ func _draw_order() -> void:
 	var again_at := Vector2.ZERO
 	for i in list.size():
 		var u: Dictionary = list[i]
-		var r := Rect2(x + i * 28.0, 5, 25, 25)
+		var r := _face_rect(i, list.size())
 		var now: bool = i == 0 and not actor.is_empty()
 		UI.draw_panel(hud, r, UI.GOLD if now else (Color(0.36, 0.13, 0.11) if u.foe else UI.EDGE), Color(0.2, 0.1, 0.09) if u.foe else Color(0.17, 0.145, 0.135))
 		var face := UI.portrait(node_of(u).file)
@@ -1332,7 +1389,7 @@ func _draw_order() -> void:
 			hud.draw_texture_rect_region(face, r.grow(-1), Rect2(5, 1, 23, 23))
 		if u.again > 0 and i == (0 if is_same(u, actor) else 1):      # an extra turn
 			again_at = r.position + Vector2(6, 24)
-		if touched.any(func(q): return is_same(q, u)):       # when will the one we aim at act?
+		if touched.any(func(q): return is_same(q, u)) or is_same(u, looking):       # when will the one we aim at act?
 			hud.draw_rect(Rect2(r.position + Vector2(0.5, 0.5), r.size - Vector2.ONE), UI.GOLD, false, 1.0)
 			hud.draw_rect(Rect2(r.position + Vector2(4, 27), Vector2(17, 2)), UI.GOLD)
 	if again_at.x > 0.0:                # hangs under the frame, so the face stays free
@@ -1399,6 +1456,44 @@ func _draw_over() -> void:
 
 ######################################### Input ##############################################
 
+# ---- a look at a demon (enemy_card.gd) ----
+
+var looking := {}                   # whose card is open
+
+func _look_at(u: Dictionary) -> void:
+	looking = u
+	Sound.ui("ui_pick")
+
+
+# Whose face, or whose body, is there? (While we choose whom to hit, a tap on the body strikes.)
+func _foe_at(at: Vector2) -> Dictionary:
+	var list := _in_order()
+	for i in list.size():
+		if list[i].foe and _face_rect(i, list.size()).grow(1.5).has_point(at - hud.position):
+			return list[i]
+	var note := _note()                 # (the box of words lies over the demons)
+	if state == "target" and looking.is_empty() or cards.at(at - hud.position - cards.position) >= 0 or (looking.is_empty() and not note.is_empty() and _note_rect(note[1].size()).has_point(at - hud.position)):
+		return {}
+	for u in rules.living(true):
+		var f = node_of(u)
+		if f != null and Rect2(_top(f) + Vector2(-26, -12), Vector2(52, f.height + 18.0)).has_point(at - stage.position):
+			return u
+	return {}
+
+
+# V: the next one, and after the last the card closes.
+func _look_on() -> void:
+	var them: Array = rules.living(true)
+	var i := -1
+	for k in them.size():
+		if is_same(them[k], looking):
+			i = k
+	if i + 1 < them.size():
+		_look_at(them[i + 1])
+	else:
+		looking = {}
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if get_tree().paused or state in ["wait", "over"]:
 		return
@@ -1406,7 +1501,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		_tap(event.position)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		var k: int = event.physical_keycode
-		if k == KEY_T and _teaching():
+		if k == KEY_V and state != "read":
+			_look_on()
+		elif not looking.is_empty():        # any other key closes it
+			looking = {}
+		elif k == KEY_T and _teaching():
 			_skip_lessons()
 		elif state == "read":
 			if not k in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E]:
@@ -1432,6 +1531,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # A card, or straight on the one to aim at.
 func _tap(at: Vector2) -> void:
+	if not looking.is_empty() or state in ["menu", "skills", "items", "target", "retreat"]:
+		var was := looking
+		looking = {}
+		var seen := _foe_at(at)
+		if not seen.is_empty() and not is_same(seen, was):
+			_look_at(seen)
+			return
+		if not was.is_empty():
+			return
 	var note := _note()
 	if _teaching() and _skip_rect(note[1].size()).has_point(at - hud.position):
 		_skip_lessons()

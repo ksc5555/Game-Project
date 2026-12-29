@@ -5,7 +5,7 @@ extends RefCounted
 # NODES  level (how strong its demons are, growth.gd), at (picture px), place (the painted backdrop), kind, goal (words in the panel), foes (faces
 #        in the panel), gold, dark (needs a torch), rest (a hub once it is won), paper (a contract of
 #        the guild: Hale pays for it), after (the order the story suggests; nothing is locked)
-# ROADS  [from, to, kind, points]   safe | patrolled (ambushes) | hazardous (tiring)
+# ROADS  [from, to, kind, points, known after]   safe | patrolled (ambushes) | hazardous (tiring); the last is a place that must be won before we know that road
 # TALES  the scene before the fight, the ways to do it, the scene after it. Steps: see prologue.gd.
 #        way: foes (none = nobody fights here), hurt (they start hurt, 0..1), loud (raises the alert),
 #        gain (supplies), calm (for everybody)
@@ -15,11 +15,11 @@ const Cfg = preload("res://scripts/core/cfg.gd")
 const Skills = preload("res://scripts/data/skills.gd")
 const DIR := "res://assets/sprites/characters/"
 const START := "city"
-const FIERCE := {"fort": 1.25, "captain": 1.2, "mine": 1.1}       # a last stand: tougher demons, but only when the one in HELP fights beside the company
+const FIERCE := {"fort": 1.27, "captain": 1.2, "mine": 1.1}       # a last stand: tougher demons, but only when the one in HELP fights beside the company
 const HELP := {"captain": "saintess", "fort": "saintess", "mine": "tomas"}      # who fights beside the company there, in the story spot
 const BOSS := "captain"
 const RANK_EASE := 0.88            # the Raid Captain's two ranks are weaker than he is
-const MINE_EASE := 1.1             # three fights in a row, by people of level 4
+const MINE_EASE := 1.12             # three fights in a row, by people of level 4
 const REST := 0.35                  # how much of what is missing comes back between two fights
 const REST_BOSS := 0.6
 
@@ -57,11 +57,16 @@ const NODES := {
 
 const ROADS := [
 	["city", "meadow", "safe", [Vector2(133, 196), Vector2(137, 230)]],
-	["meadow", "chapel", "safe", [Vector2(137, 230), Vector2(135, 200), Vector2(160, 192)]],
-	["meadow", "fields", "patrolled", [Vector2(220, 231), Vector2(246, 210), Vector2(242, 168)]],
+	["meadow", "chapel", "safe", [Vector2(137, 230), Vector2(133, 196), Vector2(165, 191), Vector2(198, 183)]],
+	["city", "chapel", "safe", [Vector2(118, 184), Vector2(128, 190), Vector2(165, 191), Vector2(198, 183)], "meadow"],
+	["chapel", "fields", "patrolled", [Vector2(222, 181), Vector2(240, 173), Vector2(241, 153), Vector2(250, 145)]],
+	["chapel", "camp", "safe", [Vector2(222, 181), Vector2(240, 173), Vector2(258, 175), Vector2(284, 184)], "meadow"],
+	["fields", "camp", "patrolled", [Vector2(250, 145), Vector2(241, 153), Vector2(240, 173), Vector2(258, 175), Vector2(284, 184)], "meadow"],
 	["meadow", "camp", "safe", [Vector2(220, 231), Vector2(246, 210)]],
 	["camp", "bridge", "safe", [Vector2(318, 194)]],
-	["meadow", "field", "safe", [Vector2(137, 230), Vector2(135, 200), Vector2(172, 190), Vector2(183, 152), Vector2(182, 116)]],
+	["meadow", "field", "safe", [Vector2(137, 230), Vector2(133, 196), Vector2(165, 191), Vector2(198, 183), Vector2(184, 167), Vector2(180, 150), Vector2(185, 130), Vector2(183, 108)]],
+	["city", "field", "safe", [Vector2(118, 184), Vector2(128, 190), Vector2(165, 191), Vector2(198, 183), Vector2(184, 167), Vector2(180, 150), Vector2(185, 130), Vector2(183, 108)], "meadow"],
+	["chapel", "field", "safe", [Vector2(198, 183), Vector2(184, 167), Vector2(180, 150), Vector2(185, 130), Vector2(183, 108)], "meadow"],
 	["field", "fort", "hazardous", [Vector2(250, 90), Vector2(300, 88)]],
 	["bridge", "mine", "hazardous", [Vector2(388, 201), Vector2(413, 224), Vector2(402, 252), Vector2(378, 290)]],
 	["bridge", "depot", "patrolled", [Vector2(388, 201)]],
@@ -153,6 +158,7 @@ const TALES := {
 		"ask": "There's an ogre coming up the road behind them. What do we do?", "ways": [
 			{"text": "Stand next to the Dawnlit Staff, in front of the gate.", "foes": ["cleaver", "ironclad", "goblin", "drummer"], "say": "We're with you! Tell us where you want us!"},
 			{"text": "Stop the ogre before it reaches the gate. (Loud)", "foes": ["ogre", "ironclad", "drummer"], "loud": true, "say": "Leave the big one to us!"}],
+		"second": [["ironogre", "orc"], ["ironogre", "goblin", "orc"]],      # the other half of them, for each answer
 		"after_cast": {"leader": {"x": 214.0}, "c0": {"x": 168.0, "back": true}, "c1": {"x": 122.0}, "c2": {"x": 76.0, "back": true}, "c3": {"x": 32.0},
 			"saint": {"file": DIR + "story/saintess.png", "name": "The Dawnlit Staff", "x": 352.0, "left": true}, "godwin": {"file": DIR + "city/dawn_captain.png", "name": "Captain Godwin", "x": 408.0, "left": true, "back": true},
 			"k1": {"file": DIR + "city/dawn_guard_a.png", "name": "Dawn Guard", "x": 466.0, "left": true}, "s1": {"file": DIR + "city/guard_f.png", "name": "Soldier", "x": 512.0, "left": true, "back": true}, "k2": {"file": DIR + "city/dawn_guard_b.png", "name": "Dawn Guard", "x": 340.0, "back": true, "down": true},
@@ -201,8 +207,8 @@ const TALES := {
 		"cast": {},
 		"standing": true, "before": [],
 		"ask": "Everything they stole from us is here, and almost nobody is guarding it. The others can't be far away. What do we do first?", "ways": [
-			{"text": "Set fire to all of it. (Loud)", "foes": ["ironogre", "orc", "drummer"], "loud": true, "hurt": 0.2, "say": "Light it. Don't leave a single sack... Wait. What is that coming through the smoke? It's wearing IRON!"},
-			{"text": "Take back as much food as we can carry.", "foes": ["orc", "cleaver", "imp"], "gain": {"rations": 6, "water": 2}, "say": "Fill your packs first. It was our food anyway."}],
+			{"text": "Set fire to all of it. (Loud)", "foes": ["ironogre", "orc", "drummer"], "loud": true, "hurt": 0.2, "deed": "burnt", "glad": "jun", "sour": "anselm", "say": "Light it. Don't leave a single sack... Wait. What is that coming through the smoke? It's wearing IRON!"},
+			{"text": "Take back as much food as we can carry.", "foes": ["orc", "cleaver", "imp"], "gain": {"rations": 6, "water": 2}, "deed": "food", "glad": "anselm", "say": "Fill your packs first. It was our food anyway."}],
 		"after": [["with", "bertram", "bertram", ["They took our hinges, too. Why would they take the hinges?"]], ["say", "leader", ["One of those sacks had Edda's mark on it. They were eating our turnips!", "Hungry soldiers fight badly. That is true for demons, too."]]]},
 	"forest": {
 		"cast": {},
@@ -301,6 +307,12 @@ const INSTEAD := [
 	["village", false, "Go down to the village. The oak is still standing, and nobody will hurt you there.", "Go back west, and don't stop before the stone bridge. The soldiers there will take you in."],
 ]
 # What the war map says about a place: [place, once this is won, words]
+const DEEDS := {                      # an answer that comes back in the scene before the fight: [place, who comes along, steps]
+	"bread": ["field", {"third": {"file": DIR + "city/guard_b.png", "name": "Lieutenant Aldous", "x": -60.0}},
+		[["run", {"third": 306.0}, 1.6], ["say", "third", ["Do you remember us? You shared your bread with the queen's Third! We'll take one of them for you."]]]],
+	"no_bread": ["field", {}, [["say", "cap", ["We're short of spears today. The Third had to stop on the road and look for bread."]]]],
+	"burnt": ["captain", {}, [["say", "captain", ["And you burned my bread! My raiders haven't eaten for days, and some of them have run away. The others will eat YOU!"]]]],
+}
 const NEWS := [
 	["mine", "field", "Demons come up out of the mine every night, much too close to our soldiers. Bring a torch."],
 	["field", "fort", "The fort needs bread and arrows. The demons want to stop our carts here, in the open."],
@@ -384,11 +396,16 @@ static func seen(company) -> Array:
 	return out
 
 
+# The roads we know of.
+static func roads(company) -> Array:
+	return ROADS.filter(func(r): return r.size() < 5 or r[4] in won(company))
+
+
 # The unknown places at the end of a road we can see.
 static func edge(company) -> Array:
 	var known := seen(company)
 	var out: Array = []
-	for r in ROADS:
+	for r in roads(company):
 		for p in [[r[0], r[1]], [r[1], r[0]]]:
 			if p[0] in known and not p[1] in known and not p[1] in out:
 				out.append(p[1])
@@ -406,16 +423,18 @@ static func way(company, from: String, to: String) -> Array:
 	return out
 
 
-# The places on the way (without the start), over known places if that is possible.
+# The places on the shortest way (without the start), over known places if that is possible.
 static func path(company, from: String, to: String) -> Array:
-	var known: Array = _roads(from, to, seen(company))
-	return known if not known.is_empty() else _roads(from, to, NODES.keys())
+	var known: Array = _roads(company, from, to, seen(company))
+	return known if not known.is_empty() else _roads(company, from, to, NODES.keys())
 
 
-static func _roads(from: String, to: String, over: Array) -> Array:
-	var come := {from: ""}
+static func _roads(company, from: String, to: String, over: Array) -> Array:
+	var far := {from: 0.0}              # how far it is to each place, in pixels of road
+	var come := {}
 	var next: Array = [from]
 	while not next.is_empty():
+		next.sort_custom(func(a, b): return far[a] < far[b])
 		var a: String = next.pop_front()
 		if a == to:
 			var way: Array = []
@@ -423,12 +442,24 @@ static func _roads(from: String, to: String, over: Array) -> Array:
 				way.push_front(a)
 				a = come[a]
 			return way
-		for r in ROADS:
+		for r in roads(company):
 			for p in [[r[0], r[1]], [r[1], r[0]]]:
-				if p[0] == a and not come.has(p[1]) and (p[1] == to or p[1] in over):
+				if p[0] != a or not (p[1] == to or p[1] in over):
+					continue
+				var d: float = far[a] + _length(road(a, p[1])[1])
+				if d < float(far.get(p[1], INF)):
+					far[p[1]] = d
 					come[p[1]] = a
-					next.append(p[1])
+					if not p[1] in next:
+						next.append(p[1])
 	return []
+
+
+static func _length(points: Array) -> float:
+	var d := 0.0
+	for k in points.size() - 1:
+		d += points[k].distance_to(points[k + 1])
+	return d
 
 
 # [kind, points from a to b]
@@ -444,16 +475,23 @@ static func road(a: String, b: String) -> Array:
 
 # The fights of a mission, one after another. What was left undone makes the last one harder.
 static func fights(company, id: String, way: int) -> Array:
+	var deeds: Array = company.flags.get("deeds", [])
 	if id != BOSS:
 		var foes: Array = TALES[id].ways[way].foes.duplicate()
 		if alert(company) == 2 and foes.size() < 4 and NODES[id].kind in ["Under attack", "Raid", "Liberate"]:
 			foes.append("imp")
+		if id == "field" and "bread" in deeds:      # the queen's Third takes one of them
+			foes.erase("goblin")
+		if id == "field" and "no_bread" in deeds and foes.size() < 4:
+			foes.append("imp")
 		var t: Dictionary = TALES[id].known if TALES[id].has("known") and knows_tekle(company) else TALES[id]
-		return [foes] + t.get("ranks", [])
+		return [foes] + ([t.second[way]] if t.has("second") else t.get("ranks", []))
 	# The Raid Captain stands behind two ranks: his raiders, then his own guard.
 	var raiders: Array = ["goblin", "hound", "goblin"]
 	if not "depot" in won(company):
 		raiders.append("orc")
+	if "burnt" in deeds:                 # nothing to eat: some of them have run away
+		raiders.pop_back()
 	var guard: Array = ["twinblade", "orc", "drummer"]
 	var last: Array = ["captain", "ironogre"]
 	if not "fort" in won(company):
@@ -481,7 +519,9 @@ static func fierce(id: String, foes: Array, help: bool) -> float:
 
 
 # The scene before the next fight, when so many are left. "" = straight on.
-static func between(id: String, left: int) -> String:
+static func between(id: String, left: int, way := 0) -> String:
+	if TALES[id].has("second"):
+		return ["ogre", "gate"][way]
 	if id == BOSS:
 		return "guard" if left == 2 else "last"
 	return ("deep" if left == 2 else "end") if TALES[id].has("ranks") else ""
@@ -495,7 +535,13 @@ const RANKS := {
 		"say": [["saint", "The first rank is broken. Catch your breath, because he has more."], ["captain", "You got past my dogs. Good for you! Now meet my guard."]], "then": [["leader", "Stay together! One more rank, and then it's him."]]},
 	"last": {"come": {"war_ogre_iron": 545.0}, "back": 440.0,
 		"say": [["captain", "Useless! All of them, useless! Must I do everything myself?"], ["leader", "There's nobody left to hide behind."], ["captain", "Hide? I burned your village with my own hands. And I kept the biggest one for last!"]],
-		"then": [["leader", "That ogre is covered in iron! Swords won't do much. Hit it with something heavy!"]]},
+		"then": [["leader", "It's covered in iron from head to foot! Swords won't do much. Hit it with something heavy!"]]},
+	"ogre": {"come": {"war_ogre_iron": 520.0, "war_orc": 604.0},
+		"say": [["godwin", "The drum has stopped, and they're running!"], ["saint", "They aren't running, Godwin. They're making room."]],
+		"then": [["leader", "Here comes the ogre, and it wears iron from head to foot! Hit it with something heavy!"], ["saint", "Catch your breath, and stay close to me!"]]},
+	"gate": {"come": {"war_ogre_iron": 500.0, "war_goblin": 566.0, "war_orc": 622.0},
+		"say": [["leader", "The ogre is down!"], ["godwin", "That was only the first one! Look behind it!"]],
+		"then": [["saint", "Then we turn around, and we do it all again! Is everybody still standing?"], ["leader", "Still standing. This one wears iron. Hit it with something heavy!"]]},
 	"deep": {"come": {"war_goblin_b": 430.0, "war_orc": 490.0, "horned_hound_b": 550.0, "war_goblin": 606.0},
 		"say": [["leader", "This is the bottom. Follow the rails. They must be in that tunnel."], ["tomas", "Hold on in there! We're coming!"]], "then": [["leader", "There are more of them down here!"]]},
 	"end": {"come": {"war_ogre": 520.0, "war_goblin": 430.0, "war_orc_b": 598.0},
@@ -529,11 +575,16 @@ static func _stand(company, node: String, t: Dictionary, place: String, cast: Di
 	for f in lists[0]:
 		if lists.all(func(l): return l.count(f) > here.count(f)):
 			here.append(f)
+	here = here.filter(func(f): return Skills.FOES[f].row != "back") + here.filter(func(f): return Skills.FOES[f].row == "back")
 	var add := func(who: String, foe: String, look: String, x: float):
 		cast[who] = {"file": Cfg.BATTLE_FOE_DIR + look + ".png", "name": Skills.FOES[foe].name, "x": x, "foe": true, "back": Skills.FOES[foe].row == "back"}
 	var looks: Array = Skills.looks(here, place)
+	# places are kept free for whoever of the front row runs in later, so that nobody ends up behind the back row
+	var is_back := func(f): return Skills.FOES[f].row == "back"
+	var ahead: int = here.filter(func(f): return not is_back.call(f)).size()
+	var first_back: int = lists.map(func(l): return l.filter(func(f): return not is_back.call(f)).size()).max()
 	for k in here.size():
-		add.call("foe%d" % k, here[k], looks[k], 440.0 + 66.0 * k)
+		add.call("foe%d" % k, here[k], looks[k], 440.0 + 66.0 * (first_back + k - ahead if is_back.call(here[k]) else k))
 	return range(lists.size()).map(func(w):
 		var late: Array = lists[w].duplicate()
 		for f in here:
@@ -543,7 +594,8 @@ static func _stand(company, node: String, t: Dictionary, place: String, cast: Di
 		for k in late.size():
 			var who := "late%d_%d" % [w, k]
 			add.call(who, late[k], late_looks[k], 720.0 + 60.0 * k)
-			to[who] = 440.0 + 66.0 * (here.size() + k)
+			var before: int = late.slice(0, k).filter(func(f): return is_back.call(f) == is_back.call(late[k])).size()
+			to[who] = 440.0 + 66.0 * (first_back + here.size() - ahead + before if is_back.call(late[k]) else ahead + before)
 		return to)
 
 
@@ -567,6 +619,10 @@ static func scene(company, id: String) -> Dictionary:
 		elif NODES[node].get("dark", false):
 			steps.append(["say", "leader", ["We have one torch. Everybody stay inside the light." if company.flags.get("lit", false) else "We have no torches left, so we'll have to go in blind. Hold on to each other."]])
 		steps += t.before
+		for d in company.flags.get("deeds", []):
+			if DEEDS.has(d) and DEEDS[d][0] == node:
+				cast.merge(DEEDS[d][1], true)
+				steps += DEEDS[d][2]
 		cast.merge(t.get("before_cast", {}), true)
 		steps.append(["ask", "leader", [t.ask], t.ways.map(func(w): return w.text), "way"])
 		if not t.get("standing", false):
@@ -574,7 +630,10 @@ static func scene(company, id: String) -> Dictionary:
 		else:
 			steps.append(["come", "way", more])
 		if node == BOSS:                 # he goes behind his ranks
-			_rank(cast, steps, RANKS.raiders)
+			var rank: Dictionary = RANKS.raiders.duplicate(true)
+			if "burnt" in company.flags.get("deeds", []):
+				rank.come.erase("war_goblin_b")
+			_rank(cast, steps, rank)
 		steps.append(["dark", 0.5])
 	elif RANKS.has(part[2]):             # between the fights with the Raid Captain
 		cast.merge(t.cast, true)
@@ -582,6 +641,13 @@ static func scene(company, id: String) -> Dictionary:
 			cast["saint"] = {"file": DIR + "story/saintess.png", "name": "The Dawnlit Staff", "x": 316.0}
 			cast.captain = cast.captain.duplicate()
 			cast.captain.x = 540.0
+		if node == "fort":               # whoever stood against us is beaten
+			for k in ["orc", "gob", "orc2", "s2", "k2", "d1"]:
+				cast.erase(k)
+			cast.saint = cast.saint.merged({"x": 330.0}, true)
+			cast.godwin = cast.godwin.merged({"x": 390.0}, true)
+			cast.k1 = cast.k1.merged({"x": 288.0}, true)
+			cast.erase("s1")
 		if node == "mine":
 			cast.erase("bekele")         # he waits at the way in
 			if cast.has("tomas"):
@@ -600,4 +666,4 @@ static func scene(company, id: String) -> Dictionary:
 		steps += t.after + [["dark", 0.8]]
 		if node == BOSS and not "village" in won(company):      # we came to him first
 			steps.insert(steps.size() - 2, ["say", "saint", ["Listen! They're running, out of the village and out of the Dead Wood. They have nobody left to follow."]])
-	return {"place": place, "cast": cast, "steps": _fitting(company, steps)}
+	return {"place": place, "crowd": place + ("_third" if cast.has("third") else ""), "cast": cast, "steps": _fitting(company, steps)}

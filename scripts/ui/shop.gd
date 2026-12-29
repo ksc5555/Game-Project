@@ -60,7 +60,7 @@ func choose(i: int) -> void:
 
 
 func can_buy() -> bool:
-	return company.gold >= int(goods[pick][2])
+	return company.gold >= City.price(company, goods[pick])
 
 
 func ask() -> void:
@@ -77,7 +77,7 @@ func buy() -> bool:
 		sheet.queue_redraw()
 		return false
 	var g: Array = goods[pick]
-	company.gold -= int(g[2])
+	company.gold -= City.price(company, g)
 	company.party.supplies[g[0]] = int(company.party.supplies[g[0]]) + int(g[1])
 	Sound.play("coins")
 	company.save()
@@ -120,8 +120,8 @@ func _paint() -> void:
 	# ---- the goods on the counter ----
 	for i in goods.size():
 		var k: Array = goods[i]
-		var tag := 2 if company.gold < int(k[2]) else (1 if Advice.need(company, k[0]) == 2 else 0)
-		Stall.goods(sheet, _spot(i), Advice.ICONS[k[0]], "%d gold" % k[2], i == pick, tag, 19.0)
+		var tag := 2 if company.gold < City.price(company, k) else (1 if Advice.need(company, k[0]) == 2 else 0)
+		Stall.goods(sheet, _spot(i), Advice.ICONS[k[0]], "%d gold" % City.price(company, k), i == pick, tag, 19.0)
 	UI.draw_button(sheet, BUY, "Buy %s" % g[3].get_slice(",", 0) if can_buy() else "Not enough gold", can_buy())
 	UI.draw_text(sheet, "You have %d" % company.party.supplies[g[0]], Vector2(BUY.end.x + 14, BUY.position.y + 17), 11, UI.PARCHMENT)
 

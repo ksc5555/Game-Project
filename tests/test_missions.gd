@@ -152,6 +152,7 @@ func _play(cls: String, size: int, id: String, way: int, ease_: float, lvl: int)
 				u.hp = guest_hp
 		r.mortal = true
 		r.cheer = Cfg.MIND_GAIN.war_victory
+		r.war = Cfg.WAR_DREAD
 		var turns := 0
 		while r.result() == "" and turns < 600:
 			turns += 1

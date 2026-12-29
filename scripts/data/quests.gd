@@ -111,7 +111,7 @@ static func _places(d: Array, won: Array, group: String, told: Array) -> Diction
 	var k := 0
 	for s in d[4]:
 		if s[1].is_empty():
-			list.append([s[0], bool(told[k]), ""])
+			list.append([s[0], true if told[k] else false, ""])
 			k += 1
 		else:
 			list.append([s[0], s[1].any(func(p): return p in won) or (d == HOME and M.BOSS in won), s[1][0]])      # with him gone, home is free

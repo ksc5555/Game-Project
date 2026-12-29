@@ -47,6 +47,25 @@ var _dust_node: Node2D
 # hero_list: [{file, back}] front row first. foe_list: file names in the demons folder, front first.
 const Sound = preload("res://scripts/core/sound.gd")
 
+var foe_backs: Array = []            # true = stands in the back row; one for each of foe_list
+
+
+# Where the demons stand: the front row from the nearest spot on, the back row behind all of them.
+static func foe_spots(backs: Array, huge: bool) -> Array:
+	var xs: Array = Cfg.BATTLE_FOE_X_HUGE if huge else Cfg.BATTLE_FOE_X
+	var f := 0
+	var b := mini(maxi(backs.count(false), 2), maxi(0, xs.size() - backs.count(true)))
+	var out: Array = []
+	for back in backs:
+		var i := b if back else f
+		out.append(xs[mini(i, xs.size() - 1)] + (Cfg.BATTLE_ROW_GAP if back and i < xs.size() - 1 else 0.0))
+		if back:
+			b += 1
+		else:
+			f += 1
+	return out
+
+
 func setup(place: String, hero_list: Array, foe_list: Array) -> void:
 	layer = 2
 	Sound.place(place)
@@ -92,8 +111,11 @@ func setup(place: String, hero_list: Array, foe_list: Array) -> void:
 		spots = range(hero_list.size()).map(func(i): return Cfg.BATTLE_HERO_X6[i] + (4.0 if i < ahead else -4.0))
 	for i in mini(hero_list.size(), spots.size()):
 		heroes.append(_fighter(hero_list[i].file, false, hero_list[i].back, spots[i], row, shadows))
+	if foe_backs.size() != foe_list.size():      # nobody said who belongs where
+		foe_backs = range(foe_list.size()).map(func(i): return i >= 2)
+	var stand := foe_spots(foe_backs, foe_list[0] in Cfg.HUGE) if not foe_list.is_empty() else []
 	for i in mini(foe_list.size(), Cfg.BATTLE_FOE_X.size()):
-		foes.append(_fighter(foe_list[i] if foe_list[i].begins_with("res://") else Cfg.BATTLE_FOE_DIR + foe_list[i] + ".png", true, i >= 2, (Cfg.BATTLE_FOE_X_HUGE if foe_list[0] in Cfg.HUGE else Cfg.BATTLE_FOE_X)[i], row, shadows))
+		foes.append(_fighter(foe_list[i] if foe_list[i].begins_with("res://") else Cfg.BATTLE_FOE_DIR + foe_list[i] + ".png", true, foe_backs[i], stand[i], row, shadows))
 	_mist("mist_b", 296.0, -0.021, 0.14 if scene.has("feet") else 0.30)      # less in the streets: feet must show
 	_make_dust()
 	if scene.front != "":

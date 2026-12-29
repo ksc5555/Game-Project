@@ -275,10 +275,11 @@ const INJURY_CHANCE := 0.25         # a heavy hit (HEAVY_HIT of max health or mo
 const HEAVY_HIT := 0.2
 
 # --- Mind (GDD 4.3). Losses on events, before race modifiers (tune).
-const MIND_LOSS := {"ally_down": 12, "terror": 6, "drum": 2, "road": 2, "heavy": 5, "cut": 2, "panic": 3}
-# drum: every beat, for everyone; road: each road in demon land; heavy: a blow of HEAVY_HIT; cut: every turn one bleeds; panic: seeing a friend panic
+const MIND_LOSS := {"ally_down": 12, "terror": 6, "drum": 2, "road": 4, "hard_road": 6, "heavy": 5, "cut": 2, "panic": 3}
+# drum: every beat, for everyone; road, hard_road: each road in demon land; heavy: a blow of HEAVY_HIT; cut: every turn one bleeds; panic: seeing a friend panic
 const MIND_LOSS_SOFT := {"ally_down": 8, "heavy": 0, "cut": 0, "panic": 0}      # in the prologue, while everybody is still learning
 const DREAD := 1.5                 # x all stress in a fight, outside the prologue
+const WAR_DREAD := 1.4             # ... and x this in the fights of the war map
 const STRESS_STAGES := ["Steady", "Shaken", "Breaking"]     # by how much Mind is gone: up to 40%, up to 70%, more
 const STRESS_AT := [0.4, 0.7]
 const STRESS_DMG := [1.0, 0.9, 0.8]     # x harm they do, by stage
@@ -393,7 +394,8 @@ const OF_DREAMS := ["dreg", "swallower", "gnaw", "lamp", "snuffer", "borrowed", 
 const BATTLE_HERO_X := [272.0, 214.0, 156.0, 100.0, 46.0]
 const ROW_FULL := 3                 # so many in one row: whoever joins now goes to the other one, if there is more room
 const BATTLE_HERO_X6 := [286.0, 239.0, 192.0, 145.0, 92.0, 42.0]      # closer together when a story character joins a full party
-const BATTLE_FOE_X := [372.0, 440.0, 510.0, 584.0]
+const BATTLE_FOE_X := [372.0, 440.0, 510.0, 584.0]      # the front row begins at the first, the back row never before the third
+const BATTLE_ROW_GAP := 12.0         # extra px between the last of the front row and the first of the back row
 const HUGE := ["gnaw_mother", "unremembered"]          # as wide as two: whoever fights beside them stands further back
 const BATTLE_FOE_X_HUGE := [430.0, 526.0, 582.0, 616.0]
 const BATTLE_FRONT_Y := 334.0 + 20.0

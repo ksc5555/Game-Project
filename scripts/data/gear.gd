@@ -18,16 +18,16 @@ const RANKS := ["Plain", "Fine", "Rare", "Relic"]
 const RANK_COL := [Color(0.80, 0.76, 0.68), Color(0.52, 0.72, 0.50), Color(0.88, 0.70, 0.36), Color(0.70, 0.54, 0.92)]
 const ITEMS := {
 	# --- armour, light
-	"quilted": {"name": "Quilted coat", "slot": "armour", "weight": "light", "soak": 2, "hp": 4, "rank": 0, "price": 18, "text": "This is three layers of old blanket. It is better than it looks."},
-	"nightcloth": {"name": "Nightcloth cloak", "slot": "armour", "weight": "light", "soak": 1, "eva": 5, "spd": 1, "rank": 1, "price": 38, "text": "It is worn under the clothes, and it makes no sound at all."},
-	"lining": {"name": "Warded lining", "slot": "armour", "weight": "light", "soak": 2, "magic": 8, "mind": 6, "rank": 1, "price": 42, "text": "Prayers are stitched inside, where nobody can see them."},
+	"quilted": {"name": "Quilted coat", "slot": "armour", "weight": "light", "soak": 2, "hp": 4, "rank": 0, "price": 21, "text": "This is three layers of old blanket. It is better than it looks."},
+	"nightcloth": {"name": "Nightcloth cloak", "slot": "armour", "weight": "light", "soak": 1, "eva": 5, "spd": 1, "rank": 1, "price": 44, "text": "It is worn under the clothes, and it makes no sound at all."},
+	"lining": {"name": "Warded lining", "slot": "armour", "weight": "light", "soak": 2, "magic": 8, "mind": 6, "rank": 1, "price": 48, "text": "Prayers are stitched inside, where nobody can see them."},
 	"forty_one": {"name": "Coat of the forty-one", "slot": "armour", "weight": "light", "soak": 4, "hp": 8, "mind": 8, "wil": 1, "rank": 3, "price": 0, "text": "There are forty-one names inside the collar. The ink of the last one is still wet."},
 	# --- armour, medium
-	"leather": {"name": "Boiled leather", "slot": "armour", "weight": "medium", "soak": 3, "hp": 5, "rank": 0, "price": 22, "text": "It is stiff and honest, and it smells of the tannery."},
-	"brigandine": {"name": "Scout's brigandine", "slot": "armour", "weight": "medium", "soak": 4, "dex": 1, "rank": 1, "price": 48, "text": "Small steel plates are sewn between two layers of cloth."},
+	"leather": {"name": "Boiled leather", "slot": "armour", "weight": "medium", "soak": 3, "hp": 5, "rank": 0, "price": 25, "text": "It is stiff and honest, and it smells of the tannery."},
+	"brigandine": {"name": "Scout's brigandine", "slot": "armour", "weight": "medium", "soak": 4, "dex": 1, "rank": 1, "price": 55, "text": "Small steel plates are sewn between two layers of cloth."},
 	# --- armour, heavy
-	"mail": {"name": "Riveted mail", "slot": "armour", "weight": "heavy", "soak": 4, "hp": 6, "rank": 0, "price": 28, "text": "Every ring was closed by hand. Almaz checks each one."},
-	"plate": {"name": "Hold plate", "slot": "armour", "weight": "heavy", "soak": 6, "hp": 8, "spd": -1, "rank": 1, "price": 60, "text": "It was made to guard the gates of the mountain holds. It is slow, and very hard to argue with."},
+	"mail": {"name": "Riveted mail", "slot": "armour", "weight": "heavy", "soak": 4, "hp": 6, "rank": 0, "price": 32, "text": "Every ring was closed by hand. Almaz checks each one."},
+	"plate": {"name": "Hold plate", "slot": "armour", "weight": "heavy", "soak": 6, "hp": 8, "spd": -1, "rank": 1, "price": 69, "text": "It was made to guard the gates of the mountain holds. It is slow, and very hard to argue with."},
 	"bronze": {"name": "Old king's bronze", "slot": "armour", "weight": "heavy", "soak": 6, "hp": 6, "wil": 1, "rank": 2, "price": 0, "text": "Nobody remembers the king, but the bronze does."},
 	# --- the good things: only the stronger demons of the east carry them
 	"vestment": {"name": "Dawnlit vestment", "slot": "armour", "weight": "light", "soak": 4, "hp": 8, "magic": 10, "int": 1, "rank": 2, "price": 0, "text": "A priest wore this to the front. It still smells of candles."},
@@ -38,15 +38,15 @@ const ITEMS := {
 	"arrowhead": {"name": "Old hunter's arrowhead", "slot": "trinket", "dex": 1, "acc": 3, "crit": 3, "rank": 2, "price": 0, "text": "It has been used many times, and it was always found again."},
 	"starglass": {"name": "Star-glass shard", "slot": "trinket", "int": 2, "magic": 8, "rank": 2, "price": 0, "text": "It is cold, clear and older than the kingdom."},
 	"horn": {"name": "Baalzakar's horn", "slot": "trinket", "atk": 2, "hp": 12, "rank": 3, "price": 0, "text": "Nobody will ever blow it again."},
-	"tusks": {"name": "Tusk necklace", "slot": "trinket", "str": 1, "hp": 3, "rank": 0, "price": 26, "text": "The boar did not give them up easily."},
-	"ox_heart": {"name": "Ox-heart amulet", "slot": "trinket", "end": 1, "hp": 4, "rank": 0, "price": 28, "text": "It beats a little when your own heart does not."},
-	"feather": {"name": "Hawk feather", "slot": "trinket", "dex": 1, "acc": 2, "rank": 0, "price": 26, "text": "It is tied so that it always points into the wind."},
-	"lens": {"name": "Scholar's lens", "slot": "trinket", "int": 1, "magic": 3, "rank": 0, "price": 26, "text": "It was scratched by someone who read too close to the fire."},
-	"beads": {"name": "Prayer beads", "slot": "trinket", "wil": 1, "mind": 4, "rank": 0, "price": 26, "text": "They are worn smooth. One bead is missing, and it is always the one you need."},
-	"coin": {"name": "Bent coin", "slot": "trinket", "lck": 2, "crit": 3, "rank": 1, "price": 36, "text": "It stopped an arrow once. You can ask its last owner, but not the one before."},
-	"brooch": {"name": "Moth-wing brooch", "slot": "trinket", "eva": 4, "acc": 3, "rank": 1, "price": 36, "text": "Its dust comes off on your fingers and never seems to run out."},
-	"salt": {"name": "Pouch of salt", "slot": "trinket", "stamina": 10, "rank": 0, "price": 20, "text": "Put some under your tongue on the long climbs."},
-	"string": {"name": "Red string", "slot": "trinket", "hp": 10, "rank": 1, "price": 34, "text": "It was tied by somebody who wants you to come back."},
+	"tusks": {"name": "Tusk necklace", "slot": "trinket", "str": 1, "hp": 3, "rank": 0, "price": 30, "text": "The boar did not give them up easily."},
+	"ox_heart": {"name": "Ox-heart amulet", "slot": "trinket", "end": 1, "hp": 4, "rank": 0, "price": 32, "text": "It beats a little when your own heart does not."},
+	"feather": {"name": "Hawk feather", "slot": "trinket", "dex": 1, "acc": 2, "rank": 0, "price": 30, "text": "It is tied so that it always points into the wind."},
+	"lens": {"name": "Scholar's lens", "slot": "trinket", "int": 1, "magic": 3, "rank": 0, "price": 30, "text": "It was scratched by someone who read too close to the fire."},
+	"beads": {"name": "Prayer beads", "slot": "trinket", "wil": 1, "mind": 4, "rank": 0, "price": 30, "text": "They are worn smooth. One bead is missing, and it is always the one you need."},
+	"coin": {"name": "Bent coin", "slot": "trinket", "lck": 2, "crit": 3, "rank": 1, "price": 41, "text": "It stopped an arrow once. You can ask its last owner, but not the one before."},
+	"brooch": {"name": "Moth-wing brooch", "slot": "trinket", "eva": 4, "acc": 3, "rank": 1, "price": 41, "text": "Its dust comes off on your fingers and never seems to run out."},
+	"salt": {"name": "Pouch of salt", "slot": "trinket", "stamina": 10, "rank": 0, "price": 23, "text": "Put some under your tongue on the long climbs."},
+	"string": {"name": "Red string", "slot": "trinket", "hp": 10, "rank": 1, "price": 39, "text": "It was tied by somebody who wants you to come back."},
 	"lantern": {"name": "Delver's lantern", "slot": "trinket", "light": 6, "acc": 2, "rank": 2, "price": 0, "text": "A torch burns longer behind this glass."},
 	"halo": {"name": "Bent halo", "slot": "trinket", "calm": 0.3, "wil": 1, "rank": 2, "price": 0, "text": "It must have come off a statue. Surely it came off a statue."},
 	# --- only the Abyss has these: the Gnaw-mother's, and the chests of floor 2
@@ -77,12 +77,12 @@ const SELL := 0.5
 
 # --- what is found
 const CHANCE := {"map": 0.35, "lab": 0.15}      # after a won fight, plus 5% for each level of the place above 1, plus 1% for each point of the party's best Luck above 5
-const WEIGHT := [60.0, 32.0, 8.0, 0.0]          # plain, fine, rare, relic: near the city, ...
-const WEIGHT_MID := [38.0, 44.0, 17.0, 1.0]     # ... from level 3 ...
-const WEIGHT_EAST := [15.0, 42.0, 39.0, 4.0]    # ... and from level 5 on
+const WEIGHT := [68.0, 29.0, 3.0, 0.0]          # plain, fine, rare, relic: near the city, ...
+const WEIGHT_MID := [54.0, 38.0, 7.5, 0.5]     # ... from level 3 ...
+const WEIGHT_EAST := [38.0, 45.0, 15.5, 1.5]    # ... and from level 5 on
 const BOSS_PRIZE := "horn"          # only the Raid Captain has it
 const DEEP := ["tooth", "shackle", "tally", "warden"]      # only from the Abyss
-const WEIGHT_CHEST := [40.0, 38.0, 17.0, 5.0]
+const WEIGHT_CHEST := [52.0, 38.0, 8.5, 1.5]
 const IRON := {"goblin": 0.3, "orc": 1.0, "cleaver": 1.0, "drummer": 1.0, "ogre": 2.0, "ironogre": 3.0, "ironclad": 2.0, "captain": 3.0, "twinblade": 1.0}      # demon iron on them; a part is a chance
 const WORDS := {"str": "Strength", "end": "Endurance", "dex": "Dexterity", "int": "Intellect", "wil": "Will", "lck": "Luck", "hp": "Health", "stamina": "Stamina", "magic": "Mana, Faith or Qi",
 	"mind": "Calm", "atk": "Attack", "acc": "Accuracy", "eva": "Dodge", "spd": "Speed", "crit": "Critical"}

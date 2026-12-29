@@ -65,6 +65,7 @@ var _map: Sprite2D
 var _root: Node2D
 var _banner := Vector2.ZERO
 var _t := 0.0
+var _drawn := 0.0                   # seconds since the marks were painted
 
 
 ######################################### Setup ##############################################
@@ -141,7 +142,10 @@ func _process(dt: float) -> void:
 	_t += dt
 	_map.position = _map.position.lerp(_pan(), minf(1.0, dt * 4.0))
 	needs.gold = company.gold
-	marks.queue_redraw()
+	_drawn += dt
+	if going or _drawn > 0.1:           # the lit places only breathe slowly
+		_drawn = 0.0
+		marks.queue_redraw()
 	if _t > 0.9 and not going and not company.risen.is_empty():
 		open_levels()
 
@@ -231,7 +235,7 @@ func _travel(goal: String) -> void:
 		var notes: Array = company.party.walked("forest") if r[0] == "safe" else company.party.road()
 		if r[0] != "safe":
 			for c in company.party.living():
-				c.lose_mind(Cfg.MIND_LOSS.road)
+				c.lose_mind(Cfg.MIND_LOSS.hard_road if r[0] == "hazardous" else Cfg.MIND_LOSS.road)
 		if r[0] == "hazardous":
 			company.party.ease_need("tiredness", -M.HARD_ROAD)
 		company.flags["map_from"] = at()
@@ -246,8 +250,13 @@ func _travel(goal: String) -> void:
 		company.save()
 		needs.say(notes)
 		if r[0] == "patrolled" and randf() < M.AMBUSH[M.alert(company)]:
-			ambush.emit(M.roamers(id).pick_random())
-			return
+			if not Meetings.did(company, "sent_back") or Meetings.did(company, "warned"):
+				ambush.emit(M.roamers(id).pick_random())
+				return
+			company.flags["deeds"] = company.flags.deeds + ["warned"]
+			company.save()
+			notes.append("The young soldier you sent back has left us a sign: demons are waiting here! We went around them.")
+			needs.say(notes)
 		var who: String = Meetings.pick(company, M.side(id)) if id == chosen and id != M.START else ""
 		if who != "":
 			meet.emit(who)
@@ -343,7 +352,10 @@ func _colour(id: String) -> Color:
 func _draw_marks() -> void:
 	var known_ := M.seen(company)
 	var edge_ := M.edge(company)
-	for r in M.ROADS:
+	var dots: Array = []                # where a dot already is: roads share a part of the way
+	var ways: Array = M.roads(company)
+	ways.sort_custom(func(a, b): return int(a[0] in known_ and a[1] in known_) > int(b[0] in known_ and b[1] in known_))
+	for r in ways:
 		var pts: Array = [M.NODES[r[0]].at] + r[3] + [M.NODES[r[1]].at]
 		if not r[0] in known_ and not r[1] in known_:
 			continue
@@ -355,9 +367,12 @@ func _draw_marks() -> void:
 			var len_: float = pts[k].distance_to(pts[k + 1])
 			while rest < len_:
 				var p: Vector2 = pts[k].lerp(pts[k + 1], rest / len_).round()
+				rest += 7.0
+				if dots.any(func(d): return d.distance_squared_to(p) < 30.0):
+					continue
+				dots.append(p)
 				marks.draw_rect(Rect2(p - Vector2(2, 2), Vector2(4, 4)), Color(0.05, 0.04, 0.04, col.a * 0.7))
 				marks.draw_rect(Rect2(p - Vector2(1, 1), Vector2(2, 2)), col)
-				rest += 7.0
 			rest -= len_
 	if company.flags.get("act1_won", false):      # the summoning stones are dark, and the snow lies on the pass
 		for m in MARKS:
@@ -410,7 +425,7 @@ func _make_mist() -> void:
 	var known := M.seen(company)
 	for id in known:
 		_wipe(M.NODES[id].at, 22.0 if id == M.START else 13.0, false)
-	for r in M.ROADS:
+	for r in M.roads(company):
 		if r[0] in known and r[1] in known:
 			var pts: Array = M.road(r[0], r[1])[1]
 			for k in pts.size() - 1:

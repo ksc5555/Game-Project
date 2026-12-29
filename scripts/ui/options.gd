@@ -11,21 +11,21 @@ const ROW := 27.0
 const WIDE := 288.0
 const LEFT := Vector2(24, 50)         # Sound and Picture; beside them Game, and below it the buttons
 const RIGHT := Vector2(328, 50)
-const PLACE := [[0, 0], [0, 22], [0, 49], [0, 76], [0, 118], [0, 140], [0, 167], [1, 0], [1, 22], [1, 49], [1, 76], [1, 118], [1, 145], [1, 172], [1, 199]]      # each row: which side, how far down
+const PLACE := [[0, 0], [0, 22], [0, 49], [0, 76], [0, 118], [0, 140], [0, 167], [0, 194], [1, 0], [1, 22], [1, 49], [1, 76], [1, 118], [1, 145], [1, 172], [1, 199]]      # each row: which side, how far down
 const BACK := Rect2(552, 9, 64, 18)
 const DARK := Color(0.086, 0.067, 0.059)
 const LIT := Color(0.15, 0.106, 0.078)
 # [title, kind, what]   kinds: head, volume, level, switch, list, page
 const ROWS := [
 	["Sound", "head", ""], ["Music", "volume", "Music"], ["Sounds", "volume", "Sounds"], ["Voices", "volume", "Voices"],
-	["Picture", "head", ""], ["Brightness", "level", "brightness"], ["Full screen", "switch", "full"],
+	["Picture", "head", ""], ["Brightness", "level", "brightness"], ["Full screen", "switch", "full"], ["Motion", "list", "speed"],
 	["Game", "head", ""], ["Text speed", "list", "text"], ["Battle speed", "list", "battle"], ["Quest pin", "switch", "pins"],
 	["Save the game", "save", ""], ["Controls", "page", "keys"], ["Credits", "page", "credits"], ["Quit the game", "page", "quit"]]
-const LISTS := {"text": Settings.TEXT, "battle": Settings.BATTLE}
+const LISTS := {"text": Settings.TEXT, "battle": Settings.BATTLE, "speed": Settings.SPEED}
 const KEYS := [["Arrows or WASD", "walk, choose"], ["Up or W", "through a gate or a door"], ["E, Enter or Space", "talk, look, enter, confirm"], ["1 to 6", "pick a card or an answer"], ["Esc", "back, or the settings"], ["A page's own letter", "closes it again"],
 	["I", "the pack"], ["Q", "quests"], ["G", "gear"], ["C", "the company"], ["R", "front or back row (in the company)"], ["F", "who stands where"], ["X", "let somebody go (in the company)"],
 	["L", "level up"], ["M", "the map"], ["H", "hunt (on the war map)"],
-	["T", "light a torch, or skip a lesson"], ["O", "settings"], ["F11, Cmd + F, Ctrl + F", "full screen"]]
+	["V", "look at a demon (in battle)"], ["T", "light a torch, or skip a lesson"], ["O", "settings"], ["F11, Cmd + F, Ctrl + F", "full screen"]]
 const CREDITS := [["Music", "Chris \"Torone\" CB, Mega Pixel Music Lab, Yubatake (CC BY 4.0)"],
 	["", "Marcelo Fernandez (CC BY 3.0 and 4.0)"],
 	["", "RandomMind, SubspaceAudio, isaiah658, Spring Spring, yd (CC0)"],

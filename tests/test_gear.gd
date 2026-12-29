@@ -54,14 +54,14 @@ func _init() -> void:
 	co.iron = 4
 	ok(Gear.improve(co, c) and Gear.improve(co, c) and not Gear.improve(co, c), "two levels, then no iron")
 	ok(co.gold == 140 and co.iron == 0 and is_equal_approx(c.power(), hit + 2.0 * Gear.PER_LEVEL * (1.0 + Cfg.MIGHT * c.skill())), "the smith is paid and the blade bites")
-	ok(Gear.buy(co, "mail") and co.gold == 112 and not Gear.buy(co, "ring"), "bought; relics are never sold")
+	ok(Gear.buy(co, "mail") and co.gold == 140 - Gear.price("mail") and not Gear.buy(co, "ring"), "bought; relics are never sold")
 	Gear.wear(co, c, "armour", "mail")
 	co.save("user://gear_test.json")
 	var back = CompanyS.load_saved("user://gear_test.json")
 	ok(back.party.leader().gear == c.gear and back.iron == 0 and Gear.sheet(back.party.leader()) == Gear.sheet(c), "saved and loaded")
 	Gear.strip(co, c)
 	ok(co.stash.size() == 2 and c.gear.weapon == 2, "what they wore stays with the company")
-	ok(Gear.sell(co, "mail") and co.gold == 126, "sold for half")
+	ok(Gear.sell(co, "mail") and co.gold == 140 - Gear.price("mail") + Gear.worth("mail"), "sold for half")
 	# --- the Abyss: found things count only once they are carried out
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5

@@ -59,7 +59,7 @@ func _words() -> void:
 	for l in Lessons.LIST:
 		for s in l.say:
 			ok(l.say[s].length() <= 70, "%s is short (%d)" % [l.id, l.say[s].length()])
-	ok(Lessons.LIST.map(func(l): return l.id) == ["welcome", "attack", "health", "hero", "hit", "skills", "defend", "retreat", "stress", "suits", "pack"], "the order")
+	ok(Lessons.LIST.map(func(l): return l.id) == ["welcome", "attack", "health", "hero", "hit", "skills", "defend", "retreat", "stress", "suits", "look", "pack"], "the order")
 	var names := []
 	for cls in Skills.SKILLS:
 		for s in Skills.SKILLS[cls]:
@@ -199,7 +199,7 @@ func _first() -> void:
 	ok(b.state == "menu" and b.teach.now.id == "defend" and _open(b) == [false, false, false, true, true], "only defending is open")
 	await _shot("7_defend")
 	await _key(KEY_ENTER)
-	for pair in [["retreat", "stress"], ["suits"]]:
+	for pair in [["retreat", "stress"], ["suits", "look"]]:
 		await _asked(b)
 		for id in pair:
 			ok(b.state == "read" and b.teach.now.id == id, "to read: " + id)
@@ -207,7 +207,7 @@ func _first() -> void:
 			await _shot("a_" + id)
 			await _key(KEY_ENTER)
 		ok(b.state == "menu" and _open(b) == [true, true, false, true, true], "then they choose freely, but the pack waits for the first wound")
-		if pair == ["suits"]:
+		if pair == ["suits", "look"]:
 			await _key(KEY_1)
 			ok(b.cards.list.any(func(c): return c.has("mark")), "from now on: strong or weak")
 			await _shot("a_marks")

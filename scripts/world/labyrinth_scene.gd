@@ -277,10 +277,16 @@ func _stand_guard(side: int) -> void:
 	var foes: Array = danger.foes.slice(0, danger.foes.size() - 1) if company.party.living().size() == 1 and danger.foes.size() > 1 else danger.foes
 	var looks: Array = Skills.looks(foes, rooms.PARTS[part].place)
 	var wide: bool = looks[0] in Cfg.HUGE
+	var order: Array = range(foes.size()).filter(func(k): return Skills.FOES[foes[k]].row != "back")
+	order += range(foes.size()).filter(func(k): return not k in order)      # the back row stands furthest from the door
+	var xs: Array = danger.x.slice(0, foes.size())
+	xs.sort()
+	if side >= 0:
+		xs.reverse()
 	for k in foes.size():
-		var x: float = danger.x[k]
+		var x: float = xs[order.find(k)]
 		if wide:
-			x = WIDE[k] if side < 0 else VIEW.x - WIDE[k]
+			x = WIDE[order.find(k)] if side < 0 else VIEW.x - WIDE[order.find(k)]
 		_guard(looks[k], x, Skills.FOES[foes[k]].row == "back", true)
 
 
@@ -305,9 +311,11 @@ func _rush_in() -> void:
 	shake = 3.0
 	leader.face(dir < 0.0)
 	var looks: Array = Skills.looks(danger.foes, rooms.PARTS[part].place)
+	var order: Array = range(danger.foes.size()).filter(func(k): return Skills.FOES[danger.foes[k]].row != "back")
+	order += range(danger.foes.size()).filter(func(k): return not k in order)
 	for k in looks.size():
 		var out: float = dir * 260.0
-		var d = _guard(looks[k], _x(leader) + dir * (112.0 + 54.0 * k) + out, Skills.FOES[danger.foes[k]].row == "back", dir > 0.0)
+		var d = _guard(looks[k], _x(leader) + dir * (112.0 + 54.0 * order.find(k)) + out, Skills.FOES[danger.foes[k]].row == "back", dir > 0.0)
 		var tw := create_tween()
 		tw.tween_property(d, "position:x", d.position.x - out, 0.7 + 0.12 * k).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tw.tween_callback(func(): d.home = d.position)

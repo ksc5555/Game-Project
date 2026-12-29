@@ -37,7 +37,7 @@ func _init() -> void:
 	for i in 1000:
 		us[1].hunted_t = 0
 		r._after(imp, us[1], {}, false, {})
-		marks += 1 if us[1].hunted_t == 2 else 0
+		marks += 1 if us[1].hunted_t == Rules.LASTS + Rules.LONGER else 0
 		fires += us[1].burn_t
 	ok(marks > 200 and marks < 300 and fires == 0, "a quarter of the spits mark, none burns: %d, %d" % [marks, fires])
 	us[0].hunted_t = 2

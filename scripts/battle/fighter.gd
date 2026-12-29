@@ -34,6 +34,14 @@ var _t := 0.0
 
 ######################################### Setup ##############################################
 
+# Out of reach of the blow that is being aimed: darker for as long as that lasts. (The light shader takes no modulate.)
+const DIM := 0.42
+func dim(on: bool) -> void:
+	var full: float = mat.get_shader_parameter("brightness") if not has_meta("bright") else get_meta("bright")
+	set_meta("bright", full)
+	create_tween().tween_property(mat, "shader_parameter/brightness", full * (DIM if on else 1.0), 0.15)
+
+
 # file: a single still picture. sc: the scene's entry in Cfg.BATTLE_SCENES.
 func setup(file_: String, foe_: bool, back_: bool, sc: Dictionary, shadows: Node) -> void:
 	file = file_

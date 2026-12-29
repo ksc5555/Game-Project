@@ -40,7 +40,7 @@ const CASTLE := 4
 const LAST := ""
 const FIGHTS := {}                  # no fighting in the streets
 
-const BED := 5                      # gold for a night at the tavern (the first one is free)
+const BED := 15                     # gold for a night at the tavern (the first one is free)
 
 const MEND := 4                     # gold for each wounded person at the cathedral (the first visit is free)
 const REVIVAL := {                  # what Bishop Aldith says at the altar (%s = the name)
@@ -52,22 +52,22 @@ const REVIVAL := {                  # what Bishop Aldith says at the altar (%s =
 # What is sold, by whom: [supply, how many, gold, words]
 const GOODS := {
 	"nell": [
-		["rations", 5, 4, "5 rations"],
-		["water", 2, 1, "2 waterskins, filled"],
-		["torches", 2, 1, "2 torches"],
-		["medicine", 1, 4, "1 bottle of medicine"],
+		["rations", 5, 5, "5 rations"],
+		["water", 2, 2, "2 waterskins, filled"],
+		["torches", 2, 3, "2 torches"],
+		["medicine", 1, 8, "1 bottle of medicine"],
 	],
 	"hob": [
-		["camp_kits", 1, 6, "1 camp kit"],
-		["torches", 5, 2, "5 torches, tied"],
-		["medicine", 1, 4, "1 bottle of medicine"],
-		["antidote", 1, 2, "1 antidote"],
+		["camp_kits", 1, 10, "1 camp kit"],
+		["torches", 5, 7, "5 torches, tied"],
+		["medicine", 1, 8, "1 bottle of medicine"],
+		["antidote", 1, 3, "1 antidote"],
 	],
 	"ottla": [
-		["antidote", 1, 2, "1 antidote, for poison"],
-		["bandages", 2, 1, "2 bandages, for bleeding"],
-		["salts", 1, 2, "1 bag of salts, for stun and silence"],
-		["tea", 1, 2, "1 bundle of herbs, for weakness and bad dreams"],
+		["antidote", 1, 3, "1 antidote, for poison"],
+		["bandages", 2, 2, "2 bandages, for bleeding"],
+		["salts", 1, 3, "1 bag of salts, for stun and silence"],
+		["tea", 1, 3, "1 bundle of herbs, for weakness and bad dreams"],
 	],
 }
 
@@ -91,6 +91,10 @@ const PEOPLE := {
 	"mirel": {"name": "Ligaya", "part": 0, "x": 232.0, "left": false, "file": FOLK + "frog_a.png",
 		"first": ["Shh, she has only just fallen asleep. We spent forty nights on the river, and now she sleeps in a queue for soup.", "She has never seen our marsh. I tell her stories about it, but I leave out the ending."],
 		"again": ["She smiled at the big fellow with the pack. He pretended not to notice."]},
+	# only if we let the young soldier go home (meetings.gd); before that she is one of the crowd
+	"maud": {"name": "Maud", "part": 0, "x": 278.0, "left": false, "file": DIR + "citizens/washerwoman.png", "deed": "let_go", "gift": "string",
+		"first": ["It was you! My boy told me about you. He came home in the night, without his badge, and he hasn't stopped shaking. But he came home!", "People say that he should be ashamed. I say that I still have a son. I tied this for him when he left, and now I want you to have it."],
+		"again": ["He is mending the roof today. He's very bad at it, and I have never been so happy to look at a bad roof."]},
 	"edda": {"name": "Edda", "part": 0, "x": 322.0, "left": true, "file": DIR + "village/farmer.png",
 		"first": ["They gave me a ladle before they gave me a bed. That suits me fine.", "Eat something. You look like you've died."],
 		"again": ["I need fourteen bowls for our people. I keep setting out more than that."]},
@@ -254,7 +258,16 @@ static func person(company, id: String) -> Dictionary:
 # An adventurer who looks just like the hero is not in today.
 static func is_out(company, who: String) -> bool:
 	var me = company.party.leader()
-	return who == "roster/%s_%s" % [me.cls, me.sex]
+	return who == "roster/%s_%s" % [me.cls, me.sex] or (who == "citizens/washerwoman" and "let_go" in company.flags.get("deeds", []))
+
+
+# What bread costs depends on the demons' depot: did we take the food back, or burn it?
+const BREAD := {"food": -1, "burnt": 2}
+static func price(company, g: Array) -> int:
+	var more := 0
+	for d in company.flags.get("deeds", []):
+		more += int(BREAD.get(d, 0)) if g[0] == "rations" else 0
+	return int(g[2]) + more
 
 
 const CROWD := {
@@ -274,16 +287,16 @@ const CROWD := {
 	"cathedral": [["man_d", 520, true], ["citizens/nun", 150, false]],
 	"tavern": [["citizens/cook", 86, false]],
 	# adventurers between two jobs (whoever looks like the hero is out today)
-	"city_guildhall": [["roster/slinger_m", 92, false], ["roster/talisman_m", 246, false], ["roster/tidespear_f", 424, true],
-		["roster/stalker_m", 490, true], ["roster/monk_m", 270, false, {"walk": 190.0, "pace": 0.85}], ["roster/druid_f", 556, true, {"far": true}]],
+	"city_guildhall": [["roster/talisman_m", 252, false], ["roster/tidespear_f", 430, true], ["roster/druid_f", 556, true, {"far": true}]],
 	# customers
 	"shop_nell": [["citizens/woman_ochre", 96, false], ["citizens/guard_wine", 516, true]],
 	"shop_ottla": [["citizens/rabbit_rust", 116, false], ["dawn_guard_b", 520, true]],
-	"shop_hob": [["adv_hunter_b", 106, false], ["adv_boar_c", 520, true]],
+	"shop_hob": [["adv_hunter_b", 424, false], ["adv_boar_c", 520, true]],
 	# outside the walls: soldiers, and the people they stand in front of
 	"queens_fields": [["guard_d", 520, true], ["guard_b", 566, false], ["woman_c", 610, true]],
 	"border_camp": [["guard_c", 316, false], ["guard_e", 520, true]],
 	"stone_bridge": [["guard_b", 520, false], ["guard_d", 580, true]],
+	"long_field_third": [["guard_d", 420, false], ["guard_e", 462, false]],      # there is room for the lieutenant
 	"long_field": [["guard_c", 300, false], ["guard_d", 404, false], ["guard_e", 446, false]],
 	"speech": [["guard_b", 14, false], ["rabbit_a", 118, false], ["dwarf_b", 170, false], ["deer_a", 566, true], ["man_a", 604, true],
 		["citizens/man_baker", 66, false, {"far": true}], ["citizens/woman_blue", 146, false, {"far": true}], ["citizens/man_scholar", 450, true, {"far": true}], ["citizens/woman_basket", 500, true, {"far": true}], ["citizens/frog_plum", 546, true, {"far": true}], ["citizens/man_porter", 586, true, {"far": true}]],

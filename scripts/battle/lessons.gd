@@ -37,8 +37,10 @@ const LIST := [
 		"read": "Is a fight going badly? You can always try to run."}},
 	{"id": "stress", "read": true, "title": "Stress", "say": {
 		"read": "The fuller this bar is, the worse they fight. They may even panic."}},
-	{"id": "suits", "read": true, "title": "Strong and weak", "say": {
+	{"id": "suits", "read": true, "on": true, "title": "Strong and weak", "say": {
 		"read": "\"Strong\" on a card does more damage. \"Weak\" does less."}},
+	{"id": "look", "read": true, "title": "Look at a demon", "say": {
+		"read": "Click a demon or its face up here to see its stats."}},
 	{"id": "pack", "must": "pack", "title": "The pack", "say": {
 		"menu": "Everyone shares it: medicine, food and water.",
 		"items": "Use one, or go back.",

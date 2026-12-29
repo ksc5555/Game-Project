@@ -281,6 +281,10 @@ func speak(id: String) -> void:
 		_asks(id, f, first)
 	elif Guild.QUESTS.has(id):              # they offered to come along, and we said no
 		_recruit(id, f, name_of(id), first)
+	elif first and d.has("gift"):
+		company.stash.append(d.gift)
+		company.save()
+		talk.open(f, name_of(id), d.first, [], func(_i): lesson(["Received: %s. It is in the bag." % Gear.ITEMS[d.gift].name]))
 	elif first and d.has("options"):
 		talk.open(f, name_of(id), d.first, _texts(d.options), func(i):
 			talk.open(f, name_of(id), [d.replies[maxi(i, 0)]], [], Callable()))
@@ -588,7 +592,7 @@ func _hand_in(f, hello: Array) -> void:
 	company.save()
 	var said := "; ".join(names.slice(0, 4)) + ("; and %d more" % (names.size() - 4) if names.size() > 4 else "")
 	talk.open(f, name_of("master"), hello + ["Let me see. %s. You did all of that, and you came back on your own feet. Good." % said,
-		("Here is your %d gold. You have %d now. " % [gold, company.gold] if gold > 0 else "") + "There is always more work on that board."], [], func(_i): lesson(learnt))
+		("Here is your %d gold. " % gold if gold > 0 else "") + "There is always more work on that board."], [], func(_i): lesson(learnt))
 
 
 # A night at the tavern: everybody healed, fed and rested.
@@ -609,7 +613,8 @@ func _rest(f, lines: Array) -> void:
 
 # Back down the stairs the next morning.
 func morning() -> void:
-	talk.open(people["innkeeper"], name_of("innkeeper"), ["Good morning! You all look like people again. Everybody is rested and healed, and you still have %d gold." % company.gold], [], Callable())
+	var hurt: bool = company.party.living().any(func(c): return not c.injuries.is_empty())
+	talk.open(people["innkeeper"], name_of("innkeeper"), ["Good morning! You all look like people again." if not hurt else "Good morning! You look rested, but a bed can't close a wound. Go and see Bishop Aldith in the cathedral. She can heal it for good."], [], Callable())
 
 
 # The city's tavern fills the party right up.

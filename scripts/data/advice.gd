@@ -193,7 +193,7 @@ static func _city(company) -> Dictionary:
 		return {}
 	for seller in City.GOODS:
 		var k := missing(company, seller)
-		if k != "" and City.GOODS[seller].any(func(g): return g[0] == k and company.gold >= int(g[2])):
+		if k != "" and City.GOODS[seller].any(func(g): return g[0] == k and company.gold >= City.price(company, g)):
 			return _to(seller, "Buy %s" % Cfg.SUPPLY_NAMES[k].to_lower())
 	return _to("west_gate", "Go to the %s" % M.NODES[to].name.trim_prefix("The ").trim_prefix("the ").to_lower())
 

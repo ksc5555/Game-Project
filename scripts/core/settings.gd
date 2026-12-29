@@ -4,9 +4,10 @@ extends RefCounted
 const FILE := "user://settings.cfg"
 const TEXT := {"Slow": 0.6, "Normal": 1.0, "Fast": 2.0, "At once": 9999.0}      # how fast words are typed
 const BATTLE := {"Normal": 1.0, "Fast": 1.5, "Very fast": 2.25}                 # how fast battles move
+const SPEED := {"Smooth": 60, "Cool and quiet": 30}                              # pictures a second while something moves (pace.gd)
 const MIDDLE := 5                   # brightness 1 to 9; in the middle nothing is laid over the picture
 
-static var _all := {"brightness": MIDDLE, "full": true, "pins": true, "text": "Normal", "battle": "Normal"}
+static var _all := {"brightness": MIDDLE, "full": true, "pins": true, "text": "Normal", "battle": "Normal", "speed": "Smooth"}
 static var _read := false
 
 
@@ -21,6 +22,7 @@ static func value(what: String) -> Variant:
 					_all[k] = v
 		_all.brightness = clampi(_all.brightness, 1, 9)
 		_all.text = _all.text if TEXT.has(_all.text) else "Normal"
+		_all.speed = _all.speed if SPEED.has(_all.speed) else "Smooth"
 		_all.battle = _all.battle if BATTLE.has(_all.battle) else "Normal"
 	return _all[what]
 

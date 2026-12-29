@@ -33,6 +33,8 @@ func _no_twins() -> void:
 			var seen: Array = [co.party.leader().look()]
 			for id in City.PEOPLE:
 				var d: Dictionary = City.PEOPLE[id]
+				if d.has("deed") and not d.deed in co.flags.get("deeds", []):      # only there after what we did; somebody else stays away then
+					continue
 				if not d.has("x") or d.has("home") and Cfg.CANDIDATES.any(func(c): return c.id == id and c.cls == cls):
 					continue
 				var file: String = City.person(co, id).file if d.has("file") else ""
@@ -105,14 +107,14 @@ func _init() -> void:
 	shop.open(co, "nell")
 	ok(shop.goods[shop.pick][0] == "rations", "the shop starts on what is needed most")
 	shop.buy()
-	ok(co.gold == 496 and int(co.party.supplies.rations) == 5, "bought")
+	ok(co.gold == 495 and int(co.party.supplies.rations) == 5, "bought")
 	shop.ask()
-	ok(co.gold == 496, "asked first, nothing is spent yet")
+	ok(co.gold == 495, "asked first, nothing is spent yet")
 	shop.get_child(-1).answer(false)
-	ok(co.gold == 496, "no means no")
+	ok(co.gold == 495, "no means no")
 	shop.ask()
 	shop.get_child(-1).answer(true)
-	ok(co.gold == 492, "yes means yes")
+	ok(co.gold == 490, "yes means yes")
 	co.party.supplies.rations = 5
 	co.gold = 0
 	ok(not shop.buy() and int(co.party.supplies.rations) == 5, "no gold, no goods")

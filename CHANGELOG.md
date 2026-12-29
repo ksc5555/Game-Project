@@ -1,5 +1,27 @@
 # Changelog
 
+## After 0.6.9.5 (not in a download yet)
+
+- Old Yang no longer counts our gold out loud in the morning.
+- Demons stand where their row is: Imps, Snuffers, Lamp-moths and War drummers behind all the others, in every fight and wherever they wait for us.
+- Whoever cannot be reached goes dark while you aim.
+- Tap a demon, or its face in the row of turns, or press V: a card shows its health, its numbers, what it is weak to and its special moves. There is a lesson about it.
+- The fort is held in two rounds, and an armoured ogre comes in the second.
+- What demons do to us lasts one turn longer.
+- The Dawnlit Staff has far more health and better armour.
+- Some answers have consequences: bread for the soldiers, a boy who ran away, and the raiders' food. Companions remember it too.
+- The roads of the war map follow the painted ones and take the shortest way. From the chapel we can walk straight to the burned fields.
+- The war map costs more calm.
+- Torches, tents, medicine, bread and gear cost more, and a bed in the tavern costs 15 gold.
+- The better a thing is, the more seldom it is found.
+- Food and water fill us up more in battle.
+- Old Yang sends the wounded to the bishop.
+- Fewer people in the guild, and nobody stands behind Hale or behind Hob's shop any more.
+- Rats no longer squeak. Only their attack is heard.
+- The game keeps computers cooler: it draws less often while it waits, and hardly at all while another window is in front. The setting Motion can keep it cool all the time.
+- The pictures of all effects are loaded during the title, so no attack has to wait for them.
+- Two more kinds of damaged saves no longer cause errors.
+
 ## 28 December 2026: Version 0.6.9.5
 
 - The small signs of ailments and helpful effects stand at the left end of the health bar again.

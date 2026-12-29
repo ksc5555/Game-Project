@@ -292,12 +292,12 @@ func _after() -> void:
 	hero.max_hp = 500
 	hero.resist = 0.0
 	r._blow(foe.goblin, hero, {"sure": true})
-	ok(hero.cut_t == 2, "their blades cut us too")
+	ok(hero.cut_t == 3, "their blades cut us too, a turn longer")
 	hero.burn = 4
 	hero.burn_t = 2
 	r.act(hero, "defend")
-	ok(hero.burn_t == 0 and hero.cut_t == 2, "defending puts the fire out, not the bleeding")
-	for w in [["water", 2, 0], ["medicine", 0, 0]]:
+	ok(hero.burn_t == 0 and hero.cut_t == 3, "defending puts the fire out, not the bleeding")
+	for w in [["water", 3, 0], ["medicine", 0, 0]]:
 		hero.burn_t = 2
 		hero.item = w[0]
 		r.party.supplies[w[0]] = 1
@@ -423,14 +423,14 @@ func _moves() -> void:
 	var mind: int = hero.mind
 	r.act(hounds[0], "attack", hero)
 	ok(hero.mind < mind and hounds[0].plan == "", "the howl takes calm")
-	# a dirty cut bleeds for one turn, and medicine closes it
+	# a dirty cut bleeds for two turns, and medicine closes it
 	var got := false
 	for i in 60:
 		hero.hp = hero.max_hp
 		hounds[0].plan = "dirty_cut"
 		hounds[0].acc = 200.0
 		r.act(hounds[0], "attack", hero)
-		got = got or hero.cut_t == 1
+		got = got or hero.cut_t == 2
 	ok(got, "a dirty cut bleeds")
 	hero.hp = 20
 	hero.cut_t = 2

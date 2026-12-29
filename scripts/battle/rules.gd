@@ -16,6 +16,7 @@ const GUARD_TAKEN := 0.58            # x damage for someone taking the blows for
 const REST := 3                     # Stamina back every turn
 const REST_DEFEND := 6              # more when defending
 const WEAK := 0.65                  # x damage of someone weakened
+const LONGER := 1                    # turns more for whatever a demon does to one of us (a stun is still one lost turn)
 const LASTS := 2                     # turns: strength, softer blows, broken armour, the lantern light
 const EDGE := 1.35                  # x damage of someone strengthened (or in a rage)
 const SOAKED := 1.1               # x harm of the next blow on somebody who is wet through
@@ -462,7 +463,7 @@ func _dread(u: Dictionary, amount: float) -> void:
 	if u.id == "saintess":              # her goddess stands behind her
 		return
 	var m: float = 1.0 if u.who == null else u.who.fear()
-	u.mind = maxi(0, u.mind - int(round(amount * (1.0 if gentle else Cfg.DREAD) * m * (1.0 - u.resist) * party.need_mult("stress"))))
+	u.mind = maxi(0, u.mind - int(round(amount * (1.0 if gentle else Cfg.DREAD * war) * m * (1.0 - u.resist) * party.need_mult("stress"))))
 
 
 ######################################### Reach ##############################################
@@ -727,7 +728,7 @@ func _do_move(u: Dictionary, target) -> Array:
 			if u.mark.hp > 0 and not hit.get("miss", false):
 				_dread(u.mark, int(d.calm))
 				if not _spared(u.mark, "mute", hit):
-					u.mark.mute_t = 1
+					u.mark.mute_t = 1 + LONGER
 					hit["word"] = "silenced"
 			return [hit]
 		"edge", "edgeall":
@@ -819,6 +820,7 @@ func _blow(u: Dictionary, x: Dictionary, s: Dictionary) -> Dictionary:
 		if int(Skills.FOES[x.id].get("fear", 0)) >= Cfg.BIG:
 			for y in living(false):
 				_calm(y, Cfg.MIND_GAIN.big)
+	var more := LONGER if u.foe and not x.foe else 0
 	if x.hp > 0:
 		if rng.randf() < stun_chance(u, s) and not (doomed and x.foe and round_no > 5) and not _resists(x, out) and not _spared(x, "stun", out):      # nothing holds the black knight for long
 			x.stun = true
@@ -827,20 +829,20 @@ func _blow(u: Dictionary, x: Dictionary, s: Dictionary) -> Dictionary:
 				x.weak_t = maxi(x.weak_t, 1)
 				x.brittle = false
 		if rng.randf() < float(s.get("weak", 0.0)) and not _resists(x, out) and not _spared(x, "weak", out):
-			x.weak_t = 2
+			x.weak_t = 2 + more
 			x.brittle = s.get("brittle", false)
 			out["word"] = "brittle" if x.brittle else "weakened"
 		if s.has("cut") and not _resists(x, out) and not _spared(x, "cut", out):
 			x.cut = int(s.cut)
-			x.cut_t = 1
+			x.cut_t = 1 + more
 			out["word"] = "bleeding"
 		_after(u, x, s, crit, out)
 		if s.has("dream") and not x.foe and not _resists(x, out) and not _spared(x, "dream", out):
-			x.dream_t = int(s.dream)
+			x.dream_t = int(s.dream) + more
 			out["word"] = "bad dream"
 		if s.has("bare"):
 			x.bare = int(s.bare)
-			x.bare_t = LASTS
+			x.bare_t = LASTS + more
 			out["word"] = "armour broken"
 		var bite := s
 		if u.foe and s.is_empty() and rng.randf() < float(Skills.FOES[u.id].get("filthy", 0.0)):     # dirty claws
@@ -925,13 +927,13 @@ func _after(u: Dictionary, x: Dictionary, s: Dictionary, crit: bool, out: Dictio
 		if rng.randf() >= e[1] or (e[0] == "cut" and body(x) in ["armour", "slime"]) or _resists(x, out) or _spared(x, e[0], out):
 			continue
 		x[e[0]] = maxi(x[e[0]], maxi(2, int(round(u.atk * Skills.AFTER[e[0]].part))))
-		x[e[0] + "_t"] = Skills.AFTER[e[0]].turns + (1 if e[0] == "burn" and u.cls == "alchemist" else 0)
+		x[e[0] + "_t"] = Skills.AFTER[e[0]].turns + (1 if e[0] == "burn" and u.cls == "alchemist" else 0) + (LONGER if u.foe and not x.foe else 0)
 		if not out.has("word"):
 			out["word"] = e[2]
 	if u.foe and not x.foe and s.is_empty() and rng.randf() < float(Skills.HUNTS.get(u.id, 0.0)) and not _resists(x, out) and not _spared(x, "hunted", out):
 		for y in living(false):              # one at a time
 			y.hunted_t = 0
-		x.hunted_t = LASTS
+		x.hunted_t = LASTS + LONGER
 		out["word"] = "marked"
 	if not crit or u.foe or not x.foe:
 		return
@@ -1147,6 +1149,7 @@ func choose_hero(u: Dictionary) -> Array:
 
 # Write what is left back to the people. Whoever went down gets up again with 1 health, but only
 # when the whole fight is over: with more = true another wave follows, and they stay down (0).
+var war := 1.0                      # x stress: more on the war map (Cfg.WAR_DREAD)
 var cheer: int = Cfg.MIND_GAIN.victory         # how much a won fight calms (less on the war map)
 func finish(more := false) -> void:
 	for u in ran:

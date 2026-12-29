@@ -170,8 +170,8 @@ const ITEMS := {
 	"bandages": {"name": "Bandage", "icon": "bandage", "heal": 6, "ends": ["cut"], "keeps": true, "text": "Stops bleeding and heals 6."},
 	"salts":    {"name": "Salts", "icon": "salts", "ends": ["stun", "mute"], "keeps": true, "text": "Wakes the stunned and the silenced."},
 	"tea":      {"name": "Herbs", "icon": "herbs", "ends": ["weak", "dream"], "keeps": true, "calms": 8, "text": "Ends weakness and bad dreams."},
-	"rations":  {"name": "Ration", "icon": "bread", "heal": 10, "need": "hunger", "eases": 0.5, "text": "Heals 10. Eases hunger a little."},
-	"water":    {"name": "Water", "icon": "water", "pool": 14, "ends": ["burn", "hunted"], "need": "thirst", "eases": 1.0, "text": "Gives 14 strength. Ends fire and blood marks."},
+	"rations":  {"name": "Ration", "icon": "bread", "heal": 10, "need": "hunger", "eases": 1.0, "text": "Heals 10. Eases hunger."},
+	"water":    {"name": "Water", "icon": "water", "pool": 14, "ends": ["burn", "hunted"], "need": "thirst", "eases": 2.0, "text": "Gives 14 strength. Ends thirst, fire and blood marks."},
 }
 
 # stam = attack uses Strength; these fight with Intellect or Will instead
@@ -253,7 +253,7 @@ const FOES := {
 	"twinblade": {"name": "Twin-blade orc", "body": "hide", "file": "raid_captain_b", "hp": 62, "atk": 14, "def": 3, "acc": 82, "eva": 2, "spd": 5, "row": "front", "reach": false, "fear": 2, "moves": {"war_cry": [2, 4]}},
 	# The Abyss, floor 1: what leaks up from the Dreamer's sleep, and a rat that has gone wrong.
 	"dreg":   {"name": "Dreg", "body": "slime", "file": "dreg", "looks": ["dreg", "dreg_b", "dreg_c", "dreg_d"], "hp": 22, "atk": 9, "def": 0, "acc": 82, "eva": 2, "spd": 4, "row": "front", "reach": false, "fear": 3, "moves": {"bad_dream": [2, 3]}},
-	"swallower": {"name": "Swallower", "body": "slime", "file": "swallower", "hp": 190, "atk": 28, "def": 2, "acc": 84, "eva": 0, "spd": 4, "row": "front", "reach": false, "fear": 2, "moves": {"wave": [1, 4], "swallow": [2, 3]}},
+	"swallower": {"name": "Swallower", "body": "slime", "file": "swallower", "hp": 184, "atk": 28, "def": 2, "acc": 84, "eva": 0, "spd": 4, "row": "front", "reach": false, "fear": 2, "moves": {"wave": [1, 4], "swallow": [2, 3]}},
 	"rat":    {"name": "Gnaw-rat", "file": "gnaw_rat", "looks": ["gnaw_rat", "gnaw_rat_c", "gnaw_rat_d", "gnaw_rat_b"], "hp": 24, "atk": 12, "def": 0, "acc": 88, "eva": 10, "spd": 10, "row": "front", "reach": false, "moves": {"filthy_bite": [2, 3]}},
 	"snuffer": {"name": "Snuffer", "body": "slime", "file": "snuffer", "looks": ["snuffer", "snuffer_b", "snuffer_c"], "hp": 28, "atk": 8, "def": 0, "acc": 90, "eva": 4, "spd": 6, "row": "back", "reach": true, "snuffs": true},
 	"moth":   {"name": "Lamp-moth", "file": "lamp_moth", "looks": ["lamp_moth", "lamp_moth_b", "lamp_moth_c", "lamp_moth_d"], "hp": 16, "atk": 9, "def": 0, "acc": 86, "eva": 20, "spd": 12, "row": "back", "reach": true, "gnaws": 3},
@@ -300,8 +300,8 @@ const GUESTS := {
 		"hp": 72, "atk": 10, "def": 4, "acc": 86, "eva": 2, "spd": 4, "stamina": 46, "row": "front", "reach": false,
 		"grows": {"hp": 7.0, "atk": 1.0, "def": 0.5, "stamina": 1.5}},
 	"saintess": {"name": "The Dawnlit Staff", "cls": "saintess", "file": "res://assets/sprites/characters/story/saintess.png",
-		"hp": 30, "atk": 9, "def": 2, "acc": 92, "eva": 6, "spd": 7, "stamina": 42, "row": "front", "reach": true,
-		"grows": {"hp": 8.0, "atk": 1.25, "def": 0.5, "spd": 0.25, "stamina": 2.0}},      # with every level of the company
+		"hp": 84, "atk": 9, "def": 3, "acc": 92, "eva": 6, "spd": 7, "stamina": 42, "row": "front", "reach": true,
+		"grows": {"hp": 7.0, "atk": 1.25, "def": 0.5, "spd": 0.25, "stamina": 2.0}},      # with every level of the company
 	"niamh": {"name": "Niamh", "cls": "niamh", "file": "res://assets/sprites/characters/story/niamh_prologue.png",
 		"hp": 48, "atk": 12, "def": 2, "acc": 88, "eva": 10, "spd": 9, "stamina": 44, "row": "front", "reach": true,
 		"grows": {"hp": 6.0, "atk": 1.2, "def": 0.5, "spd": 0.15, "stamina": 2.0}},      # with every level of the company: she is always about as strong as they are

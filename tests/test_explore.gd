@@ -48,6 +48,11 @@ func _run() -> void:
 	for id in M.NODES:
 		if id != M.START:
 			ok(not M.path(co, M.START, id).is_empty() and M.way(co, M.START, id) == ["meadow"], id + ": can be walked to, up to the first unknown place")
+	# ---- the shortest way, along the painted roads ----
+	var all_ = fresh(["meadow", "chapel", "fields", "camp", "field", "bridge"])
+	for w in [["city", "field", ["field"]], ["city", "fields", ["chapel", "fields"]], ["chapel", "fields", ["fields"]], ["field", "city", ["city"]], ["meadow", "city", ["city"]], ["fields", "bridge", ["camp", "bridge"]]]:
+		ok(M.path(all_, w[0], w[1]) == w[2], "%s to %s: %s" % [w[0], w[1], M.path(all_, w[0], w[1])])
+	ok(M.edge(fresh(["meadow"])).has("chapel") and M.edge(fresh(["meadow"])).has("field"), "after the Queen's fields we know the other roads")
 	# ---- walking ----
 	Engine.time_scale = 12.0
 	var m = MapS.new()

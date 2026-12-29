@@ -561,7 +561,7 @@ func _map(dt: float) -> void:
 		for c in p.living().filter(func(m): return not m.is_leader).slice(0, 1):
 			c.die()
 	var parched: bool = goal == v.M.BOSS and (p.stage("thirst") > 0 or p.stage("hunger") > 0)      # never thirsty to the last fight
-	if (not p.the_dead().is_empty() and not OS.has_environment("DW_KILL")) or parched or (low and rests - 2 * homes >= 2) or int(p.supplies.rations) < 8:
+	if (not p.the_dead().is_empty() and not OS.has_environment("DW_KILL")) or parched or (low and rests - 2 * homes >= 2) or (broke == 0 and int(p.supplies.rations) < 5):
 		homes += 1                      # a trip to the city, in short: bed, healers, bread, bounties (not played here)
 		_papers()
 		if homes > 30:
@@ -572,16 +572,37 @@ func _map(dt: float) -> void:
 			revived += 1
 			main.company.gold = maxi(main.company.gold, main.company.rite_cost(c))
 			main.company.rite(c, 0.0)
+		main.company.gold -= CityS.BED if main.company.gold >= CityS.BED else 0      # else we sweep the floor
 		p.rest_at_hub()
 		for c in p.living():
+			main.company.gold = maxi(0, main.company.gold - (CityS.MEND if not c.injuries.is_empty() else 0))
 			c.mend()
-		p.supplies.rations = maxi(40, int(p.supplies.rations))
-		while int(p.supplies.water) < 8 and main.company.gold > 0:      # two skins for a coin, as in the shop
+		while int(p.supplies.rations) < 40 and main.company.gold >= CityS.price(main.company, CityS.GOODS.nell[0]):       # as in the shop
+			p.supplies.rations = int(p.supplies.rations) + 5
+			main.company.gold -= CityS.price(main.company, CityS.GOODS.nell[0])
+		if int(p.supplies.rations) < 10:
+			print("TOO POOR for rations: gold %d, rations %d" % [main.company.gold, p.supplies.rations])
+			broke = 3                    # hunt close to home, where the roads are safe, until there is money
+		print("SHOPPED gold %d, rations %d" % [main.company.gold, p.supplies.rations])
+		while int(p.supplies.water) < 8 and main.company.gold >= 2:      # as in the shop
 			p.supplies.water = int(p.supplies.water) + 2
-			main.company.gold -= 1
+			main.company.gold -= 2
 		fl["map_at"] = "city"
 		main._map()
 		return
+	if broke > 0 and not low:
+		var near: Array = ["field", "chapel", "camp"].filter(func(id): return v.M.hunting(main.company, id) and v.at() in ["city", "meadow", "chapel", "camp", "field", "bridge"])
+		if near.is_empty():
+			broke = 0
+		elif v.at() in near:
+			broke -= 1
+			hunts += 1
+			v.go_hunting()
+			return
+		else:
+			v.choose(near[0])
+			v.act()
+			return
 	if low and v.at() != "city" and int(p.supplies.camp_kits) > 0:       # out here, with a kit
 		v.open_pack()
 		v.pack.choose(3)
@@ -623,11 +644,18 @@ func _map(dt: float) -> void:
 
 # Bounties, as a player takes them: be paid, then the best papers for what is on the road.
 var earned := 0
+var broke := 0                      # hunts still to do close to home
+const GuildS = preload("res://scripts/data/guild.gd")
+const CityS = preload("res://scripts/data/city.gd")
 const Bounties = preload("res://scripts/data/bounties.gd")
 func _papers() -> void:
 	var co = main.company
 	Growth.reward(co, Bounties.lesson(co))
 	earned += Bounties.pay(co)
+	for o in GuildS.owed(co):            # what the places we won are worth
+		co.gold += int(o.gold)
+		earned += int(o.gold)
+	co.flags.erase("owed")
 	for id in Bounties.open_(co):
 		if not Bounties.LIST[id].name.begins_with("Labyrinth"):
 			Bounties.take(co, id)
@@ -654,7 +682,7 @@ func _lab_trip(goal: String, we: int, due: int, won: Array) -> bool:
 	_kept = [fights, lost]
 	print("to the Labyrinth, floor %d, before %s: levels %s, gold %d" % [way, goal, co.party.members.map(func(c): return c.level), co.gold])
 	var sup: Dictionary = co.party.supplies
-	for want in [["torches", 12, 5, 2], ["medicine", 6, 1, 4], ["water", 10, 2, 1]]:
+	for want in [["torches", 12, 5, 7], ["medicine", 6, 1, 8], ["water", 10, 2, 2]]:
 		while int(sup[want[0]]) < want[1] and co.gold >= want[3]:
 			sup[want[0]] = int(sup[want[0]]) + want[2]
 			co.gold -= want[3]
@@ -689,6 +717,7 @@ func _trip_over() -> void:
 # Points spent, the best things worn, and the weapons improved (as if at the smithy).
 var hunts := 0
 var more := 0
+const FOOD := 36                    # gold a careful player keeps for the next bread and water
 func _grow() -> void:
 	var co = main.company
 	for c in co.party.living():
@@ -701,13 +730,13 @@ func _grow() -> void:
 					dressed += 1
 					break
 	for c in co.party.living():             # nobody goes without armour; then the weapons
-		var sets: Array = Gear.STOCK.filter(func(id): return Gear.fits(c, "armour", id) and Gear.price(id) <= co.gold)
+		var sets: Array = Gear.STOCK.filter(func(id): return Gear.fits(c, "armour", id) and Gear.price(id) <= co.gold - FOOD)
 		if c.gear.armour == "" and not sets.is_empty():
 			sets.sort_custom(func(a, b): return Gear.price(a) > Gear.price(b))
 			Gear.buy(co, sets[0])
 			Gear.wear(co, c, "armour", sets[0])
 	for c in co.party.living():
-		if co.party.living().all(func(m): return m.gear.armour != ""):
+		if co.gold >= FOOD + 20 and co.party.living().all(func(m): return m.gear.armour != ""):
 			Gear.improve(co, c)
 
 

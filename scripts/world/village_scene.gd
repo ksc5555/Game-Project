@@ -61,7 +61,7 @@ func world():
 
 func open(co, part_: int, side: int) -> void:
 	company = co
-	part = part_
+	part = part_ if part_ >= 0 and part_ < world().PARTS.size() else 0
 	if not company.flags.has("met"):
 		company.flags["met"] = []
 	setup(world().PARTS[part].place, [], [])
@@ -153,6 +153,8 @@ func _is_here(id: String) -> bool:
 	if world() == Village and id == Village.role(company.party.leader().cls):      # that is you
 		return false
 	if company.party.members.any(func(m): return m.id == id):      # they walk with us
+		return false
+	if world().PEOPLE[id].has("deed") and not world().PEOPLE[id].deed in company.flags.get("deeds", []):
 		return false
 	var a: String = world().PEOPLE[id].get("after", "")
 	return a == "" or a in company.flags.get("map_won", [])
