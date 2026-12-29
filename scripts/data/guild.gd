@@ -27,7 +27,7 @@ const QUESTS := {
 		"ask": ["Anurak, Lamplighter. I walk in front and carry the light, and the crew behind me pays by the trip. I have been down there two hundred times, and I still could not tell you what it is.", "I have a small problem. A slime on the first floor has swallowed my arm. This is the new one. The arm is not the problem.",
 			"My ring was on it. Silver, with my grandmother's name inside. Come down with me and get it back, and I will carry your light for nothing."],
 		"yes": "Let's find your ring.",
-		"go": ["Good. I will wait on the first stair. Follow the wet marks to the west. Slimes never clean up after themselves."]},
+		"go": ["Good. I will wait at the foot of the stair. Follow the wet marks to the west. Slimes never clean up after themselves."]},
 	# he waits in the old mine, with Bekele: the whole quest is played there (missions.gd, TALES.mine)
 	"tomas": {"name": "The Last Wall", "xp": 100, "after": "bridge", "at": "mine", "mission": true},
 	"yue": {"name": "Beat Me First", "xp": 60, "after": "",

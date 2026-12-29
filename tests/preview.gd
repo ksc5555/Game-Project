@@ -294,8 +294,8 @@ func _fill() -> void:
 	var seen: Array = []
 	var kinds: Array = []
 	for floor_ in [0, 1]:
-		for c in L.total():
-			if L.letter(c) in [".", " ", "", "#"] or mini(L.storey(c), 2) / 2 != floor_:
+		for c in L.squares():
+			if L.letter(c) in [".", " ", "", "#"] or L.storey(c) != floor_:
 				continue
 			var r: Array = L.room(c)
 			if not r[0] in seen:
@@ -306,7 +306,7 @@ func _fill() -> void:
 			var foes: Array = L.FOES[c].duplicate()
 			var kind := foes.duplicate()
 			kind.sort()
-			if L.storey(c) / 2 != floor_ or str(kind) in kinds or c in [L.NEST, L.PRISON]:
+			if L.storey(c) != floor_ or str(kind) in kinds or c in [L.NEST, L.PRISON]:
 				continue
 			kinds.append(str(kind))
 			_battle(P, "Battle: floor %d" % (floor_ + 1), L.room(c)[0], foes, [], 3 + floor_ * 3, c)
@@ -340,7 +340,7 @@ func _room(p: String, n: String, cell: int, big: bool) -> void:
 		var L = main.Laby
 		L.begin(co)
 		if big:                         # as if every square had been walked
-			for c in L.total():
+			for c in L.squares():
 				if not c in L.seen(co):
 					L.seen(co).append(c)
 		L.run(co).cell = cell

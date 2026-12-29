@@ -150,7 +150,7 @@ func _screens(along: bool) -> void:
 	ok(main.screen.talk.options.is_empty(), "until then he only talks about hands")
 	await _talk_until(func(): return not main.screen.talk.talking)
 	co.flags["lab_open"] = true
-	ok(L.waiting(co, L.ARM).is_empty() and L.mark(co, 14).is_empty() and L.guests(co, 31).is_empty(), "nothing in the Abyss before we say yes")
+	ok(L.waiting(co, L.ARM).is_empty() and L.mark(co, 59).is_empty() and L.guests(co, 66).is_empty(), "nothing in the Abyss before we say yes")
 	main.screen.speak("feldor")
 	ok(await _talk_until(func(): return "feldor" in Guild.open_(co)), "accepted")
 	await _talk_until(func(): return not main.screen.talk.talking)
@@ -163,7 +163,8 @@ func _screens(along: bool) -> void:
 	main._descend()
 	ok(main.screen.walkers.any(func(w): return w.id == "feldor"), "he waits on the stair and comes along")
 	ok(L.run(co).torch == L.TORCH + L.LAMP, "and looks after the torch: %d" % L.run(co).torch)
-	for cell in [30, 22, 14]:
+	L.run(co)["done"] = [58, 59]
+	for cell in L.ARM_MARKS:
 		main._below(cell, -1)
 		ok(main.screen.rooms.PEOPLE.has("mark") and L.letter(cell) != " ", "a mark in square %d" % cell)
 	main._below(L.ARM, -1)
@@ -187,8 +188,8 @@ func _screens(along: bool) -> void:
 	var him = co.party.find("feldor")
 	ok(him != null and him.cls == "lamplighter" and him.name == "Anurak" and him in co.party.members if along else him == null, "he walks with us: %s" % along)
 	ok(main.screen.walkers.any(func(w): return w.id == "feldor") == along, "seen walking: %s" % along)
-	ok(L.waiting(co, L.ARM).is_empty() and L.guests(co, 31).is_empty(), "the square is quiet from now on")
-	main._below(8, -1)
+	ok(L.waiting(co, L.ARM).is_empty() and L.guests(co, 66).is_empty(), "the square is quiet from now on")
+	main._below(45, -1)
 	ok(main.screen.walkers.filter(func(w): return w.id == "feldor").size() == (1 if along else 0), "there is only one of him")
 	L.begin(co)
 	ok(L.run(co).torch == L.TORCH + (L.LAMP if along else 0), "longer light only when he is with us")

@@ -539,7 +539,7 @@ func _descend() -> void:
 		aloud("The Unbound Tome shakes his head. First we must finish a contract from the guild's board. Then we may go down.")
 		return
 	var t := int(company.party.supplies.torches)
-	talk.read(leader, "The Abyss", ["So we are going down there. We carry %d %s and %d rations." % [t, "torch" if t == 1 else "torches", int(company.party.supplies.rations)] + " The monsters on the first floor are level %d. Current level: %d." % [Laby.LEVEL[0], Growth.company_level(company)]], _texts(["Go down.", "Not yet."]), func(i):
+	talk.read(leader, "The Abyss", ["So we are going down there. We carry %d %s and %d rations." % [t, "torch" if t == 1 else "torches", int(company.party.supplies.rations)] + " The monsters near the stair are level %d. Current level: %d." % [Laby.LEVEL[0], Growth.company_level(company)]], _texts(["Go down.", "Not yet."]), func(i):
 		if i == 0:
 			_through(City.PEOPLE.labyrinth.at - (ART - VIEW) / 2.0 - Vector2(0, 60), func(): below.emit()))
 

@@ -575,7 +575,7 @@ func _lab_fight(cell: int, side: int, x: float, foes: Array) -> void:
 	var l: Dictionary = Laby.run(company)
 	var list: Array = _for_party(foes)
 	var boss: String = Laby.boss(company, cell) if l.get("wander", []).is_empty() else ""
-	var level: int = Laby.LEVEL[Laby.storey(cell)]
+	var level: int = Laby.LEVEL[Laby.depth(cell)]
 	_fight(Laby.room(cell)[0], list, Laby.guests(company, cell), func():
 		l.torch = maxi(0, l.torch - screen.rules.eaten)
 		if screen.rules.snuffed:
@@ -962,7 +962,7 @@ func _fight(place: String, foes: Array, guests: Array, then: Callable, hurt := 0
 		b.rules.mild = FIRST.mild
 		b.rules.sure_flasks = true
 	if below:                               # as _lab_fight, _errand and _spoils will count it
-		var deep: int = Laby.LEVEL[Laby.storey(int(company.flags.lab.cell))]
+		var deep: int = Laby.LEVEL[Laby.depth(int(company.flags.lab.cell))]
 		b.rising = func(): return Growth.rising(company, foes + b.rules.came, deep)
 		b.taught = func(): return Growth.taught(company, foes + b.rules.came, deep)
 	elif not quest.is_empty():
@@ -984,7 +984,7 @@ func _fight(place: String, foes: Array, guests: Array, then: Callable, hurt := 0
 		b.rules.lit = int(company.flags.lab.torch) > 0
 		b.rules.snuffed = not b.rules.lit
 		if Laby.boss(company, int(company.flags.lab.cell)) == "" or not Laby.run(company).get("wander", []).is_empty():
-			b.rules.prowlers = Laby.PROWLERS[Laby.storey(int(company.flags.lab.cell))]
+			b.rules.prowlers = Laby.PROWLERS[Laby.depth(int(company.flags.lab.cell))]
 		b.stage.modulate = Color.WHITE.lerp(b.DARK, (1.0 - Laby.left(company)) * b.DIMS) if b.rules.lit else b.DARK
 	b.rules.mortal = (below or company.flags.get("on_map", false)) and quest.is_empty()
 	for u in b.rules.living(false):

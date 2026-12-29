@@ -65,7 +65,7 @@ func _go() -> void:
 	# ---- walking up to them starts the fight without a word
 	var co = _company(["bertram", "yue", "isolde"])
 	L.begin(co)
-	main._below(9, -1)
+	main._below(61, -1)
 	var v = main.screen
 	var spoke := [false]
 	ok(await _until(func():
@@ -80,11 +80,11 @@ func _go() -> void:
 	co = _company(["bertram", "yue", "isolde"])
 	L.begin(co)
 	var l: Dictionary = L.run(co)
-	l.cell = 9
-	l.done.append(9)
-	co.flags["lab_seen"] = L.seen(co) + [9]
+	l.cell = 61
+	l.done.append(61)
+	co.flags["lab_seen"] = L.seen(co) + [61]
 	l["wander"] = ["rat", "rat", "dreg"]
-	main._below(9, -1)
+	main._below(61, -1)
 	v = main.screen
 	ok(v.guards.is_empty(), "the room looks empty")
 	ok(await _until(func():

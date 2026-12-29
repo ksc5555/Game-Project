@@ -88,7 +88,16 @@ func _open(path: String) -> void:
 		if k == "mended" and d.flags.mended is Array:      # has a name of its own now
 			ok(co.flags.mend_words == d.flags.mended, at + ": the words of the ending")
 			continue
-		ok(co.flags.has(k) and JSON.stringify(co.flags[k]) == JSON.stringify(d.flags[k]), "%s: the story, %s" % [at, k])
+		var was = d.flags[k]
+		if k in ["lab_seen", "lab_bars"]:                  # the upper map of floor 1 is gone since 0.6.9.7
+			was = was.filter(func(c): return int(c) >= Steps.Laby.FIRST)
+		elif k == "lab" and was.get("on", false) and int(was.cell) < Steps.Laby.FIRST:
+			was = was.duplicate(true)
+			was.merge({"cell": Steps.Laby.START, "wander": []}, true)
+			was.erase("safe")
+			ok(co.flags.lab.keys().size() == was.size() and was.keys().all(func(x): return x == "cell" and int(co.flags.lab.cell) == int(was.cell) or JSON.stringify(co.flags.lab.get(x)) == JSON.stringify(was[x])), at + ": the bag and the torch at the stair")
+			continue
+		ok(co.flags.has(k) and JSON.stringify(co.flags[k]) == JSON.stringify(was), "%s: the story, %s" % [at, k])
 	ok(co.summary() != "", at + ": no line for the title screen")
 	# --- the first save sets the old file aside, untouched
 	ok(co.save() and FileAccess.get_file_as_string(CompanyS.base + ".old") == text, at + ": the old save was not set aside")
@@ -157,7 +166,7 @@ func _rules() -> void:
 	# --- damaged: every single value of a save in turn is the wrong kind of thing, or missing. It must open, or be refused.
 	var co2: Dictionary = _some()
 	co2.kept = {"when": "a day", "co": _some()}
-	co2.flags.merge({"bounties": [{"id": "imps", "got": {"imp": 1}}], "map_won": ["bridge"], "lab": {"on": true, "cell": 31, "gear": ["tooth"], "done": [1]}, "met": ["edda"]}, true)
+	co2.flags.merge({"bounties": [{"id": "imps", "got": {"imp": 1}}], "map_won": ["bridge"], "lab": {"on": true, "cell": 66, "gear": ["tooth"], "done": [61]}, "met": ["edda"]}, true)
 	var whole := JSON.stringify(co2)
 	var spots: Array = []
 	_spots(co2, [], spots)

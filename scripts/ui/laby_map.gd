@@ -40,7 +40,7 @@ func _draw() -> void:
 	UI.draw_panel(self, r)
 	var seen: Array = L.seen(company)
 	var l: Dictionary = L.run(company)
-	var first: int = L.storey(l.cell) * L.STOREY      # only the storey we are on
+	var first: int = L.FIRST + L.storey(l.cell) * L.STOREY      # only the floor we are on
 	for c in range(first, first + L.STOREY):
 		var at := Vector2((c - first) % L.W, (c - first) / L.W) * size
 		var sq := Rect2(at, Vector2(size, size))
@@ -80,19 +80,19 @@ func _draw() -> void:
 	else:
 		UI.draw_text(self, L.NAMES[L.storey(l.cell)], Vector2(0, -12), 11, UI.GOLD)
 		UI.draw_text(self, "%d of %d squares walked" % [seen.filter(func(c): return L.storey(c) == L.storey(l.cell)).size(), total(L.storey(l.cell))], Vector2(0, -12), 9, UI.PARCHMENT, L.W * size, 2)
-		UI.draw_text(self, "Monsters here: level %d      Current level: %d      Bag: %d gold" % [L.LEVEL[L.storey(l.cell)], Growth.company_level(company), l.bag], Vector2(0, y + 20), 8, UI.DIM)
+		UI.draw_text(self, "Monsters here: level %d      Current level: %d      Bag: %d gold" % [L.LEVEL[L.depth(l.cell)], Growth.company_level(company), l.bag], Vector2(0, y + 20), 8, UI.DIM)
 		UI.draw_text(self, "Gold dot: a way not walked yet      Copper line: barred", Vector2(0, y + 34), 8, UI.DIM)
 
 
 static func total(storey: int) -> int:
 	var n := 0
-	for c in range(storey * L.STOREY, (storey + 1) * L.STOREY):
+	for c in range(L.FIRST + storey * L.STOREY, L.FIRST + (storey + 1) * L.STOREY):
 		n += 1 if L.letter(c) != " " else 0
 	return n
 
 
 func _mark(c: int, sq: Rect2, l: Dictionary) -> void:
-	var word: String = {"s": "Up", "u": "Up", "t": "Down", "d": "Down", "x": "Down", "c": "Camp", "v": "Chest", "n": "!", "g": "!"}.get(L.letter(c), "")
+	var word: String = {"s": "Up", "u": "Up", "d": "Down", "x": "Down", "c": "Camp", "v": "Chest", "n": "!", "g": "!"}.get(L.letter(c), "")
 	if word == "" or c == l.cell:
 		return
 	var dim: bool = (word == "Chest" and c in l.opened) or (word == "!" and L.boss(company, c) == "")

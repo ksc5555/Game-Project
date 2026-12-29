@@ -829,14 +829,6 @@ const BATTLE_SCENES := {
 		"shadow_amount": 0.62, "shadow_length": 0.3, "shadow_lean": -0.6,
 		"mist": Color8(74, 64, 58), "haze": 0.16, "dust": Color8(200, 180, 150), "front": "",
 	},
-	"laby_arch_b": {
-		"name": "The Abyss: crossing",
-		"tint": Color8(150, 132, 112), "tint_amount": 0.3, "brightness": 0.86, "ink": Color8(20, 18, 18),
-		"rim_color": Color8(255, 186, 112), "rim_amount": 0.5, "light_side": -1, "feet": Vector2(4, 4),
-		"shade_color": Color8(14, 13, 16), "shade_amount": 0.36,
-		"shadow_amount": 0.62, "shadow_length": 0.3, "shadow_lean": 0.6,
-		"mist": Color8(74, 64, 58), "haze": 0.16, "dust": Color8(200, 180, 150), "front": "",
-	},
 	"laby_broken": {
 		"name": "The Abyss: broken hall",
 		"tint": Color8(140, 140, 136), "tint_amount": 0.32, "brightness": 0.84, "ink": Color8(20, 18, 18),

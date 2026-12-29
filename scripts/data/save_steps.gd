@@ -172,6 +172,10 @@ static func tidy(d: Dictionary) -> bool:
 		f["owed"] = f.owed.filter(func(o): return o.get("id") is String and o.get("name") is String and _like(o.get("gold"), 0) and _like(o.get("xp"), 0))
 	if f.has("bounties"):
 		f["bounties"] = f.bounties.filter(func(b): return b.get("got") is Dictionary and Bounties.LIST.has(b.get("id")) and b.got.values().all(func(v): return _like(v, 0)))
+	for k in ["lab_seen", "lab_bars"]:       # squares of the map that is gone (0.6.9.6 and before)
+		if f.has(k):
+			f[k] = f[k].filter(func(c): return Laby.ROOMS.has(Laby.letter(int(c))))
+	f.erase("lab_bar")
 	var lab: Dictionary = f.get("lab", {})
 	if lab.get("on", false):
 		_mend(lab, LAB)
@@ -180,4 +184,8 @@ static func tidy(d: Dictionary) -> bool:
 		lab["gear"] = _only(lab.gear, [TYPE_STRING]).filter(func(i): return Gear.ITEMS.has(i))
 		if not Laby.ROOMS.has(Laby.letter(int(lab.get("cell", -1)))):      # the room is not there any more: back to the stair
 			lab["cell"] = Laby.START
+			lab["wander"] = []                # whoever had found them there does not wait at the stair
+		var safe = lab.get("safe", [])
+		if not safe is Array or safe.size() != 3 or not safe.all(func(v): return _like(v, 0)) or not Laby.ROOMS.has(Laby.letter(int(safe[0]))):
+			lab.erase("safe")
 	return true

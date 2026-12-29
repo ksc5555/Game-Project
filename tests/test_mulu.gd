@@ -128,7 +128,7 @@ func _go() -> void:
 		_start(["anselm", "mulu"], {"lab_mulu": true, "lab_two": true, "queen": true, "stage": "act1"})
 		for again in [false, true]:
 			said.clear()
-			main._below(L.DEEP_GATE if way == "lifted" else 32, -1, 320.0)
+			main._below(L.DEEP_GATE if way == "lifted" else 67, -1, 320.0)
 			await create_timer(0.3).timeout
 			main.screen.emit_signal(way)
 			ok(await _until(func(): return main.screen.get_script() == main.CityS), "%s: up to the city" % way)

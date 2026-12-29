@@ -151,10 +151,10 @@ func _abyss(co) -> void:
 	var L = main.Laby
 	main._descend()
 	await create_timer(0.3).timeout
-	L.run(co)["done"] = range(L.STOREY * 3)
+	L.run(co)["done"] = L.squares()
 	for held in [0, KEY_RIGHT, KEY_LEFT]:
 		var tried := 0
-		for cell in L.STOREY:
+		for cell in L.squares():
 			if L.letter(cell) in ["", " "] or L.way(cell, "s") != "go" and not L.open_way(co, cell, "s"):
 				continue
 			tried += 1

@@ -68,7 +68,7 @@ func _init() -> void:
 	var made := {}
 	for i in 400:
 		L.begin(co)
-		L.open_chest(co, 0, rng)
+		L.open_chest(co, 37, rng)
 		for id in L.run(co).gear:
 			made[id] = made.get(id, 0) + 1
 		var had: int = co.stash.size()

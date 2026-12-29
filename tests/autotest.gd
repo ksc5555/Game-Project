@@ -192,14 +192,14 @@ func _process(dt: float) -> void:
 								c.gear.t1 = "ox_heart" if leg == "1" else "horn"
 								c.restore()
 							if OS.get_environment("DW_LEG") == "1":
-								TOUR = TOUR.slice(0, TOUR.find(101)) + [31]
+								TOUR = TOUR.slice(0, TOUR.find(101)) + [66]
 							elif OS.get_environment("DW_LEG") == "2":
 								TOUR = TOUR.slice(TOUR.find(35))
-								main.company.flags.merge({"lab_mother": true, "lab_gate": true, "lab_bars": [13, 50]}, true)
+								main.company.flags.merge({"lab_mother": true, "lab_gate": true, "lab_bars": [50]}, true)
 								main.company.add_candidate("tomas")
 							step = 50
 							if OS.has_environment("DW_BOSSES"):
-								main.company.flags["lab_bars"] = [13, 50]
+								main.company.flags["lab_bars"] = [50]
 								_to_boss(43, [42, 50])
 								return
 							main._streets(7, 1, 250.0)
@@ -690,11 +690,11 @@ func _lab_trip(goal: String, we: int, due: int, won: Array) -> bool:
 	for c in co.party.living():
 		c.mend()
 	fl["map_at"] = "city"
-	TOUR = WHOLE.slice(0, WHOLE.find(101)) + [31] if way == 1 else WHOLE.slice(WHOLE.find(35))
+	TOUR = WHOLE.slice(0, WHOLE.find(101)) + [66] if way == 1 else WHOLE.slice(WHOLE.find(35))
 	if way == 1 and we < 6 and not fl.get("lab_mother", false):      # too weak for the rat's level: only the upper one
-		TOUR = [32, 22, 17, 10, 6, 13, 6, 31]
+		TOUR = [65, 57, 59, 67, 60, 66]
 	if fl.get("lab_mother", false) and way == 1:      # she is dead: only the round for monsters and chests
-		TOUR = [32, 22, 17, 10, 6, 66, 60, 57, 47, 41, 6, 31]
+		TOUR = [65, 67, 60, 57, 47, 41, 66]
 	tour = 0
 	last_cell = -1
 	went = false
@@ -768,7 +768,7 @@ func _night(c) -> void:
 # lift all three bars, beat both bosses.
 # DW_LEG=1: floor 1 only, by a party of level 6; DW_LEG=2: floor 2 only, by one of level 10.
 var TOUR: Array = WHOLE.duplicate()
-const WHOLE := [32, 22, 17, 10, 6, 13, 6, 66, 60, 57, 47, 41, 43, 42, 50, 43, 35, 101, 102, 87, 79, 71, 73, 74, 77, 84, 98, 101, 31]
+const WHOLE := [65, 67, 60, 57, 47, 41, 43, 42, 50, 43, 35, 101, 102, 87, 79, 71, 73, 74, 77, 84, 98, 101, 66]
 # Whatever was found goes to the first one it fits who has room for it.
 var dressed := 0
 var revived := 0
@@ -844,7 +844,7 @@ func _laby(dt: float) -> void:
 			var why := ""
 			if lab_gold != bag or bag <= 0:
 				why = "gold %d, bag %d" % [lab_gold, bag]
-			elif fl.get("lab_two", false) == (OS.get_environment("DW_LEG") == "1") or not fl.get("lab_mother", false) or fl.get("lab_bars", []).size() != (2 if OS.get_environment("DW_LEG") == "1" else 3) or fl.get("lab_mulu", false) != fl.get("lab_two", false):
+			elif fl.get("lab_two", false) == (OS.get_environment("DW_LEG") == "1") or not fl.get("lab_mother", false) or fl.get("lab_bars", []).size() != (1 if OS.get_environment("DW_LEG") == "1" else 2) or fl.get("lab_mulu", false) != fl.get("lab_two", false):
 				why = "bosses, bars or Mulu %s" % [fl.get("lab_bars", [])]
 			elif fl.lab.on or main.company.flags.met.size() < 5:
 				why = "not out"
@@ -919,8 +919,8 @@ func _laby(dt: float) -> void:
 				return
 		p.wounded().map(p.use_medicine)
 	# Two dead, or beaten twice: a careful player turns round and carries them up.
-	if trip and TOUR != [31] and (p.the_dead().size() >= 2 or lost - _kept[1] >= 2):
-		TOUR = [31]
+	if trip and TOUR != [66] and (p.the_dead().size() >= 2 or lost - _kept[1] >= 2):
+		TOUR = [66]
 		tour = 0
 	while tour < TOUR.size() and v.part == TOUR[tour]:
 		tour += 1
@@ -961,7 +961,7 @@ func _towards(v, goal: int) -> String:
 			if n == goal:
 				return from[n]
 			line.append(n)
-		for down in [true, false]:                          # and the steps between the storeys
+		for down in [true, false]:                          # and the steps between the floors
 			var n: int = v.L.steps(main.company, c, down)
 			if n >= 0 and not from.has(n):
 				from[n] = ("down" if down else "up") if c == v.part else from[c]
@@ -1026,7 +1026,7 @@ func _battle() -> void:
 			if b.teach != null and b.teach.now.has("must") and not b.teach.tried:      # only this card is open
 				_key(KEY_ENTER)
 				return
-			if b.teach != null and b.cards.list.any(func(c): return c.sub == "later"):
+			if b.teach != null and b.cards.list.any(func(c): return c.get("sub", "") == "later"):
 				_key(KEY_1)
 				return
 			_key(KEY_1 if fights % 2 == 0 else (KEY_2 if looked == fights or not b.cards.list[2].get("ok", true) else KEY_3))      # an empty pack does not open
@@ -1093,7 +1093,7 @@ func _story(dt: float) -> void:
 		print("RESULT: ", "OK" if ok else "FAIL story scenes: %s" % [stories], ", %d fights, %d lost" % [fights, lost])
 		get_tree().quit(0 if ok else 1)
 		return
-	if not v.script_id in stories and not v.script_id.begins_with("m_") and not v.script_id.begins_with("d_") and not v.script_id.begins_with("r_"):
+	if not v.script_id in stories and not v.script_id.begins_with("m_") and not v.script_id.begins_with("d_") and not v.script_id.begins_with("r_") and not v.script_id.substr(0, 2) in ["j_", "f_", "b_"]:
 		stories += [] if v.script_id.begins_with("q_") or v.script_id.begins_with("e_") else [v.script_id]      # (the guild's quests may be done or not)
 	if not v.talk.talking or v_t < 0.2:
 		return

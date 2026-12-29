@@ -70,9 +70,9 @@ func _go() -> void:
 		if w.kind == "words":
 			var pages: String = " ".join(Camp.TALKS[w.who].slice(0, co.flags.told[w.who]).map(func(t): return " ".join(t.say)))
 			ok(w.text in pages.replace("{name}", "Aldric"), "%s really said: %s" % [w.who, w.text])
-		ok(Dream.whisper(co, 40, dice).kind == "name", "in the rat runs it only knows names")
+		ok(Dream.whisper(co, 40, dice).kind == "name", "far from the stair it only knows names")
 	ok(said.size() == 2, "names and words on floor 2")
-	ok(Dream.chance(Dream.WHISPER, co, 31) == 0.0, "the first halls are silent")
+	ok(Dream.chance(Dream.WHISPER, co, 66) == 0.0, "near the stair it is silent")
 	for c in co.party.living():
 		ok(c.is_leader or Dream.spoken(co, c).all(func(t): return t.length() <= Dream.LONGEST), "short whispers")
 	# on the screen, and what is said about it

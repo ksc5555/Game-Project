@@ -175,7 +175,7 @@ const LOG := {
 	"yue": {"about": "Everybody wants Shi Yue in their company. But first you have to stand up to Shi Yue in a fight, alone.",
 		"ask": "Hold out for four rounds against Shi Yue, alone. The training dummies are on Guild street.", "do": ""},
 	"feldor": {"about": "A slime on floor 1 swallowed Anurak's arm. He can live without the arm, but his grandmother's silver ring was on it.",
-		"ask": "Tell Anurak that we will help. He is at the expedition camp.", "do": "Meet him on the first stair of the Abyss and follow the wet marks to the west."},
+		"ask": "Tell Anurak that we will help. He is at the expedition camp.", "do": "Meet him at the foot of the stair in the Abyss and follow the wet marks to the west."},
 }
 
 

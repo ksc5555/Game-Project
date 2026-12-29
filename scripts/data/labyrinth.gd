@@ -3,11 +3,12 @@ extends RefCounted
 # right on the screen are west and east, the archway in the back wall is north, and back towards us
 # is south. Shown by scripts/world/labyrinth_scene.gd.
 #
-#   Floor 1, The Worn Stair     two storeys: the halls, and the rat runs under them (the Gnaw-mother)
+#   Floor 1, The Rat Runs       the stair from the city, and the Gnaw-mother in front of the gate
 #   Floor 2, The Empty Cells    behind the gate Mulu opened. The Unremembered, who killed her party, has the last
 #                               room, the only way to floor 3; Mulu is in the cell next door
 #
-# A cell is counted through all storeys: storey * STOREY + row * W + column.
+# A square is a number: FIRST + floor * STOREY + row * W + column. They begin at 35 because floor 1 had a second map
+# above this one until 0.6.9.6, and every save knows the squares by their numbers.
 #
 # company.flags.lab     this descent: {on, cell, torch, bag, gear, since, done, opened}
 # company.flags         lab_seen (squares on the map), lab_bars (doors unbarred, by the square south
@@ -20,22 +21,13 @@ const Growth = preload("res://scripts/data/growth.gd")
 const W := 7
 const H := 5
 const STOREY := W * H
+const FIRST := 35                   # the number of the first square
 # One letter per room, - and | where two squares join, = where a bar lies across the door
 # (it can only be lifted from the north). A square with a way north must be a or n.
-#   s stair to the city   t steps down   u steps up   d the gate   h k hall   b broken hall   a arch
+#   s stair to the city   u steps up   d the gate   h k hall   b broken hall   a arch
 #   c dead delvers' camp   v vault   n nest   e f cells   g the last cell (round door)   x the gate to floor 3 behind it
 const PLANS := [
 	[
-		"v-h-b   b-k-t",
-		"    |   |   =",
-		"b-h-a-k-a   a",
-		"|     |     |",
-		"a-h   a-b-h-a",
-		"  |   |   |  ",
-		"c-a-k-a-h-a-v",
-		"    |   |    ",
-		"    a-s-a    ",
-	], [
 		"d-h-v   v-b-c",
 		"|       |   |",
 		"n-k-b-h-a-k-a",
@@ -44,7 +36,7 @@ const PLANS := [
 		"  |   |     |",
 		"  a-k-a-h-b-a",
 		"    |   |    ",
-		"  c-a-u-a-v  ",
+		"  c-a-s-a-v  ",
 	], [
 		"v-c-a-g-x b-v",
 		"|   |     |  ",
@@ -57,30 +49,29 @@ const PLANS := [
 		"v-f-a-u-e-h-a",
 	],
 ]
-const NAMES := ["Floor 1: The Worn Stair", "Floor 1: The Rat Runs", "Floor 2: The Empty Cells"]
+const NAMES := ["Floor 1: The Rat Runs", "Floor 2: The Empty Cells"]
+# Lists of three go by depth(): near the stair, the back of floor 1, floor 2.
 const LEVEL := [3, 5, 8]            # how strong the monsters are (growth.gd toughness)
+const NEAR_ROWS := 2                # so many rows of floor 1, counted from the stair, are "near"
 const FIERCE := [1.13, 0.98, 1.14]   # and this much more than on the war map: down here nobody goes easy on us
 const LAST := 1.37                 # and the thing in the last cell on top of that
-const RICH := [1.0, 1.6, 2.6]       # gold, compared with the first storey
-const ROOMS := {"s": ["laby_stair", "The foot of the stair"], "t": ["laby_arch_b", "The steps down"], "u": ["laby_arch_b", "The steps up"], "d": ["laby_gate", "The barred gate"], "x": ["laby_down", "The gate to floor 3"],
+const RICH := [1.0, 1.6, 2.6]       # gold, compared with the squares near the stair
+const ROOMS := {"s": ["laby_stair", "The foot of the stair"], "u": ["laby_arch_b_2", "The steps up"], "d": ["laby_gate", "The barred gate"], "x": ["laby_down", "The gate to floor 3"],
 	"h": ["laby_hall", "Hall of bowed gods"], "k": ["laby_hall_b", "Hall of bowed gods"], "b": ["laby_broken", "Broken hall"], "a": ["laby_arch", "Crossing"],
 	"c": ["laby_camp", "A cold camp"], "v": ["laby_vault", "Candlelit niche"], "n": ["laby_nest", "The heap"], "e": ["laby_cells", "The empty cells"], "f": ["laby_cells_b", "The empty cells"], "g": ["laby_prison", "The last cell"]}
-const COLD := {"a": "laby_arch_2", "u": "laby_arch_b_2", "b": "laby_broken_2", "v": "laby_vault_2", "c": "laby_camp_2", "h": "laby_hall_b_2"}      # the same rooms on floor 2
+const COLD := {"a": "laby_arch_2", "b": "laby_broken_2", "v": "laby_vault_2", "c": "laby_camp_2", "h": "laby_hall_b_2"}      # the same rooms on floor 2
 const DIRS := {"w": -1, "e": 1, "n": -W, "s": W}
 const BACK := {"w": "e", "e": "w", "n": "s", "s": "n"}
-const START := 31                   # the stair up
+const START := 66                   # the stair up
 const NEST := 42                    # the Gnaw-mother
 const PRISON := 73                  # the Unremembered
 const GATE := 35
 const DEEP_GATE := 74               # behind the last cell: the way to floor 3 (not built yet)
-const DOWN := {6: 66, 35: 101}      # steps: from this square to that one, and back
-const BARS := [13, 50, 84]          # the squares south of the bars
+const DOWN := {35: 101}      # steps: from this square to that one, and back
+const BARS := [50, 84]          # the squares south of the bars
 # Who waits where (front first), until this descent has beaten them. Floor 1 is for slimes, rats and
 # snuffers (and a few moths); whatever tries to look human lives on floor 2, with hardly a rat.
 const FOES := {
-	23: ["dreg", "dreg"], 15: ["moth", "moth"], 18: ["snuffer", "dreg", "dreg"], 9: ["snuffer", "dreg", "rat"], 11: ["rat", "rat", "dreg"],
-	26: ["rat", "rat", "moth"], 20: ["snuffer", "snuffer"], 1: ["dreg", "dreg", "snuffer"], 4: ["rat", "rat", "snuffer"],
-	# the rat runs
 	40: ["rat", "rat", "moth"], 44: ["snuffer", "dreg", "dreg"], 46: ["rat", "dreg", "dreg"], 51: ["dreg", "dreg", "dreg"], 55: ["rat", "rat", "rat"],
 	58: ["snuffer", "snuffer", "dreg"], 59: ["moth", "moth", "snuffer"], 61: ["rat", "rat", "snuffer"], 42: ["mother", "rat", "rat"],
 	# the empty cells
@@ -90,12 +81,12 @@ const FOES := {
 }
 # "The Other Arm" (guild.gd, feldor): while Anurak looks for his ring he walks with us on floor 1,
 # wet marks lead west from the stair, and the slime that has his arm waits in this square.
-const ARM := 7
+const ARM := 52
 const ARM_FOES := ["swallower", "rat", "dreg", "snuffer"]
 const ARM_MARKS := {
-	30: ["Wet marks", ["Something wide and wet has crept along the wall here. In the middle of the slime there are five small prints, in a row. Fingers."]],
-	22: ["Wet marks", ["More slime, and a handprint in it. It is as high as an arm would hang, if the arm had somebody to hang from."]],
-	14: ["Scratches", ["Four scratches in the stone, and one thin silver line. A ring did that. It is close."]],
+	65: ["Wet marks", ["Something wide and wet has crept along the wall here. In the middle of the slime there are five small prints, in a row. Fingers."]],
+	58: ["Wet marks", ["More slime, and a handprint in it. It is as high as an arm would hang, if the arm had somebody to hang from."]],
+	59: ["Scratches", ["Four scratches in the stone, and one thin silver line. A ring did that. It is close."]],
 }
 const ARM_LEADER := ["There's an arm sticking out of that slime. Is it... waving at us?"]
 const ARM_HIS := ["That's mine! I would know it anywhere. Hello! Hello there!", "It was always the friendly one."]
@@ -142,9 +133,7 @@ const PICK_CRAFT := {"ninja": 0.25, "stalker": 0.15}
 const PICK_DEEP := 0.1               # the wardens' locks on floor 2 are better
 const CHEST_GEAR := 0.75             # chance of something to wear; otherwise more supplies
 const CHEST_DEEP := 0.4              # on floor 2: chance that it is something only the Abyss has
-const CHESTS := {0: {"gold": [16, 32], "words": ["These are a king's coins, but I've never heard of this king.", "And look, nobody forced the lock. Somebody left this here for us to find."]},
-	27: {"gold": [8, 20], "words": ["There are candles all around it, and every one of them is lit.", "Who lights them?"]},
-	37: {"gold": [12, 24], "words": ["The rats have not touched this one. They have not even touched the candles."]},
+const CHESTS := {37: {"gold": [12, 24], "words": ["The rats have not touched this one. They have not even touched the candles."]},
 	39: {"gold": [8, 18], "words": ["There is a stone face above it, with its eyes closed.", "(I would rather it stayed that way.)"]},
 	49: {"gold": [8, 18], "words": ["That lock is older than the city, and it still works. Worked."]},
 	68: {"gold": [6, 14], "words": ["Somebody has scratched a line for every visitor. We are number three hundred and six."]},
@@ -153,11 +142,11 @@ const CHESTS := {0: {"gold": [16, 32], "words": ["These are a king's coins, but 
 	87: {"gold": [8, 16], "words": ["The dust is thick here, and ours are the only footprints. So who lit the candles?"]},
 	98: {"gold": [8, 16], "words": ["These things were taken from prisoners. Each one has a number, and none of them has a name."]}}
 const AMBUSH := "Watch out! This room was empty when we were here before!"
-# What there is to look at. A number in front: only on that storey.
+# What there is to look at. A number in front: only at that depth().
 const LOOKS := {
 	"s": ["There are ropes, chalk and candles here. Everybody starts out tidy.", "It is still daylight up there."],
 	"h": ["Here is a whole row of stone gods. They aren't looking at us. They're looking at the floor.", "Every one of them is looking down, as if something there might get up."],
-	"1h": ["There are gods down here as well. The rats have gnawed at everything else, but they have left the statues alone."],
+	"1h": ["There are gods back here as well. The rats have gnawed at everything else, but they have left the statues alone."],
 	"2h": ["These gods have turned their backs on the cells. Somebody carved them that way."],
 	"k": ["These gods bow their heads, too. Somebody has chiselled the eyes out of this one.", "Maybe they could not bear what it was looking at."],
 	"1k": ["There are toothmarks on the pillars, up to the height of my chest.", "That was not a small rat."],
@@ -174,8 +163,7 @@ const LOOKS := {
 }
 # Chalk marks and sounds on the way to Mulu, through both floors, until she is found.
 const MARKS := {
-	17: ["Chalk marks", ["There is an arrow in fresh chalk, and an M with a little hammer. Somebody marked the way so they could find it again."]],
-	13: ["Chalk marks", ["The same mark again: an M and a hammer. The arrow points down the steps."]],
+	62: ["Chalk marks", ["There is an arrow in fresh chalk, and an M with a little hammer. Somebody marked the way so they could find it again."]],
 	57: ["Chalk marks", ["An M and a hammer, and a finger on two lips. Somebody wanted the others to be quiet here."]],
 	48: ["Chalk marks", ["Under the hammer it says: \"Big one asleep. Go round her on tiptoe.\""]],
 	43: ["Chalk marks", ["This arrow points straight at the big heap in the next room, and somebody has written \"gate behind it\" underneath."]],
@@ -186,24 +174,25 @@ const MARKS := {
 }
 # Other adventurers. They stand on squares where nothing else waits. known = the first words to somebody they have met in the city.
 const FOLK := "res://assets/sprites/characters/city/"
+const BEKELE := 65
 const ULRIC := START                # at the foot of the stair: everybody meets him first
 const ADVENTURERS := {
-	22: {"id": "agnes", "name": "Agnes Thorne", "file": FOLK + "adv_hunter_a.png",
+	67: {"id": "agnes", "name": "Agnes Thorne", "file": FOLK + "adv_hunter_a.png",
 		"first": ["Stop! Is that a torch? Good, then you are people. My name is Agnes Thorne.", "Have you met the wet ones with a mouth like a bell? They will put your torch out. Kill them first, whatever else is standing in the room.",
 			"The moths are nearly as bad. They eat the light a little at a time, and you only notice when it is dark."],
 		"known": ["You again! Good, you brought a torch.", "Have you met the wet ones with a mouth like a bell? They will put it out. Kill them first, whatever else is standing in the room.",
 			"The moths are nearly as bad. They eat the light a little at a time, and you only notice when it is dark."],
 		"again": ["Kill the wet ones first. I had two eyes when I learned that."]},
-	32: {"id": "bekele", "name": "Bekele", "file": FOLK + "adv_tunneller_a.png",
+	BEKELE: {"id": "bekele", "name": "Bekele", "file": FOLK + "adv_tunneller_a.png",
 		"first": ["Good evening! Or good morning. It is always the same time down here. It is Bekele, from the old mine. I dig here now.", "Here is some free advice. Nothing you find is yours until you have carried it up the stairs. I know rich people who are still lying down here."],
 		"known": ["Good evening! Or good morning. It is always the same time down here.", "Here is some free advice. Nothing you find is yours until you have carried it up the stairs. I know rich people who are still lying down here."],
 		"again": ["Carry it up the stairs first. Then count it."]},
-	10: {"id": "gao", "name": "Gao Shan", "file": FOLK + "adv_boar_a.png",
-		"first": ["Hrm. You are walking towards the steps. I am walking away from them, and I am not ashamed of it.", "The rats downstairs are organised. Rats should not be organised! Do not ask me why they are. I only came for the silver.",
-			"There is a barred door by the steps. Lift the bar from the inside, and your next trip will be much shorter."],
-		"known": ["Hrm. The crew from the camp! I am walking away from those steps, and I am not ashamed of it.", "The rats downstairs are organised. Rats should not be organised! Do not ask me why they are.",
-			"There is a barred door by the steps. Lift the bar from the inside, and your next trip will be much shorter."],
-		"again": ["Lift the bar by the steps. Your legs will thank you."]},
+	47: {"id": "gao", "name": "Gao Shan", "file": FOLK + "adv_boar_a.png",
+		"first": ["Hrm. You are walking towards the nest. I am walking away from it, and I am not ashamed of it.", "The rats back there are organised. Rats should not be organised! Do not ask me why they are. I only came for the silver.",
+			"There is a barred door right beside the nest. Lift the bar from the inside, and your next trip will be much shorter."],
+		"known": ["Hrm. The crew from the camp! I am walking away from that nest, and I am not ashamed of it.", "The rats back there are organised. Rats should not be organised! Do not ask me why they are.",
+			"There is a barred door right beside the nest. Lift the bar from the inside, and your next trip will be much shorter."],
+		"again": ["Lift the bar beside the nest. Your legs will thank you."]},
 	ULRIC: {"id": "ulric", "name": "Ulric Stone", "file": FOLK + "adv_mercenary_a.png",      # he asks us to find Mulu
 		"first": ["Wait, please! I am Ulric Stone. Something on the second floor took my friends, and I ran. Our smith Mulu was still alive. Will you look for her?"],
 		"again": ["Will you look for Mulu? She is in the cells on the second floor, if she is still alive."],
@@ -212,7 +201,7 @@ const ADVENTURERS := {
 		"no": ["I understand. I ran, too."],
 		"wait": ["Follow the chalk marks: an M and a little hammer. And when the rat rears up, defend."]},
 	60: {"id": "isagani", "name": "Isagani", "file": FOLK + "adv_scout_b.png",
-		"first": ["Hello, warm ones. I am Isagani, and I draw maps for people who like to come back.", "West of here is a side door with a bar across it. It leads almost straight from the nest to these steps. Open it before you do anything brave.",
+		"first": ["Hello, warm ones. I am Isagani, and I draw maps for people who like to come back.", "West of here is a side door with a bar across it. It leads almost straight from the nest to the stair. Open it before you do anything brave.",
 			"There is a camp in that direction too. Rest there if you are hurt. It is safe for an hour, but only once."],
 		"again": ["The side door is in the west. Open it before you do anything brave."]},
 	102: {"id": "ciara", "name": "Captain Ciara", "file": FOLK + "adv_duellist_b.png",
@@ -262,24 +251,32 @@ class Rooms extends RefCounted:
 
 
 static func storey(cell: int) -> int:
-	return clampi(cell / STOREY, 0, PLANS.size() - 1)
+	return clampi((cell - FIRST) / STOREY, 0, PLANS.size() - 1)
 
 
-static func total() -> int:
-	return STOREY * PLANS.size()
+# 0 near the stair, 1 further back on floor 1, 2 on floor 2. (The slime with the arm counts as near.)
+static func depth(cell: int) -> int:
+	if storey(cell) > 0:
+		return 2
+	return 0 if cell >= FIRST + (H - NEAR_ROWS) * W or cell == ARM else 1
+
+
+# All squares, walls included.
+static func squares() -> Array:
+	return range(FIRST, FIRST + STOREY * PLANS.size())
 
 
 static func letter(cell: int) -> String:
-	if cell < 0 or cell >= total():
+	if cell < FIRST or cell >= FIRST + STOREY * PLANS.size():
 		return " "
-	var c := cell % STOREY
+	var c := (cell - FIRST) % STOREY
 	return PLANS[storey(cell)][c / W * 2][c % W * 2]
 
 
 # The picture and the name of a room.
 # Whether somebody stands here. Ulric does not simply stand here once Mulu is found: then his scene comes (main.gd, _ulric_scene).
 static func stands(company, cell: int) -> bool:
-	if cell == 32 and not "mine" in company.flags.get("map_won", []):      # Bekele is still at the old mine
+	if cell == BEKELE and not "mine" in company.flags.get("map_won", []):      # Bekele is still at the old mine
 		return false
 	return ADVENTURERS.has(cell) and not (cell == ULRIC and company.flags.get("lab_mulu", false))
 
@@ -288,24 +285,24 @@ static func room(cell: int) -> Array:
 	var k := letter(cell)
 	if not ROOMS.has(k):
 		return ["", ""]
-	return [COLD[k], ROOMS[k][1]] if storey(cell) == 2 and COLD.has(k) else ROOMS[k]
+	return [COLD[k], ROOMS[k][1]] if storey(cell) == 1 and COLD.has(k) else ROOMS[k]
 
 
 static func strength(cell: int) -> float:
-	return Growth.toughness(LEVEL[storey(cell)]) * FIERCE[storey(cell)] * (LAST if cell == PRISON else 1.0)
+	return Growth.toughness(LEVEL[depth(cell)]) * FIERCE[depth(cell)] * (LAST if cell == PRISON else 1.0)
 
 
 static func look(cell: int) -> Array:
 	var k := letter(cell)
-	return LOOKS.get("%d%s" % [storey(cell), k], LOOKS.get(k, []))
+	return LOOKS.get("%d%s" % [depth(cell), k], LOOKS.get(k, []))
 
 
 # "" = wall, "-" = open, "=" = a barred door.
 static func way(cell: int, dir: String) -> String:
-	if cell < 0 or cell >= total():
+	if letter(cell) == " ":
 		return ""
 	var plan: Array = PLANS[storey(cell)]
-	var at := cell % STOREY
+	var at := (cell - FIRST) % STOREY
 	var x := at % W * 2 + (1 if dir == "e" else (-1 if dir == "w" else 0))
 	var y := at / W * 2 + (1 if dir == "s" else (-1 if dir == "n" else 0))
 	if x < 0 or y < 0 or y >= plan.size() or x >= plan[0].length():
@@ -314,10 +311,10 @@ static func way(cell: int, dir: String) -> String:
 	return "" if c == " " else ("=" if c == "=" else "-")
 
 
-# Has the bar between these two squares been lifted? (lab_bar: saves from before there were three)
+# Has the bar between these two squares been lifted?
 static func unbarred(company, cell: int, dir: String) -> bool:
 	var south: int = cell if dir == "n" else cell + W
-	return south in company.flags.get("lab_bars", []).map(func(v): return int(v)) or (south == BARS[0] and company.flags.get("lab_bar", false))
+	return south in company.flags.get("lab_bars", []).map(func(v): return int(v))
 
 
 static func lift_bar(company, cell: int, dir: String) -> void:
@@ -407,10 +404,10 @@ static func step(company, cell: int, rng: RandomNumberGenerator) -> Array:
 	else:
 		notes.append("The darkness closes in.")
 	for c in company.party.living():
-		c.lose_mind(SQUARE_MIND[glow(company)][storey(cell)])
-	var quiet: bool = letter(cell) in ["s", "t", "u", "d", "c", "v", "n", "g", "x"] or ADVENTURERS.has(cell) or not waiting(company, cell).is_empty()
-	if known and not quiet and l.since > REST_BETWEEN and rng.randf() < WANDER[glow(company)][storey(cell)]:
-		var list: Array = WANDERERS[storey(cell)]
+		c.lose_mind(SQUARE_MIND[glow(company)][depth(cell)])
+	var quiet: bool = letter(cell) in ["s", "u", "d", "c", "v", "n", "g", "x"] or ADVENTURERS.has(cell) or not waiting(company, cell).is_empty()
+	if known and not quiet and l.since > REST_BETWEEN and rng.randf() < WANDER[glow(company)][depth(cell)]:
+		var list: Array = WANDERERS[depth(cell)]
 		l["wander"] = list[rng.randi() % list.size()].duplicate()
 		l.since = 0
 	return notes
@@ -434,7 +431,7 @@ static func searching(company) -> bool:
 
 # Who fights beside us in this square, in the sixth spot.
 static func guests(company, cell: int) -> Array:
-	return ["feldor"] if searching(company) and storey(cell) < 2 else []
+	return ["feldor"] if searching(company) and storey(cell) == 0 else []
 
 
 # A mark on the wall: [name, pages], or [].
@@ -471,7 +468,7 @@ static func pick_chance(c, cell: int) -> float:
 	var luck: float = maxf(0.5, 1.0 + PICK_LUCK * (c.attr("lck") - Cfg.ATTR_BASE))
 	var top: float = PICK_TOP_THIEF if PICK_CRAFT.has(c.cls) else PICK_TOP
 	var skill: float = maxf(0.0, hands * luck + float(PICK_CRAFT.get(c.cls, 0.0)))
-	return maxf(0.05, top * (1.0 - exp(-skill / top)) - (PICK_DEEP if storey(cell) == 2 else 0.0))
+	return maxf(0.05, top * (1.0 - exp(-skill / top)) - (PICK_DEEP if storey(cell) == 1 else 0.0))
 
 
 # Who has tried this chest already, on this descent.
@@ -502,7 +499,7 @@ static func pick_lock(company, c, cell: int, rng: RandomNumberGenerator) -> bool
 static func open_chest(company, cell: int, rng: RandomNumberGenerator) -> Array:
 	var l := run(company)
 	l.opened.append(cell)
-	var deep := storey(cell)
+	var deep := depth(cell)
 	var g: int = int(rng.randi_range(CHESTS[cell].gold[0], CHESTS[cell].gold[1]) * RICH[deep])
 	l.bag += g
 	var got: Array = ["%d gold" % g]

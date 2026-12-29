@@ -48,7 +48,7 @@ func arch_x() -> float:
 func open(co, part_: int, side: int, at := -1.0) -> void:
 	company = co
 	rooms = L.Rooms.new()
-	for c in L.total():
+	for c in range(L.squares()[-1] + 1):      # the numbers without a room stay empty
 		var r: Array = L.room(c)
 		rooms.PARTS.append({"place": r[0], "name": r[1]})
 	part = part_
@@ -92,8 +92,6 @@ func _furnish(side: int) -> void:
 		p["up"] = {"name": "The stair to the city", "at": Vector2(344, 316), "tall": 120.0}
 	if k == "u":
 		p["up"] = {"name": "The steps up", "at": Vector2(344, 316), "tall": 120.0}
-	if k == "t":
-		p["down"] = {"name": "The steps down", "at": Vector2(344, 316), "tall": 120.0}
 	if k == "d":
 		p["down"] = {"name": "The gate below", "at": Vector2(344, 316), "tall": 132.0}
 	if k == "g":
@@ -106,7 +104,7 @@ func _furnish(side: int) -> void:
 		p["rest"] = {"name": "The cold camp", "at": Vector2(424, 316), "tall": 84.0}
 	if not L.look(part).is_empty() and not k in ["c", "g"]:
 		var at: Vector2 = {"s": Vector2(178, 316), "n": Vector2(250, 316), "h": Vector2(344, 316), "k": Vector2(344, 316), "b": Vector2(290, 316), "e": Vector2(344, 316), "f": Vector2(160, 316)}[k]
-		p["look_%d%s" % [L.storey(part), k]] = {"name": {"s": "Ropes and chalk", "n": "The heap", "h": "The statues", "k": "The statues", "b": "The grating", "e": "The broken cell", "f": "The locked cell"}[k], "at": at, "tall": 96.0}
+		p["look_%d%s" % [L.depth(part), k]] = {"name": {"s": "Ropes and chalk", "n": "The heap", "h": "The statues", "k": "The statues", "b": "The grating", "e": "The broken cell", "f": "The locked cell"}[k], "at": at, "tall": 96.0}
 	for id in p:
 		p[id]["part"] = part
 	rooms.PEOPLE = p
@@ -439,7 +437,7 @@ func speak(id: String) -> void:
 		"up" when L.steps(company, part, false) >= 0:
 			_steps(L.steps(company, part, false))
 		"down" when L.steps(company, part, true) >= 0:
-			if part == L.GATE and not (L.STOREY * 2 + 31) in L.seen(company):      # the first time
+			if part == L.GATE and not L.DOWN[L.GATE] in L.seen(company):      # the first time
 				talk.read(leader, "The gate below", ["The runes on the lock are dark, and the gate swings open without a sound.", "The monsters below are much stronger (level %d). Current level: %d." % [L.LEVEL[2], Growth.company_level(company)]], _texts(["Go down to floor 2.", "Not yet."]), func(i):
 					if i == 0:
 						_steps(L.steps(company, part, true)))
@@ -479,7 +477,7 @@ func speak(id: String) -> void:
 			_aloud(L.look(part), name_of(id))
 
 
-# Up or down to the next storey.
+# Up or down to the next floor.
 func _steps(to: int) -> void:
 	leaving = true
 	Passage.into(self, leader, Vector2(320, 230) + stage.position, func(): stepped.emit(to, -1, 320.0))

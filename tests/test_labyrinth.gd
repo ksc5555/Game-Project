@@ -18,7 +18,7 @@ func ok(v: bool, what: String) -> void:
 		print("FAIL ", what)
 
 func _init() -> void:
-	var cells: Array = range(L.total()).filter(func(c): return L.letter(c) != " ")
+	var cells: Array = L.squares().filter(func(c): return L.letter(c) != " ")
 	for plan in L.PLANS:
 		ok(plan.size() == L.H * 2 - 1, "rows")
 		for row in plan:
@@ -33,7 +33,7 @@ func _init() -> void:
 				ok(d != "n" or L.letter(c) in ["a", "n"], "square %d has a way north but no archway" % c)
 				ok(L.way(c, d) != "=" or (c if d == "n" else to) in L.BARS, "bar at %d" % c)
 		ok(L.letter(c) != "v" or L.CHESTS.has(c), "a niche without a chest: %d" % c)
-		ok((L.letter(c) in ["t", "d"]) == L.DOWN.has(c) and (L.letter(c) == "u") == (c in L.DOWN.values()), "steps at %d" % c)
+		ok((L.letter(c) in ["d"]) == L.DOWN.has(c) and (L.letter(c) == "u") == (c in L.DOWN.values()), "steps at %d" % c)
 	for bars in [[], L.BARS]:                       # everything can be reached without the shortcuts
 		var co = CompanyS.found({"name": "T", "cls": "oathsworn", "sex": "m"})
 		co.flags["lab_bars"] = bars
@@ -47,15 +47,15 @@ func _init() -> void:
 					if t >= 0 and not been.has(t):
 						been[t] = been[c] + 1
 						line.append(t)
-			var want: Array = cells.filter(func(c): return gate or L.storey(c) < 2)
+			var want: Array = cells.filter(func(c): return gate or L.storey(c) < 1)
 			ok(been.size() == want.size(), "reached %d of %d" % [been.size(), want.size()])
 			if gate:
 				print("rooms %d, bars %s: mother after %d squares, prison after %d" % [cells.size(), "lifted" if bars.size() > 0 else "down", been[L.NEST], been[L.PRISON]])
 	for c in L.FOES:
 		ok(c in cells and L.FOES[c].size() <= 4 and L.FOES[c].all(func(f): return Skills.FOES.has(f)), "foes at %d" % c)
 	for c in L.FOES:                                # nothing human-shaped upstairs, hardly a rat below
-		ok(L.storey(c) == 2 or not L.FOES[c].any(func(f): return f in ["face", "weeper", "hollow", "unremembered"]), "floor 1 has something human at %d" % c)
-	ok(L.FOES.keys().filter(func(c): return L.storey(c) == 2 and "rat" in L.FOES[c]).size() <= 1, "too many rats on floor 2")
+		ok(L.storey(c) == 1 or not L.FOES[c].any(func(f): return f in ["face", "weeper", "hollow", "unremembered"]), "floor 1 has something human at %d" % c)
+	ok(L.FOES.keys().filter(func(c): return L.storey(c) == 1 and "rat" in L.FOES[c]).size() <= 1, "too many rats on floor 2")
 	for c in L.CHESTS:
 		ok(L.letter(c) == "v", "chest at %d" % c)
 	for c in L.ADVENTURERS:
@@ -88,7 +88,7 @@ func _init() -> void:
 	L.run(co).cell = L.NEST
 	ok(L.boss(co, L.NEST) == "" and L.waiting(co, L.NEST) == L.AFTER[L.NEST] and L.steps(co, L.GATE, true) == 101 and L.steps(co, 101, false) == L.GATE, "the gate is open")
 	for c in [104, 97, 82, 72]:
-		ok(not L.mark(co, c).is_empty() and L.storey(c) == 2 and not L.FOES.has(c), "Mulu's marks lead through floor 2: %d" % c)
+		ok(not L.mark(co, c).is_empty() and L.storey(c) == 1 and not L.FOES.has(c), "Mulu's marks lead through floor 2: %d" % c)
 	co.flags["lab_mulu"] = true
 	ok(L.mark(co, 72).is_empty(), "no marks once she is found")
 	ok(co.add_candidate("mulu") and co.party.find("mulu").cls == "runesmith", "Mulu can join")
@@ -104,7 +104,7 @@ func _init() -> void:
 				var chief := [0, 0]
 				health = [0.0, 0]
 				for c in L.FOES:
-					if L.storey(c) != lv:
+					if L.depth(c) != lv:
 						continue
 					var b: bool = L.boss(CompanyS.found({"name": "T", "cls": "monk", "sex": "m"}), c) != ""
 					for k in ((games_each * 3 if lv == 2 else games_each) if b else 4):     # the last boss: enough fights that luck does not decide
@@ -164,46 +164,46 @@ func _locks() -> void:
 	var by := {}
 	for cls in load("res://scripts/core/cfg.gd").CLASSES:
 		var one = CompanyS.found({"name": "T", "cls": cls, "sex": "m"})
-		by[cls] = L.pick_chance(one.party.leader(), 0)
+		by[cls] = L.pick_chance(one.party.leader(), 68)
 		ok(by[cls] >= 0.05 and by[cls] < 0.5, cls + " has some chance, but no more than half at the start")
 		var best = one.party.leader()
 		best.attrs.dex += 40
 		best.attrs.lck += 20
-		ok(L.pick_chance(best, 0) <= (0.75 if cls in ["ninja", "stalker"] else 0.6) and L.pick_chance(best, 0) > by[cls], cls + ": never above the limit, however quick")
-		ok(L.pick_chance(best, 70) < L.pick_chance(best, 0) - 0.05, cls + ": the locks below stay harder for the best hands too")
+		ok(L.pick_chance(best, 68) <= (0.75 if cls in ["ninja", "stalker"] else 0.6) and L.pick_chance(best, 68) > by[cls], cls + ": never above the limit, however quick")
+		ok(L.pick_chance(best, 70) < L.pick_chance(best, 68) - 0.05, cls + ": the locks below stay harder for the best hands too")
 		best.attrs.dex -= 40
 		best.attrs.lck -= 20
 		ok(L.pick_chance(one.party.leader(), 70) <= by[cls], "the locks below are no easier")
 	ok(by.keys().all(func(c): return by[c] <= by.ninja) and by.stalker > by.archer and by.archer > maxf(by.slinger, by.talisman), "Ninja, Stalker, Archer, then the rest")
 	var quick = CompanyS.found({"name": "T", "cls": "oathsworn", "sex": "m"}).party.leader()
-	var plain: float = L.pick_chance(quick, 0)
+	var plain: float = L.pick_chance(quick, 68)
 	quick.attrs.lck += 2
-	var lucky: float = L.pick_chance(quick, 0)
+	var lucky: float = L.pick_chance(quick, 68)
 	quick.attrs.lck -= 2
 	quick.attrs.dex += 2
-	ok(L.pick_chance(quick, 0) > lucky and lucky > plain, "Dexterity helps more than Luck, and Luck helps")
+	ok(L.pick_chance(quick, 68) > lucky and lucky > plain, "Dexterity helps more than Luck, and Luck helps")
 	print("locks: ", by.keys().map(func(c): return "%s %d%%" % [c, roundi(by[c] * 100)]))
 	var party = CompanyS.found({"name": "T", "cls": "oathsworn", "sex": "m"})
 	for id in ["anselm", "isolde", "jun"]:
 		party.add_candidate(id)
 	var full: int = party.party.living().size()
 	L.begin(party)
-	var hands: Array = L.pickers(party, 0)
-	ok(hands.size() == full and L.pick_chance(hands[0], 0) >= L.pick_chance(hands[-1], 0), "the best hands come first")
-	L.pick_lock(party, hands[0], 0, rng)
+	var hands: Array = L.pickers(party, 68)
+	ok(hands.size() == full and L.pick_chance(hands[0], 68) >= L.pick_chance(hands[-1], 68), "the best hands come first")
+	L.pick_lock(party, hands[0], 68, rng)
 	party.save("user://lab_test.json")
 	var again = CompanyS.load_saved("user://lab_test.json")
-	ok(L.pickers(again, 0).size() == full - 1 and not L.pickers(again, 0).any(func(c): return c.id == hands[0].id), "nobody tries twice, not even after quitting")
+	ok(L.pickers(again, 68).size() == full - 1 and not L.pickers(again, 68).any(func(c): return c.id == hands[0].id), "nobody tries twice, not even after quitting")
 	for c in hands.slice(1, L.PICK_TRIES):
-		L.pick_lock(party, c, 0, rng)
-	ok(L.pickers(party, 0).is_empty() and L.pickers(party, 27).size() == full, "two failures jam this lock and no other")
+		L.pick_lock(party, c, 68, rng)
+	ok(L.pickers(party, 68).is_empty() and L.pickers(party, 37).size() == full, "two failures jam this lock and no other")
 	L.begin(party)
-	ok(L.pickers(party, 0).size() == full, "the next descent brings a new lock")
+	ok(L.pickers(party, 68).size() == full, "the next descent brings a new lock")
 	var n := 0
 	for i in 2000:
 		L.begin(party)
-		while not L.pickers(party, 0).is_empty():
-			if L.pick_lock(party, L.pickers(party, 0)[0], 0, rng):
+		while not L.pickers(party, 68).is_empty():
+			if L.pick_lock(party, L.pickers(party, 68)[0], 68, rng):
 				n += 1
 				break
 	print("a party without a thief opens %d%% of the chests" % (n / 20))

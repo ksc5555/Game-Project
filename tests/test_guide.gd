@@ -81,12 +81,12 @@ func _go():
 	paused = false
 	main.company.flags["ulric"] = true       # his scene has been played (test_mulu.gd)
 	main._descend(); await shot("doors")
-	main._below(31, -1, 320.0); await shot("abyss")
-	main._below(31, -1, 320.0); await shot("lab_bag")
-	var camp: int = range(main.Laby.STOREY).filter(func(c): return main.Laby.letter(c) == "c")[0]
+	main._below(66, -1, 320.0); await shot("abyss")
+	main._below(66, -1, 320.0); await shot("lab_bag")
+	var camp: int = main.Laby.squares().filter(func(c): return main.Laby.letter(c) == "c")[0]
 	main._below(camp, -1, 320.0); await shot("lab_rest")
-	main.Laby.run(co)["cell"] = 27
-	main._below(27, -1, 320.0); await create_timer(1.0).timeout
+	main.Laby.run(co)["cell"] = 68
+	main._below(68, -1, 320.0); await create_timer(1.0).timeout
 	ok(guide() == null, "the torch: only once")
 	main.screen._chest(main.Laby.run(co)); await shot("chest")
 	ok(main.screen.talk.talking, "then the question about the lock")
