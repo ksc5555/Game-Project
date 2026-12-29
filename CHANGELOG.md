@@ -1,5 +1,9 @@
 # Changelog
 
+## 28 December 2026: Version 0.6.9.5
+
+- The small signs of ailments and helpful effects stand at the left end of the health bar again.
+
 ## 28 December 2026: Version 0.6.9.4
 
 - The Abyss gets darker with every square the torch burns, and so do the fights there.

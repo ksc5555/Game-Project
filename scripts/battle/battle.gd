@@ -1388,7 +1388,7 @@ func _draw_over() -> void:
 			_picture(_over, teach.now.picture, at)
 			sick = []
 		for k in sick.size():
-			Ailments.draw(_over, sick[k], p + Vector2(13.5 + (k - sick.size() / 2.0) * Ailments.STEP, -10))
+			Ailments.draw(_over, sick[k], p + Vector2(k * Ailments.STEP, -10))
 		if touched.any(func(x): return is_same(x, u)):
 			var y := (-6.0 if sick.is_empty() else -13.0) + 1.5 * sin(_t * 6.0)
 			_over.draw_colored_polygon(PackedVector2Array([p + Vector2(7, y - 8), p + Vector2(19, y - 8), p + Vector2(13, y)]), UI.GOLD)
