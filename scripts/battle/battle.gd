@@ -879,7 +879,7 @@ func _menu(at: int) -> void:
 	cures = false
 	var list: Array = [
 		{"icon": UI.icon(Skills.ATTACK_ICON.get(actor.cls, "sword")), "title": "Attack", "sub": "free", "rows": Tells.card(actor, {})},
-		{"icon": UI.icon("book"), "title": "Skills", "sub": "%s %d" % [actor.pool_name, actor.pool], "sub_col": _pool_col(actor).lightened(0.35), "text": "Every hit on your party fills a bead." if actor.cls == "beadkeeper" else "What only %s can do." % _short(actor.name).replace("The ", "the ")},
+		{"icon": UI.icon("book"), "title": "Skills", "text": "Every hit on your party fills a bead." if actor.cls == "beadkeeper" else "What only %s can do." % _short(actor.name).replace("The ", "the ")},
 		{"icon": UI.icon("satchel"), "title": "Pack", "sub": "%d left" % bag, "text": "Medicine, cures, food, water.", "ok": bag > 0},
 		{"icon": UI.icon("shield"), "title": "Defend", "sub": "rests", "rows": ["%d%% less damage" % roundi((1.0 - (Rules.DEFEND_SHIELD if actor.shield else Rules.DEFEND)) * 100.0), "+%d %s" % [Tells.rest(actor), actor.pool_name]]},
 		{"icon": UI.icon("g_feather"), "title": "Retreat", "sub": "%d%%" % roundi(rules.run_chance() * 100.0), "text": "Leave this fight."},

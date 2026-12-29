@@ -5,6 +5,8 @@
 - War map: only the quest we follow is shown, in the quest sign. The others are in the quest book.
 - The pack: medicine is given to one of us. It heals 25, as in battle, and bandages their wounds. Only the bishop removes a wound completely.
 - The old mine: it is clear now which demons dig there, and what they are looking for.
+- "Saved" stands under the cog now, with a tick, in every place.
+- In battle, the Skills card no longer repeats the number that the bar beside it shows.
 
 ## 29 December 2026: Version 0.6.9.6
 
