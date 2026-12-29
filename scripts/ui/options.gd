@@ -23,7 +23,7 @@ const ROWS := [
 	["Save the game", "save", ""], ["Controls", "page", "keys"], ["Credits", "page", "credits"], ["Quit the game", "page", "quit"]]
 const LISTS := {"text": Settings.TEXT, "battle": Settings.BATTLE}
 const KEYS := [["Arrows or WASD", "walk, choose"], ["Up or W", "through a gate or a door"], ["E, Enter or Space", "talk, look, enter, confirm"], ["1 to 6", "pick a card or an answer"], ["Esc", "back, or the settings"], ["A page's own letter", "closes it again"],
-	["I", "the pack"], ["Q", "quests"], ["G", "gear"], ["C", "the company"], ["R", "front or back row (in the company)"], ["X", "let somebody go (in the company)"],
+	["I", "the pack"], ["Q", "quests"], ["G", "gear"], ["C", "the company"], ["R", "front or back row (in the company)"], ["F", "who stands where"], ["X", "let somebody go (in the company)"],
 	["L", "level up"], ["M", "the map"], ["H", "hunt (on the war map)"],
 	["T", "light a torch, or skip a lesson"], ["O", "settings"], ["F11, Cmd + F, Ctrl + F", "full screen"]]
 const CREDITS := [["Music", "Chris \"Torone\" CB, Mega Pixel Music Lab, Yubatake (CC BY 4.0)"],

@@ -44,7 +44,7 @@ func _process(dt: float) -> void:
 			Sound.play("coins")
 		_purse = gold
 	# Draw again only when a number changed, or something moves (a pulse, a fading line).
-	var now := [_points(), party.needs, party.supplies, gold, snappedf(stress if stress >= 0.0 else party.stress(), 0.01)].hash()
+	var now := [_points(), party.needs, party.supplies, gold, party.members.size(), snappedf(stress if stress >= 0.0 else party.stress(), 0.01)].hash()
 	if now != _drawn or _said_t > 0.0 or _worst:
 		_drawn = now
 		queue_redraw()
@@ -79,9 +79,14 @@ func map() -> Rect2:
 	return Rect2(cog().end.x - 2.0, 2, 24, 26) if has_map else Rect2()
 
 
+# Two heads: a tap opens the page of who stands where. Not for somebody alone, and not in battles.
+func order() -> Rect2:
+	return Rect2(cog().end.x + (22 if has_map else 0), 2, 22, 26) if gold >= 0 and party.members.size() > 1 else Rect2()
+
+
 # Somebody has points to spend: a tap on the words opens the level-up screen.
 func rise() -> Rect2:
-	return Rect2(CELL * 4 + (86 if has_map else 66), 6, 84 if has_map else 88, 17) if gold >= 0 and _points() > 0 else Rect2()
+	return Rect2(CELL * 4 + (110 if has_map else 88), 6, 74, 17) if gold >= 0 and _points() > 0 else Rect2()
 
 
 func _points() -> int:
@@ -105,6 +110,13 @@ func _draw() -> void:
 	draw_texture(UI.icon("cog", true), cog().position + Vector2(5, 5))
 	if has_map:
 		draw_texture(UI.icon("map", true), map().position + Vector2(4, 5))
+	if order().has_area():
+		for h in [[Vector2(3, 7), UI.BRONZE], [Vector2(9, 10), UI.PARCHMENT]]:      # one behind the other
+			var o: Vector2 = order().position + h[0]
+			for q in [[2, -2, 4, 8], [1, -1, 6, 6], [0, 5, 8, 7], [-1, 7, 10, 5]]:      # the dark line round it
+				draw_rect(Rect2(o + Vector2(q[0], q[1]), Vector2(q[2], q[3])), Color(0.05, 0.03, 0.03))
+			for q in [[3, -1, 2, 6], [2, 0, 4, 4], [1, 6, 6, 5], [0, 8, 8, 3]]:         # head and shoulders
+				draw_rect(Rect2(o + Vector2(q[0], q[1]), Vector2(q[2], q[3])), h[1])
 	if gold >= 0:
 		draw_texture(UI.icon("book", true), book().position + Vector2(5, 5))
 		if _points() > 0:
@@ -123,7 +135,7 @@ func _draw() -> void:
 			UI.draw_text(self, word, Vector2(x, 19), 9, UI.PARCHMENT if e[1] > 0 else UI.BAD_COL)
 			x -= 18.0
 			draw_texture(UI.icon(e[0], true), Vector2(x, 7))
-			x -= 7.0
+			x -= 5.0
 	if _said_t > 0.0:
 		for q in _said.size():
 			UI.draw_text(self, _said[q], Vector2(8, 43 + q * 11), 9, Color(UI.GOLD, minf(1.0, _said_t)))

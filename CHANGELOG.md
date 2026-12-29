@@ -1,7 +1,9 @@
 # Changelog
 
-## After 0.6.9.1 (not in a download yet)
+## 28 December 2026: Version 0.6.9.2
 
+- Who stands where: a page to put people in the front or the back row and in any order, with F or the two heads at the top, wherever one walks. A short lesson about it comes in the deep forest, before the first battle.
+- The Tidespear's Hook hits one enemy much harder.
 - On a very wide screen the picture keeps its shape, with black at the sides. Before, one could see past its edge.
 - A damaged save no longer opens with less than nothing: gold, items, levels and points are put right.
 - A wound that lowers somebody's strength counts at once after the fight.

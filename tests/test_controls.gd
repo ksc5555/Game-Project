@@ -232,7 +232,10 @@ func _pages(co) -> void:
 	await _shot("company_keys")
 	var was: String = co.party.row_of(r.figures[r.sel].c)
 	await _key(KEY_E)
-	ok(co.party.row_of(r.figures[r.sel].c) != was, "company: E presses it")
+	ok(paused, "company: E presses it, and the page of who stands where opens")
+	await _key(KEY_R)
+	await _key(KEY_ESCAPE)
+	ok(not paused and co.party.row_of(r.figures[r.sel].c) != was, "company: the one we chose is in the other row")
 	await _key(KEY_ESCAPE)
 	await create_timer(0.4).timeout
 	ok(main.screen != r and get_nodes_in_group("settings").all(func(o): return not o.is_open), "company: Esc leads back, not to the settings")

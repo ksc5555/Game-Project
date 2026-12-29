@@ -5,6 +5,7 @@ extends Node2D
 #
 #   Left / Right (or click someone)  choose a member
 #   R                                move them to the other row
+#   F                                who stands where (the whole line)
 #   G                                equipment
 #   Up / Down, Enter                 choose a button, press it
 #   Esc or C                         back to the street
@@ -20,13 +21,14 @@ const Cfg = preload("res://scripts/core/cfg.gd")
 const Gear = preload("res://scripts/data/gear.gd")
 const Ending = preload("res://scripts/data/ending.gd")
 const GearS = preload("res://scripts/ui/gear_screen.gd")
+const OrderS = preload("res://scripts/ui/order.gd")
 const UI = preload("res://scripts/ui/ui_theme.gd")
 const Growth = preload("res://scripts/data/growth.gd")
 
 const VoidS = preload("res://scripts/battle/battle_scene.gd")
 
 const Confirm = preload("res://scripts/ui/confirm.gd")
-const DO := [["Gear", "gear"], ["Change row", "row"], ["Let them go", "go"], ["Back", "back"]]      # the buttons under the company's sheet
+const DO := [["Gear", "gear"], ["Change places", "row"], ["Let them go", "go"], ["Back", "back"]]      # the buttons under the company's sheet
 
 const SLOT := 78.0              # px between people in a row
 const ROW_GAP := 26.0           # extra space between the back row and the front row
@@ -270,7 +272,7 @@ func _do(what: String) -> void:
 		"gear":
 			_gear()
 		"row":
-			swap_row()
+			_order()
 		"go":
 			let_go()
 		"back":
@@ -309,6 +311,19 @@ func _gone(c) -> void:
 	sel = 0
 	_place()
 	_refresh()
+
+
+# Who stands where (order.gd); the same one stays chosen.
+func _order() -> void:
+	var c = figures[sel].c
+	var o = OrderS.new()
+	add_child(o)
+	o.open(company)
+	o.sel = o.line().find(c)
+	o.closed.connect(func():
+		_place()
+		sel = figures.map(func(f): return f.c).find(c)
+		_refresh())
 
 
 func _gear() -> void:
@@ -356,6 +371,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_do(DO[at][1])
 		KEY_ESCAPE, KEY_BACKSPACE, KEY_C:
 			set_out.emit()
+		KEY_F when not event.is_command_or_control_pressed():
+			_order()
 		KEY_G:
 			_gear()
 		KEY_X:

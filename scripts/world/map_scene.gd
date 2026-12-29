@@ -30,6 +30,7 @@ const Sound = preload("res://scripts/core/sound.gd")
 const NeedsS = preload("res://scripts/ui/needs_bar.gd")
 const CardsS = preload("res://scripts/ui/cards.gd")
 const GearS = preload("res://scripts/ui/gear_screen.gd")
+const OrderS = preload("res://scripts/ui/order.gd")
 const Advice = preload("res://scripts/data/advice.gd")
 const PackS = preload("res://scripts/ui/pack.gd")
 const QuestLogS = preload("res://scripts/ui/quest_log.gd")
@@ -565,6 +566,15 @@ func open_gear() -> void:
 	pack.closed.connect(_fill)
 
 
+func open_order() -> void:
+	if company.party.members.size() < 2:
+		return
+	pack = OrderS.new()
+	add_child(pack)
+	pack.open(company)
+	pack.closed.connect(_fill)
+
+
 func open_levels() -> void:
 	if LevelS.waiting(company).is_empty():
 		company.risen = {}
@@ -618,6 +628,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				open_gear()
 			KEY_Q:
 				open_quests()
+			KEY_F when not event.is_command_or_control_pressed():
+				open_order()
 			KEY_L:
 				open_levels()
 			KEY_C:
@@ -636,6 +648,9 @@ func _tap(p: Vector2) -> void:
 		return
 	if home.is_valid() and BACK.has_point(p):
 		back()
+		return
+	if needs.order().has_point(p):
+		open_order()
 		return
 	if needs.book().has_point(p):
 		open_quests()

@@ -116,7 +116,11 @@ func _walk_to(x: float) -> void:
 	if leaving:
 		return
 	if not danger.is_empty() and x > danger.block:
-		_ambush()
+		var known: Array = company.flags.get("lessons", ["skip"])
+		if world() == Forest and company.party.members.size() > 1 and not "skip" in known and not "front_row" in known:
+			open_order(_ambush)             # before the first battle: where does everybody stand?
+		else:
+			_ambush()
 		return
 	if world() == Forest and part == world().PARTS.size() - 1 and x > Forest.HIDE_X:
 		_forget_goal()

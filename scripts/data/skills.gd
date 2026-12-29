@@ -110,7 +110,7 @@ const SKILLS := {
 	"tidespear": [
 		{"name": "Tide Thrust", "cost": 12, "kind": "row", "icon": "spear", "power": 0.75, "stun": 0.15, "text": "Runs through a whole enemy row. It may knock them down."},
 		{"name": "Into the shell", "cost": 11, "kind": "guard", "icon": "shield", "text": "Take every blow meant for the others."},
-		{"name": "Hook", "cost": 9, "kind": "hit", "icon": "glaive", "power": 1.1, "anyrow": true, "weak": 0.5, "bleed": 0.5, "text": "Reaches past the front row and wounds."},
+		{"name": "Hook", "cost": 9, "kind": "hit", "icon": "glaive", "power": 2.4, "anyrow": true, "weak": 0.5, "bleed": 0.5, "text": "Reaches past the front row and wounds."},
 	],
 	"tidecaller": [
 		{"name": "Dance of the Wave", "cost": 12, "kind": "row", "icon": "wave", "power": 0.85, "soaks": true, "text": "Water crashes over an enemy row. The next blow hurts them more."},

@@ -1,6 +1,6 @@
 extends CanvasLayer
 # A short lesson outside of battles, the first time something new is seen: walking and the signs in the village, the gear,
-# a level-up (on the road, right after the village falls). After that there are only the lessons of the Abyss. One box and a gold frame round what it
+# who stands where (in the deep forest, before the first battle), a level-up (on the road, right after the village falls). After that there are only the lessons of the Abyss. One box and a gold frame round what it
 # speaks of. The game waits.
 #
 #   Enter / tap   go on        T   skip all lessons
@@ -11,13 +11,13 @@ const UI = preload("res://scripts/ui/ui_theme.gd")
 const VIEW := Vector2(640, 360)
 const W := 300.0
 const Options = preload("res://scripts/ui/options.gd")
-const SHOWN := [0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 13]      # the first keys to know, out of the list in the settings (options.gd)
+const SHOWN := [0, 1, 2, 3, 4, 5, 6, 7, 8, 11, 13, 14]      # the first keys to know, out of the list in the settings (options.gd)
 
 const Cfg = preload("res://scripts/core/cfg.gd")
 const NeedsS = preload("res://scripts/ui/needs_bar.gd")
 const ABYSS := ["doors", "abyss", "lab_bag", "lab_rest", "chest"]      # these are for later; all others end with the village
 const Deaths = preload("res://scripts/data/deaths.gd")
-const NEXT := {"level": "level_line", "level_line": "level_back"}      # one after the other
+const NEXT := {"level": "level_line", "level_line": "level_back", "front_row": "back_row", "back_row": "places"}      # one after the other
 const TOP := ["needs", "supplies", "book", "keys", "doors", "abyss"]      # these stand at the top of the screen, however tall it is; the box itself stays in the middle
 const DO := ["walk", "talk"]         # these are done, not read: the game goes on, and the box stays until it was tried
 
@@ -33,6 +33,9 @@ const LIST := {
 	"level": ["Level up", "You are stronger now, and you have points to spend. Press + to use one.", Rect2(322, 40, 298, 172), Vector2(14, 120)],
 	"level_line": ["What does it do?", "This line tells you, before you choose.", Rect2(22, 298, 596, 50), Vector2(170, 226)],
 	"level_back": ["Changed your mind?", "Press - to take a point back, until you close this page.", Rect2(530, 60, 28, 150), Vector2(216, 226)],
+	"front_row": ["The front row", "Every demon can reach them. Put tough people here.", Rect2(), Vector2(170, 38)],
+	"back_row": ["The back row", "Only some demons can reach them.", Rect2(16, 98, 608, 190), Vector2(170, 38)],
+	"places": ["Moving somebody", "Enter picks them up. Left and Right carry them.", Rect2(16, 98, 608, 190), Vector2(170, 38)],
 	"gear": ["Gear", "Each person wears their own gear. The bag is shared.", Rect2(24, 44, 286, 246), Vector2(330, 120)],
 	"doors": ["The Abyss", "Up and Down take the doors in the middle.", Rect2()],
 	"abyss": ["Your torch", "Light keeps demons away. Tap here for a new torch.", Rect2()],
@@ -92,7 +95,7 @@ func close() -> void:
 	company.save()
 	queue_free()
 	if NEXT.has(id):
-		tell(get_parent(), company, NEXT[id])
+		tell(get_parent(), company, NEXT[id], get_parent()._zone("back") if id == "front_row" else Rect2())
 
 
 func _process(dt: float) -> void:

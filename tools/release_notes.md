@@ -10,10 +10,12 @@ Keyboard: arrows to walk, E to talk, Enter to choose, O for settings and saving.
 
 **New in this version**
 
-- **The old mine is a rescue now.** Bekele and Tekle, a Shieldbearer, wait at the way in, and five of their people are trapped below. Fight your way down with Tekle, and ask him to join you afterwards.
-- **The Edge of the Dead Wood is a real battle** beside the queen's army.
-- You can find out what happened to the missing soldiers of the lost patrol.
-- The map no longer calls a long guarded road short.
+- **Choose who stands where.** Press F, or tap the two people at the top, to put everybody in the front or the back row. A short lesson explains it before the first battle.
+- **The first battle teaches everything about fighting:** ailments, medicine, buffs, and who is strong or weak against whom.
+- Losing to the Black Knight's first form no longer means trying again: the story goes on. With his Aura he goes for whoever stands guard.
+- Skills say in numbers what they do, and "Strong" and "Weak" have their own tag on a card.
+- The Tidespear hits a single enemy harder.
+- Many small repairs: very wide screens, damaged saves, dark plants after a conversation.
 
 Saved games from 0.6 on still work.
 

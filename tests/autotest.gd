@@ -438,6 +438,13 @@ func _forest(dt: float) -> void:
 		v_t = 0.0
 		return
 	_dress()
+	if v.pack != null and is_instance_valid(v.pack) and v.pack.get("held") != null:      # who stands where: somebody to the other row and back again
+		_shot("order")
+		v.pack.other_row()
+		v.pack.other_row()
+		v.pack.close()
+		v.pack = null
+		return
 	# Hungry or thirsty on the road: open the pack, eat and drink.
 	if v.pack != null and is_instance_valid(v.pack):
 		if v_t < 0.6 and OS.has_environment("DW_SHOTS"):

@@ -16,6 +16,7 @@ const DialogueS = preload("res://scripts/ui/dialogue.gd")
 const NeedsS = preload("res://scripts/ui/needs_bar.gd")
 const CampS = preload("res://scripts/world/camp_scene.gd")
 const GearS = preload("res://scripts/ui/gear_screen.gd")
+const OrderS = preload("res://scripts/ui/order.gd")
 const Gear = preload("res://scripts/data/gear.gd")
 const Guide = preload("res://scripts/ui/guide.gd")
 const PackS = preload("res://scripts/ui/pack.gd")
@@ -587,6 +588,18 @@ func open_gear(smithy := false) -> void:
 	pack.closed.connect(func(): needs.gold = company.gold)
 
 
+# Who stands in front and who behind.
+func open_order(after := Callable()) -> void:
+	if talk.talking or leaving or arriving or company.party.members.size() < 2:
+		return
+	_forget_goal()
+	pack = OrderS.new()
+	add_child(pack)
+	pack.open(company)
+	if after.is_valid():
+		pack.closed.connect(after)
+
+
 var _calm := 0.0                    # how long nothing has been going on
 func open_levels() -> void:
 	company.risen = company.risen if not LevelS.waiting(company).is_empty() else {}
@@ -655,6 +668,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			open_gear()
 		elif k == KEY_Q:
 			open_quests()
+		elif k == KEY_F and not event.is_command_or_control_pressed():
+			open_order()
 		elif k == KEY_L:
 			open_levels()
 		elif k >= KEY_1 and k <= KEY_9:
@@ -696,6 +711,9 @@ func _tap(at: Vector2) -> void:
 		return
 	if needs.rise().has_point(at - needs.position):
 		open_levels()
+		return
+	if needs.order().has_point(at - needs.position):
+		open_order()
 		return
 	if needs.book().has_point(at - needs.position):
 		open_quests()
