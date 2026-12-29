@@ -59,7 +59,7 @@ func _words() -> void:
 	for l in Lessons.LIST:
 		for s in l.say:
 			ok(l.say[s].length() <= 70, "%s is short (%d)" % [l.id, l.say[s].length()])
-	ok(Lessons.LIST.map(func(l): return l.id) == ["welcome", "attack", "health", "hero", "hit", "skills", "pack", "defend", "retreat", "stress", "suits"], "the order")
+	ok(Lessons.LIST.map(func(l): return l.id) == ["welcome", "attack", "health", "hero", "hit", "skills", "defend", "retreat", "stress", "suits", "pack"], "the order")
 	var names := []
 	for cls in Skills.SKILLS:
 		for s in Skills.SKILLS[cls]:
@@ -177,49 +177,27 @@ func _first() -> void:
 	await _shot("3b_stamina")
 	ok(b._shown("pool_Stamina") and not b._shown("health"), "its bar stands in the gold frame")
 	await _key(KEY_ENTER)
-	ok(b.teach.now.id == "skills" and _open(b) == [false, true, false, false, true] and b.cards.pick == 1, "only skills are open")
-	await _shot("4_skills")
+	ok(b.teach.now.id == "buff" and _open(b) == [false, true, false, false, true] and b.cards.pick == 1, "the Oathsworn has buffs: only skills are open")
+	await _shot("4_buff")
 	await _key(KEY_ENTER)
-	ok(b.state == "skills", "the skills")
-	ok(b._note()[0] == "Sworn Shield", "the first skill is explained")
-	await _shot("5_skill_1")
-	for i in 2:
-		await _key(KEY_RIGHT)
-		ok(b._note()[0] == Skills.SKILLS.oathsworn[i + 1].name, "and each of the others")
-		await _shot("5_skill_%d" % (i + 2))
-	await _key(KEY_1)
-	ok(b.state == "skills" and b.cards.pick == 0, "a number or a tap only shows a new skill")
-	await _key(KEY_LEFT)
-	ok(b._note().is_empty(), "nothing to say about going back")
+	ok(b.state == "skills" and _open(b) == [true, false, true, true], "and of those only the buffs: %s" % [_open(b)])
+	ok(b._note()[0] == "Sworn Shield", "the first one is lit and explained")
+	await _shot("5_buffs")
 	await _key(KEY_ESCAPE)
 	ok(b.state == "menu" and _open(b) == [false, true, false, false, true], "back, and still the same lesson")
 	await _key(KEY_ENTER)
-	for i in b.cards.list.size():
-		if b.state == "skills" and b.cards.list[i].get("ok", true):
-			b._choose(i)
-			break
+	ok(not b.cards.list[2].new and b.cards.list[1].shade, "the other buff is not dark, Shield bash is")
+	b._choose(2)                             # Rally
 	if b.state == "target":
 		await _key(KEY_ENTER)
 	await _asked(b)
-	ok(b.teach.now.id == "pack" and _open(b) == [false, false, true, false, true], "only the pack is open")
-	await _shot("8_pack")
-	await _key(KEY_ENTER)
-	ok(b.state == "items" and not b._note().is_empty(), "what is in it")
-	await _shot("9_inside")
-	await _key(KEY_ESCAPE)
-	ok(b.state == "menu" and _open(b) == [true, true, true, false, true], "after a look all but defending is open")
-	b._skills(0)
-	await process_frame
-	ok(not b._note().is_empty() and not b._teaching(), "of a skill that was used only the facts are told")
-	await _key(KEY_RIGHT)
-	ok(b._note()[0] == "Shield bash" and b._teaching(), "the others are still explained")
-	ok(b._shown("pool_Stamina") and b._gain("pool") == -float(b.rules.cost(b.actor, Skills.SKILLS.oathsworn[1])), "the bar shows what it costs")
-	await _key(KEY_ESCAPE)
-	await _key(KEY_1)
-	await _key(KEY_ENTER)
-	await _asked(b)
-	ok(b.teach.now.id == "defend" and _open(b) == [false, false, false, true, true], "only defending is open")
-	await _shot("6_defend")
+	ok("buff" in b.teach.known and "skills" in b.teach.known, "learned: buffs, and skills with them")
+	for id in Lessons.GOOD:
+		ok(b.state == "read" and b.teach.now.get("picture", "") == id and b._note()[1].size() == 1, "every buff is shown: " + id)
+		await _shot("6_" + id)
+		await _key(KEY_ENTER)
+	ok(b.state == "menu" and b.teach.now.id == "defend" and _open(b) == [false, false, false, true, true], "only defending is open")
+	await _shot("7_defend")
 	await _key(KEY_ENTER)
 	for pair in [["retreat", "stress"], ["suits"]]:
 		await _asked(b)
@@ -228,39 +206,82 @@ func _first() -> void:
 			ok(id != "retreat" or b.cards.pick == 4, "the card it speaks of is lit")
 			await _shot("a_" + id)
 			await _key(KEY_ENTER)
-		ok(b.state == "menu" and not false in _open(b), "then they choose freely")
+		ok(b.state == "menu" and _open(b) == [true, true, false, true, true], "then they choose freely, but the pack waits for the first wound")
 		if pair == ["suits"]:
 			await _key(KEY_1)
 			ok(b.cards.list.any(func(c): return c.has("mark")), "from now on: strong or weak")
+			await _shot("a_marks")
 			await _key(KEY_ESCAPE)
 		await _key(KEY_4)
-	await _asked(b)
-	ok(b.state == "menu" and b._note().is_empty(), "nothing more to learn")
+	await _wound(b)
 	ok(Lessons.LIST.all(func(l): return l.id in main.company.flags.lessons), "all of it in the first fight")
-	await _second()
+	await _early()
+	await _flasks()
 	main.company.flags["stage"] = "act1"
 	ok(Lessons.due(main.company) == null, "after the village no fight teaches anything")
 
 
-# The second fight: a demon leaves one of us bleeding, every ailment is shown, and the wound has to be closed.
-func _second() -> void:
-	main.company.party.supplies.bandages = 0
+# In round 1 nothing is left behind; in round 2 a demon leaves one of us bleeding, whoever it is and whatever the dice say.
+func _early() -> void:
+	for foes in [["hound", "imp"], ["imp", "imp"]]:
+		well = false
+		_found("forest")
+		main.company.add_candidate("bertram")
+		var b = _start("forest_deep", foes)
+		ok(main.company.party.supplies.bandages >= 1, "there is always a bandage for it")
+		ok(b.may_ail and b.rules.mild == 2, "the first fight teaches the ailments")
+		_tough(b)
+		var hurt := 0
+		while not (b.state == "read" and b.teach.touring) and b.rules.round_no < 5:
+			await _asked(b)
+			if b.rules.round_no < 2:
+				hurt += b.rules.living(false).filter(func(u): return not Ailments.bad(u).is_empty()).size()
+			if b.state == "read":
+				if b.teach.touring:
+					break
+				await _key(KEY_ENTER)
+			elif b.state == "menu":
+				b.teach.now = {}
+				b._answered.emit(["defend", null])
+				await process_frame
+		ok(hurt == 0, "%s: no ailment in round 1" % [foes])
+		ok(b.teach.touring and b.rules.round_no in [2, 3], "%s: and a wound in round 2 (seen in %d)" % [foes, b.rules.round_no])
+		well = true
+
+
+# Whatever the alchemist throws in the first fight hits, and burns. Afterwards it is as it always was.
+func _flasks() -> void:
+	var r = load("res://scripts/battle/rules.gd").new()
+	main.company = main.CompanyS.found({"name": "Edda", "cls": "alchemist", "sex": "f"})
+	r.begin(main.company.party, ["hound", "imp"], [])
+	var u: Dictionary = r.living(false)[0]
+	ok(is_equal_approx(r.skills(u)[0].burn, 0.45) and not r.skills(u)[1].has("sure"), "as always")
+	r.sure_flasks = true
+	ok(r.skills(u)[0].burn == 1.0 and r.skills(u)[0].sure and r.skills(u)[1].sure and not r.skills(u)[2].has("sure"), "always, while we learn")
+	ok(b_facts(u, r.skills(u)[0]).contains("100%"), "and the words say so")
+	ok(is_equal_approx(Skills.SKILLS.alchemist[0].burn, 0.45), "the skill itself is not changed")
+	_found("forest")
+
+
+func b_facts(u: Dictionary, s: Dictionary) -> String:
+	return load("res://scripts/battle/tells.gd").facts(u, s)
+
+
+# A demon leaves one of us bleeding, every ailment is shown, and the wound has to be closed.
+func _wound(b) -> void:
+	main.company.party.supplies.bandages = 1
 	well = false
-	var b = _start("forest_dead", ["goblin", "hound", "thrall"])
-	_tough(b)
-	ok(main.company.party.supplies.bandages == 1, "there is always a bandage for it")
 	for turn in 30:
 		await _asked(b)
 		if b.state == "read":
 			break
-		ok(not false in _open(b), "until then everything is open")
 		await _key(KEY_4)
 	ok(b.state == "read" and b.teach.touring and b.patient.cut_t > 0, "somebody bleeds")
 	for i in Lessons.TOUR.size():
 		ok(b.state == "read" and b.teach.now.picture == Lessons.TOUR.keys()[i] and b._note()[1].size() == 1, "shown: " + Lessons.TOUR.keys()[i])
 		await _shot("c_%d_%s" % [i, b.teach.now.picture])
 		await _key(KEY_ENTER)
-	ok(Lessons.TOUR.size() == Ailments.LIST.size() - 2 and not Lessons.TOUR.has("lit") and not Lessons.TOUR.has("again") and Lessons.TOUR.keys().all(func(k): return Ailments.LIST.has(k)), "every ailment there is (only a lamplighter lights somebody up, and his card says so)")
+	ok(Lessons.TOUR.keys().all(func(k): return not Ailments.LIST[k].get("good", false)) and Lessons.TOUR.size() == Ailments.LIST.values().filter(func(a): return not a.get("good", false)).size() - 1 and Lessons.TOUR.keys().all(func(k): return Ailments.LIST.has(k)), "every ailment there is (only a lamplighter lights somebody up, and his card says so)")
 	ok(b.state == "menu" and b.teach.now.id == "cure" and _open(b) == [false, false, true, false, true], "now the pack, and nothing else")
 	await _shot("d_cure_1")
 	await _key(KEY_ENTER)

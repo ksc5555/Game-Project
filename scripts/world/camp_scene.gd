@@ -56,7 +56,7 @@ func open(co, place: String, kit_: bool, safe_: bool) -> void:
 		people.append({"who": members[i], "node": f})
 	veil = UI.veil(self, Color(0, 0, 0, 1))
 	_panel = Node2D.new()
-	_panel.position = UI.centred(self, VIEW)
+	UI.keep_centred(self, _panel, VIEW)
 	_panel.draw.connect(_paint)
 	add_child(_panel)
 	needs = NeedsS.new()

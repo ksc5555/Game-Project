@@ -27,7 +27,7 @@ const SCENES := {
 		"place": "forest_portal",
 		"cast": {
 			"leader": {"x": 190.0}, "c0": {"x": 140.0, "back": true}, "c1": {"x": 90.0}, "c2": {"x": 44.0, "back": true},
-			"captain": {"file": DEMONS + "raid_captain.png", "name": "Raid Captain", "x": 446.0, "foe": true, "left": false},
+			"captain": {"file": DEMONS + "raid_captain.png", "name": "Baalzakar", "x": 446.0, "foe": true, "left": false},
 			"knight": {"file": DEMONS + "nameless_knight.png", "name": "Black Knight", "x": 556.0, "foe": true, "left": true},
 		},
 		"steps": [
@@ -243,10 +243,10 @@ const SCENES := {
 			["wait", 1.2],
 			["think", "leader", ["Where is everyone?"]],
 			["show", "ledger", 1.6],
-			["say", "ledger", ["{name}, of a village that burneth still. Thou wert the last to die this night.", "Stand thou still. I need but write it down."]],
+			["say", "ledger", ["{name}, of a village that burneth still. Thou art dead this night, and so are all who stood with thee.", "Stand thou still. I need but write it down."]],
 			["wait", 0.8],
 			["say", "ledger", ["How strange. The ink will not abide upon the page."]],
-			["say", "leader", ["I watched every one of them die. I am not finished."]],
+			["say", "leader", ["They're all dead... No. I am not finished."]],
 			["say", "ledger", ["So say they all. And so go they all, in the end."]],
 			["show", "hour", 1.6],
 			["face", "leader", "left"],

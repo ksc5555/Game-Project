@@ -6,6 +6,12 @@
 - A damaged save no longer opens with less than nothing: gold, items, levels and points are put right.
 - A wound that lowers somebody's strength counts at once after the fight.
 - Names with accents are drawn in our own letters everywhere.
+- The first battle teaches everything about fighting. In round 2 somebody bleeds, every ailment is shown, and the pack has to be used. Whoever has a buff uses one first, and then every kind of buff is shown. The alchemist's flasks always hit in that battle.
+- The gold boxes of the lessons lie on what they speak of in every window, and the chance to hit has a box of its own.
+- Losing to the Black Knight's first form leads straight to the two in the dark. With his Aura he goes for whoever stands guard, and not only for the leader.
+- "Strong" and "Weak" have their own tag on a card, and skills say in numbers how much less damage we take.
+- The Raid Captain is called Baalzakar everywhere. New eyes for the Dawnpriest and the Oathsworn.
+- No more dark plants under the scene when a conversation closes.
 
 ## 28 December 2026: Version 0.6.9.1
 

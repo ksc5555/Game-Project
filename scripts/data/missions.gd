@@ -49,7 +49,7 @@ const NODES := {
 		"goal": "The queen's army is fighting the demons here, so nobody is watching the trees. It's our best way into the wood.", "foes": ["cleaver", "orc", "hound", "goblin"]},
 	"deadwood": {"name": "The Dead Wood", "level": 7, "at": Vector2(604, 152), "place": "forest_dead", "kind": "Free the prisoners", "gold": 30, "rest": true, "after": ["edge"],
 		"goal": "Nothing has grown here since the summoning stones woke up. The demons keep their prisoners between the stones.", "foes": ["ogre", "cleaver", "ironclad", "drummer"]},
-	"captain": {"name": "The Raid Captain", "level": 8, "at": Vector2(599, 94), "place": "captains_camp", "kind": "Last battle of the act", "gold": 60, "after": ["deadwood"],
+	"captain": {"name": "Baalzakar", "level": 8, "at": Vector2(599, 94), "place": "captains_camp", "kind": "Last battle of the act", "gold": 60, "after": ["deadwood"],
 		"goal": "Baalzakar burned our home. The Dawnlit Staff wants to put out his summoning stones, and she can't do it alone.", "foes": ["goblin", "orc", "drummer", "captain"]},
 }
 

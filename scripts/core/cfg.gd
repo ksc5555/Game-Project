@@ -977,7 +977,7 @@ const BATTLE_SCENES := {
 		"mist": Color8(176, 148, 132), "haze": 0.3, "dust": Color8(255, 224, 160), "front": "front_branches",
 	},
 	"captains_camp": {
-		"name": "Raid Captain's camp",
+		"name": "Baalzakar's camp",
 		"tint": Color8(156, 92, 78), "tint_amount": 0.4, "brightness": 0.84, "ink": Color8(22, 13, 15),
 		"rim_color": Color8(255, 92, 56), "rim_amount": 0.6, "light_side": 0,
 		"shade_color": Color8(16, 9, 12), "shade_amount": 0.3,

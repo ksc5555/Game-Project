@@ -61,7 +61,7 @@ func open(co, part: int) -> void:
 	UI.veil(self, Color(0.035, 0.027, 0.026, 0.95))
 	sheet = Node2D.new()
 	add_child(sheet)
-	sheet.position = UI.centred(self, VIEW)
+	UI.keep_centred(self, sheet, VIEW)
 	sheet.draw.connect(_paint)
 	get_tree().paused = true
 

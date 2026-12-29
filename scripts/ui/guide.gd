@@ -18,6 +18,7 @@ const NeedsS = preload("res://scripts/ui/needs_bar.gd")
 const ABYSS := ["doors", "abyss", "lab_bag", "lab_rest", "chest"]      # these are for later; all others end with the village
 const Deaths = preload("res://scripts/data/deaths.gd")
 const NEXT := {"level": "level_line", "level_line": "level_back"}      # one after the other
+const TOP := ["needs", "supplies", "book", "keys", "doors", "abyss"]      # these stand at the top of the screen, however tall it is; the box itself stays in the middle
 const DO := ["walk", "talk"]         # these are done, not read: the game goes on, and the box stays until it was tried
 
 # id -> [title, words, what the gold frame goes round, where the box stands (if not in the usual place)]
@@ -28,7 +29,7 @@ const LIST := {
 	"book": ["Quests", "This book keeps your quests.", Rect2()],
 	"keys": ["Settings and controls", "The cog opens the settings. These are the keys:", Rect2()],
 	"village": ["Finding your way", "Follow the arrow marked Next.", Rect2(438, 27, 198, 33)],
-	"talk": ["Talking", "Stand beside somebody and press E.", Rect2()],
+	"talk": ["Talking", "Stand beside somebody and press E or Enter.", Rect2()],
 	"level": ["Level up", "You are stronger now, and you have points to spend. Press + to use one.", Rect2(322, 40, 298, 172), Vector2(14, 120)],
 	"level_line": ["What does it do?", "This line tells you, before you choose.", Rect2(22, 298, 596, 50), Vector2(170, 226)],
 	"level_back": ["Changed your mind?", "Press - to take a point back, until you close this page.", Rect2(530, 60, 28, 150), Vector2(216, 226)],
@@ -79,7 +80,7 @@ func _ready() -> void:
 		UI.veil(self, Color(0.02, 0.015, 0.015, 0.35))
 	sheet = Node2D.new()
 	add_child(sheet)
-	sheet.position = UI.centred(self, VIEW)
+	UI.keep_centred(self, sheet, VIEW)
 	sheet.draw.connect(_paint)
 
 
@@ -103,6 +104,11 @@ func lines() -> Array:
 	return UI.wrap(LIST[id][1], 10, W - 24.0)
 
 
+# Where the frame is, on the sheet.
+func frame() -> Rect2:
+	return Rect2(lit.position - Vector2(0, sheet.position.y if id in TOP else 0.0), lit.size)
+
+
 # The box stands where it does not cover what it speaks of.
 func box() -> Rect2:
 	var h := 42.0 + lines().size() * 13.0 + (SHOWN.size() * 13.0 + 3.0 if id == "keys" else 0.0) + (74.0 if id == "needs" else 0.0)
@@ -117,7 +123,7 @@ func box() -> Rect2:
 
 func _paint() -> void:
 	if lit.has_area():
-		sheet.draw_rect(lit, Color(UI.GOLD, 0.65 + 0.35 * sin(_t * 4.0)), false, 1.0)
+		sheet.draw_rect(frame(), Color(UI.GOLD, 0.65 + 0.35 * sin(_t * 4.0)), false, 1.0)
 	var r := box()
 	UI.draw_panel(sheet, r, UI.GOLD, Color(0.09, 0.07, 0.06, 0.98))
 	UI.draw_text(sheet, LIST[id][0], r.position + Vector2(12, 16), 12, UI.GOLD)
@@ -169,7 +175,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var at: Vector2 = event.position - sheet.position
 		var r := box()
-		if id == "keys" and lit.has_point(at):
+		if id == "keys" and frame().has_point(at):
 			_keys()
 		elif Rect2(r.end - Vector2(110, 18), Vector2(110, 18)).has_point(at):
 			_skip()

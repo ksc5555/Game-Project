@@ -56,7 +56,7 @@ func open(co) -> void:
 	UI.veil(self, Color(0.02, 0.015, 0.015, 0.94))
 	sheet = Node2D.new()
 	add_child(sheet)
-	sheet.position = UI.centred(self, VIEW)
+	UI.keep_centred(self, sheet, VIEW)
 	sheet.draw.connect(_paint)
 	_ink_on = UI.ink_layer(sheet, _words)
 	var was: String = Advice.followed(co).get("name", "")

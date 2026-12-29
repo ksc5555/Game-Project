@@ -33,6 +33,8 @@ var fire: Sprite2D                  # a campfire in the picture, where there is 
 var lean := 0.0                     # 0..1 how far the camera has moved in
 var lean_to := 0.0                  # -1 towards the party, 1 towards the enemy
 var shake := 0.0
+var _under: Control                 # the dark at the foot of the scene
+var _deep := 0.0                    # how much the floor sinks into it: all of it on a taller screen (16:10) or while the scene is moved up
 var lift := 0.0                      # px the whole scene is moved up, to make room for a panel below
 var _t := 0.0
 var _hush := 0.0
@@ -101,15 +103,16 @@ func setup(place: String, hero_list: Array, foe_list: Array) -> void:
 	foot.modulate.a = 0.85
 	var under := Control.new()          # the ground goes dark behind the words
 	under.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	under.position = Vector2(-400, 322)      # its true place and size: else it is taken for out of sight while the scene is moved up
+	under.size = Vector2(1440, 440)
 	under.draw.connect(func():
 		if foot.text != "":
-			UI.shade(under, Rect2(-40, 334, 720, 27), 0.0, 0.85)
-		var tall := under.get_viewport_rect().size.y - VIEW.y      # a taller screen (16:10): the floor sinks into the dark
-		if tall > 8.0:
-			UI.shade(under, Rect2(-400, 322, 1440, 38), 0.0, 1.0)
-			under.draw_rect(Rect2(-400, 360, 1440, tall), UI.TRAY))
+			UI.shade(under, Rect2(360, 12, 720, 27), 0.0, 0.85)
+		if _deep > 0.0:
+			UI.shade(under, Rect2(0, 0, 1440, 38), 0.0, _deep)
+			under.draw_rect(Rect2(0, 38, 1440, 402), Color(UI.TRAY, _deep)))
 	foot.draw.connect(under.queue_redraw)
-	under.ready.connect(func(): under.get_viewport().size_changed.connect(under.queue_redraw))
+	_under = under
 	stage.add_child(under)
 	stage.add_child(foot)
 	hint = foot
@@ -265,6 +268,10 @@ func _slide() -> float:
 func _camera() -> void:
 	var wide := get_viewport().get_visible_rect().size if is_inside_tree() else VIEW
 	stage.position = ((wide - VIEW) / 2.0 - Vector2(0, lift)).round()
+	var deep := 1.0 if wide.y - VIEW.y > 8.0 else clampf(lift / 24.0, 0.0, 1.0)
+	if _under != null and deep != _deep:
+		_deep = deep
+		_under.queue_redraw()
 	var slide := _slide()
 	var jolt := Vector2(sin(_t * 70.0), 0.5 * sin(_t * 93.0)) * shake
 	for l in layers:

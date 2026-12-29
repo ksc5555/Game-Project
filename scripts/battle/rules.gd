@@ -25,6 +25,8 @@ var order: Array = []
 var round_no := 0
 var hold := 0                       # it is enough to last this many rounds (0 = beat them all)
 var solo := false                   # a duel: only the leader fights
+var mild := 0                       # the first fight: before this round the demons only strike, and leave nothing behind
+var sure_flasks := false            # the first fight: whatever the alchemist throws hits, and burns
 var opens := false                  # the lesson about ailments: the first sharp blow that lands on one of us leaves a cut
 var doomed := false                 # nobody wins this one: it ends when the leader falls
 var rng := RandomNumberGenerator.new()
@@ -429,7 +431,10 @@ func _dread(u: Dictionary, amount: float) -> void:
 
 # Everything someone knows, and the one picked now (u.use).
 func skills(u: Dictionary) -> Array:
-	return Skills.SKILLS.get(u.cls, [])
+	var all: Array = Skills.SKILLS.get(u.cls, [])
+	if sure_flasks and u.cls == "alchemist":
+		return all.map(func(s): return s if s.kind == "heal" else s.merged({"sure": true, "burn": 1.0} if s.has("burn") else {"sure": true}, true))
+	return all
 
 
 func skill(u: Dictionary) -> Dictionary:
@@ -608,7 +613,7 @@ func act(u: Dictionary, command: String, target = null) -> Array:
 # Does it do something special this turn? "" = no, it strikes (or drums, rears up, murmurs).
 func _plan(u: Dictionary) -> String:
 	u.turns += 1
-	if u.raised or murmurs(u):
+	if u.raised or murmurs(u) or _wounds(u):
 		return ""
 	var all: Dictionary = Skills.FOES[u.id].get("moves", {})
 	for m in all:
@@ -749,7 +754,7 @@ func _strike(u: Dictionary, target: Dictionary, s := {}) -> Array:
 
 
 func _blow(u: Dictionary, x: Dictionary, s: Dictionary) -> Dictionary:
-	if not s.get("sure", false) and rng.randf() * 100.0 >= chance(u, x):
+	if not s.get("sure", false) and not (_wounds(u) and not x.foe) and rng.randf() * 100.0 >= chance(u, x):
 		return {"on": x, "miss": true}
 	var crit: bool = rng.randf() * 100.0 < u.crit
 	var dmg := mini(x.hp, _damage(u, x, s, rng.randf_range(0.85, 1.15) * ((SHARP_EYE if u.cls == "archer" else CRITICAL) if crit else 1.0)))
@@ -867,10 +872,17 @@ func _trait(u: Dictionary, x: Dictionary) -> float:
 	return v
 
 
+# The lesson about ailments: is it this demon that leaves the wound? One with claws or a blade; if none is left, whoever there is.
+func _wounds(u: Dictionary) -> bool:
+	return opens and u.foe and round_no >= mild and (u.id in Skills.SHARP or not living(true).any(func(y): return y.id in Skills.SHARP))
+
+
 # What the blow leaves behind: an open cut, or fire (Skills.AFTER).
 func _after(u: Dictionary, x: Dictionary, s: Dictionary, crit: bool, out: Dictionary) -> void:
+	if u.foe and not x.foe and round_no < mild:
+		return
 	var sharp: bool = u.id in Skills.SHARP if u.foe else deals(u, s) in ["cut", "pierce"]
-	if opens and sharp and u.foe and not x.foe:
+	if _wounds(u) and not x.foe:
 		opens = false
 		x.cut = 2
 		x.cut_t = 3
@@ -970,13 +982,20 @@ func _mend(x: Dictionary, amount: int) -> Dictionary:
 
 
 # What a demon does: strike someone it can reach, a little more often whoever is weakest.
+const ON_LEADER := 0.4              # the black knight with his Aura out: how often he goes straight for the leader
+
 func choose_foe(u: Dictionary) -> Dictionary:
 	if u.raised and not u.mark.is_empty() and u.mark.hp > 0:      # the one it pointed at
 		return u.mark
 	var list := targets(u, "attack")
 	if doomed:
 		u.atk += float(Skills.FOES[u.id].grows) * (4.0 * (round_no - 6) if round_no > 6 else 1.0)     # a long duel ends quickly
-		return list.filter(func(x): return _leads(x))[0]
+		var guards := list.filter(func(x): return x.guard)      # whoever stands in his way, first
+		if not guards.is_empty():
+			return guards[0]
+		if rng.randf() < ON_LEADER:
+			return list.filter(func(x): return _leads(x))[0]
+		return list[rng.randi() % list.size()]
 	if list.size() > 1 and rng.randf() >= UNSEEN:       # gecko skin
 		var seen := list.filter(func(x): return x.cls != "stalker")
 		list = seen if not seen.is_empty() else list

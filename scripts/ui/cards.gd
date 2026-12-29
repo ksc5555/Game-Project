@@ -33,8 +33,13 @@ func _process(dt: float) -> void:
 		queue_redraw()
 
 
+# How wide each card is when there are n.
+func wide(n: int) -> float:
+	return minf(max_card, floorf((width - GAP * (n - 1)) / maxi(1, n)))
+
+
 func rect(i: int) -> Rect2:
-	var w := minf(max_card, floorf((width - GAP * (list.size() - 1)) / maxi(1, list.size())))
+	var w := wide(list.size())
 	return Rect2(Vector2((w + GAP) * i, 0), Vector2(w, H))
 
 
@@ -83,10 +88,24 @@ func _draw() -> void:
 		if c.has("rows"):
 			UI.draw_text(self, c.rows[0], p + Vector2(6, 44), 8, UI.DIM.lightened(0.12) if ok else UI.DIM)
 			UI.draw_text(self, UI.cap(c.rows[1]), p + Vector2(6, 55), 8, UI.DIM if not ok else (UI.GOLD if on else UI.PARCHMENT))
-		if c.has("mark"):                    # does this weapon suit that body?
-			UI.draw_text(self, UI.cap(c.mark), p + Vector2(r.size.x - 6.0 - UI.text_w(UI.cap(c.mark), 8), y), 8, Color(0.62, 0.78, 0.45) if c.mark == "strong" else Color(0.86, 0.45, 0.36))
+		if c.get("gold", false) and c.has("chance"):      # the lesson speaks of the chance to hit
+			var box := Rect2(p + Vector2(3, y - 9.5), Vector2(UI.text_w(c.chance, 8) + 6.0, 13))
+			draw_rect(box, Color(UI.GOLD, 0.16))
+			draw_rect(box, Color(UI.GOLD, 0.7 + 0.3 * sin(_t * 4.0)), false, 1.0)
 		if not on and (c.get("shade", false) or (pick >= 0 and pick < list.size() and list[pick].get("new", false))):
 			draw_rect(r, Color(0.03, 0.025, 0.025, 0.6))
+		if c.has("mark"):
+			_tag(r, c.mark)
+
+
+# Does this weapon suit that body? A small tag on the upper edge of the card, where no words are.
+func _tag(r: Rect2, mark: String) -> void:
+	var col := Color(0.62, 0.78, 0.45) if mark == "strong" else Color(0.86, 0.45, 0.36)
+	var w := UI.text_w(UI.cap(mark), 8) + 8.0
+	var t := Rect2(r.end.x - w - 4.0, r.position.y - 7.0, w, 12)
+	draw_rect(t, Color(0.075, 0.062, 0.06))
+	draw_rect(t, col.darkened(0.3), false, 1.0)
+	UI.draw_text(self, UI.cap(mark), t.position + Vector2(4, 9), 8, col)
 
 
 # A card nobody has explained yet: only a dark smudge of its picture and its name.

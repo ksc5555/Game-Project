@@ -48,15 +48,15 @@ static func _short(u: Dictionary, s: Dictionary, kind: String) -> String:
 		"heal", "healall":
 			return "+%d health" % heals(u, s)
 		"ward":
-			return "+%d health, shield" % heals(u, s) if s.has("mends") else "blows do %d less" % _ward(u, s)
+			return "+%d health, shield" % heals(u, s) if s.has("mends") else "takes %d less damage" % _ward(u, s)
 		"wardall":
-			return "blows do %d less" % _ward(u, s)
+			return "takes %d less damage" % _ward(u, s)
 		"edge", "edgeall":
 			return "+%d%% damage" % _pct(Rules.EDGE - 1.0)
 		"calm":
 			return "%d less stress" % calms(u, s)
 		"guard":
-			return "take blows, hit back" if s.has("counter") else "take blows for them"
+			return "takes hits, hits back" if s.has("counter") else "takes their hits"
 		"show":
 			return "nobody misses it"
 		"lead":
@@ -82,7 +82,7 @@ static func facts(u: Dictionary, s: Dictionary) -> String:
 		"ward", "wardall":
 			if s.has("mends"):
 				out.append("Heals %s for %d health." % ["yourself" if me else "one friend, or yourself,", heals(u, s)])
-			out.append("Every blow does %d less damage to %s, for three turns." % [_ward(u, s), "your whole party" if kind == "wardall" else ("you" if me else "them")])
+			out.append("Enemies deal %d less damage to %s with every blow, for three turns." % [_ward(u, s), "your whole party" if kind == "wardall" else ("you" if me else "them")])
 		"edge", "edgeall":
 			out.append("%s %d%% more damage for three turns." % ["Your whole party does" if kind == "edgeall" else "One friend does", _pct(Rules.EDGE - 1.0)])
 		"calm":

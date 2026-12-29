@@ -26,7 +26,7 @@ func open(act: String, title: String, tally: Array, next: String, next_title: St
 	lines.append([next, 10, UI.DIM, 272.0])
 	lines.append([next_title, 16, UI.GOLD, 296.0])
 	_on = Node2D.new()
-	_on.position = UI.centred(self, VIEW)
+	UI.keep_centred(self, _on, VIEW)
 	_on.draw.connect(_draw_lines)
 	add_child(_on)
 

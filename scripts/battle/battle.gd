@@ -685,6 +685,7 @@ func _ask() -> Array:
 		_menu(0)
 		return await _answered
 	patient = {}
+	var good: Array = rules.living(false).filter(func(x): return x.guard or x.edge_t > 0 or x.ward_t > 0)
 	if may_ail and not teach.knows("cure"):      # the lesson about ailments begins when one of us bleeds
 		for u in rules.living(false).filter(func(x): return x.cut_t > 0):
 			patient = u
@@ -692,8 +693,11 @@ func _ask() -> Array:
 	teach.touring = false                # (if it stopped by itself, there is nothing to cure)
 	if not patient.is_empty():
 		teach.wounded()
+	elif teach.praise():
+		patient = actor if good.is_empty() else good[0]
+		_next_lesson()
 	elif not teach.pool(str(actor.pool_name)) and not _new_ailment():
-		teach.next(_closed())
+		_next_lesson()
 	while teach.reading():
 		_menu(0)
 		cards.pick = 4 if teach.now.id == "retreat" else -1      # this one speaks of a card
@@ -702,7 +706,7 @@ func _ask() -> Array:
 		var more_now: bool = teach.now.get("on", false)
 		teach.done()
 		if more_now:
-			teach.next(_closed())
+			_next_lesson()
 	_menu(maxi(0, COMMANDS.find(teach.now.get("must", ""))))
 	var what: Array = await _answered
 	if what[0] == "retreat":             # that is no lesson learned
@@ -715,6 +719,15 @@ func _ask() -> Array:
 
 var may_ail := false                # this fight teaches the ailments (main.gd)
 var patient := {}                   # who is bleeding in that lesson
+
+func _next_lesson() -> void:
+	teach.next(_closed() + (["pack"] if may_ail and not teach.touring and not teach.knows("cure") else []), rules.skills(actor).any(_is_buff) and actor.mute_t == 0)
+
+
+# A buff that can be used now.
+func _is_buff(s: Dictionary) -> bool:
+	return s.kind in teach.BUFFS and rules.ready(actor, s)
+
 
 func _curing() -> bool:
 	return teach != null and teach.now.get("id", "") == "cure"
@@ -782,11 +795,20 @@ func _draw_note() -> void:
 	for i in n[1].size():
 		UI.draw_text(hud, n[1][i], r.position + Vector2(12, 31 + i * 13), 10, UI.PARCHMENT)
 	if state == "read" and teach.now.has("picture"):
-		Ailments.draw(hud, teach.now.picture, r.position + Vector2(NOTE_W - 26, 8), true)
+		_picture(hud, teach.now.picture, r.position + Vector2(NOTE_W - 26, 8))
 	if state == "read":
 		UI.draw_go_on(hud, Vector2(r.position.x + 12, r.end.y - 5))
 	if _teaching():
 		UI.draw_text(hud, "Skip the lessons", Vector2(r.position.x, r.end.y - 5), 8, UI.DIM, NOTE_W - 10, 2)
+
+
+# The sign a lesson speaks of; some buffs have none of their own, so they borrow a picture.
+const BORROWED := {"guard": "shield", "regrow": "heart", "calm": "sun"}
+func _picture(on: CanvasItem, id: String, at: Vector2) -> void:
+	if BORROWED.has(id):
+		on.draw_texture_rect(UI.icon(BORROWED[id]), Rect2(at.round(), Vector2.ONE * 14.0), false)
+	else:
+		Ailments.draw(on, id, at, true)
 
 
 # The four commands, and the way out.
@@ -824,6 +846,12 @@ func _skills(at: int) -> void:
 		var c: int = rules.cost(actor, s)
 		list.append({"icon": UI.icon(s.icon), "title": s.name, "sub": "%d %s" % [c, actor.pool_name] + (", %d bead%s" % [s.beads, "" if int(s.beads) == 1 else "s"] if s.has("beads") else ""), "sub_col": _pool_col(actor).lightened(0.35), "rows": Tells.card(actor, s), "ok": rules.ready(actor, s)})
 		list[-1]["new"] = teach != null and teach.tip(s.name) != ""
+		if teach != null and teach.now.get("id", "") == "buff" and not _is_buff(s):      # first a buff
+			list[-1].merge({"ok": false, "shade": true}, true)
+		elif teach != null and teach.now.get("id", "") == "buff":      # and all of those can be taken
+			list[-1]["new"] = false
+	if teach != null and teach.now.get("id", "") == "buff" and not list[at].ok:
+		at = rules.skills(actor).find_custom(_is_buff)
 	_deal(list + [_back_card()], at)
 
 
@@ -874,18 +902,24 @@ func _aim(what: String) -> void:
 	choices.sort_custom(func(a, b): return node_of(a).home.x < node_of(b).home.x)
 	var at := 0
 	var list: Array = []
+	var room: float = cards.wide(choices.size())
 	var s: Dictionary = rules.skill(actor) if what == "skill" else {}
 	for i in choices.size():
 		var x: Dictionary = choices[i]
 		var c := {"icon": UI.portrait(node_of(x).file), "title": _short(x.name), "part": float(x.hp) / x.max_hp, "sub": "%d / %d" % [x.hp, x.max_hp]}
 		if x.foe:
 			var p: Dictionary = rules.preview(actor, x, s)
-			c["text"] = "Hit %d%%   %d damage" % [p.hit, p.dmg]
+			c["chance"] = ("Hit %d%%" if room >= 108.0 else "%d%%") % p.hit      # many to aim at, narrow cards: fewer words
+			c["text"] = "%s   %d damage" % [c.chance, p.dmg]
 			if teach != null:
 				teach.hit()
 				c["gold"] = teach.now.get("id", "") == "hit"
 			if teach == null or teach.bodies():
-				c["sub"] += "   " + Skills.BODY[rules.body(x)].name
+				var body: String = Skills.BODY[rules.body(x)].name
+				for t in [c.sub + "   " + body, "%d/%d  %s" % [x.hp, x.max_hp, body], body]:
+					c["sub"] = t
+					if UI.text_w(t, 8) <= room - 44.0:
+						break
 				if p.suits != 1.0:
 					c["mark"] = "strong" if p.suits > 1.0 else "weak"
 		else:
@@ -1293,11 +1327,11 @@ func _draw_over() -> void:
 		if u.raised:                    # the heavy blow comes next
 			_over.draw_colored_polygon(PackedVector2Array([p + Vector2(-9, -3), p + Vector2(-3, 1), p + Vector2(-9, 5)]), HURT_COL)
 		var sick: Array = Ailments.of(u).slice(0, 3)      # small signs that stand on the bar
-		if state == "read" and teach.touring and is_same(u, patient):      # the lesson: the sign it speaks of, large and in gold
+		if state == "read" and teach.now.has("picture") and (teach.touring or teach.praising) and is_same(u, patient):      # the lesson: the sign it speaks of, large and in gold
 			var at := p + Vector2(6, -22)
 			_over.draw_rect(Rect2(at - Vector2(4, 4), Vector2(22, 22)), Color(0.05, 0.04, 0.04, 0.8))
 			_over.draw_rect(Rect2(at - Vector2(4, 4), Vector2(22, 22)), UI.GOLD, false, 1.0)
-			Ailments.draw(_over, teach.now.picture, at, true)
+			_picture(_over, teach.now.picture, at)
 			sick = []
 		for k in sick.size():
 			Ailments.draw(_over, sick[k], p + Vector2(k * Ailments.STEP, -10))

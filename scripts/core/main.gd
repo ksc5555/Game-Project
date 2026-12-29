@@ -899,7 +899,7 @@ func _story(id: String, then: Callable) -> void:
 # A battle. If the leader falls it is lost (_dead); the party is only changed by a win or a retreat.
 # back: where a retreat leads (none = we catch our breath, and they come again).
 # more: another wave of the same fight follows, so whoever is down stays down until the last one.
-const FIRST := {"place": "forest_deep", "hp": 1.6, "alone": 3.6, "atk": 0.6}      # the fight with the lessons in it: about ten turns, alone or with friends
+const FIRST := {"place": "forest_deep", "hp": 1.6, "alone": 3.6, "atk": 0.6, "mild": 2}      # the fight with the lessons in it: about ten turns, alone or with friends
 
 func _fight(place: String, foes: Array, guests: Array, then: Callable, hurt := 0.0, back := Callable(), fierce := 1.0, more := false) -> void:
 	var had: Dictionary = company.party.supplies.duplicate()
@@ -922,6 +922,11 @@ func _fight(place: String, foes: Array, guests: Array, then: Callable, hurt := 0
 			company.flags.erase("edge")
 			_run_from(below, back if back.is_valid() else func(): _fight(place, foes, guests, then, 0.0, back, fierce, more), place)
 			return
+		if foes == Prologue.FIGHTS.knight.foes:      # he never had to kneel: no second try, straight to the two in the dark
+			_remember(b.rules)
+			company.flags.erase("edge")
+			_after_the_fall()
+			return
 		company.party.supplies = had
 		company.party.needs = felt
 		if quest.get("solo", false):         # they only sparred
@@ -939,7 +944,7 @@ func _fight(place: String, foes: Array, guests: Array, then: Callable, hurt := 0
 		tough = Skills.MAP_EASE * Growth.toughness(Missions.level(company.flags.get("map_at", Missions.START)))
 	b.fight(company, place, foes, guests, tough * fierce, quest.get("solo", false))
 	b.rules.hold = int(quest.get("hold", 0))
-	if b.teach != null and place != FIRST.place and not b.teach.knows("cure"):      # the second fight: what ailments are, and how to end one
+	if b.teach != null and not b.teach.knows("cure"):      # what ailments are, and how to end one
 		b.may_ail = true
 		b.rules.opens = true
 		company.party.supplies.bandages = maxi(1, int(company.party.supplies.bandages))
@@ -948,6 +953,8 @@ func _fight(place: String, foes: Array, guests: Array, then: Callable, hurt := 0
 			u.max_hp = int(u.max_hp * (FIRST.hp + FIRST.alone / b.rules.living(false).size()))
 			u.hp = u.max_hp
 			u.atk *= FIRST.atk
+		b.rules.mild = FIRST.mild
+		b.rules.sure_flasks = true
 	if below:                               # as _lab_fight, _errand and _spoils will count it
 		b.rising = Growth.rising.bind(company, foes, Laby.LEVEL[Laby.storey(int(company.flags.lab.cell))])
 		b.taught = Growth.taught.bind(company, foes, Laby.LEVEL[Laby.storey(int(company.flags.lab.cell))])

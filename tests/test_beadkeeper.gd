@@ -41,7 +41,7 @@ func _init() -> void:
 	ok(u.beads == 1, "blows on herself count too")
 	u.beads = 0
 	for i in 8:
-		r._blow(o, a, {})
+		r._blow(o, a, {"sure": true})
 		ok(u.beads == mini(i + 1, 5), "bead %d" % (i + 1))
 	r._blow(a, o, {})
 	ok(u.beads == 5, "our own blows do not count")

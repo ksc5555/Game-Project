@@ -136,6 +136,15 @@ static func centred(on: Node, size: Vector2) -> Vector2:
 	return ((on.get_viewport().get_visible_rect().size - size) / 2.0).round()
 
 
+# The same, and it stays there when the window changes its size (full screen on or off).
+static func keep_centred(on: Node, sheet: Node, size: Vector2) -> void:
+	var put := func(): sheet.position = centred(on, size)
+	var view := on.get_viewport()
+	put.call()
+	view.size_changed.connect(put)
+	on.tree_exiting.connect(func(): view.size_changed.disconnect(put), CONNECT_ONE_SHOT)
+
+
 # A soft round light: two or three colours from the middle to the edge.
 static func round_light(colors: Array, size := 128) -> GradientTexture2D:
 	var g := Gradient.new()

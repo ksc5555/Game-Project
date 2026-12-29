@@ -1,15 +1,16 @@
 extends RefCounted
-# The lessons of the first two fights. The first of all is the order of turns, before anybody acts, demons too.
+# The lessons of the first fight. The first of all is the order of turns, before anybody acts, demons too.
 # Then (LIST) one new thing each time it is our turn, and what was not
-# explained yet stays dimmed; only Retreat is always open. In the second (TOUR) a demon's first blow leaves one of us
-# bleeding: every ailment is shown over their head, one by one, and then the wound has to be closed (CURE).
+# explained yet stays dimmed; only Retreat is always open. In round 2 a demon's blow leaves one of us
+# bleeding: every ailment is shown over their head, one by one (TOUR), and then the wound has to be closed out of the
+# pack (CURE). Whoever has a buff has to use one first (BUFF), and after it every buff is shown the same way (GOOD).
 # battle.gd asks which cards are open and what to say; main.gd starts it (due()).
 #
 # A lesson: must   the only card that can be chosen until it was tried
 #           read   nothing to do but read; Enter goes on
 #           on     the next lesson follows in the same turn
 #           say    the words, by what is on the screen (Battle.state). %s = whoever acts, %h = our own hero, %p = Stamina, Faith...
-# LIST belongs to the very first fight (main.gd makes it last long enough). Whatever is left over comes in the next one.
+# All this belongs to the very first fight (main.gd makes it last long enough). Whatever is left over comes in the next one.
 # What was learned is kept in company.flags.lessons. T skips them all.
 # TIPS say when a skill is good, until it was used once: all game long, so newcomers are explained too.
 
@@ -28,12 +29,8 @@ const LIST := [
 	{"id": "hit", "title": "Hit or miss", "say": {
 		"target": "The % is your chance to hit. A miss does no damage."}},
 	{"id": "skills", "must": "skills", "title": "Skills", "say": {
-		"menu": "Strong moves. They cost %p.",
+		"menu": "Special moves that only %s can do. Each one costs %p.",
 		"target": "Choose who it is for."}},
-	{"id": "pack", "must": "pack", "title": "The pack", "say": {
-		"menu": "Everyone shares it: medicine, food and water.",
-		"items": "Use one, or go back.",
-		"target": "Choose who gets it."}},
 	{"id": "defend", "must": "defend", "title": "Defend", "say": {
 		"menu": "Take less damage, and get %p back."}},
 	{"id": "retreat", "read": true, "on": true, "title": "Retreat", "say": {
@@ -42,6 +39,10 @@ const LIST := [
 		"read": "The fuller this bar is, the worse they fight. They may even panic."}},
 	{"id": "suits", "read": true, "title": "Strong and weak", "say": {
 		"read": "\"Strong\" on a card does more damage. \"Weak\" does less."}},
+	{"id": "pack", "must": "pack", "title": "The pack", "say": {
+		"menu": "Everyone shares it: medicine, food and water.",
+		"items": "Use one, or go back.",
+		"target": "Choose who gets it."}},      # only if nobody ever bled: CURE teaches it, too
 ]
 # Every ailment (ailments.gd), the one we have first: what it does, and what ends it.
 const TOUR := {
@@ -53,9 +54,20 @@ const TOUR := {
 	"weak": "Less damage. Cure: herbs.",
 	"dream": "More stress every turn. Cure: herbs.",
 	"bare": "Every blow hurts more. It passes by itself.",
-	"edge": "This one is good: more damage.",
-	"ward": "This one is good: every blow hurts less.",
 }
+# And what helps. The first is on us now; picture = its sign.
+const GOOD := {
+	"edge": "They deal more damage for a few turns.",
+	"ward": "They take less damage from every blow.",
+	"guard": "They take the blows meant for their friends.",
+	"regrow": "They get some health back every turn.",
+	"calm": "Less stress, so nobody panics.",
+}
+const GOOD_NAMES := {"edge": "Stronger", "ward": "Hardened", "guard": "Protecting", "regrow": "Growing back", "calm": "Calmer"}
+const BUFFS := ["edge", "edgeall", "ward", "wardall", "guard", "calm", "lead"]      # the kinds of skills (skills.gd) that count as one
+const BUFF := {"id": "buff", "must": "skills", "title": "Skills that help: buffs", "say": {
+	"menu": "%s can make your party stronger. Open Skills and use a buff.",
+	"target": "Choose who it is for."}}
 const CURE := {"id": "cure", "must": "pack", "title": "Stop the bleeding", "say": {
 	"menu": "Open the pack.",
 	"items": "Take the cures, then the bandage. Medicine works too.",
@@ -131,6 +143,7 @@ var known: Array = []               # the same list as in company.flags
 var now := {}                       # the lesson of this turn
 var hero := ""
 var touring := false                # one ailment after the other
+var praising := false               # one buff after the other
 var tried := false                  # the card of this lesson was opened
 
 
@@ -155,9 +168,22 @@ func knows(id: String) -> bool:
 
 
 # It is somebody's turn: what do they learn? closed = cards that cannot be used now (too tired, an empty pack).
-func next(closed: Array) -> void:
+# buffs = they have a buff they can pay for.
+func next(closed: Array, buffs := false) -> void:
 	tried = false
 	now = {}
+	if touring or praising:             # nobody understands a wound before they know what health is
+		for l in LIST:
+			if l.id in ["health", "hero"] and not knows(l.id):
+				now = l.merged({"on": true}, true)
+				return
+	if praising:
+		for id in GOOD:
+			if not knows("good_" + id):
+				now = {"id": "good_" + id, "read": true, "on": true, "picture": id, "say": {"read": GOOD[id]},
+					"title": "%s   (%d of %d)" % [GOOD_NAMES[id], GOOD.keys().find(id) + 1, GOOD.size()]}
+				return
+		praising = false
 	if touring:
 		for id in TOUR:
 			if not knows("ail_" + id):
@@ -169,6 +195,11 @@ func next(closed: Array) -> void:
 			now = CURE
 			return
 		known.append("cure")
+	if buffs and not knows("buff") and knows("hero"):
+		now = BUFF.duplicate(true)
+		if not knows("skills"):
+			now.say.menu = "Special moves that only %s can do. Each one costs %p. First use a buff: a skill that helps your own party."
+		return
 	for l in LIST:
 		if not knows(l.id) and l.id != "hit" and not l.id in closed:
 			now = l
@@ -200,6 +231,12 @@ func wounded() -> void:
 	next([])
 
 
+# Somebody of ours has just used a buff for the first time: now all of them are shown.
+func praise() -> bool:
+	praising = knows("buff") and not knows("good_edge") and not knows("skip")
+	return praising
+
+
 # Whom to hit, for the second time: now the chance on the cards is explained.
 func hit() -> void:
 	if now.is_empty() and knows("attack") and not knows("hit"):
@@ -209,6 +246,9 @@ func hit() -> void:
 func done() -> void:
 	if not now.is_empty() and not knows(now.id):
 		known.append(now.id)
+		for also in {"cure": ["pack"], "buff": ["skills"]}.get(now.id, []):      # that was learned with it
+			if not knows(also):
+				known.append(also)
 	now = {}
 
 
@@ -220,7 +260,8 @@ func skip() -> void:
 
 func _all() -> void:
 	touring = false
-	for l in LIST + [CURE]:
+	praising = false
+	for l in LIST + [CURE, BUFF]:
 		if not knows(l.id):
 			known.append(l.id)
 
