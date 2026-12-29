@@ -19,7 +19,7 @@ to finish. What changed and when is in [CHANGELOG.md](CHANGELOG.md).
 - **The prologue:** your village, the forest, the demons' war camp, the raid, and what happens after you die.
 - **Morrowgard, the capital:** eight streets with a guild, a tavern, a smithy, shops and a cathedral.
 - **The war map of Act 1:** fourteen places with missions, contracts, hunts, ambushes, people met on
-  the road and night camps, up to the Raid Captain. Later places need levels, gear and rest.
+  the road and night camps, up to Baalzakar, the Raid Captain. Later places need levels, gear and rest.
 - **The Abyss:** two floors on a map of squares, with torches, wanderers, chests, other delvers,
   a rescue and two bosses. What you find is yours only once you climb back out.
 - **The company:** up to five in the party. Others join in the village or by quest.
@@ -46,6 +46,7 @@ animations, the phone layout.
 | 1 to 6 | Pick a card or an answer directly (5 in battle: Retreat) |
 | Esc | Back; where there is nothing to go back from, the settings |
 | I | The pack: eat, drink, treat wounds, make camp |
+| V | In battle: the card of the enemy you look at (or tap the enemy) |
 | L | Level up: spend the points of a new level |
 | Q | The quest book: what to do next, for whom, what it pays |
 | G | Gear, levels and attribute points |
@@ -68,7 +69,7 @@ animations, the phone layout.
 | `tests/` | See below |
 
 Section numbers in code comments, such as "GDD 6.9", refer to the Game Design Document. The current
-one is Revision 155 (27 Dec 2026); it and the Lore Book are kept outside this repository.
+one is Revision 156 (28 Dec 2026); it and the Lore Book are kept outside this repository.
 
 The first, real-time version of the prologue is kept as the git tag `realtime-prologue-v0.5`.
 

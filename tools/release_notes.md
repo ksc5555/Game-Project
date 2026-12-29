@@ -8,15 +8,18 @@ The warnings appear because the game is not signed with a paid certificate.
 
 Keyboard: arrows to walk, E to talk, Enter to choose, O for settings and saving. All other keys are listed there, under Controls.
 
-**New in this version** (0.6.9.4 and 0.6.9.5)
+**New in this version** (0.6.9.6)
 
-- **The Abyss is darker and more dangerous.** It gets darker with every square your torch burns. Without a torch, more monsters can join a fight, and your people lose their calm faster.
-- **Monsters are already there when you come in,** in the Abyss and at the demon places on the war map. Only an ambush takes you by surprise.
-- **Most effects now last two turns,** good and bad ones, and fire too. The classes are closer together in strength.
-- **The imp marks you with blood.** Most demons go for the marked one, unless your tank takes the blows. Water washes the mark off.
-- Battles are easier to read: numbers and signs stand in the middle over the head, Shi Yue's beads can be seen, and there are new signs for resting and for taking the blows.
-- New in 0.6.9.5: the small signs stand at the left end of the health bar again.
-- Whoever joins you goes to the other row when three already stand in theirs.
+- **Enemies keep to their rows.** Imps, Snuffers, Lamp-moths and War drummers stand behind the others, and whoever you cannot reach goes dark while you aim.
+- **Know your enemy.** Tap an enemy, or press V, and a card shows its health, its numbers, its weakness and its special moves.
+- **The fort is held in two rounds,** and an armoured ogre comes in the second.
+- **What you say matters.** Some answers bring gifts, and some bring trouble. The game no longer tells you which ones are loud.
+- **A harder road.** What enemies do to you lasts one turn longer, the war map costs more calm, supplies and gear cost more, and the best things are found less often.
+- **Better conversations.** Lines that contradicted each other are corrected, all through the game.
+- **Everybody has room to stand** when a guest joins a full company, and the roads on the war map take the shortest way.
+- Shi Yue spends Qi, the Dawnlit Staff is much tougher, and food and water help more in battle.
+- The Oathsworn's sword cuts with a new sound, and the rats no longer squeak.
+- The game keeps your computer cooler.
 
 Saved games from 0.6 on still work.
 

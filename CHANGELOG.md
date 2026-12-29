@@ -1,6 +1,6 @@
 # Changelog
 
-## After 0.6.9.5 (not in a download yet)
+## 29 December 2026: Version 0.6.9.6
 
 - Old Yang no longer counts our gold out loud in the morning.
 - Demons stand where their row is: Imps, Snuffers, Lamp-moths and War drummers behind all the others, in every fight and wherever they wait for us.
