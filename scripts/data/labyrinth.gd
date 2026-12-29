@@ -152,13 +152,7 @@ const CHESTS := {0: {"gold": [16, 32], "words": ["These are a king's coins, but 
 	76: {"gold": [12, 22], "words": ["The candles are warm, but there is no wax on the floor. Nobody lit these today, or any other day."]},
 	87: {"gold": [8, 16], "words": ["The dust is thick here, and ours are the only footprints. So who lit the candles?"]},
 	98: {"gold": [8, 16], "words": ["These things were taken from prisoners. Each one has a number, and none of them has a name."]}}
-const MEET := {
-	"dreg": "It has a key inside it. What do you think it used to open?", "rat": "That is no ordinary rat. Rats don't stand up, and they don't glow.",
-	"moth": "Hold the torch low. They want the light, not us.",
-	"snuffer": "Keep the torch away from that one!", "face": "Hello? ...No, wait. That isn't a person.", "unremembered": "Those are helmets in there, and three of them are new. That thing used to be people.",
-	"mother": "That's not a heap. That's a nest. And she's awake!", "weeper": "It's crying. Don't listen to it. Cover your ears!", "hollow": "It's waving at us. I think it's trying to remember how.",
-}
-const WALK_ON := "Something moved behind us, where we have already been."
+const AMBUSH := "Watch out! This room was empty when we were here before!"
 # What there is to look at. A number in front: only on that storey.
 const LOOKS := {
 	"s": ["There are ropes, chalk and candles here. Everybody starts out tidy.", "It is still daylight up there."],

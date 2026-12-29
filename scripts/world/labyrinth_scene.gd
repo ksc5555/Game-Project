@@ -59,6 +59,8 @@ func open(co, part_: int, side: int, at := -1.0) -> void:
 		var n = _fighter(Cfg.CLASSES.lamplighter.file, false, true, _x(leader) - GAP * (walkers.size() + 1) * (1.0 if side < 0 else -1.0), _row, _shadows)
 		n.face(side > 0)
 		walkers.append({"f": n, "id": "feldor", "name": "Anurak", "phase": 0.0})
+	if not danger.is_empty() and not _surprise():
+		_stand_guard(side)
 	for g in guards:
 		g.face(side < 0)
 	_make_veil()
@@ -257,20 +259,61 @@ func _teach() -> void:
 func _walk_to(x: float) -> void:
 	if leaving:
 		return
-	if not danger.is_empty() and absf(x - from_x) > 60.0:
+	if not danger.is_empty() and (absf(x - from_x) > 60.0 if guards.is_empty() else guards.any(func(g): return absf(_x(g) - x) < NEAR)):
 		_meet()
 		return
 	super(x)
 
 
+# Is it an ambush, or the slime with the arm? Then nobody stands here yet.
+func _surprise() -> bool:
+	return not L.run(company).get("wander", []).is_empty() or danger.foes[0] == "swallower"
+
+
+# Whoever waits in this room, in the same looks as in the fight. (Someone who comes alone meets one fewer: main.gd _for_party.)
+const NEAR := 88.0                  # px: so close, and the fight begins
+const WIDE := [486.0, 572.0, 612.0, 628.0]      # beside a boss as wide as two
+func _stand_guard(side: int) -> void:
+	var foes: Array = danger.foes.slice(0, danger.foes.size() - 1) if company.party.living().size() == 1 and danger.foes.size() > 1 else danger.foes
+	var looks: Array = Skills.looks(foes, rooms.PARTS[part].place)
+	var wide: bool = looks[0] in Cfg.HUGE
+	for k in foes.size():
+		var x: float = danger.x[k]
+		if wide:
+			x = WIDE[k] if side < 0 else VIEW.x - WIDE[k]
+		_guard(looks[k], x, Skills.FOES[foes[k]].row == "back", true)
+
+
 func _meet() -> void:
 	_forget_goal()
 	leaving = true
+	leader.step(0.0)
 	if danger.foes[0] == "swallower":
 		_wave()
-		return
-	var line: String = L.WALK_ON if not L.run(company).get("wander", []).is_empty() else L.MEET[danger.foes[0]]
-	talk.open(leader, company.party.leader().name, [line], [], func(_i): fight.emit(danger.foes))
+	elif _surprise():
+		_rush_in()
+	else:                               # they have seen us
+		Sound.voice(guards[0].file, _x(guards[0]))
+		shake = 2.0
+		await get_tree().create_timer(0.35, false).timeout
+		fight.emit(danger.foes)
+
+
+# An ambush: nothing was here a moment ago, and now they run at us.
+func _rush_in() -> void:
+	var dir: float = 1.0 if danger.x[0] > VIEW.x / 2.0 else -1.0
+	shake = 3.0
+	leader.face(dir < 0.0)
+	var looks: Array = Skills.looks(danger.foes, rooms.PARTS[part].place)
+	for k in looks.size():
+		var out: float = dir * 260.0
+		var d = _guard(looks[k], _x(leader) + dir * (112.0 + 54.0 * k) + out, Skills.FOES[danger.foes[k]].row == "back", dir > 0.0)
+		var tw := create_tween()
+		tw.tween_property(d, "position:x", d.position.x - out, 0.7 + 0.12 * k).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_callback(func(): d.home = d.position)
+	Sound.voice(guards[0].file, VIEW.x / 2.0 + dir * 200.0)
+	await get_tree().create_timer(1.15, false).timeout
+	talk.open(leader, company.party.leader().name, [L.AMBUSH], [], func(_i): fight.emit(danger.foes))
 
 
 # One square on, by key, by tap or by the tests.

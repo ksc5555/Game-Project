@@ -1,6 +1,6 @@
 # Changelog
 
-## After 0.6.9.3 (not in a download yet)
+## 28 December 2026: Version 0.6.9.4
 
 - The Abyss gets darker with every square the torch burns, and so do the fights there.
 - Without a torch, more monsters can join in the middle of a fight. At most two, and never beside a boss.
@@ -9,6 +9,12 @@
 - Whoever joins goes to the other row when three already stand in theirs.
 - The sign for "goes again" hangs under the face and no longer covers it.
 - New signs beside the health bars for resting and for taking the blows.
+- Monsters and demons already stand in the room or at the place when we come in. Only an ambush still comes with words. In the northern forest nobody needs a torch any more, because it is day.
+- Most helpful effects and most ailments last two turns. Show the Way makes enemies take 30 percent more damage, not 50, and the Lamplighter hits harder.
+- Fire burns for two turns with a smaller bite each, the Alchemist's for three.
+- The imp's Blood spit no longer burns. It marks somebody with blood for two turns, and most demons go for the marked one. Water washes it off, and whoever takes the blows for the others still takes them.
+- Numbers and the signs of ailments stand in the middle over the head and follow whoever is pushed back. The small sign on the bar waits until the number is gone.
+- Shi Yue's bar sits a little higher, and a new bead needs no words.
 
 ## 28 December 2026: Version 0.6.9.3
 

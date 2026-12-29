@@ -52,7 +52,7 @@ func _init() -> void:
 			if gate:
 				print("rooms %d, bars %s: mother after %d squares, prison after %d" % [cells.size(), "lifted" if bars.size() > 0 else "down", been[L.NEST], been[L.PRISON]])
 	for c in L.FOES:
-		ok(c in cells and L.FOES[c].size() <= 4 and L.FOES[c].all(func(f): return Skills.FOES.has(f) and L.MEET.has(L.FOES[c][0])), "foes at %d" % c)
+		ok(c in cells and L.FOES[c].size() <= 4 and L.FOES[c].all(func(f): return Skills.FOES.has(f)), "foes at %d" % c)
 	for c in L.FOES:                                # nothing human-shaped upstairs, hardly a rat below
 		ok(L.storey(c) == 2 or not L.FOES[c].any(func(f): return f in ["face", "weeper", "hollow", "unremembered"]), "floor 1 has something human at %d" % c)
 	ok(L.FOES.keys().filter(func(c): return L.storey(c) == 2 and "rat" in L.FOES[c]).size() <= 1, "too many rats on floor 2")

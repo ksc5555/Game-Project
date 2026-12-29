@@ -294,9 +294,6 @@ func _show_act(u: Dictionary, what: String, target) -> void:
 		var done: Array = rules.act(u, what, target)
 		if rules.beads() > full:           # the beadkeeper counts
 			Sound.play("bead", from_x, -5.0)
-			for x in rules.living(false):
-				if x.cls == "beadkeeper":
-					_number(x, "Bead %d of %d" % [x.beads, rules.BEADS], UI.GOLD, -10.0)
 		Sound.landed((node_of(aim) if aim is Dictionary and node_of(aim) != null else a).position.x, done.is_empty() or done.any(func(r): return not r.get("miss", false)))
 		while not rules.joined.is_empty():
 			_join(rules.joined.pop_front())
@@ -441,7 +438,7 @@ func _result(by: Dictionary, r: Dictionary) -> void:
 			var signs: Array = [] if not Ailments.RISES.has(r.get("word", "")) else [Ailments.RISES[r.word]]
 			signs += (["stun"] if r.get("stun", false) else []) + (["poison"] if r.get("poison", false) else [])
 			for i in signs.size():
-				_sign(r.on, signs[i], i)
+				_sign(r.on, signs[i])
 			if r.has("word") and not Ailments.RISES.has(r.word):
 				_number(r.on, r.word, HURT_COL if r.word.ends_with("wound") else UI.GOLD, -14.0)
 			if r.get("stun", false):
@@ -627,6 +624,7 @@ func _number(u: Dictionary, text: String, col: Color, lift := 0.0) -> void:
 	var wide := l.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
 	if lift == 0.0:
 		_beside = [u, (18.0 + wide) if is_same(_held, u) else wide / 2.0, Time.get_ticks_msec()]
+		_group = [] if is_same(_held, u) else [l]
 	if is_same(_held, u):                # beside the bottle, not over it
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_rise(l, u, lift, 18.0 + l.size.x / 2.0)
@@ -656,20 +654,47 @@ func _show_item(u: Dictionary, id: String) -> void:
 
 
 # The sign of an ailment rises right beside the number that came with it; a second one beside the first.
-const SIGN_STEP := 14.0
+const SIGN_STEP := 15.0
+var _group := []                     # the number and the signs that rise together: each new sign moves them half a step to the left
+const SIGN_WAIT := 800               # ms: so long the small one on the bar stays away
+var _risen := {}                     # node and sign -> when it rose
 var _beside := [{}, 0.0, 0]          # whose number rose last, where it ends (from their middle), and when
 
-func _sign(u: Dictionary, id: String, nth := 0) -> void:
+func _sign(u: Dictionary, id: String) -> void:
 	var t := TextureRect.new()
 	t.texture = UI.icon("ail_" + id, false)
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.size = Vector2(14, 14)
+	_risen[[node_of(u), id]] = Time.get_ticks_msec()
 	var along := is_same(_beside[0], u) and Time.get_ticks_msec() - int(_beside[2]) < 100      # without a number: over the head
-	_rise(t, u, 3.0, (float(_beside[1]) + 9.0 if along else 0.0) + SIGN_STEP * nth)
+	if not along:
+		_beside = [u, -SIGN_STEP / 2.0, Time.get_ticks_msec()]
+		_group = []
+	var beside_bottle := along and _group.is_empty()
+	var half := 0.0 if beside_bottle else SIGN_STEP / 2.0
+	for l in _group:
+		if is_instance_valid(l):
+			l.set_meta("aside", float(l.get_meta("aside")) - half)
+	_rise(t, u, 3.0, float(_beside[1]) + SIGN_STEP / 2.0 + 1.0 - half if along else 0.0)
+	_beside[1] = float(_beside[1]) + SIGN_STEP - half
+	if not beside_bottle:
+		_group.append(t)
+
+
+# What rises stays right over its owner, also when a blow pushes them back.
+var _rising: Array = []
+
+func _keep_over() -> void:
+	_rising = _rising.filter(func(l): return is_instance_valid(l) and is_instance_valid(l.get_meta("over")))
+	for l in _rising:
+		l.position.x = roundf(_top(l.get_meta("over")).x + float(l.get_meta("aside")) - l.size.x / 2.0)
 
 
 func _rise(l: Control, u: Dictionary, lift: float, aside := 0.0) -> void:
 	l.position = (_top(node_of(u)) + Vector2(aside - l.size.x / 2.0, -24 + lift)).round()
+	l.set_meta("over", node_of(u))
+	l.set_meta("aside", aside)
+	_rising.append(l)
 	stage.add_child(l)
 	var tw := create_tween()
 	tw.tween_property(l, "position:y", l.position.y - 14.0, 0.8).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
@@ -1074,6 +1099,7 @@ func _process(dt: float) -> void:
 	super(dt)
 	if _over == null:
 		return
+	_keep_over()
 	_over.queue_redraw()
 	_linger -= dt
 	_called_t -= dt
@@ -1096,7 +1122,7 @@ func _process(dt: float) -> void:
 				effects.linger(nodes[i], 1.0 if u.hp > 0 and u.burn_t > 0 else 0.0, u.hp > 0 and u.cut_t > 0, u.hp > 0 and u.poison_t > 0)
 	hud.position = stage.position + Vector2(0, lift)
 	var now := [_note(), side_now(), headline, called, cards.visible, state, cards.pick, rules.round_no, rules.order.size(), "" if actor.is_empty() else actor.name,
-		rules.units.map(func(u): return [u.hp, u.pool, u.mind, u.poison_t, u.weak_t, u.edge_t, u.ward_t, u.bare_t, u.cut_t, u.burn_t, u.dream_t, u.mute_t, u.shown_t, u.again, u.regrow_t, u.soak, u.stun, u.wounds.size()])].hash()
+		rules.units.map(func(u): return [u.hp, u.pool, u.mind, u.poison_t, u.weak_t, u.edge_t, u.ward_t, u.bare_t, u.cut_t, u.burn_t, u.dream_t, u.mute_t, u.shown_t, u.hunted_t, u.again, u.regrow_t, u.soak, u.stun, u.wounds.size()])].hash()
 	if now != _drawn:                   # the panel is drawn again only when something on it changed
 		_drawn = now
 		hud.queue_redraw()
@@ -1340,7 +1366,7 @@ func _draw_over() -> void:
 		var f = nodes.get(i)
 		if u.hp <= 0 or f == null:
 			continue
-		var p := (_top(f) + Vector2(-13, -6)).round()
+		var p := (_top(f) + Vector2(-13, -12 if u.cls == "beadkeeper" else -6)).round()
 		_over.draw_rect(Rect2(p - Vector2(1, 1), Vector2(28, 4)), Color(0.05, 0.04, 0.04, 0.8))
 		_over.draw_rect(Rect2(p, Vector2(roundf(26.0 * u.hp / u.max_hp), 2)), UI.HP_COL)
 		if not u.foe:
@@ -1354,7 +1380,7 @@ func _draw_over() -> void:
 			_over.draw_texture_rect(UI.icon("stance_bait" if u.guard else "stance_rest"), Rect2(p + Vector2(-15, -5), Vector2(12, 12)), false)
 		if u.raised:                    # the heavy blow comes next
 			_over.draw_colored_polygon(PackedVector2Array([p + Vector2(-9, -3), p + Vector2(-3, 1), p + Vector2(-9, 5)]), HURT_COL)
-		var sick: Array = Ailments.of(u).slice(0, 3)      # small signs that stand on the bar
+		var sick: Array = Ailments.of(u).filter(func(id): return Time.get_ticks_msec() - int(_risen.get([f, id], -SIGN_WAIT)) >= SIGN_WAIT).slice(0, 3)      # small signs that stand on the bar
 		if state == "read" and teach.now.has("picture") and (teach.touring or teach.praising) and is_same(u, patient):      # the lesson: the sign it speaks of, large and in gold
 			var at := p + Vector2(6, -22)
 			_over.draw_rect(Rect2(at - Vector2(4, 4), Vector2(22, 22)), Color(0.05, 0.04, 0.04, 0.8))
@@ -1362,7 +1388,7 @@ func _draw_over() -> void:
 			_picture(_over, teach.now.picture, at)
 			sick = []
 		for k in sick.size():
-			Ailments.draw(_over, sick[k], p + Vector2(k * Ailments.STEP, -10))
+			Ailments.draw(_over, sick[k], p + Vector2(13.5 + (k - sick.size() / 2.0) * Ailments.STEP, -10))
 		if touched.any(func(x): return is_same(x, u)):
 			var y := (-6.0 if sick.is_empty() else -13.0) + 1.5 * sin(_t * 6.0)
 			_over.draw_colored_polygon(PackedVector2Array([p + Vector2(7, y - 8), p + Vector2(19, y - 8), p + Vector2(13, y)]), UI.GOLD)

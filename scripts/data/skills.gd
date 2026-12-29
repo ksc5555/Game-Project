@@ -14,7 +14,7 @@ extends RefCounted
 #         hits, pierce (ignores armour), sure (never misses), anyrow (slips past the front row),
 #         stun (chance to lose the next turn), poison (damage each turn, two turns),
 #         mends (ward, edge: and mends this much),
-#         weak (chance: strikes more softly for two turns; with brittle it is frost, and is called Brittle), bare (armour lost for three turns, and what is more than that is extra harm),
+#         weak (chance: strikes more softly for two turns; with brittle it is frost, and is called Brittle), bare (armour lost for two turns, and what is more than that is extra harm),
 #         counter (answers blows, x normal damage),
 #         lifts (wardall: x harm while hardened), soaks (the next blow does Rules.SOAKED harm), calms (edgeall: and eases this much stress),
 #         guards (ward: and takes the blows meant for the others)
@@ -32,12 +32,13 @@ const DEALS := {"oathsworn": "cut", "ninja": "cut", "niamh": "cut", "arbalister"
 # with something sharp leaves a cut. Armour and slime do not bleed; fire goes through armour.
 #   bleeding ends with medicine, a bandage or Forge-fire; fire ends with water, medicine or by defending.
 #   poison in our own people stays until it is cured (rules.gd FESTER); in monsters it lasts two turns.
-const AFTER := {"cut": {"part": 0.25, "turns": 2}, "burn": {"part": 0.5, "turns": 1}}
+const AFTER := {"cut": {"part": 0.25, "turns": 2}, "burn": {"part": 0.3, "turns": 2}}
 # What a critical blow does besides (the party's only): iron cracks under something heavy, magic saps the arm.
 const CRACK := {"bare": 4, "turns": 1}
 const SAP := 1
 const SHARP := ["goblin", "hound", "cleaver", "captain", "twinblade", "knight", "knight_aura", "rat", "mother"]     # monsters with blades, claws or teeth
-const FIERY := {"forgepriest": 0.2, "talisman": 0.2, "imp": 0.25}                       # their plain attack is fire: chance to burn
+const FIERY := {"forgepriest": 0.2, "talisman": 0.2}                       # their plain attack is fire: chance to burn
+const HUNTS := {"imp": 0.25}          # their plain attack marks with blood: chance (rules.gd choose_foe)
 
 const BODY := {
 	"flesh": {"name": "Flesh", "cut": 1.25, "stone": 1.25},
@@ -53,7 +54,7 @@ const SKILLS := {
 		{"name": "Count the Breath", "cost": 10, "kind": "healall", "icon": "heart", "beads": 1, "power": 3, "bead": 4.0, "calms": 2, "text": "Spends every bead. The whole party heals and grows calmer."},
 	],
 	"lamplighter": [
-		{"name": "Show the Way", "cost": 8, "kind": "show", "icon": "lantern", "text": "Turn the lantern on one enemy. Nobody misses it for three turns."},
+		{"name": "Show the Way", "cost": 8, "kind": "show", "icon": "lantern", "text": "Turn the lantern on one enemy. Nobody misses it for two turns."},
 		{"name": "Lamp Oil", "deals": "fire", "cost": 10, "kind": "hit", "icon": "fire", "power": 1.9, "burn": 0.75, "text": "Oil first, then the flame."},
 		{"name": "Grow Back", "cost": 10, "kind": "heal", "self": true, "icon": "heart", "power": 28, "again": 9, "text": "Whatever is missing comes back. Only for himself."},
 	],
@@ -170,7 +171,7 @@ const ITEMS := {
 	"salts":    {"name": "Salts", "icon": "salts", "ends": ["stun", "mute"], "keeps": true, "text": "Wakes the stunned and the silenced."},
 	"tea":      {"name": "Herbs", "icon": "herbs", "ends": ["weak", "dream"], "keeps": true, "calms": 8, "text": "Ends weakness and bad dreams."},
 	"rations":  {"name": "Ration", "icon": "bread", "heal": 10, "need": "hunger", "eases": 0.5, "text": "Heals 10. Eases hunger a little."},
-	"water":    {"name": "Water", "icon": "water", "pool": 14, "ends": ["burn"], "need": "thirst", "eases": 1.0, "text": "Gives 14 strength. Puts out fire."},
+	"water":    {"name": "Water", "icon": "water", "pool": 14, "ends": ["burn", "hunted"], "need": "thirst", "eases": 1.0, "text": "Gives 14 strength. Ends fire and blood marks."},
 }
 
 # stam = attack uses Strength; these fight with Intellect or Will instead

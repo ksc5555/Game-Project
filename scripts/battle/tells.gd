@@ -82,9 +82,9 @@ static func facts(u: Dictionary, s: Dictionary) -> String:
 		"ward", "wardall":
 			if s.has("mends"):
 				out.append("Heals %s for %d health." % ["yourself" if me else "one friend, or yourself,", heals(u, s)])
-			out.append("Enemies deal %d less damage to %s with every blow, for three turns." % [_ward(u, s), "your whole party" if kind == "wardall" else ("you" if me else "them")])
+			out.append("Enemies deal %d less damage to %s with every blow, for two turns." % [_ward(u, s), "your whole party" if kind == "wardall" else ("you" if me else "them")])
 		"edge", "edgeall":
-			out.append("%s %d%% more damage for three turns." % ["Your whole party does" if kind == "edgeall" else "One friend does", _pct(Rules.EDGE - 1.0)])
+			out.append("%s %d%% more damage for two turns." % ["Your whole party does" if kind == "edgeall" else "One friend does", _pct(Rules.EDGE - 1.0)])
 		"calm":
 			out.append("Takes %d stress away from everyone in your party." % calms(u, s))
 		"guard":
@@ -92,7 +92,7 @@ static func facts(u: Dictionary, s: Dictionary) -> String:
 		"lead":
 			out.append("One friend gets another turn right away, and does %d%% more damage in it. It takes %d full beads." % [_pct(Rules.EDGE - 1.0), int(s.beads)])
 		"show":
-			out.append("Lights up one enemy for three turns. Nobody misses it, and it takes %d%% more damage." % _pct(Rules.SHOWN - 1.0))
+			out.append("Lights up one enemy for two turns. Nobody misses it, and it takes %d%% more damage." % _pct(Rules.SHOWN - 1.0))
 		_:
 			var n := _damage(u, s)
 			var on: String = {"hit": "one enemy", "row": "every enemy in one row", "all": "every enemy"}[kind]
@@ -121,7 +121,7 @@ static func facts(u: Dictionary, s: Dictionary) -> String:
 	if s.get("sure", false):
 		out.append("It never misses.")
 	if s.has("bare"):
-		out.append("Breaks armour: for three turns, every blow on it does %d more damage." % int(s.bare))
+		out.append("Breaks armour: for two turns, every blow on it does %d more damage." % int(s.bare))
 	if s.has("poison"):
 		out.append("Poison: %d damage a turn, for two turns." % _venom(u, s))
 	if s.has("stun"):
@@ -129,7 +129,7 @@ static func facts(u: Dictionary, s: Dictionary) -> String:
 	if s.has("weak"):
 		out.append("%d%% chance to make %s %s: %d%% less damage for two turns." % [_pct(s.weak), it, "brittle" if s.get("brittle", false) else "weak", _pct(1.0 - Rules.WEAK)])
 	if s.has("burn"):
-		out.append("%d%% chance to set %s on fire, for %d more damage." % [_pct(s.burn), it, _after(u, "burn")])
+		out.append("%d%% chance to set %s on fire: %d damage a turn, for %s turns." % [_pct(s.burn), it, _after(u, "burn"), "three" if u.cls == "alchemist" else "two"])
 	if s.has("bleed"):
 		out.append("%d%% chance of bleeding: %d damage a turn, for two turns." % [_pct(s.bleed), _after(u, "cut")])
 	if s.get("soaks", false):

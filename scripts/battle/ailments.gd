@@ -17,6 +17,7 @@ const LIST := {
 	"mute":    {"key": "mute_t", "name": "Silenced", "is": "silenced", "cure": "Salts end it."},
 	"weak":    {"key": "weak_t", "name": "Weak", "is": "weak", "cure": "Herbs end it."},
 	"dream":   {"key": "dream_t", "name": "Bad dream", "is": "caught in a bad dream", "cure": "Herbs end it."},
+	"hunted":  {"key": "hunted_t", "name": "Marked", "is": "marked with blood", "cure": "Water washes it off."},
 	"bare":    {"key": "bare_t", "name": "Armour broken", "is": "", "cure": ""},
 	"lit":     {"key": "shown_t", "name": "Lit up", "is": "lit up", "cure": ""},
 	"edge":    {"key": "edge_t", "good": true, "name": "Stronger", "is": "stronger", "cure": ""},
@@ -27,7 +28,7 @@ const LIST := {
 
 # What rises off somebody who has just got one: after the lessons it is the sign and no word.
 const RISES := {"stunned": "stun", "poisoned": "poison", "bleeding": "cut", "burning": "burn", "silenced": "mute", "weakened": "weak",
-	"brittle": "weak", "bad dream": "dream", "armour broken": "bare", "armour cracked": "bare", "lit up": "lit", "strengthened": "edge", "fiercer": "edge", "hardened": "ward", "goes again": "again"}
+	"brittle": "weak", "bad dream": "dream", "marked": "hunted", "armour broken": "bare", "armour cracked": "bare", "lit up": "lit", "strengthened": "edge", "fiercer": "edge", "hardened": "ward", "goes again": "again"}
 
 
 # What somebody has, the worst first.
@@ -63,6 +64,8 @@ static func tell(u: Dictionary, id: String, cures: bool) -> String:
 			what = "does %d%% less damage" % roundi((1.0 - Rules.WEAK) * 100.0)
 		"dream":
 			what = "gets more stress every turn"
+		"hunted":
+			what = "draws most of the enemies' attacks"
 		"bare":
 			what = "takes %d more damage from every blow" % u.bare
 		"lit":

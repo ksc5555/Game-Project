@@ -263,11 +263,11 @@ func _after() -> void:
 	ok(foe.goblin.cut_t == 2 and foe.goblin.cut >= 2, "a critical cut bleeds")
 	ok(foe.ironclad.cut_t == 0 and foe.dreg.cut_t == 0, "iron and slime do not bleed")
 	r._blow(hero, foe.ironclad, {"sure": true, "burn": 1.0, "deals": "magic"})
-	ok(foe.ironclad.burn_t == 1, "fire goes through iron")
-	for i in 1:
+	ok(foe.ironclad.burn_t == 2, "fire goes through iron")
+	for i in 2:
 		var hp: int = foe.ironclad.hp
 		var st: Dictionary = r.start_turn(foe.ironclad)
-		ok(st.get("burn", 0) >= 2 and foe.ironclad.hp == hp - st.burn, "the fire bites once")
+		ok(st.get("burn", 0) >= 2 and foe.ironclad.hp == hp - st.burn, "the fire bites twice")
 	ok(foe.ironclad.burn_t == 0 and r.start_turn(foe.ironclad).get("burn", 0) == 0, "and burns out")
 	r._blow(hero, foe.goblin, {"sure": true, "poison": 5})
 	ok(foe.goblin.poison_t == 2, "poison works for two turns")

@@ -44,7 +44,7 @@ const SIDE := [
 	["The raiders' stores", "Everything the demons stole lies in one depot, even the turnips from our own gardens. Burn it, and the Raid Captain will have fewer fighters.", "torch", "bridge", [
 		["Burn the raider depot.", ["depot"]]]],
 	["The lost patrol", "Eight soldiers went into the northern forest, and nobody came out. Some of them could still be alive.", "torch", "bridge", [
-		["Find the patrol in the northern forest. Bring a torch.", ["forest"]]]],
+		["Find the patrol in the northern forest.", ["forest"]]]],
 ]
 
 

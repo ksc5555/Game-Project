@@ -16,6 +16,7 @@ const GUARD_TAKEN := 0.58            # x damage for someone taking the blows for
 const REST := 3                     # Stamina back every turn
 const REST_DEFEND := 6              # more when defending
 const WEAK := 0.65                  # x damage of someone weakened
+const LASTS := 2                     # turns: strength, softer blows, broken armour, the lantern light
 const EDGE := 1.35                  # x damage of someone strengthened (or in a rage)
 const SOAKED := 1.1               # x harm of the next blow on somebody who is wet through
 
@@ -159,7 +160,7 @@ func _foe(id: String) -> Dictionary:
 func _clean() -> Dictionary:
 	return {"defend": false, "guard": false, "counter": 0.0, "stun": false, "poison": 0, "poison_t": 0, "ward": 0, "ward_t": 0, "lift": 1.0, "soak": 0,
 		"weak_t": 0, "brittle": false, "edge_t": 0, "bare": 0, "bare_t": 0, "wounds": [], "bleed": BLEED, "dead": false, "out": false, "use": 0, "item": "medicine", "beat": 0, "raised": false,
-		"turns": 0, "plan": "", "mark": {}, "blow": 0.0, "called": false, "cut": 0, "cut_t": 0, "burn": 0, "burn_t": 0, "dream_t": 0, "mute_t": 0, "shown_t": 0, "regrow": 0, "regrow_t": 0, "safe": [], "paper": false, "beads": 0, "again": 0}
+		"turns": 0, "plan": "", "mark": {}, "blow": 0.0, "called": false, "cut": 0, "cut_t": 0, "burn": 0, "burn_t": 0, "dream_t": 0, "mute_t": 0, "shown_t": 0, "hunted_t": 0, "regrow": 0, "regrow_t": 0, "safe": [], "paper": false, "beads": 0, "again": 0}
 
 
 ######################################### Turns ##############################################
@@ -195,7 +196,7 @@ const OPEN := 1.25                  # x harm to somebody who is stunned
 const FESTER := 6                  # poison in our own people grows by one a turn, up to this
 const VENOM := 0.5                  # poison: more each turn for every such point
 const LIFTED := 3
-const SHOWN := 1.5                 # x harm to somebody who stands in the lantern light; and nobody misses them
+const SHOWN := 1.3                 # x harm to somebody who stands in the lantern light; and nobody misses them
 const LIMBS := 3                   # what a lamplighter grows back every turn
 var mortal := false
 var gone: Array = []                    # who died just now (the battle takes them off this list)
@@ -405,6 +406,7 @@ func end_turn(u: Dictionary) -> void:
 	u.edge_t = maxi(0, u.edge_t - 1)
 	u.mute_t = maxi(0, u.mute_t - 1)
 	u.shown_t = maxi(0, u.shown_t - 1)
+	u.hunted_t = maxi(0, u.hunted_t - 1)
 	u.again = 0
 
 
@@ -568,7 +570,7 @@ func act(u: Dictionary, command: String, target = null) -> Array:
 						target.regrow_t = 2
 					return [_mend(target, roundi(s.power * u.mends * u.grow * (LAST_LIGHT if u.cls == "dawnpriest" and target.hp < target.max_hp / 2.0 else 1.0)))]
 				"show":
-					target.shown_t = 3
+					target.shown_t = LASTS
 					return [{"on": target, "word": "lit up"}]
 				"healall":
 					if s.has("again"):
@@ -590,7 +592,7 @@ func act(u: Dictionary, command: String, target = null) -> Array:
 					return [{"on": target, "word": "goes again"}]
 				"edgeall":
 					for x in living(u.foe):
-						x.edge_t = 3 if not is_same(u, x) else 4
+						x.edge_t = LASTS if not is_same(u, x) else LASTS + 1      # (this turn is nearly over)
 						if s.has("calms"):
 							x.mind = mini(x.max_mind, x.mind + roundi(s.calms * u.firm))
 					return living(u.foe).map(func(x): return {"on": x, "word": "strengthened"})
@@ -598,10 +600,10 @@ func act(u: Dictionary, command: String, target = null) -> Array:
 					for x in living(u.foe):
 						x.ward = roundi(s.power * u.firm * u.grow)
 						x.lift = float(s.get("lifts", 1.0))
-						x.ward_t = 3 if not is_same(u, x) else 4
+						x.ward_t = LASTS
 					return living(u.foe).map(func(x): return {"on": x, "ward": true})
 				"edge":
-					target.edge_t = 3 if not is_same(u, target) else 4
+					target.edge_t = LASTS if not is_same(u, target) else LASTS + 1
 					return [{"on": target, "word": "strengthened"}] + ([_mend(target, roundi(s.mends * u.mends * u.grow))] if s.has("mends") else [])
 				"calm":
 					var eased: Array = []
@@ -611,7 +613,7 @@ func act(u: Dictionary, command: String, target = null) -> Array:
 					return eased
 				"ward":
 					target.ward = roundi(s.power * u.firm * u.grow)
-					target.ward_t = 3
+					target.ward_t = LASTS
 					u.guard = u.guard or s.get("guards", false)
 					return [{"on": target, "ward": true}] + ([_mend(target, roundi(s.mends * u.mends * u.grow))] if s.has("mends") else [])
 				"all":
@@ -730,13 +732,13 @@ func _do_move(u: Dictionary, target) -> Array:
 			return [hit]
 		"edge", "edgeall":
 			for x in at:
-				x.edge_t = 4 if is_same(x, u) else 3
+				x.edge_t = LASTS + 1 if is_same(x, u) else LASTS
 			for x in front_row() if d.kind == "edge" else living(false):
 				_dread(x, int(d.calm))
 			return at.map(func(x): return {"on": x, "word": "fiercer"})
 		"shell":
 			u.ward = int(d.power)
-			u.ward_t = 3
+			u.ward_t = LASTS
 			return [{"on": u, "word": "hardened"}]
 		"wind":
 			u.raised = true
@@ -838,7 +840,7 @@ func _blow(u: Dictionary, x: Dictionary, s: Dictionary) -> Dictionary:
 			out["word"] = "bad dream"
 		if s.has("bare"):
 			x.bare = int(s.bare)
-			x.bare_t = 3
+			x.bare_t = LASTS
 			out["word"] = "armour broken"
 		var bite := s
 		if u.foe and s.is_empty() and rng.randf() < float(Skills.FOES[u.id].get("filthy", 0.0)):     # dirty claws
@@ -926,6 +928,11 @@ func _after(u: Dictionary, x: Dictionary, s: Dictionary, crit: bool, out: Dictio
 		x[e[0] + "_t"] = Skills.AFTER[e[0]].turns + (1 if e[0] == "burn" and u.cls == "alchemist" else 0)
 		if not out.has("word"):
 			out["word"] = e[2]
+	if u.foe and not x.foe and s.is_empty() and rng.randf() < float(Skills.HUNTS.get(u.id, 0.0)) and not _resists(x, out) and not _spared(x, "hunted", out):
+		for y in living(false):              # one at a time
+			y.hunted_t = 0
+		x.hunted_t = LASTS
+		out["word"] = "marked"
 	if not crit or u.foe or not x.foe:
 		return
 	var how := deals(u, s)
@@ -1013,6 +1020,7 @@ func _mend(x: Dictionary, amount: int) -> Dictionary:
 
 
 # What a demon does: strike someone it can reach, a little more often whoever is weakest.
+const HUNT := 0.75                  # how often a demon goes for somebody marked with blood, if it can reach them
 const ON_LEADER := 0.4              # the black knight with his Aura out: how often he goes straight for the leader
 
 func choose_foe(u: Dictionary) -> Dictionary:
@@ -1027,6 +1035,9 @@ func choose_foe(u: Dictionary) -> Dictionary:
 		if rng.randf() < ON_LEADER:
 			return list.filter(func(x): return _leads(x))[0]
 		return list[rng.randi() % list.size()]
+	var marked := list.filter(func(x): return x.hunted_t > 0)
+	if not marked.is_empty() and rng.randf() < HUNT:
+		return marked[0]
 	if list.size() > 1 and rng.randf() >= UNSEEN:       # gecko skin
 		var seen := list.filter(func(x): return x.cls != "stalker")
 		list = seen if not seen.is_empty() else list

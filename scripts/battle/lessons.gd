@@ -51,6 +51,7 @@ const TOUR := {
 	"burn": "Health is lost every turn. Cure: water, medicine or Defend.",
 	"stun": "The next turn is lost. Cure: salts.",
 	"mute": "No skills. Cure: salts.",
+	"hunted": "Attacked first. Cure: water.",
 	"weak": "Less damage. Cure: herbs.",
 	"dream": "More stress every turn. Cure: herbs.",
 	"bare": "Every blow hurts more. It passes by itself.",

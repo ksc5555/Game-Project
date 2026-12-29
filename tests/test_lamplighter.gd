@@ -53,11 +53,11 @@ func _skills() -> void:
 	ok(r.chance(u, x) < 60.0, "hard to hit in the dark")
 	u.use = 0
 	r.act(u, "skill", x)
-	ok(r.chance(u, x) == 100.0 and r._damage(u, x, {}, 1.0) > plain * 1.3, "in the light nobody misses, and it hurts more")
-	for i in 3:
+	ok(r.chance(u, x) == 100.0 and r._damage(u, x, {}, 1.0) > plain * 1.2, "in the light nobody misses, and it hurts more")
+	for i in 2:
 		ok(x.shown_t > 0, "still lit")
 		r.end_turn(x)
-	ok(x.shown_t == 0, "three turns, then it is dark again")
+	ok(x.shown_t == 0, "two turns, then it is dark again")
 	u.use = 2
 	u.hp = 5
 	u.pool = u.max_pool

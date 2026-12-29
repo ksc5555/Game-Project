@@ -158,6 +158,11 @@ func _run(steps: Array) -> void:
 			"reply":
 				var r: Array = s[2][int(company.flags[s[1]])]
 				await _say(r[0], r.slice(1))
+			"come":                         # whoever else this choice brings runs in
+				var more: Dictionary = s[2][int(company.flags[s[1]])]
+				for who in more:
+					_walk(cast[who], more[who], 0.8)
+				await get_tree().create_timer(1.0 if not more.is_empty() else 0.1, false).timeout
 			"thanks":                       # a quest is done: worked out before anybody joins, and shown at the end ("complete")
 				_learnt = Guild.thanks(company, s[1])
 			"complete":

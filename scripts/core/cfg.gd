@@ -171,7 +171,7 @@ const CLASSES := {
 		"trait": ["Quick feet", "Enemies miss the Ninja far more often than anyone else."]},
 	# --- one of a kind: in no race's list above, so nobody can pick it. file = his own picture
 	"lamplighter": {"role": "Support / Damage", "name": "Lamplighter", "race": "tideborn", "lineage": "Axolotl", "main": ["dex", "wil"],
-		"magic": "", "row": "back", "either_row": true, "hp": 22, "dmg": 14.4, "spd": 6, "armour": "light", "reach": true,
+		"magic": "", "row": "back", "either_row": true, "hp": 22, "dmg": 17.0, "spd": 6, "armour": "light", "reach": true,
 		"file": "res://assets/sprites/characters/city/adv_scout_a.png",
 		"text": "He walks in front with the lantern, so that others can see what they hit.",
 		"weapon": "Lantern pole",

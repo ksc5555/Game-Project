@@ -10,12 +10,12 @@ Keyboard: arrows to walk, E to talk, Enter to choose, O for settings and saving.
 
 **New in this version**
 
-- **Garrick the blacksmith lives.** After the second night he works at the big forge in the capital and looks after Tilly and Pip, and Edda is there too when you arrive.
-- **The adventurers' guild is alive:** its hall is full of adventurers. Talk to Guildmaster Hale first, and then take a job from the board.
-- **The war map takes you where you want to go.** If you choose the capital, no scene stops you on the way. Demons can still attack on dangerous roads.
-- The burned fields have a new scene: a wounded guard calls for help.
-- The white in everybody's eyes is softer.
-- Small repairs: the Black Knight comes only once in the second night, and the Abyss can be looked at from the hill over the city.
+- **The Abyss is darker and more dangerous.** It gets darker with every square your torch burns. Without a torch, more monsters can join a fight, and your people lose their calm faster.
+- **Monsters are already there when you come in,** in the Abyss and at the demon places on the war map. Only an ambush takes you by surprise.
+- **Most effects now last two turns,** good and bad ones, and fire too. The classes are closer together in strength.
+- **The imp marks you with blood.** Most demons go for the marked one, unless your tank takes the blows. Water washes the mark off.
+- Battles are easier to read: numbers and signs stand in the middle over the head, Shi Yue's beads can be seen, and there are new signs for resting and for taking the blows.
+- Whoever joins you goes to the other row when three already stand in theirs.
 
 Saved games from 0.6 on still work.
 

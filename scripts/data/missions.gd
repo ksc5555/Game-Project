@@ -11,6 +11,8 @@ extends RefCounted
 #        gain (supplies), calm (for everybody)
 # West of the river the queen's people still live and her soldiers stand; the war begins at the bridge.
 
+const Cfg = preload("res://scripts/core/cfg.gd")
+const Skills = preload("res://scripts/data/skills.gd")
 const DIR := "res://assets/sprites/characters/"
 const START := "city"
 const FIERCE := {"fort": 1.25, "captain": 1.2, "mine": 1.1}       # a last stand: tougher demons, but only when the one in HELP fights beside the company
@@ -41,8 +43,8 @@ const NODES := {
 		"goal": "Five Mountain Dwellers are trapped in there, and demons come up out of it every night. Bring a torch.", "foes": ["goblin", "imp", "hound", "ogre"]},
 	"depot": {"name": "Raider depot", "level": 5, "at": Vector2(440, 206), "place": "raider_depot", "kind": "Raid", "gold": 20, "after": ["bridge"],
 		"goal": "Everything they stole is stored here. If you burn it, the Raid Captain will have fewer fighters.", "foes": ["orc", "cleaver", "drummer"]},
-	"forest": {"name": "Northern forest", "level": 5, "at": Vector2(442, 108), "place": "forest_road", "kind": "Rescue", "gold": 15, "after": ["bridge"], "dark": true,
-		"goal": "A patrol went in and never came out. Bring a torch.", "foes": ["orc", "hound", "imp"]},
+	"forest": {"name": "Northern forest", "level": 5, "at": Vector2(442, 108), "place": "forest_road", "kind": "Rescue", "gold": 15, "after": ["bridge"],
+		"goal": "A patrol of eight soldiers went in and never came out.", "foes": ["orc", "hound", "imp"]},
 	"village": {"name": "Our village", "level": 6, "at": Vector2(587, 218), "place": "village_ruins", "kind": "Liberate", "gold": 0, "rest": true, "after": ["bridge"],
 		"goal": "This is home, or what is left of it.", "foes": ["cleaver", "twinblade", "drummer"]},
 	"edge": {"name": "Edge of the Dead Wood", "level": 7, "at": Vector2(642, 184), "place": "deadwood_edge", "kind": "Battle with the army", "gold": 20, "after": ["village"],
@@ -101,11 +103,11 @@ const TALES := {
 		"after": [["say", "sergeant", ["Hah! This will be my first good sleep in a month. There is always a place by the fire for you here.", "The bridge is just east of here, and it is still ours. Once you cross it, there is nobody left to ask for help."]]]},
 	"chapel": {
 		"cast": {},
-		"before": [["say", "leader", ["The door is open, and a candle is burning inside. Who lit it?"]], ["with", "anselm", "anselm", ["It wasn't a priest. We never place candles in a ring."]]],
-		"ask": "There are thralls kneeling inside. They haven't seen us yet.", "ways": [
-			{"text": "Ring the bell and fight them in the open. (Loud)", "foes": ["thrall", "thrall", "hound"], "loud": true, "hurt": 0.2, "say": "Wake up, all of you!"},
-			{"text": "Go in quietly.", "foes": ["thrall", "thrall", "hound"], "say": "Step softly. This is still a chapel."}],
-		"after": [["say", "leader", ["They were praying, but I don't know to whom. Let's light the proper candles and go."]]]},
+		"standing": true, "before": [],
+		"ask": "They've seen us! They were waiting between the graves. How do we fight them?", "ways": [
+			{"text": "Ring the chapel bell. They hate that sound. (Loud)", "foes": ["thrall", "thrall", "hound"], "loud": true, "hurt": 0.2, "say": "Wake up, all of you!"},
+			{"text": "Fight them here, without making any noise.", "foes": ["thrall", "thrall", "hound"], "say": "Step softly. This is still a chapel."}],
+		"after": [["with", "anselm", "anselm", ["Look at these candles. No priest ever places them in a ring."]], ["say", "leader", ["They were praying, but I don't know to whom. Let's light the proper candles and go."]]]},
 	"fields": {
 		"cast": {"guard": {"file": DIR + "city/guard_d.png", "name": "Wounded guard", "x": 470.0, "left": true},
 			"dog": {"file": DIR + "demons/horned_hound_b.png", "name": "Horned hound", "x": 720.0, "foe": true}, "dog2": {"file": DIR + "demons/horned_hound.png", "name": "Horned hound", "x": 790.0, "foe": true, "back": true}},
@@ -197,17 +199,17 @@ const TALES := {
 				["say", "leader", ["So they want to get into the Abyss. But what do demons want with silver? The Unbound Tome has to hear about this."]]]}},
 	"depot": {
 		"cast": {},
-		"before": [["say", "leader", ["The sacks are piled up to the roof. That one has Edda's mark on it. Those are our turnips!"]], ["with", "bertram", "bertram", ["They took our hinges, too. Why would they take the hinges?"]]],
-		"ask": "What do we do with it all?", "ways": [
-			{"text": "Burn everything, so they can see it for miles. (Loud)", "foes": ["ironogre", "orc", "drummer"], "loud": true, "hurt": 0.2, "say": "Light it. Don't leave a single sack... Wait. What is that coming through the smoke? It's wearing IRON!"},
-			{"text": "Slip in, take some food, and burn the rest behind us.", "foes": ["orc", "cleaver", "imp"], "gain": {"rations": 6, "water": 2}, "say": "Fill your packs first. It was our food anyway."}],
-		"after": [["say", "leader", ["Hungry soldiers fight badly. That is true for demons, too."]]]},
+		"standing": true, "before": [],
+		"ask": "Everything they stole from us is here, and almost nobody is guarding it. The others can't be far away. What do we do first?", "ways": [
+			{"text": "Set fire to all of it. (Loud)", "foes": ["ironogre", "orc", "drummer"], "loud": true, "hurt": 0.2, "say": "Light it. Don't leave a single sack... Wait. What is that coming through the smoke? It's wearing IRON!"},
+			{"text": "Take back as much food as we can carry.", "foes": ["orc", "cleaver", "imp"], "gain": {"rations": 6, "water": 2}, "say": "Fill your packs first. It was our food anyway."}],
+		"after": [["with", "bertram", "bertram", ["They took our hinges, too. Why would they take the hinges?"]], ["say", "leader", ["One of those sacks had Edda's mark on it. They were eating our turnips!", "Hungry soldiers fight badly. That is true for demons, too."]]]},
 	"forest": {
 		"cast": {},
-		"before": [["say", "leader", ["I can see boot prints. Eight people went in, and nobody came out. Something heavy crossed their path here."]]],
-		"ask": "They could still be alive in there. How do we find them?", "ways": [
-			{"text": "Follow the prints quietly.", "foes": ["orc", "orc", "hound"], "hurt": 0.15, "say": "Stay quiet. If I stop, you stop."},
-			{"text": "Call out their names. (Loud)", "foes": ["orc", "orc", "hound", "imp"], "loud": true, "say": "If they can hear us, so can everything else. Let's do it anyway."}],
+		"standing": true, "before": [],
+		"ask": "The missing patrol came this way, and these orcs know where they are. How do we fight them?", "ways": [
+			{"text": "Strike first, before they can call for help.", "foes": ["orc", "orc", "hound"], "hurt": 0.15, "say": "Stay quiet. If I stop, you stop."},
+			{"text": "Shout, so that the patrol can hear us. (Loud)", "foes": ["orc", "orc", "hound", "imp"], "loud": true, "say": "If they can hear us, so can everything else. Let's do it anyway."}],
 		"after_cast": {"scout": {"file": DIR + "city/guard_b.png", "name": "Lost scout", "x": 420.0, "left": true}, "scout2": {"file": DIR + "city/guard_a.png", "name": "Corporal Bede", "x": 484.0, "left": true, "back": true}},
 		"after": [["say", "scout", ["You came for us! We had stopped believing that anybody would."]], ["say", "scout2", ["There were eight of us. The orcs dragged the other five away to the east, still alive. If you take back that village, we'll hold it for you. We owe you that."]]]},
 	"village": {
@@ -517,6 +519,34 @@ static func _rank(cast: Dictionary, steps: Array, r: Dictionary) -> void:
 		steps.append(["say", l[0], [l[1]]])
 
 
+# The demons who are there whatever we choose stand in the scene from the start, in the looks of the fight.
+# Returns for every way who else runs in after the choice: {who: x}.
+static func _stand(company, node: String, t: Dictionary, place: String, cast: Dictionary) -> Array:
+	var lists: Array = range(t.ways.size()).map(func(w):
+		var l: Array = fights(company, node, w)[0]
+		return l.slice(0, l.size() - 1) if company.party.living().size() == 1 else l)
+	var here: Array = []
+	for f in lists[0]:
+		if lists.all(func(l): return l.count(f) > here.count(f)):
+			here.append(f)
+	var add := func(who: String, foe: String, look: String, x: float):
+		cast[who] = {"file": Cfg.BATTLE_FOE_DIR + look + ".png", "name": Skills.FOES[foe].name, "x": x, "foe": true, "back": Skills.FOES[foe].row == "back"}
+	var looks: Array = Skills.looks(here, place)
+	for k in here.size():
+		add.call("foe%d" % k, here[k], looks[k], 440.0 + 66.0 * k)
+	return range(lists.size()).map(func(w):
+		var late: Array = lists[w].duplicate()
+		for f in here:
+			late.erase(f)
+		var to := {}
+		var late_looks: Array = Skills.looks(late, place)
+		for k in late.size():
+			var who := "late%d_%d" % [w, k]
+			add.call(who, late[k], late_looks[k], 720.0 + 60.0 * k)
+			to[who] = 440.0 + 66.0 * (here.size() + k)
+		return to)
+
+
 # A scene for story_scene.gd: id = "m_<node>_before" or "m_<node>_after", or "m_captain_<rank>".
 static func scene(company, id: String) -> Dictionary:
 	var part := id.split("_")
@@ -531,12 +561,18 @@ static func scene(company, id: String) -> Dictionary:
 	var place: String = picture(node, part[2] == "before")
 	if part[2] == "before":
 		cast.merge(t.cast, true)         # a place may also move the company
-		if NODES[node].get("dark", false):
+		var more: Array = []
+		if t.get("standing", false):
+			more = _stand(company, node, t, place, cast)
+		elif NODES[node].get("dark", false):
 			steps.append(["say", "leader", ["We have one torch. Everybody stay inside the light." if company.flags.get("lit", false) else "We have no torches left, so we'll have to go in blind. Hold on to each other."]])
 		steps += t.before
 		cast.merge(t.get("before_cast", {}), true)
 		steps.append(["ask", "leader", [t.ask], t.ways.map(func(w): return w.text), "way"])
-		steps.append(["reply", "way", t.ways.map(func(w): return ["leader", w.say])])
+		if not t.get("standing", false):
+			steps.append(["reply", "way", t.ways.map(func(w): return ["leader", w.say])])
+		else:
+			steps.append(["come", "way", more])
 		if node == BOSS:                 # he goes behind his ranks
 			_rank(cast, steps, RANKS.raiders)
 		steps.append(["dark", 0.5])
