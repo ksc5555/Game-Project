@@ -288,6 +288,13 @@ func _stand_guard(side: int) -> void:
 		_guard(looks[k], x, Skills.FOES[foes[k]].row == "back", true)
 
 
+# Do they stand to the left of us? Then the fight is seen from that side, too (main.gd).
+func from_left() -> bool:
+	if guards.is_empty():               # the slime with the arm
+		return from_x >= VIEW.x / 2.0
+	return guards.reduce(func(sum, g): return sum + _x(g), 0.0) / guards.size() < _x(leader)
+
+
 func _meet() -> void:
 	_forget_goal()
 	leaving = true

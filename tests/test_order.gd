@@ -63,7 +63,14 @@ func _go() -> void:
 	await create_timer(0.4).timeout
 	v = main.screen
 	paused = false
+	await create_timer(1.5).timeout
+	ok(guide() != null and guide().id == "company" and v.pack == null and not paused, "a sign says which key to press, and the game goes on")
+	if guide() != null:
+		ok(guide().lines().size() == 1 and Rect2(0, 0, 640, 360).encloses(guide().box()) and guide().lit.has_area(), "the sign: one line, on the screen, with a gold frame")
 	v._walk_to(v.danger.block + 2.0)
+	await create_timer(0.3).timeout
+	ok(guide() != null and guide().id == "company" and v.guards.is_empty() and v._x(v.leader) <= v.danger.block, "no demons before the page was seen")
+	await key(KEY_F)
 	await create_timer(0.3).timeout
 	for id in ["front_row", "back_row", "places"]:
 		ok(guide() != null and guide().id == id, "lesson " + id)
@@ -110,6 +117,8 @@ func _go() -> void:
 	var front := names("front")
 	var back := names("back")
 	await key(KEY_ESCAPE)
+	ok(not v.leaving and guide() == null, "the page closes, and we walk on")
+	v._walk_to(v.danger.block + 2.0)
 	ok(v.leaving, "then the demons come")
 	main._forest(0, -1)                  # (another part of the forest, without demons)
 	await create_timer(0.4).timeout

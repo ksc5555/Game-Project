@@ -112,13 +112,27 @@ func _hint() -> String:
 
 ######################################### Walking ############################################
 
+func _process(dt: float) -> void:
+	super(dt)
+	if part >= 1 and _calm > 0.4:
+		_hint_company()
+
+
+# In the deep forest, before the first battle: the sign that says how to choose who stands where. The lessons are on that
+# page (order.gd). True = it is still to be done.
+func _hint_company() -> bool:
+	var known: Array = company.flags.get("lessons", ["skip"])
+	if world() != Forest or company.party.members.size() < 2 or "skip" in known or "front_row" in known or "company" in known:
+		return false
+	return Guide.tell(self, company, "company", Rect2(needs.position + needs.order().position, needs.order().size))
+
+
 func _walk_to(x: float) -> void:
 	if leaving:
 		return
 	if not danger.is_empty() and x > danger.block:
-		var known: Array = company.flags.get("lessons", ["skip"])
-		if world() == Forest and company.party.members.size() > 1 and not "skip" in known and not "front_row" in known:
-			open_order(_ambush)             # before the first battle: where does everybody stand?
+		if _hint_company():                 # not before they have seen where everybody stands
+			_forget_goal()
 		else:
 			_ambush()
 		return

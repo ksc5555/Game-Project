@@ -560,7 +560,7 @@ func _below(cell: int, side: int, at := -1.0, words := []) -> void:
 	f.open(company, cell, side, at)
 	f.needs.say(words + notes)
 	f.stepped.connect(func(c, s, x): _welcome(Laby.room(cell)[0], func(): _below(c, s, x)))
-	f.fight.connect(func(foes): _lab_fight(cell, side, f._x(f.leader), foes))
+	f.fight.connect(func(foes): _lab_fight(cell, side, f._x(f.leader), foes, f.from_left()))
 	f.out.connect(func(): _way_up(func(): _back_up(true, "We're out, and the air is fresh again. We found %s gold%s" % ["%d", ", and everyone is alive." if company.party.the_dead().is_empty() else ". Now we have to carry our dead to the cathedral."])))
 	f.lifted.connect(func(): _way_up(func():
 		var paid: Array = Laby.PAID[cell]
@@ -571,7 +571,7 @@ func _below(cell: int, side: int, at := -1.0, words := []) -> void:
 		_back_up(true, "One more step, and there is the sky. We bring back %d gold from the bag" + (", and %d from the Unbound Tome for the news." % paid[1] if first else ".") + "".join(learnt.map(func(w): return " " + w)))))
 
 
-func _lab_fight(cell: int, side: int, x: float, foes: Array) -> void:
+func _lab_fight(cell: int, side: int, x: float, foes: Array, turned := false) -> void:
 	var l: Dictionary = Laby.run(company)
 	var list: Array = _for_party(foes)
 	var boss: String = Laby.boss(company, cell) if l.get("wander", []).is_empty() else ""
@@ -605,7 +605,7 @@ func _lab_fight(cell: int, side: int, x: float, foes: Array) -> void:
 			if not company.flags.get("lab_mulu", false):
 				screen.empty_nest()
 		elif boss != "":
-			screen.last_words(screen.rescue.bind(thanks) if found else Callable()), 0.0, _map)
+			screen.last_words(screen.rescue.bind(thanks) if found else Callable()), 0.0, _map, 1.0, false, turned)
 
 
 # Out by the hands. Only what is carried out counts.
@@ -904,15 +904,17 @@ func _story(id: String, then: Callable) -> void:
 
 # A battle. If the leader falls it is lost (_dead); the party is only changed by a win or a retreat.
 # back: where a retreat leads (none = we catch our breath, and they come again).
+# turned: they stand on the left and we on the right, as we saw them in the room.
 # more: another wave of the same fight follows, so whoever is down stays down until the last one.
 const FIRST := {"place": "forest_deep", "hp": 1.6, "alone": 3.6, "atk": 0.6, "mild": 2}      # the fight with the lessons in it: about ten turns, alone or with friends
 
-func _fight(place: String, foes: Array, guests: Array, then: Callable, hurt := 0.0, back := Callable(), fierce := 1.0, more := false) -> void:
+func _fight(place: String, foes: Array, guests: Array, then: Callable, hurt := 0.0, back := Callable(), fierce := 1.0, more := false, turned := false) -> void:
 	var had: Dictionary = company.party.supplies.duplicate()
 	var felt: Dictionary = company.party.needs.duplicate()
 	var below: bool = company.flags.get("lab", {}).get("on", false)
 	var b = FightS.new()
 	b.more = more
+	b.turned = turned
 	b.teach = Lessons.due(company)
 	_show(b)
 	b.ended.connect(func(r):
@@ -926,7 +928,7 @@ func _fight(place: String, foes: Array, guests: Array, then: Callable, hurt := 0
 		if r == "fled":                      # what was used is used, and every wound is real
 			_remember(b.rules)
 			company.flags.erase("edge")
-			_run_from(below, back if back.is_valid() else func(): _fight(place, foes, guests, then, 0.0, back, fierce, more), place)
+			_run_from(below, back if back.is_valid() else func(): _fight(place, foes, guests, then, 0.0, back, fierce, more, turned), place)
 			return
 		if foes == Prologue.FIGHTS.knight.foes:      # he never had to kneel: no second try, straight to the two in the dark
 			_remember(b.rules)
@@ -940,7 +942,7 @@ func _fight(place: String, foes: Array, guests: Array, then: Callable, hurt := 0
 			return
 		var those: Array = b.rules.living(true) if not b.rules.living(true).is_empty() else b.rules.units.filter(func(u): return u.foe)
 		Deaths.foe = those.reduce(func(x, u): return u if u.max_hp > x.max_hp else x).id
-		_dead(place, func(): _fight(place, foes, guests, then, hurt, back, fierce, more)))
+		_dead(place, func(): _fight(place, foes, guests, then, hurt, back, fierce, more, turned)))
 	var tough: float = Skills.PROLOGUE_EASE
 	if below:
 		tough = Skills.MAP_EASE * Laby.strength(int(company.flags.lab.cell))

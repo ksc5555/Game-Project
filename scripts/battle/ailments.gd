@@ -45,7 +45,8 @@ static func named(u: Dictionary, id: String) -> String:
 
 
 # "Bertram is poisoned and loses 3 health every turn." cures = say what helps, too.
-static func tell(u: Dictionary, id: String, cures: bool) -> String:
+# everyone = the whole party has it.
+static func tell(u: Dictionary, id: String, cures: bool, everyone := false) -> String:
 	var a: Dictionary = LIST[id]
 	var turns := func(n: int) -> String: return "next turn" if n == 1 else "every turn, for %d turns" % n
 	var what := ""
@@ -76,7 +77,7 @@ static func tell(u: Dictionary, id: String, cures: bool) -> String:
 			what = "gets one more turn right away"
 		"ward":
 			what = "takes %d less damage from every blow" % u.ward
-	var line := "%s %s and %s." % ["This enemy" if u.foe else u.name, "has broken armour" if id == "bare" else "is " + ("brittle" if id == "weak" and u.brittle else a.is), what]
+	var line := "%s %s and %s." % ["This enemy" if u.foe else ("Your whole party" if everyone else u.name), "has broken armour" if id == "bare" else "is " + ("brittle" if id == "weak" and u.brittle else a.is), what]
 	return line + (" " + a.cure if cures and not u.foe and a.cure != "" else "")
 
 

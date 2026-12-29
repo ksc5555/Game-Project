@@ -18,8 +18,8 @@ const NeedsS = preload("res://scripts/ui/needs_bar.gd")
 const ABYSS := ["doors", "abyss", "lab_bag", "lab_rest", "chest"]      # these are for later; all others end with the village
 const Deaths = preload("res://scripts/data/deaths.gd")
 const NEXT := {"level": "level_line", "level_line": "level_back", "front_row": "back_row", "back_row": "places"}      # one after the other
-const TOP := ["needs", "supplies", "book", "keys", "doors", "abyss"]      # these stand at the top of the screen, however tall it is; the box itself stays in the middle
-const DO := ["walk", "talk"]         # these are done, not read: the game goes on, and the box stays until it was tried
+const TOP := ["company", "needs", "supplies", "book", "keys", "doors", "abyss"]      # these stand at the top of the screen, however tall it is; the box itself stays in the middle
+const DO := ["walk", "talk", "company"]         # these are done, not read: the game goes on, and the box stays until it was tried
 
 # id -> [title, words, what the gold frame goes round, where the box stands (if not in the usual place)]
 const LIST := {
@@ -33,6 +33,7 @@ const LIST := {
 	"level": ["Level up", "You are stronger now, and you have points to spend. Press + to use one.", Rect2(322, 40, 298, 172), Vector2(14, 120)],
 	"level_line": ["What does it do?", "This line tells you, before you choose.", Rect2(22, 298, 596, 50), Vector2(170, 226)],
 	"level_back": ["Changed your mind?", "Press - to take a point back, until you close this page.", Rect2(530, 60, 28, 150), Vector2(216, 226)],
+	"company": ["Your company", "Press F to choose who stands in front.", Rect2()],
 	"front_row": ["The front row", "Every demon can reach them. Put tough people here.", Rect2(), Vector2(170, 38)],
 	"back_row": ["The back row", "Only some demons can reach them.", Rect2(16, 98, 608, 190), Vector2(170, 38)],
 	"places": ["Moving somebody", "Enter picks them up. Left and Right carry them.", Rect2(16, 98, 608, 190), Vector2(170, 38)],

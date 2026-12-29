@@ -95,16 +95,18 @@ func _draw() -> void:
 		if not on and (c.get("shade", false) or (pick >= 0 and pick < list.size() and list[pick].get("new", false))):
 			draw_rect(r, Color(0.03, 0.025, 0.025, 0.6))
 		if c.has("mark"):
-			_tag(r, c.mark)
+			_tag(r, c.mark, c.get("mark_gold", false))
 
 
 # Does this weapon suit that body? A small tag on the upper edge of the card, where no words are.
-func _tag(r: Rect2, mark: String) -> void:
+func _tag(r: Rect2, mark: String, gold := false) -> void:      # gold = a lesson speaks of it
 	var col := Color(0.62, 0.78, 0.45) if mark == "strong" else Color(0.86, 0.45, 0.36)
 	var w := UI.text_w(UI.cap(mark), 8) + 8.0
 	var t := Rect2(r.end.x - w - 4.0, r.position.y - 7.0, w, 12)
 	draw_rect(t, Color(0.075, 0.062, 0.06))
 	draw_rect(t, col.darkened(0.3), false, 1.0)
+	if gold:
+		draw_rect(t.grow(2), Color(UI.GOLD, 0.7 + 0.3 * sin(_t * 4.0)), false, 1.0)
 	UI.draw_text(self, UI.cap(mark), t.position + Vector2(4, 9), 8, col)
 
 

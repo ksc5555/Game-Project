@@ -595,6 +595,9 @@ func open_order(after := Callable()) -> void:
 	if talk.talking or leaving or arriving or company.party.members.size() < 2:
 		return
 	_forget_goal()
+	var g = get_tree().get_first_node_in_group("guide")
+	if g != null and g.id == "company":      # they found the key
+		g.close()
 	pack = OrderS.new()
 	add_child(pack)
 	pack.open(company)

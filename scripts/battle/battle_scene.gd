@@ -47,6 +47,7 @@ var _dust_node: Node2D
 # hero_list: [{file, back}] front row first. foe_list: file names in the demons folder, front first.
 const Sound = preload("res://scripts/core/sound.gd")
 
+var turned := false                 # mirrored: we stand on the right and they on the left. Set before setup()
 var foe_backs: Array = []            # true = stands in the back row; one for each of foe_list
 
 
@@ -213,9 +214,10 @@ func _layer(file: String, depth: float) -> Node2D:
 func _fighter(file: String, foe: bool, back: bool, x: float, row: Node, shadows: Node):
 	var f = FighterS.new()
 	var feet: Vector2 = scene.get("feet", Vector2.ZERO)
+	f.turned = turned
 	f.setup(file, foe, back, scene, shadows)
 	row.add_child(f)
-	f.place(Vector2(x + (ART.x - VIEW.x) / 2.0, (Cfg.BATTLE_BACK_Y + feet.x) if back else (Cfg.BATTLE_FRONT_Y + feet.y)))
+	f.place(Vector2((VIEW.x - x if turned else x) + (ART.x - VIEW.x) / 2.0, (Cfg.BATTLE_BACK_Y + feet.x) if back else (Cfg.BATTLE_FRONT_Y + feet.y)))
 	return f
 
 

@@ -116,7 +116,7 @@ func _make_hud() -> void:
 	cards.width = 468.0
 	hud.add_child(cards)
 	cards.visible = false
-	if teach != null and not teach.bodies():
+	if teach != null and not teach.needy():
 		needs.modulate.a = 0.3          # hunger and thirst can wait
 
 
@@ -313,7 +313,7 @@ func _show_act(u: Dictionary, what: String, target) -> void:
 	var shown := _look_of(u, what, s, aim)
 	if not shown.is_empty():
 		if not shown[2].is_empty() and shown[2][0].foe != u.foe:      # the camera leans in on a blow
-			lean_to = -1.0 if u.foe else 1.0
+			lean_to = -1.0 if u.foe != turned else 1.0
 			var near := create_tween()
 			near.tween_property(self, "lean", 0.7, 0.4).set_trans(Tween.TRANS_SINE)
 			near.tween_interval(0.5)
@@ -369,6 +369,12 @@ func _prowl() -> void:
 	await _pause(1.3)
 
 
+# Where somebody stands, counted as if we were on the left (Cfg.BATTLE_FOE_X), also in a mirrored battle.
+func _spot(f) -> float:
+	var x: float = f.home.x - (ART.x - VIEW.x) / 2.0
+	return VIEW.x - x if turned else x
+
+
 # Somebody comes running in the middle of the fight, to the first place that is free.
 func _join(u: Dictionary) -> void:
 	var xs: Array = Cfg.BATTLE_FOE_X_HUGE if rules.units.any(func(x): return x.foe and Skills.FOES[x.id].file in Cfg.HUGE) else Cfg.BATTLE_FOE_X
@@ -378,26 +384,26 @@ func _join(u: Dictionary) -> void:
 	var free: Array = []                # free spots, the right row first
 	for i in ([2, 3, 1, 0] if back else [0, 1, 2, 3]):
 		var x: float = xs[i] + (Cfg.BATTLE_ROW_GAP if back and i == 2 else 0.0)
-		if not there.any(func(t): return absf(node_of(t).home.x - side - x) < 25.0):
+		if not there.any(func(t): return absf(_spot(node_of(t)) - x) < 25.0):
 			free.append(x)
 	# never in front of the front row, never behind the back row
-	var right: Array = free.filter(func(x): return there.all(func(t): return t.row == u.row or (node_of(t).home.x - side < x) == back))
+	var right: Array = free.filter(func(x): return there.all(func(t): return t.row == u.row or (_spot(node_of(t)) < x) == back))
 	var at: float = right[0] if not right.is_empty() else 0.0
 	if right.is_empty():                # no room in that row: everybody moves up a little
-		there.sort_custom(func(a, b): return node_of(a).home.x < node_of(b).home.x)
+		there.sort_custom(func(a, b): return _spot(node_of(a)) < _spot(node_of(b)))
 		var all: Array = there + [u]
 		var spots := foe_spots(all.map(func(t): return t.row == "back"), xs == Cfg.BATTLE_FOE_X_HUGE)
 		at = spots[-1]
 		for i in there.size():
 			var n = node_of(there[i])
-			n.home.x = spots[i] + side
+			n.home.x = (VIEW.x - spots[i] if turned else spots[i]) + side
 			n.create_tween().tween_property(n, "position:x", n.home.x, 0.4)
 	var f = _fighter(Cfg.BATTLE_FOE_DIR + Skills.looks([u.id], "")[0] + ".png", true, back, at, foes[0].get_parent(), foes[0].shadow.get_parent())
 	foes.append(f)
 	for k in rules.units.size():
 		if is_same(rules.units[k], u):
 			nodes[k] = f
-	f.position.x += 90.0
+	f.position.x += -90.0 if turned else 90.0
 	f.create_tween().tween_property(f, "position", f.home, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
@@ -571,8 +577,8 @@ func _run_away() -> bool:
 			continue
 		if u.hp <= 0 and not u.dead:
 			f.rise()
-		f.face(true)
-		create_tween().tween_property(f, "position:x", f.position.x - 420.0, 1.5)
+		f.face(not turned)
+		create_tween().tween_property(f, "position:x", f.position.x + (420.0 if turned else -420.0), 1.5)
 	await _pause(1.4)
 	return true
 
@@ -766,7 +772,7 @@ func _ask() -> Array:
 		await _read_on
 		var more_now: bool = teach.now.get("on", false)
 		teach.done()
-		if more_now:
+		if more_now and not (rules.skills(actor).any(_is_buff) and not teach.knows("buff") and teach.pool(str(actor.pool_name))):      # (what a buff costs comes right before it)
 			_next_lesson()
 	_menu(maxi(0, COMMANDS.find(teach.now.get("must", ""))))
 	var what: Array = await _answered
@@ -794,11 +800,18 @@ func _curing() -> bool:
 	return teach != null and teach.now.get("id", "") == "cure"
 
 
+# Has everybody of ours got this buff (Rally, Morning ward ...), and as much of it?
+func _all_have(u: Dictionary, id: String) -> bool:
+	var a: Dictionary = Ailments.LIST[id]
+	var us: Array = rules.living(false)
+	return not u.foe and a.get("good", false) and us.size() > 1 and us.all(func(x): return x[a.key] > 0 and (id != "ward" or x.ward == u.ward))
+
+
 # The first time anybody is poisoned, stunned and so on, it is explained: our own people first.
 func _new_ailment() -> bool:
 	for u in rules.living(false) + rules.living(true):
 		for id in Ailments.of(u):
-			if teach.ail(id, Ailments.named(u, id), Ailments.tell(u, id, true)):
+			if teach.ail(id, Ailments.named(u, id), Ailments.tell(u, id, true, _all_have(u, id))):
 				return true
 	return false
 
@@ -864,7 +877,8 @@ func _draw_note() -> void:
 
 
 # The sign a lesson speaks of; some buffs have none of their own, so they borrow a picture.
-const BORROWED := {"guard": "shield", "regrow": "heart", "calm": "sun"}
+const BESIDE := ["guard", "rest"]    # these signs stand beside the health bar, not over it
+const BORROWED := {"guard": "stance_bait", "rest": "stance_rest", "regrow": "heart", "calm": "sun"}
 func _picture(on: CanvasItem, id: String, at: Vector2) -> void:
 	if BORROWED.has(id):
 		on.draw_texture_rect(UI.icon(BORROWED[id]), Rect2(at.round(), Vector2.ONE * 14.0), false)
@@ -879,7 +893,7 @@ func _menu(at: int) -> void:
 	cures = false
 	var list: Array = [
 		{"icon": UI.icon(Skills.ATTACK_ICON.get(actor.cls, "sword")), "title": "Attack", "sub": "free", "rows": Tells.card(actor, {})},
-		{"icon": UI.icon("book"), "title": "Skills", "text": "Every hit on your party fills a bead." if actor.cls == "beadkeeper" else "What only %s can do." % _short(actor.name).replace("The ", "the ")},
+		{"icon": UI.icon("book"), "title": "Skills", "text": "Every hit on your party fills a bead." if actor.cls == "beadkeeper" else "Special moves."},
 		{"icon": UI.icon("satchel"), "title": "Pack", "sub": "%d left" % bag, "text": "Medicine, cures, food, water.", "ok": bag > 0},
 		{"icon": UI.icon("shield"), "title": "Defend", "sub": "rests", "rows": ["%d%% less damage" % roundi((1.0 - (Rules.DEFEND_SHIELD if actor.shield else Rules.DEFEND)) * 100.0), "+%d %s" % [Tells.rest(actor), actor.pool_name]]},
 		{"icon": UI.icon("g_feather"), "title": "Retreat", "sub": "%d%%" % roundi(rules.run_chance() * 100.0), "text": "Leave this fight."},
@@ -961,7 +975,7 @@ func _aim(what: String) -> void:
 	came_from = state
 	state = "target"
 	choices.sort_custom(func(a, b): return node_of(a).home.x < node_of(b).home.x)
-	var at := 0
+	var at := choices.size() - 1 if turned else 0      # the nearest of them
 	var list: Array = []
 	var room: float = cards.wide(choices.size())
 	var s: Dictionary = rules.skill(actor) if what == "skill" else {}
@@ -972,17 +986,13 @@ func _aim(what: String) -> void:
 			var p: Dictionary = rules.preview(actor, x, s)
 			c["chance"] = ("Hit %d%%" if room >= 108.0 else "%d%%") % p.hit      # many to aim at, narrow cards: fewer words
 			c["text"] = "%s   %d damage" % [c.chance, p.dmg]
-			if teach != null:
-				teach.hit()
-				c["gold"] = teach.now.get("id", "") == "hit"
-			if teach == null or teach.bodies():
-				var body: String = Skills.BODY[rules.body(x)].name
-				for t in [c.sub + "   " + body, "%d/%d  %s" % [x.hp, x.max_hp, body], body]:
-					c["sub"] = t
-					if UI.text_w(t, 8) <= room - 44.0:
-						break
-				if p.suits != 1.0:
-					c["mark"] = "strong" if p.suits > 1.0 else "weak"
+			var body: String = Skills.BODY[rules.body(x)].name
+			for t in [c.sub + "   " + body, "%d/%d  %s" % [x.hp, x.max_hp, body], body]:
+				c["sub"] = t
+				if UI.text_w(t, 8) <= room - 44.0:
+					break
+			if p.suits != 1.0:
+				c["mark"] = "strong" if p.suits > 1.0 else "weak"
 		else:
 			c["text"] = Cfg.STRESS_STAGES[rules.stress_stage(x)] if x.hp > 0 else ("Bleeding" if rules.bleeds(x) else "Downed")
 			var gift: int = Tells.heals(actor, s) if what == "skill" else int(Skills.ITEMS[actor.item].get("heal", 0))
@@ -994,6 +1004,13 @@ func _aim(what: String) -> void:
 			if _needs(x) > _needs(choices[at]) if cure else float(x.hp) / x.max_hp < float(choices[at].hp) / choices[at].max_hp:      # start on whoever is hurt worst
 				at = i
 		list.append(c)
+	if teach != null and choices[0].foe:        # what the cards show for the first time is explained now
+		if list.any(func(c): return c.has("mark")):
+			teach.marks()
+		teach.hit()
+		for c in list:
+			c["gold"] = teach.now.get("id", "") == "hit" 
+			c["mark_gold"] = teach.marking()
 	_deal(list, at)
 
 
@@ -1221,7 +1238,7 @@ func _draw_ailing() -> void:
 	var u: Dictionary = choices[mini(cards.pick, choices.size() - 1)] if state == "target" else actor
 	var list: Array = (Ailments.of(u) if state == "target" else Ailments.bad(u)).slice(0, 2)
 	for i in list.size():
-		var words := Ailments.tell(u, list[i], teach.lit("pack"))
+		var words := Ailments.tell(u, list[i], teach.lit("pack"), _all_have(u, list[i]))
 		var w := UI.text_w(words, 8) + 22.0
 		var y := PANEL_Y - 13.0 * (list.size() - i)
 		hud.draw_rect(Rect2(320 - w / 2.0, y - 1, w, 12), Color(0.05, 0.04, 0.04, 0.75))
@@ -1373,11 +1390,12 @@ func _draw_order() -> void:
 	var list := _in_order()
 	var x := _face_rect(0, list.size()).position.x
 	UI.draw_text(hud, ("Round %d of %d" % [rules.round_no, rules.hold]) if rules.hold > 0 else "Round %d" % rules.round_no, Vector2(x - 63, 20), 8, UI.DIM, 54, 2)
-	if state == "read" and teach.now.get("id", "") in ["welcome", "look"]:      # these lessons are about these faces
+	if state == "read" and teach.now.get("id", "") == "welcome":      # this lesson is about these faces
 		var all := Rect2(x - 4, 1, list.size() * 28.0 + 5, 33)
 		hud.draw_rect(all, Color(UI.GOLD, 0.16))
 		hud.draw_rect(all, UI.GOLD, false, 1.0)
 	var touched := _touched()
+	var shown := _to_look_at()
 	var again_at := Vector2.ZERO
 	for i in list.size():
 		var u: Dictionary = list[i]
@@ -1389,6 +1407,8 @@ func _draw_order() -> void:
 			hud.draw_texture_rect_region(face, r.grow(-1), Rect2(5, 1, 23, 23))
 		if u.again > 0 and i == (0 if is_same(u, actor) else 1):      # an extra turn
 			again_at = r.position + Vector2(6, 24)
+		if not shown.is_empty() and is_same(u, shown):
+			hud.draw_rect(r.grow(2.5), UI.GOLD, false, 2.0)
 		if touched.any(func(q): return is_same(q, u)) or is_same(u, looking):       # when will the one we aim at act?
 			hud.draw_rect(Rect2(r.position + Vector2(0.5, 0.5), r.size - Vector2.ONE), UI.GOLD, false, 1.0)
 			hud.draw_rect(Rect2(r.position + Vector2(4, 27), Vector2(17, 2)), UI.GOLD)
@@ -1399,6 +1419,18 @@ func _draw_order() -> void:
 
 func _top(f) -> Vector2:
 	return f.get_global_transform().origin - stage.position + Vector2(0, -f.height)
+
+
+const FRAME_W := 84.0               # as wide as the broadest of the first demons
+
+# The demon that the lesson "Look at a demon" points at: the next one in the turn row, or {}.
+func _to_look_at() -> Dictionary:
+	if state != "read" or teach.now.get("id", "") != "look" or not looking.is_empty():
+		return {}
+	for u in _in_order() + rules.living(true):
+		if u.foe and u.hp > 0 and node_of(u) != null:
+			return u
+	return {}
 
 
 # Everyone the lit choice will touch: they get an arrow. (Whom a single blow is for is chosen on the next cards.)
@@ -1418,6 +1450,12 @@ func _touched() -> Array:
 
 func _draw_over() -> void:
 	var touched := _touched()
+	var shown := _to_look_at()
+	if not shown.is_empty():                # a frame around that demon, down to the edge of the panel
+		var f = node_of(shown)
+		var at := (_top(f) + Vector2(-FRAME_W / 2.0, -12)).round()
+		var low := minf(at.y + f.height + 18.0, PANEL_Y - stage.position.y - 3.0)
+		_over.draw_rect(Rect2(at, Vector2(FRAME_W, roundf(low - at.y))), Color(UI.GOLD, 0.7 + 0.3 * sin(_t * 4.0)), false, 1.0)
 	for i in rules.units.size():
 		var u: Dictionary = rules.units[i]
 		var f = nodes.get(i)
@@ -1439,8 +1477,8 @@ func _draw_over() -> void:
 			_over.draw_colored_polygon(PackedVector2Array([p + Vector2(-9, -3), p + Vector2(-3, 1), p + Vector2(-9, 5)]), HURT_COL)
 		var sick: Array = Ailments.of(u).filter(func(id): return Time.get_ticks_msec() - int(_risen.get([f, id], -SIGN_WAIT)) >= SIGN_WAIT).slice(0, 3)      # small signs that stand on the bar
 		if state == "read" and teach.now.has("picture") and (teach.touring or teach.praising) and is_same(u, patient):      # the lesson: the sign it speaks of, large and in gold
-			var at := p + Vector2(6, -22)
-			_over.draw_rect(Rect2(at - Vector2(4, 4), Vector2(22, 22)), Color(0.05, 0.04, 0.04, 0.8))
+			var at := p + (Vector2(-19, -6) if teach.now.picture in BESIDE else Vector2(6, -22))
+			_over.draw_rect(Rect2(at - Vector2(4, 4), Vector2(22, 22)), Color(0.05, 0.04, 0.04, 0.95))
 			_over.draw_rect(Rect2(at - Vector2(4, 4), Vector2(22, 22)), UI.GOLD, false, 1.0)
 			_picture(_over, teach.now.picture, at)
 			sick = []
@@ -1463,6 +1501,8 @@ var looking := {}                   # whose card is open
 func _look_at(u: Dictionary) -> void:
 	looking = u
 	Sound.ui("ui_pick")
+	if state == "read" and teach.now.get("id", "") == "look":      # done what it asked for
+		_read_on.emit()
 
 
 # Whose face, or whose body, is there? (While we choose whom to hit, a tap on the body strikes.)
@@ -1474,9 +1514,11 @@ func _foe_at(at: Vector2) -> Dictionary:
 	var note := _note()                 # (the box of words lies over the demons)
 	if state == "target" and looking.is_empty() or cards.at(at - hud.position - cards.position) >= 0 or (looking.is_empty() and not note.is_empty() and _note_rect(note[1].size()).has_point(at - hud.position)):
 		return {}
+	var shown := _to_look_at()
 	for u in rules.living(true):
 		var f = node_of(u)
-		if f != null and Rect2(_top(f) + Vector2(-26, -12), Vector2(52, f.height + 18.0)).has_point(at - stage.position):
+		var wide := FRAME_W if not shown.is_empty() and is_same(u, shown) else 52.0      # (all of the lesson's frame)
+		if f != null and Rect2(_top(f) + Vector2(-wide / 2.0, -12), Vector2(wide, f.height + 18.0)).has_point(at - stage.position):
 			return u
 	return {}
 

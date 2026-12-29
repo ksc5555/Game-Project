@@ -406,7 +406,7 @@ func _throw(l: Dictionary, who, at: Array) -> void:
 	for n in int(l.get("times", 1)):
 		for f in at:
 			var s := _fly(l.fly[0], from, _chest(f), l.fly[2], l.fly[1])
-			s.flip_h = who.foe and s.rotation == 0.0
+			s.flip_h = who.left and s.rotation == 0.0
 			if l.get("skip", false):           # on from one to the next
 				await _wait(l.fly[2])
 				from = _chest(f)
@@ -503,7 +503,7 @@ func _blink(who, spot: Vector2, turned: bool) -> void:
 		if a == 0.0:
 			who.position = spot
 			who.z_index = 1 if turned else 0
-			who.face(who.foe != turned)
+			who.face(who.left != turned)
 
 
 ######################################### Parts ##############################################
@@ -671,7 +671,7 @@ func _pool(pos: Vector2, col: Color, wide: float, secs := 0.8, amount := 0.4, fl
 
 
 func _way(who) -> float:
-	return -1.0 if who.foe else 1.0
+	return -1.0 if who.left else 1.0
 
 
 # The painted body between knees and shoulders, so that a blade held out to one side does not count.
@@ -986,7 +986,7 @@ func _pin(who, at: Array, land: Callable, col: Color) -> void:
 	await _cast(who, col, 0.3)
 	var foot: Vector2 = f.position + Vector2(-5.0 * w, 1.0)
 	var s := _fly("bolt", _hand(who), foot, 0.15)
-	s.flip_h = who.foe and s.rotation == 0.0
+	s.flip_h = who.left and s.rotation == 0.0
 	await _wait(0.15)
 	battle.shake = 3.0
 	var hurt := false
@@ -1027,7 +1027,7 @@ func _drop(who, spot: Vector2) -> void:
 	await tw.finished
 	who.position = spot - Vector2(0, 130)
 	who.z_index = 1
-	who.face(not who.foe)
+	who.face(not who.left)
 	await _wait(0.12)
 	tw = who.create_tween()
 	tw.tween_property(who, "position", spot, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)

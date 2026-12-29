@@ -29,6 +29,10 @@ var _aura: Array = []           # the Aura around them: one loop behind, one in 
 
 var _side := 0.0
 var _hover := 0.0
+var turned := false             # a mirrored battle (battle_scene.gd): set before setup()
+var left: bool:                 # the way they face when nothing else turns them
+	get:
+		return foe != turned
 var _t := 0.0
 
 
@@ -56,8 +60,9 @@ func setup(file_: String, foe_: bool, back_: bool, sc: Dictionary, shadows: Node
 	var body := Vector2(float(used.position.y) / size.y, float(used.end.y) / size.y)
 	var k: float = Cfg.BATTLE_SPRITE_SCALE * float(Cfg.DRAWN_AT.get(file.get_file().get_basename(), 1.0))      # the height of their race
 	_hover = float(Cfg.HOVERS.get(file.get_file().get_basename(), 0.0))
-	height = used.size.y * k + _hover
-	var off := Vector2(-size.x / 2.0, -used.end.y)
+	var lies: float = Cfg.PUDDLES.get(file.get_file().get_basename(), 0)
+	height = (used.size.y - lies) * k + _hover
+	var off := Vector2(-size.x / 2.0, lies - used.end.y)
 	mat = ShaderMaterial.new()
 	mat.shader = LIGHT
 	for part in ["tint", "rim_color", "ink", "shade_color"]:
@@ -65,7 +70,7 @@ func setup(file_: String, foe_: bool, back_: bool, sc: Dictionary, shadows: Node
 		mat.set_shader_parameter(part, Vector3(c.r, c.g, c.b))
 	for part in ["tint_amount", "brightness", "rim_amount", "shade_amount"]:
 		mat.set_shader_parameter(part, sc[part])
-	mat.set_shader_parameter("light_side", float(sc.light_side) * (-1.0 if foe else 1.0))
+	mat.set_shader_parameter("light_side", float(sc.light_side) * (-1.0 if left else 1.0))
 	_side = float(sc.light_side)
 	mat.set_shader_parameter("body", body)
 	mat.set_shader_parameter("mute", Cfg.HERO_MUTE if Cfg.MUTED.any(func(d): return d in file) else 0.0)
@@ -125,7 +130,7 @@ func _picture(tex: Texture2D, off: Vector2, m: ShaderMaterial) -> Sprite2D:
 	s.texture = tex
 	s.centered = false
 	s.offset = off
-	s.flip_h = foe
+	s.flip_h = left
 	s.material = m
 	return s
 
@@ -239,7 +244,7 @@ func fall() -> Tween:
 	var tw := create_tween()
 	if orb:                                # it goes out when they fall
 		create_tween().tween_property(orb, "modulate:a", 0.0, 0.3)
-	tw.tween_property(self, "rotation", (1.0 if foe else -1.0) * PI * 0.47, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(self, "rotation", (1.0 if left else -1.0) * PI * 0.47, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.parallel().tween_property(shadow, "modulate:a", 0.0, 0.24)
 	tw.parallel().tween_property(sprite, "position:y", 0.0, 0.26)      # whoever hovered comes down
 	if foe:

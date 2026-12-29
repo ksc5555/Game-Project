@@ -378,6 +378,13 @@ const VILLAGE_REACH := 58.0          # px from someone at which you can talk
 # picture pixels: Lowlander 61 to 68, Sylvan 67 to 75, Mountain Dweller 51 to 57 (with a pack 61),
 # Beastfolk 60 to 77 (the ox the biggest), Tideborn 53 to 65, orc 69 to 83, ogre 92 to 98. By file name.
 const HOVERS := {"lamp_moth": 26.0, "lamp_moth_b": 22.0, "lamp_moth_c": 30.0, "lamp_moth_d": 26.0}   # px above the ground, for those that fly
+# Slimes: px of the picture (drips, ripples, the near rim of the puddle) that lie on the floor in front of them. Without
+# this the lowest drop would touch the ground, and the body would hang in the air above its shadow.
+const PUDDLES := {
+	"borrowed_face": 5, "borrowed_face_b": 4, "borrowed_face_c": 5, "hollow_face": 5, "hollow_face_b": 4, "weeper": 4,
+	"dreg": 5, "dreg_b": 3, "dreg_c": 7, "dreg_d": 4, "snuffer": 7, "snuffer_b": 5, "snuffer_c": 8,
+	"swallower": 8, "swallower_b": 8, "unremembered": 6,
+}
 const DRAWN_AT := {
 	"gnaw_rat": 0.85, "gnaw_rat_b": 0.85, "gnaw_rat_c": 0.85, "gnaw_rat_d": 0.85,
 }

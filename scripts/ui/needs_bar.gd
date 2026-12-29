@@ -12,6 +12,7 @@ const CELL := 66.0
 const ICONS := {"hunger": "meat", "thirst": "water", "tiredness": "moon"}
 # What it does to everyone, in a word or two under the bar, by stage (the whole of it: party_state.effects, in the pack).
 const HURTS := {"hunger": ["", "less damage", "far less damage"], "thirst": ["", "slow recovery", "hits less often"], "tiredness": ["", "slow, hits less", "may lose a turn"], "stress": ["", "hits less", "may panic or run"]}
+const HURTS_SIZE := 6               # smaller than the stage above it, and none runs into the next cell
 const COLS := [Color(0.4, 0.47, 0.27), Color(0.76, 0.56, 0.25), Color(0.74, 0.22, 0.16)]
 const SUPPLY_ICONS := {"rations": "bread", "water": "water", "medicine": "medicine", "camp_kits": "tent", "torches": "torch"}
 
@@ -152,4 +153,4 @@ func _cell(i: int, icon: String, word: String, part: float, mark: float, stage: 
 	UI.draw_bar(self, p + Vector2(19, 11), Vector2(42, 3), maxf(part, 0.0), c)
 	draw_rect(Rect2(p + Vector2(19 + roundf(42 * mark), 11), Vector2(1, 3)), Color(0.02, 0.015, 0.015))
 	if hurts != "":
-		UI.draw_text(self, hurts, p + Vector2(1, 24), 8, c.lightened(0.35))
+		UI.draw_text(self, hurts, p + Vector2(1, 23), HURTS_SIZE, c.lightened(0.35))

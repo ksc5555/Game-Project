@@ -349,6 +349,13 @@ static func from_dict(d: Dictionary):
 		p.members.append(CharS.from_dict(m))
 	for m in d.get("reserve", []):
 		p.reserve.append(CharS.from_dict(m))
+	var seen := []                      # a damaged save may hold somebody twice: the first one counts
+	for list in [p.members, p.reserve]:
+		for c in list.duplicate():
+			if c.id in seen:
+				list.remove_at(list.rfind(c))
+			else:
+				seen.append(c.id)
 	p.rows = d.get("rows", {}).duplicate()
 	for k in d.get("supplies", {}):
 		p.supplies[k] = int(d.supplies[k])

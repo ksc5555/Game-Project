@@ -176,7 +176,7 @@ func _no_keys() -> void:
 			if not f.ends_with(".gd") or f in ["options.gd", "battle_scene.gd"]:      # (the second is only the art test)
 				continue
 			for l in FileAccess.get_file_as_string("res://scripts/%s/%s" % [dir, f]).split("\n"):
-				if not l.strip_edges().begins_with("#") and name.search(l) != null and not l.strip_edges().begins_with("\"talk\": [\"Talking"):      # (the lessons of the village may)
+				if not l.strip_edges().begins_with("#") and name.search(l) != null and not l.strip_edges().begins_with("\"talk\": [\"Talking") and not l.strip_edges().begins_with("\"company\": [\"Your company"):      # (the lessons that ask for a key may)
 					found.append("%s: %s" % [f, l.strip_edges()])
 	ok(found.is_empty(), "no key is named on a screen: %s" % [found])
 
