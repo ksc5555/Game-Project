@@ -91,7 +91,7 @@ func begin(party_, foe_ids: Array, guests: Array, ease := 1.0, solo_ := false) -
 		for g in guests:                # sent over from the other row: behind those who like it here
 			if row == places[g] and row != Skills.GUESTS[g].row:
 				units.append(_guest(g).merged({"row": row}, true))
-	units = units.slice(0, Cfg.PARTY_MAX + Cfg.STORY_SPOT)
+	units = units.slice(0, Cfg.PARTY_MAX + maxi(Cfg.STORY_SPOT, guests.size()))
 	var k: float = Skills.SCALE[clampi(units.size() - guests.size(), 1, 5)] * ease
 	_size = k
 	for id in foe_ids:
@@ -103,7 +103,7 @@ func begin(party_, foe_ids: Array, guests: Array, ease := 1.0, solo_ := false) -
 			continue
 		f.max_hp = int(round(f.max_hp * k * float(Skills.FOES[id].get("more", {}).get(units.filter(func(u): return not u.foe).size() - guests.size(), 1.0))))
 		f.hp = f.max_hp
-		f.atk *= k
+		f.atk *= k * float(Skills.FOES[id].get("harder", {}).get(units.filter(func(u): return not u.foe).size() - guests.size(), 1.0))
 		units.append(f)
 	if foe_ids.any(func(id): return Skills.FOES[id].get("terror", false)):
 		for u in living(false):
@@ -159,7 +159,7 @@ func _foe(id: String) -> Dictionary:
 
 
 func _clean() -> Dictionary:
-	return {"defend": false, "guard": false, "counter": 0.0, "stun": false, "poison": 0, "poison_t": 0, "ward": 0, "ward_t": 0, "lift": 1.0, "soak": 0,
+	return {"defend": false, "guard": false, "covers": {}, "raised_one": false, "counter": 0.0, "stun": false, "poison": 0, "poison_t": 0, "ward": 0, "ward_t": 0, "lift": 1.0, "soak": 0,
 		"weak_t": 0, "brittle": false, "edge_t": 0, "bare": 0, "bare_t": 0, "wounds": [], "bleed": BLEED, "dead": false, "out": false, "use": 0, "item": "medicine", "beat": 0, "raised": false,
 		"turns": 0, "plan": "", "mark": {}, "blow": 0.0, "called": false, "cut": 0, "cut_t": 0, "burn": 0, "burn_t": 0, "dream_t": 0, "mute_t": 0, "shown_t": 0, "hunted_t": 0, "regrow": 0, "regrow_t": 0, "safe": [], "paper": false, "beads": 0, "again": 0}
 
@@ -247,6 +247,7 @@ func next() -> Dictionary:
 			var idx: Array = range(units.size())
 			idx.sort_custom(func(a, b): return roll[a] > roll[b])
 			order = idx.map(func(i): return units[i])
+			order += order.filter(func(x): return x.get("rage", false) and x.hp > 0)      # once more, at the end of the round
 			if snuffed and round_no > 1:
 				for x in living(false):
 					_dread(x, DARK_ROUND)
@@ -287,6 +288,7 @@ func start_turn(u: Dictionary) -> Dictionary:
 	u.stun = false
 	u.defend = false
 	u.guard = false
+	u.covers = {}
 	u.counter = 0.0
 	if u.poison_t > 0:
 		out.poison = _gnaw(u, u.poison)
@@ -491,7 +493,7 @@ func can_skill(u: Dictionary) -> bool:
 
 # Is there strength enough, are the beads full, and is there somebody to lead?
 func ready(u: Dictionary, s: Dictionary) -> bool:
-	return u.pool >= cost(u, s) and u.beads >= int(s.get("beads", 0)) and (s.kind != "lead" or living(u.foe).size() > 1)
+	return u.pool >= cost(u, s) and u.beads >= int(s.get("beads", 0)) and (s.kind not in ["lead", "cover"] or living(u.foe).size() > 1) and (s.kind != "raise" or (not u.raised_one and not helpable().is_empty()))
 
 
 # How strong a skill is in these hands: full beads add to it.
@@ -512,7 +514,9 @@ func targets(u: Dictionary, command: String) -> Array:
 		return [u]
 	if command == "item" and u.item == "medicine":
 		return living(u.foe) + ([] if u.foe else helpable())
-	if kind == "lead":
+	if kind == "raise":
+		return helpable()
+	if kind in ["lead", "cover"]:
 		return living(u.foe).filter(func(x): return not is_same(x, u))
 	if command == "item" or kind in ["heal", "ward", "edge"]:
 		return living(u.foe)
@@ -562,6 +566,13 @@ func act(u: Dictionary, command: String, target = null) -> Array:
 					u.guard = true
 					u.counter = float(s.get("counter", 0.0))
 					return []
+				"cover":
+					u.covers = target
+					u.counter = float(s.get("counter", 0.0))
+					return [{"on": target, "word": "protected"}]
+				"raise":
+					u.raised_one = true
+					return [_mend(target, roundi(s.power * u.mends * u.grow) * (LIFTED if target.hp <= 0 else 1))]
 				"heal":
 					if s.get("seals", false):
 						target.cut_t = 0
@@ -659,7 +670,9 @@ func _plan(u: Dictionary) -> String:
 		var d: Dictionary = Skills.FOE_MOVES[m]
 		if u.turns < all[m][0] or (u.turns - int(all[m][0])) % int(all[m][1]) != 0 or _made.get(m, -1) == round_no:
 			continue
-		if d.kind == "call" and (u.called or u.hp > u.max_hp / 2 or living(true).size() >= PACK):
+		if d.kind == "call" and (u.called or u.hp > u.max_hp * float(d.get("below", 0.5)) or living(true).size() >= PACK):
+			continue
+		if d.kind == "rage" and (u.get("rage", false) or u.hp > u.max_hp * float(d.below)):
 			continue
 		if d.kind in ["front", "sweep"] and doomed and round_no < 2:
 			continue
@@ -699,7 +712,7 @@ func move_at(u: Dictionary, target: Dictionary) -> Array:
 			return living(false)
 		"taunt", "forget":
 			return [u.mark]
-		"edge", "shell":
+		"edge", "shell", "rage":
 			return [u]
 		"edgeall":
 			return living(true)
@@ -741,6 +754,9 @@ func _do_move(u: Dictionary, target) -> Array:
 			u.ward = int(d.power)
 			u.ward_t = LASTS
 			return [{"on": u, "word": "hardened"}]
+		"rage":
+			u["rage"] = true
+			return [{"on": u, "word": "enraged"}]
 		"wind":
 			u.raised = true
 			u.blow = float(d.power)
@@ -774,14 +790,26 @@ func borrowed(u: Dictionary) -> Dictionary:
 	return {"name": last_used.name, "power": minf(float(last_used.get("power", 1.0)), 1.6) * BORROWED, "weak": float(last_used.get("weak", 0.0)) * 0.5, "stun": float(last_used.get("stun", 0.0)) * 0.5}
 
 
+# Who really takes a blow meant for x: whoever stands guard for everyone, or for x alone.
+func shielded(x: Dictionary) -> Dictionary:
+	var to := x
+	for g in living(x.foe):
+		if g.guard or (not g.covers.is_empty() and is_same(g.covers, x)):
+			to = g
+	return to
+
+
+# Vorgath: is his skin iron now?
+func iron(x: Dictionary) -> bool:
+	return x.foe and Skills.FOES[x.id].has("iron") and living(true).size() > 1
+
+
 # A plain attack. Someone standing guard takes it for the others, and a monk answers.
 func _strike(u: Dictionary, target: Dictionary, s := {}) -> Array:
-	for g in living(target.foe):
-		if g.guard:
-			target = g
+	target = shielded(target)
 	var out := [_blow(u, target, borrowed(u) if s.is_empty() else s)]
 	if target.counter > 0.0 and target.hp > 0 and not u.reach:
-		var back := _blow(target, u, {"power": target.counter})
+		var back := _blow(target, u, {"power": target.counter, "pierce": not target.covers.is_empty()})      # (he finds the gap in the armour)
 		back["counter"] = true
 		out.append(back)
 	return out
@@ -858,6 +886,10 @@ func _blow(u: Dictionary, x: Dictionary, s: Dictionary) -> Dictionary:
 	elif not x.foe:                             # seeing a friend fall
 		for y in living(false):
 			_dread(y, _loss("ally_down"))
+	if iron(x):
+		out["iron"] = true
+		if not out.has("word"):
+			out["word"] = "iron skin"
 	return out
 
 
@@ -887,7 +919,9 @@ func _damage(u: Dictionary, x: Dictionary, s: Dictionary, luck: float) -> int:
 		v *= DEFEND_SHIELD if x.shield else DEFEND
 	if x.stun:
 		v *= OPEN
-	if x.guard:
+	if iron(x):
+		v *= float(Skills.FOES[x.id].iron)
+	if x.guard or not x.covers.is_empty():
 		v *= GUARD_TAKEN * (0.75 if x.shield else 1.0)
 	return maxi(1, int(round(v)))
 
@@ -1065,6 +1099,10 @@ const LEAD_LOW := 0.35              # and below this with whatever is at hand
 func choose_hero(u: Dictionary) -> Array:
 	var down := helpable()
 	down.sort_custom(func(a, b): return a.bleed < b.bleed)
+	for i in skills(u).size() if not down.is_empty() else 0:
+		u.use = i
+		if skill(u).kind == "raise" and can_skill(u):
+			return ["skill", down[0]]
 	if not down.is_empty():              # somebody is on the ground: that comes first
 		if int(party.supplies.medicine) > 0:
 			u.item = "medicine"
@@ -1101,6 +1139,12 @@ func choose_hero(u: Dictionary) -> Array:
 				return ["skill", hurt[0]]
 			if u in hurt:
 				return ["skill", u]
+		if s.kind == "cover":                # whoever a great blow is meant for, or who is badly hurt
+			var meant := living(true).filter(func(x): return x.raised and not x.mark.is_empty() and x.mark.hp > 0).map(func(x): return x.mark)
+			for x in meant + hurt:
+				if u.hp > u.max_hp * 0.35 and not is_same(x, u):
+					return ["skill", x]
+			continue
 		if s.kind == "lead":                 # whoever strikes hardest goes again
 			var best_friend := targets(u, "skill").filter(func(x): return not x.stun)
 			best_friend.sort_custom(func(a, b): return a.atk > b.atk)

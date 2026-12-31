@@ -46,7 +46,7 @@ const HELD := {"shieldbearer": [0.55, 0.25, 0.45, 0.67], "oathsworn": [0.53, 0.2
 const AIRY := ["names", "fist_air", "moth_dust", "faces", "split_", "rise_", "ring_", "shell_", "burst_", "cloud_", "comet_", "charm_fire", "sealfire", "flask_bang", "flask_back", "flask_front", "tide_", "dawnray", "splash", "ripples", "rain", "hush", "ripple", "verse", "song_", "lamp", "greenbloom", "draught", "smash_", "crack_"]
 # where the mouth is, in the drawing (from the left, from the top)
 const MOUTHS := {"imp": Vector2(72, 77), "imp_b": Vector2(78, 84), "horned_hound": Vector2(82, 73), "horned_hound_b": Vector2(82, 81), "horned_hound_c": Vector2(83, 65),
-	"war_orc": Vector2(68, 57), "war_orc_b": Vector2(65, 54), "war_ironclad": Vector2(64, 54), "raid_captain_b": Vector2(72, 42), "raid_captain": Vector2(68, 42)}
+	"war_orc": Vector2(68, 57), "war_orc_b": Vector2(65, 54), "war_ironclad": Vector2(64, 54), "raid_captain_b": Vector2(72, 42), "raid_captain": Vector2(68, 42), "vorgath": Vector2(98, 39)}
 var _trunks := {}
 const SOFT := 0.5                   # how strongly effects light people up
 
@@ -965,6 +965,11 @@ func _omen(who, l: Dictionary, col: Color) -> void:
 	battle.shake = maxf(battle.shake, l.get("shake", 0.0))
 	_light(who, col, 1.0, 0.7)
 	_pool(Vector2(_middle(who), who.position.y), col, who.height * 3.0, 0.8, 0.8)
+
+
+# Iron Skin (Vorgath): the blow glances off.
+func sparks(f) -> void:
+	_put(["clang", "chest", 0.0], f, _way(f))
 
 
 func _drag(f, far: float) -> void:

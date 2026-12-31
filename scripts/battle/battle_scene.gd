@@ -67,9 +67,11 @@ static func foe_spots(backs: Array, huge: bool) -> Array:
 	return out
 
 
-# Six on our side: whoever is painted wider gets more room.
+# Six on our side (or everybody, where the place has its own line): whoever is painted wider gets more room.
 static var _wide := {}               # file -> how wide its painted part is
-static func six_spots(list: Array) -> Array:
+static func six_spots(list: Array, ends: Array = Cfg.BATTLE_HERO_SIX) -> Array:
+	if list.size() == 1:
+		return [ends[0]]
 	var w: Array = list.map(func(h):
 		if not _wide.has(h.file):
 			_wide[h.file] = clampf(load(h.file).get_image().get_used_rect().size.x, 30.0, 46.0)      # (a long spear needs no more room)
@@ -77,7 +79,7 @@ static func six_spots(list: Array) -> Array:
 	var at := [0.0]
 	for i in range(1, list.size()):
 		at.append(at[-1] + (w[i - 1] + w[i]) / 2.0 + (w[i] * Cfg.BATTLE_SIX_ROW if list[i].back != list[i - 1].back else 0.0))
-	return at.map(func(x): return lerpf(Cfg.BATTLE_HERO_SIX[0], Cfg.BATTLE_HERO_SIX[1], x / at[-1]))
+	return at.map(func(x): return lerpf(ends[0], ends[1], x / at[-1]))
 
 
 func setup(place: String, hero_list: Array, foe_list: Array) -> void:
@@ -119,15 +121,30 @@ func setup(place: String, hero_list: Array, foe_list: Array) -> void:
 	var row := Node2D.new()
 	row.y_sort_enabled = true
 	ground.add_child(row)
-	var six := hero_list.size() > Cfg.PARTY_MAX
+	var six: bool = hero_list.size() > Cfg.PARTY_MAX and not scene.has("ours")
 	var spots: Array = six_spots(hero_list) if six else Cfg.BATTLE_HERO_X
+	if scene.has("ours"):               # seen from further away: more room for everybody
+		spots = six_spots(hero_list, [scene.ours[0], maxf(scene.ours[1], scene.ours[0] - Cfg.BATTLE_AWAY * (hero_list.size() - 1))])
+	if scene.has("rows"):               # the Dawnlit Staff behind those in front, and before those in the back
+		var order: Array = range(hero_list.size())
+		var place_of := func(i): return 2 if hero_list[i].back else 1 if _is_saint(hero_list[i]) else 0
+		order.sort_custom(func(a, b): return place_of.call(a) < place_of.call(b) if place_of.call(a) != place_of.call(b) else a < b)
+		var sorted: Array = order.map(func(i): return spots[i])
+		spots = six_spots(order.map(func(i): return hero_list[i]), [spots[0], spots[-1]]) if spots.size() > 1 else spots
+		for k in order.size():
+			sorted[order[k]] = spots[k]
+		spots = sorted
 	for i in mini(hero_list.size(), spots.size()):
 		heroes.append(_fighter(hero_list[i].file, false, hero_list[i].back, spots[i], row, shadows))
+		if scene.has("rows"):
+			_in_row(heroes[i], 1 if _is_saint(hero_list[i]) else hero_list.slice(0, i).filter(func(h): return h.back == hero_list[i].back and not _is_saint(h)).size())
 		if six and hero_list.slice(0, i).filter(func(h): return h.back == hero_list[i].back).size() % 2 == 1:
 			heroes[i].place(heroes[i].home - Vector2(0, Cfg.BATTLE_SIX_STEP))
 	if foe_backs.size() != foe_list.size():      # nobody said who belongs where
 		foe_backs = range(foe_list.size()).map(func(i): return i >= 2)
 	var stand := foe_spots(foe_backs, foe_list[0] in Cfg.HUGE) if not foe_list.is_empty() else []
+	if scene.has("theirs"):
+		stand = scene.theirs
 	if six and not stand.is_empty() and stand.max() <= Cfg.BATTLE_FOE_X[2] + Cfg.BATTLE_ROW_GAP:
 		stand = stand.map(func(x): return x + Cfg.BATTLE_SIX_FOES)
 	for i in mini(foe_list.size(), Cfg.BATTLE_FOE_X.size()):
@@ -219,6 +236,17 @@ func _fighter(file: String, foe: bool, back: bool, x: float, row: Node, shadows:
 	row.add_child(f)
 	f.place(Vector2((VIEW.x - x if turned else x) + (ART.x - VIEW.x) / 2.0, (Cfg.BATTLE_BACK_Y + feet.x) if back else (Cfg.BATTLE_FRONT_Y + feet.y)))
 	return f
+
+
+# The Dawnlit Staff always stands in the middle row.
+static func _is_saint(h: Dictionary) -> bool:
+	return h.file.ends_with("saintess.png")
+
+
+# Seen from further away there is room for three rows on the ground: those in front stand in the first and the middle
+# one by turns, those behind in the last and the middle one. nth: how many of the same row stand before them.
+func _in_row(f, nth: int) -> void:
+	f.place(Vector2(f.home.x, Cfg.BATTLE_FRONT_Y + scene.rows[1 if nth % 2 == 1 else (2 if f.back else 0)]))
 
 
 # A soft band of mist colour behind the fighters: quietens the buildings where people stand.

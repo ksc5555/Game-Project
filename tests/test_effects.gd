@@ -140,7 +140,7 @@ func _one(i: int, l: Array, shots: String, show: bool) -> void:
 	if l[0] == "borrows":
 		b.rules.last_used = Skills.SKILLS.oathsworn[1]
 		check(not b.rules.borrowed(u).is_empty(), "borrows: nothing to borrow")
-	var ally: bool = l[2] == "item" or l[2] == "skill" and Skills.SKILLS[l[1]][u.use].kind in ["heal", "edge", "ward", "lead"]
+	var ally: bool = l[2] == "item" or l[2] == "skill" and Skills.SKILLS[l[1]][u.use].kind in ["heal", "edge", "ward", "lead", "cover", "raise"]
 	var self_: bool = l[2] == "skill" and Skills.SKILLS[l[1]][u.use].get("self", false)
 	var them: Array = b.rules.living(u.foe if ally else not u.foe)
 	var target = u if self_ else (them[1] if ally else them[0])
@@ -168,8 +168,8 @@ func _one(i: int, l: Array, shots: String, show: bool) -> void:
 	check(done[0], l[0] + ": it never ends")
 	check(show or shots != "" or t < 5.0, "%s: too long (%.1f s)" % [l[0], t])
 	await create_timer(2.2 if shots == "" and not show else 0.5).timeout
-	if l[0] == "brood":
-		check(b.rules.living(true).size() == 3 and b.rules.living(true).all(func(x): return b.node_of(x) != null), "brood: two rats stand there")
+	if l[0] in ["brood", "rise_again"]:
+		check(b.rules.living(true).size() == 3 and b.rules.living(true).all(func(x): return b.node_of(x) != null), l[0] + ": two more stand there")
 	if shots != "" or show:
 		return
 	for x in b.rules.units:
@@ -179,6 +179,6 @@ func _one(i: int, l: Array, shots: String, show: bool) -> void:
 			check(f.modulate.a > 0.99 and f.shadow.modulate.a > 0.99, l[0] + ": %s cannot be seen" % x.name)
 			check(absf(f.rotation) < 0.01, l[0] + ": %s stands crooked" % x.name)
 			check(f.sprite.flip_h == f.foe, l[0] + ": %s looks the wrong way" % x.name)
-	check(b.node_of(u).get_parent().get_child_count() <= before + (2 if l[0] == "brood" else 0), l[0] + ": pieces are left behind")
+	check(b.node_of(u).get_parent().get_child_count() <= before + (2 if l[0] in ["brood", "rise_again"] else 0), l[0] + ": pieces are left behind")
 	for y in b.layers:
 		check(y.node.modulate.is_equal_approx(Color.WHITE), l[0] + ": the backdrop stays dark")

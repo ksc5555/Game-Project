@@ -26,6 +26,8 @@ static func lines(u: Dictionary, made_of: String) -> Array:
 	var moves: Array = Skills.FOES[u.id].get("moves", {}).keys().filter(func(m): return Skills.FOE_MOVES.has(m)).map(func(m): return Skills.FOE_MOVES[m].name)
 	if not moves.is_empty():
 		out.append([UI.PARCHMENT, "Special moves: " + ", ".join(moves) + "."])
+	if Skills.FOES[u.id].has("iron"):
+		out.append([RED, "Iron skin: while other demons stand beside him, he takes only half the damage."])
 	if u.raised:
 		out.append([RED, "Its next attack is a heavy one. Defend, or stun it."])
 	for id in Ailments.of(u):

@@ -410,7 +410,7 @@ func _bodies() -> void:
 func _moves() -> void:
 	for id in Skills.FOES:
 		var many: int = Skills.FOES[id].get("moves", {}).size() + ["heavy", "murmurs", "drums", "borrows", "snuffs", "gnaws"].filter(func(k): return Skills.FOES[id].has(k)).size()
-		ok(id == "yue" or many == (3 if id.begins_with("knight") else 2 if id in ["captain", "mother", "unremembered", "swallower"] else 1), "one skill each, two for a boss, three for the knight: %s has %d" % [id, many])
+		ok(id == "yue" or many == (4 if id == "vorgath" else 3 if id.begins_with("knight") else 2 if id in ["captain", "mother", "unremembered", "swallower"] else 1), "one skill each, two for a boss, three for the knight, four for the last boss: %s has %d" % [id, many])
 	var r = Rules.new()
 	r.begin(_company("oathsworn", ["bertram", "anselm"]).party, ["hound", "hound", "hound"], [])
 	var hounds: Array = r.living(true)

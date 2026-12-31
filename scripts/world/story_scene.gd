@@ -176,6 +176,9 @@ func _run(steps: Array) -> void:
 				if not along and s[6] > 0.0:
 					cast[s[1]].face(false)
 					await _walk(cast[s[1]], s[6], 2.4)
+			"unveil":                       # now they say who they are
+				cast[s[1]].remove_meta("veiled")
+				names[s[1]] = s[2]
 			"wait":
 				await get_tree().create_timer(s[1], false).timeout
 			"sound":

@@ -116,6 +116,7 @@ const LIGHT := {"steel": Color(0.8, 0.78, 0.7), "demon": Color(0.62, 0.26, 0.22)
 const HIT := ["blood", "chest", 0.0]
 const ATTACKS := {
 	"oathsworn": {"col": "steel", "move": "strike", "swing": [["slash_steel", "chest", 0.0]], "hit": [HIT]},
+	"godwin": {"col": "steel", "move": "strike", "swing": [["slash_steel", "chest", 0.0]], "hit": [HIT]},
 	"arbalister": {"col": "steel", "move": "cast", "fly": ["bolt", 0.0, 0.16], "hit": [HIT]},
 	"alchemist": {"col": "acid", "move": "cast", "fly": ["flask_acid", 40.0, 0.4], "hit": [["split_acid", "chest", 0.0]]},
 	"dawnpriest": {"col": "gold", "move": "cast", "swing": [["dawnray", "chest", 0.0]], "hit": [], "lag": 0.16, "dim": 0.85, "rest": 0.6},
@@ -148,6 +149,7 @@ const ATTACKS := {
 	"ogre": {"col": "dust", "move": "strike", "hit": [["ring_dust", "ground", 0.0], ["cloud_dust", "feet", 0.0]], "shake": 8.0, "lag": 0.06, "rest": 0.6},
 	"ironogre": {"col": "demon", "move": "strike", "body": "stab", "hit": [["fist_iron", "chest", 0.0], ["crack_dark", "chest", 0.0], ["ring_dust", "ground", 0.0], ["cloud_dust", "feet", 0.05]], "shake": 7.0, "rest": 0.6},
 	"captain": {"col": "demon", "move": "strike", "swing": [["cleave_long", "chest", 0.0]], "hit": [HIT, ["ring_demon", "ground", 0.0], ["cloud_dust", "feet", 0.05]], "dim": 0.75, "rest": 0.6, "shake": 6.0},
+	"vorgath": {"col": "demon", "move": "strike", "body": "smash", "hit": [["crack_dark", "chest", 0.0], HIT, ["ring_dust", "ground", 0.0], ["cloud_dust", "feet", 0.05]], "dim": 0.75, "rest": 0.6, "shake": 7.0},
 	"twinblade": {"col": "demon", "move": "strike", "swing": [["twin_cut", "chest", 0.0]], "lag": 0.2, "hit": [HIT, ["ring_demon", "ground", 0.0], ["cloud_dust", "feet", 0.05]], "shake": 6.0},
 	"knight": {"col": "demon", "move": "strike", "body": "great", "own": [], "swing": [["black_cut", "chest", 0.0]], "hit": [HIT, ["ring_demon", "ground", 0.0]], "dim": 0.55, "shake": 7.0, "lag": 0.16},
 	"knight_aura": {"col": "demon", "move": "strike", "body": "great", "own": [], "swing": [["black_cut", "chest", 0.0]], "hit": [HIT, ["ring_demon", "ground", 0.0]], "dim": 0.55, "shake": 7.0, "lag": 0.16},
@@ -188,7 +190,11 @@ const MOVES := {
 	"filthy_bite": {"col": "acid", "move": "strike", "swing": [["paw", "chest", 0.0]], "hit": [HIT, ["cloud_acid", "feet", 0.1]], "rest": 0.6},
 	# --- bosses
 	"banner": {"col": "demon", "move": "still", "omen": 0.95, "gather": [["host", "behind", 0.0]], "growl": "omen_host", "roar": "demon_roar", "own": [["shout", "mouth", 0.0], ["ring_demon", "ground", 0.0], ["ring_demon", "ground", 0.25], ["cloud_dust", "feet", 0.0]], "hit": [["tremor", "feet", 0.0]], "dim": 0.45, "shake": 4.0, "lag": 0.3, "rest": 1.0},
+	"hammer_fall": {"col": "dust", "move": "leap", "swing": [["stones", "behind", 0.0], ["stones_front", "feet", 0.0]], "area": [["ring_dust", "ground", 0.0]], "hit": [["cloud_dust", "feet", 0.0]], "lag": 0.04, "dim": 0.6, "shake": 9.0, "rest": 0.8},
+	"rage": {"col": "demon", "move": "still", "omen": 0.85, "roar": "vorgath_roar", "own": [["shout", "mouth", 0.0], ["shout", "mouth", 0.3], ["cloud_dust", "feet", 0.0], ["ring_demon", "ground", 0.05]], "dim": 0.4, "shake": 6.0, "rest": 0.9},
+	"rise_again": {"col": "demon", "move": "still", "omen": 0.85, "roar": "vorgath_roar", "own": [["shout", "mouth", 0.0], ["shout", "mouth", 0.3], ["cloud_dust", "feet", 0.0], ["ring_demon", "ground", 0.05]], "dim": 0.4, "shake": 6.0, "rest": 0.9},
 	"execute": {"col": "demon", "move": "still", "own": [["ring_dust", "ground", 0.1]], "dim": 0.4, "shake": 2.5, "rest": 1.2},
+	"trophy": {"col": "demon", "move": "still", "own": [["ring_dust", "ground", 0.1]], "dim": 0.4, "shake": 2.5, "rest": 1.2},
 	"brood": {"col": "violet", "move": "still", "omen": 0.95, "gather": [["brood_eyes", "behind", 0.0]], "growl": "omen_brood", "roar": "brood_scream", "own": [["ring_violet", "ground", 0.0], ["ring_violet", "ground", 0.25], ["cloud_dust", "feet", 0.0]], "hit": [["cloud_dust", "feet", 0.25]], "dim": 0.3, "shake": 5.0, "lag": 0.35, "rest": 1.0},
 	"forget": {"col": "violet", "move": "cast", "wait": 0.0, "memories": 54, "lag": 0.75, "hit": [], "dim": 0.4, "rest": 1.7},
 	"dread": {"col": "demon", "move": "still", "omen": 1.15, "gather": [], "growl": "", "own": [["ring_demon", "ground", 0.1], ["ring_demon", "ground", 0.35]], "swing": [["ring_demon", "ground", 0.2]], "dim": 0.3, "shake": 2.0, "lag": 0.5, "rest": 0.7},
@@ -253,6 +259,9 @@ const SKILLS := {
 	"Show the Way": {"col": "gold", "move": "cast", "own": [["ring_gold", "ground", 0.05]], "swing": [["lamp", "feet", 0.0]], "lag": 0.45, "dim": 0.45, "rest": 1.0},
 	"Lamp Oil": {"col": "forge", "move": "cast", "fly": ["flask_oil", 44.0, 0.42], "hit": [["oilfire", "feet", 0.0]], "dim": 0.6, "shake": 3.0, "rest": 1.1},
 	"Grow Back": {"col": "honey", "move": "still", "own": [["bubbles", "feet", 0.0]], "dim": 0.7, "lag": 0.6, "rest": 1.1},
+	"Shield of the Dawn": {"col": "gold", "move": "still", "own": [["shield_glint", "feet", 0.0], ["ring_dust", "ground", 0.12]], "hit": [["motes_gold", "feet", 0.1]], "dim": 0.75, "shake": 1.5, "rest": 0.9},
+	"Break the Iron": {"col": "steel", "move": "strike", "body": "smash", "hit": [["clang", "chest", 0.0], ["cloud_dust", "feet", 0.05]], "shake": 6.0, "dim": 0.75},
+	"On Your Feet!": {"col": "gold", "move": "still", "own": [["shout_steel", "mouth", 0.0]], "hit": [["motes_gold", "feet", 0.1]], "dim": 0.75, "lag": 0.3, "rest": 0.9},
 	"Dawnstrike": {"col": "gold", "move": "cast", "hero": true, "own": [["gather_gold", "hand", 0.0]], "wait": 0.42, "swing": [["smite_gold", "feet", 0.0]], "lag": 0.16, "hit": [["motes_gold", "feet", 0.15]], "dim": 0.35, "shake": 8.0, "rest": 1.0},
 	"Hail the Dawn": {"col": "gold", "move": "cast", "hero": true, "sky": true, "own": [["gather_gold", "hand", 0.0]], "wait": 0.4, "area": [["sunrise_gold", "behind", 0.0]], "lag": 0.75, "hit": [["motes_gold", "feet", 0.0]], "dim": 0.35, "rest": 1.6},
 	"Hold the line": {"col": "gold", "move": "still", "hero": true, "own": [["sunwall_gold", "before", 0.0], ["burn_gold", "behind", 0.0], ["motes_gold", "feet", 0.15]], "dim": 0.45, "rest": 1.1},

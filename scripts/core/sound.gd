@@ -31,7 +31,7 @@ const PLACES := {
 	"city": ["city", "city", "street"], "city_refugees": ["city", "city", "street"], "city_guildhall": ["city", "tavern", "room"], "tavern": ["tavern", "tavern", "room"],
 	"tavern_room": ["tavern", "hearth", "room"], "shop_nell": ["city", "hearth", "room"], "shop_ottla": ["city", "hearth", "room"], "shop_hob": ["city", "hearth", "room"], "cathedral": ["church", "church", "stone"], "war_council": ["city", "hearth", "stone"],
 	"laby": ["labyrinth", "labyrinth", "stone"], "laby_cells": ["labyrinth", "cells", "stone"], "laby_prison": ["labyrinth", "cells", "stone"], "old_mine": ["mine", "mine", "stone"], "mine_gate": ["mine", "mine", "stone"],
-	"deadwood_edge": ["front", "deep", "open"], "captains_camp": ["wood", "portal", "open"], "captains_camp_shut": ["birds", "edge", "open"], "burned_fields": ["", "burnt", "open"], "long_field": ["front", "crows", "open"], "frontier_fort": ["front", "wind", "open"],
+	"deadwood_edge": ["front", "deep", "open"], "captains_camp": ["wood", "portal", "open"], "ashford_yard": ["battle", "burning", "open"], "broken_gate": ["wood", "portal", "open"], "broken_gate_shut": ["birds", "edge", "open"], "captains_camp_shut": ["birds", "edge", "open"], "burned_fields": ["", "burnt", "open"], "long_field": ["front", "crows", "open"], "frontier_fort": ["front", "wind", "open"],
 	"queens_fields": ["birds", "farm", "open"], "roadside_chapel": ["birds", "chapel", "open"], "stone_bridge": ["", "river", "open"],
 	"raider_depot": ["front", "hearth", "open"], "border_camp": ["front", "hearth", "open"], "map": ["open", "wind", "open"], "title": ["home", "wind", "open"],
 	"": ["open", "wind", "open"],
@@ -57,16 +57,16 @@ const PIECES := {
 
 # start of a monster's picture -> [voice, pitch]. Bigger ones speak lower.
 # In a fight, the only demons with a voice are the Raid Captain and the Black Knight.
-const OFTEN := {"captain": 0.4, "knight": 0.4, "knight_aura": 0.4}      # how often a blow comes with their voice; everybody else rarely
+const OFTEN := {"captain": 0.4, "vorgath": 0.4, "knight": 0.4, "knight_aura": 0.4}      # how often a blow comes with their voice; everybody else rarely
 const THROATS := {
 	"imp": ["", 1.0], "horned_hound": ["", 1.0], "thrall": ["", 1.0], "war_goblin": ["", 1.0], "war_orc": ["", 1.0], "orc": ["", 1.0],
-	"war_drummer": ["", 1.0], "war_cleaver": ["", 1.0], "war_ironclad": ["", 1.0], "yue": ["", 1.0], "monk": ["", 1.0], "war_ogre": ["", 1.0], "war_ogre_iron": ["", 1.0], "raid_captain": ["captain", 1.0], "nameless_knight": ["knight", 1.0], "dreg": ["slime", 1.0], "swallower": ["slime", 0.7],
+	"war_drummer": ["", 1.0], "war_cleaver": ["", 1.0], "war_ironclad": ["", 1.0], "yue": ["", 1.0], "monk": ["", 1.0], "war_ogre": ["", 1.0], "war_ogre_iron": ["", 1.0], "raid_captain": ["captain", 1.0], "vorgath": ["vorgath", 1.0], "nameless_knight": ["knight", 1.0], "dreg": ["slime", 1.0], "swallower": ["slime", 0.7],
 	"gnaw_rat": ["", 1.0], "gnaw_mother": ["", 1.0], "lamp_moth": ["moth", 1.0], "snuffer": ["ghost", 0.9], "borrowed_face": ["ghost", 1.1],
 	"hollow_face": ["ghost", 1.0], "weeper": ["ghost", 1.2], "unremembered": ["ghost", 0.75],
 }
 
 # what a skill sounds like as it begins, besides what its picture brings
-const MOVES := {"Cackle": "laugh", "Howl": "howl", "War cry": "", "Bad dream": "murmur", "Raise the banner": "",
+const MOVES := {"Cackle": "laugh", "Howl": "howl", "War cry": "", "Rage": "", "Rise again": "", "Bad dream": "murmur", "Raise the banner": "",
 	"Call the brood": "", "Stolen memories": "murmur", "Dread": "dread", "Aura barrier": ""}
 
 # skill, item or "attack:<class>" -> [sound as it begins, sound as it lands]
@@ -91,21 +91,22 @@ const ACTS := {
 	"Show the Way": ["lamp_on", ""], "Lamp Oil": ["sling", "oil_fire"], "Grow Back": ["grow_back", ""], "attack:lamplighter": ["", "lamp_pole"],
 	"Open Palm": ["", "palm_big"], "Lead the Flock": ["", "flock"], "Count the Breath": ["", "breath_out"], "attack:beadkeeper": ["", "palm"],
 	"Swallow": ["", "slime_big"], "Wave": ["voice_slime", ""], "attack:swallower": ["", "slime_big"],
+	"Shield of the Dawn": ["shield_up", ""], "Break the Iron": ["heave", "shield_bash"], "On Your Feet!": ["godwin_call", ""],
 	"Dawnstrike": ["", "smite"], "Hail the Dawn": ["holy_dawn", ""], "Hold the line": ["holy_wall", ""],
 	"Frost Sweep": ["", "frost"], "Frostbark": ["frostbark", ""], "Winter Bloom": ["winter_bloom", ""],
 	"rations": ["eat", ""], "water": ["drink", ""], "medicine": ["bandage", ""], "antidote": ["drink", ""], "bandages": ["bandage", ""], "salts": ["bandage", ""], "tea": ["eat", ""],
 	"attack:arbalister": ["crossbow", "bolt_in"], "attack:alchemist": ["sling", "glass_acid"], "attack:dawnpriest": ["holy_spark", ""],
 	"attack:arcanist": ["string", ""], "attack:druid": ["leaf_arrow", "leaf_hit"], "attack:tidecaller": ["", "water"],
 	"attack:forgepriest": ["", "fire"], "attack:talisman": ["paper", "fire"], "attack:slinger": ["sling", "stone"], "attack:runesmith": ["", "hammer"],
-	"attack:oathsworn": ["", "slash"], "attack:archer": ["bow", "arrow_in"], "attack:shieldbearer": ["", "shield_blow"], "attack:tidespear": ["", "stab"], "attack:stalker": ["", "gecko_stab"],
+	"attack:oathsworn": ["", "slash"], "attack:godwin": ["", "slash"], "attack:archer": ["bow", "arrow_in"], "attack:shieldbearer": ["", "shield_blow"], "attack:tidespear": ["", "stab"], "attack:stalker": ["", "gecko_stab"],
 	"attack:ninja": ["", "knife"], "attack:monk": ["", "fist"], "attack:saintess": ["", "staff_dawn"], "attack:niamh": ["", "ice_cut"],
 	# what a monster strikes with, and the great blow it has raised its weapon for
-	"attack:hound": ["", "hound_rake"], "attack:thrall": ["", "thrall_nails"], "attack:goblin": ["", "jag_cut"], "attack:orc": ["", "orc_hammer"], "attack:ironclad": ["", "iron_hammer"], "attack:cleaver": ["", "cleave"], "attack:drummer": ["", "club"],
+	"attack:hound": ["", "hound_rake"], "attack:thrall": ["", "thrall_nails"], "attack:goblin": ["", "jag_cut"], "attack:orc": ["", "orc_hammer"], "attack:ironclad": ["", "iron_hammer"], "attack:vorgath": ["heave", "iron_hammer"], "attack:cleaver": ["", "cleave"], "attack:drummer": ["", "club"],
 	"attack:ogre": ["heave", "ogre_blow"], "attack:ironogre": ["heave", "iron_fist"], "attack:captain": ["", "captain_chop"], "attack:twinblade": ["", "twin_cleave"], "attack:knight": ["", "greatsword"], "attack:knight_aura": ["", "greatsword"], "attack:yue": ["", "palm"], "attack:dreg": ["", "hit_violet"], "attack:rat": ["", "rat_paw"],
 	"attack:moth": ["moth_wings", ""], "attack:mother": ["", "talons"], "attack:face": ["", "pale_grab"], "attack:hollow": ["", "hollow_palm"], "attack:weeper": ["sob", ""], "attack:unremembered": ["arms_rise", "slime_big"],
 	"rears:cleaver": ["blade_raise", ""], "rears:mother": ["voice_mother", ""],
-	"heavy:cleaver": ["", "cleave_down"], "heavy:captain": ["", "captain_split"], "heavy:mother": ["", "talons"],
-	"Cling": ["", "grab"], "Dirty cut": ["", "knife_dirty"], "Filthy claws": ["", "rat_paw"], "Ground slam": ["heave", "ground_slam"], "Sweeping cut": ["", "greatsword"], "Aura wave": ["", "greatsword"], "Armour breaker": ["heave", "greatsword"], "Execute": ["blade_raise", ""],
+	"heavy:cleaver": ["", "cleave_down"], "heavy:captain": ["", "captain_split"], "heavy:vorgath": ["heave", "ground_slam"], "heavy:mother": ["", "talons"],
+	"Cling": ["", "grab"], "Dirty cut": ["", "knife_dirty"], "Filthy claws": ["", "rat_paw"], "Ground slam": ["heave", "ground_slam"], "Sweeping cut": ["", "greatsword"], "Aura wave": ["", "greatsword"], "Armour breaker": ["heave", "greatsword"], "Execute": ["blade_raise", ""], "Trophy hunter": ["blade_raise", ""], "Hammer fall": ["heave", "ground_slam"],
 }
 # the blow itself: heard with a skill that has no landing sound of its own
 const BODILY := ["burst_blood", "burst_demon", "burst_violet"]
@@ -122,7 +123,7 @@ const STEP_GAP := 300               # ms between footsteps, however many people 
 # a picture (its start) -> [voice, pitch]: who sounds like which people
 const TALKERS := {
 	"": ["plain_m", 1.0], "niamh": ["air_f", 1.04], "saintess": ["plain_f", 0.95], "the_ledger": ["ledger", 1.0], "the_hour": ["hour", 1.0],
-	"nameless_knight": ["helm", 1.0], "raid_captain": ["demon", 0.9], "war_": ["demon", 1.1], "unremembered": ["god", 1.3],
+	"nameless_knight": ["helm", 1.0], "raid_captain": ["demon", 0.9], "vorgath": ["demon", 0.72], "war_": ["demon", 1.1], "unremembered": ["god", 1.3],
 	"elder": ["plain_m", 0.84], "farmer": ["plain_f", 0.96], "weaver": ["plain_f", 0.84], "boy": ["plain_f", 1.36], "girl": ["plain_f", 1.5], "kid_": ["plain_f", 1.42],
 	"blacksmith": ["plain_m", 0.88], "queen": ["plain_f", 0.88], "bishop": ["plain_f", 0.82], "guildmaster": ["plain_f", 0.9], "nell": ["plain_f", 1.08],
 	"archmage": ["air_m", 0.86], "brunna": ["rough_f", 1.0], "innkeeper": ["growl_m", 0.86], "bodyguard": ["plain_m", 0.86],
@@ -328,7 +329,10 @@ static func act(what: String, at_x: float) -> void:
 		play(_act[0], at_x, 0.0, 1.0, SHOTS.get(_act[0], 0.0))
 
 
-static func landed(at_x: float, hit := true) -> void:
+static func landed(at_x: float, hit := true, iron := false) -> void:
+	if iron:                            # the blow does little, whatever it was: only dull metal
+		play("iron_skin", at_x)
+		return
 	if not _act.is_empty():
 		play(_act[1] if hit else AIR.get(_act[1], _act[1]), at_x)
 
@@ -420,7 +424,7 @@ static func place(scene: String) -> void:
 
 
 # The music of a battle: the black knight and the three bosses have their own.
-const BOSSES := ["captain", "mother", "unremembered"]
+const BOSSES := ["captain", "vorgath", "mother", "unremembered"]
 
 static func battle_music(foes: Array, scene: String) -> String:
 	if foes.has("knight") or foes.has("knight_aura"):

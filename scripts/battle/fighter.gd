@@ -59,7 +59,7 @@ func setup(file_: String, foe_: bool, back_: bool, sc: Dictionary, shadows: Node
 	var used: Rect2i = _used[file]
 	var size := tex.get_size()
 	var body := Vector2(float(used.position.y) / size.y, float(used.end.y) / size.y)
-	var k: float = Cfg.BATTLE_SPRITE_SCALE * float(Cfg.DRAWN_AT.get(file.get_file().get_basename(), 1.0))      # the height of their race
+	var k: float = Cfg.BATTLE_SPRITE_SCALE * float(Cfg.DRAWN_AT.get(file.get_file().get_basename(), 1.0)) * float(sc.get("people", 1.0))      # the height of their race, and how far away we stand
 	_hover = float(Cfg.HOVERS.get(file.get_file().get_basename(), 0.0))
 	var lies: float = Cfg.PUDDLES.get(file.get_file().get_basename(), 0)
 	height = (used.size.y - lies) * k + _hover

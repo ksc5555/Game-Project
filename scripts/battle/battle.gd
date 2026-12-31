@@ -287,7 +287,7 @@ func _show_act(u: Dictionary, what: String, target) -> void:
 			Sound.act(("heavy:" if u.raised else "attack:") + u.id, from_x)
 		if u.foe and randf() < Sound.OFTEN.get(Sound.throat(a.file)[0], 0.15):
 			Sound.voice(a.file, from_x, -4.0)
-		headline = "%s %s" % [u.name, Skills.BLOWS.get(u.get("cls", "") if not u.foe else u.id, Skills.BLOWS.get(u.id, "strikes at %s")) % target.name]
+		headline = "%s %s" % [u.name, Skills.BLOWS.get(u.get("cls", "") if not u.foe else u.id, Skills.BLOWS.get(u.id, "strikes at %s")) % _guarded(u, target).name]
 	var aim = target
 	if kind == "all":
 		aim = rules.living(not u.foe)[0]
@@ -298,7 +298,7 @@ func _show_act(u: Dictionary, what: String, target) -> void:
 		var done: Array = rules.act(u, what, target)
 		if rules.beads() > full:           # the beadkeeper counts
 			Sound.play("bead", from_x, -5.0)
-		Sound.landed((node_of(aim) if aim is Dictionary and node_of(aim) != null else a).position.x, done.is_empty() or done.any(func(r): return not r.get("miss", false)))
+		Sound.landed((node_of(aim) if aim is Dictionary and node_of(aim) != null else a).position.x, done.is_empty() or done.any(func(r): return not r.get("miss", false)), not done.is_empty() and done.all(func(r): return r.get("iron", false)))
 		while not rules.joined.is_empty():
 			_join(rules.joined.pop_front())
 		for r in done:
@@ -377,7 +377,7 @@ func _spot(f) -> float:
 
 # Somebody comes running in the middle of the fight, to the first place that is free.
 func _join(u: Dictionary) -> void:
-	var xs: Array = Cfg.BATTLE_FOE_X_HUGE if rules.units.any(func(x): return x.foe and Skills.FOES[x.id].file in Cfg.HUGE) else Cfg.BATTLE_FOE_X
+	var xs: Array = Cfg.BATTLE_FOE_X_HUGE if rules.units.any(func(x): return x.foe and Skills.FOES[x.id].file in Cfg.HUGE) else scene.get("theirs", Cfg.BATTLE_FOE_X)
 	var there: Array = rules.living(true).filter(func(x): return node_of(x) != null)
 	var side := (ART.x - VIEW.x) / 2.0
 	var back: bool = u.row == "back"
@@ -399,11 +399,18 @@ func _join(u: Dictionary) -> void:
 			n.home.x = (VIEW.x - spots[i] if turned else spots[i]) + side
 			n.create_tween().tween_property(n, "position:x", n.home.x, 0.4)
 	var f = _fighter(Cfg.BATTLE_FOE_DIR + Skills.looks([u.id], "")[0] + ".png", true, back, at, foes[0].get_parent(), foes[0].shadow.get_parent())
+	if scene.has("rows") and at == xs[2]:      # the second of them: in the middle row
+		_in_row(f, 1)
 	foes.append(f)
 	for k in rules.units.size():
 		if is_same(rules.units[k], u):
 			nodes[k] = f
-	f.position.x += -90.0 if turned else 90.0
+	if scene.has("gate"):               # out of the gate, not out of the wood
+		f.position = Vector2(scene.gate + side, f.home.y - 20.0)
+		f.modulate.a = 0.0
+		f.create_tween().tween_property(f, "modulate:a", 1.0, 0.35)
+	else:
+		f.position.x += -90.0 if turned else 90.0
 	f.create_tween().tween_property(f, "position", f.home, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
@@ -444,10 +451,7 @@ func _look_of(u: Dictionary, what: String, s: Dictionary, aim) -> Array:
 
 # A guard may be about to take the blow: walk up to them instead.
 func _guarded(u: Dictionary, aim) -> Dictionary:
-	for g in rules.living(not u.foe):
-		if g.guard:
-			aim = g
-	return aim
+	return aim if aim == null or aim.foe == u.foe else rules.shielded(aim)
 
 
 func _result(by: Dictionary, r: Dictionary) -> void:
@@ -456,6 +460,8 @@ func _result(by: Dictionary, r: Dictionary) -> void:
 		_number(r.on, "miss", UI.DIM)
 	elif r.has("dmg"):
 		f.struck(red)
+		if r.get("iron", false):            # a few sparks fly off his armour
+			effects.sparks(f)
 		if r.get("counter", false):
 			_number(by, "Counter", UI.GOLD, -14.0) if not is_same(by, r.on) else null
 		_number(r.on, ("%d!" if r.crit else "%d") % r.dmg, HIT_COL if r.on.foe else HURT_COL)
@@ -1130,7 +1136,7 @@ func _back() -> void:
 
 
 func _short(n: String) -> String:
-	return n.trim_prefix("Brother ").trim_prefix("Horned ").trim_prefix("War ").trim_prefix("Black ").capitalize()
+	return n.trim_prefix("Brother ").trim_prefix("Horned ").trim_prefix("War ").trim_prefix("Black ").trim_prefix("Captain ").trim_prefix("The ").capitalize()
 
 
 func _pool_col(u: Dictionary) -> Color:
@@ -1352,7 +1358,10 @@ func _draw_party() -> void:
 		if face != null:
 			hud.draw_texture(face, p + Vector2(2, 2), Color(0.4, 0.36, 0.36) if down else Color.WHITE)
 		_draw_beads(u, p + Vector2(4, 30), 6.0, 2.0)
-		UI.draw_text(hud, _short(u.name), p + Vector2(42, 9), 9, UI.DIM if down else (UI.GOLD if on else UI.PARCHMENT))
+		var size := 9
+		while size > 6 and UI.text_w(_short(u.name), size) > w - 46.0:      # seven people: long names are written smaller
+			size -= 1
+		UI.draw_text(hud, _short(u.name), p + Vector2(42, 9), size, UI.DIM if down else (UI.GOLD if on else UI.PARCHMENT))
 		var bw := minf(w - 52.0, 90.0)
 		UI.draw_bar(hud, p + Vector2(42, 15), Vector2(bw, 5), float(u.hp) / u.max_hp, UI.HP_COL)
 		UI.draw_bar(hud, p + Vector2(42, 24), Vector2(bw, 4), float(u.pool) / maxi(1, u.max_pool), _pool_col(u))
@@ -1491,8 +1500,8 @@ func _draw_over() -> void:
 			_over.draw_rect(Rect2(p + Vector2(-1, 5), Vector2(28, 5)), Color(0.05, 0.04, 0.04, 0.8))
 			for k in rules.BEADS:
 				_over.draw_rect(Rect2(p + Vector2(1 + k * 5, 6), Vector2(3, 3)), Color("ffd873") if k < u.beads else Color("4a382c"))
-		if u.guard or u.defend:
-			_over.draw_texture_rect(UI.icon("stance_bait" if u.guard else "stance_rest"), Rect2(p + Vector2(-15, -5), Vector2(12, 12)), false)
+		if u.guard or u.defend or not u.covers.is_empty():
+			_over.draw_texture_rect(UI.icon("stance_rest" if u.defend else "stance_bait"), Rect2(p + Vector2(-15, -5), Vector2(12, 12)), false)
 		if u.raised:                    # the heavy blow comes next
 			_over.draw_colored_polygon(PackedVector2Array([p + Vector2(-9, -3), p + Vector2(-3, 1), p + Vector2(-9, 5)]), HURT_COL)
 		var sick: Array = Ailments.of(u).filter(func(id): return Time.get_ticks_msec() - int(_risen.get([f, id], -SIGN_WAIT)) >= SIGN_WAIT).slice(0, 3)      # small signs that stand on the bar

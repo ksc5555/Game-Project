@@ -681,17 +681,19 @@ func _mission_fight(id: String, way: Dictionary, list: Array) -> void:
 	if list[0].is_empty():               # our own people: nobody fights
 		_story("m_%s_after" % id, func(): _mission_won(id, way))
 		return
-	var help: Array = Missions.help(company, id)
+	var help: Array = Missions.help(company, id, list[0])
 	var first: bool = list.size() == Missions.fights(company, id, int(company.flags.way)).size()
-	_fight(Missions.picture(id, first), _for_party(list[0]), help, func():
+	_fight(Missions.picture(id, first, list[0]), _for_party(list[0]), help, func():
 		company.party.battle_done()
 		_breathe(Missions.REST_BOSS if id == Missions.BOSS else Missions.REST, list.size() > 1)
 		_found += _spoils(list[0])
-		var at: String = Missions.picture(id, first)
-		if list.size() > 1:                # the next rank of the Raid Captain, or deeper into the mine
+		var at: String = Missions.picture(id, first, list[0])
+		if list.size() > 1:                # the Raid Captain himself, his master, or deeper into the mine
 			var calm := way.duplicate()
 			calm.erase("hurt")               # what we prepared only helps in the first fight
-			_welcome(at, func(): _story("m_%s_%s" % [id, Missions.between(id, list.size() - 1, int(company.flags.way))], func(): _mission_fight(id, calm, list.slice(1))))
+			var then := func(): _mission_fight(id, calm, list.slice(1))
+			var next: String = Missions.between(id, list.size() - 1, int(company.flags.way))
+			_welcome(at, func(): _story("m_%s_%s" % [id, next], then if next != "twist" else func(): _story("m_%s_empty" % id, func(): _story("m_%s_lord" % id, then))))
 		else:
 			company.flags.erase("guest_hp")      # whoever was knocked down stands again
 			_welcome(at, func(): _story("m_%s_after" % id, func(): _mission_won(id, way))), float(way.get("hurt", 0.0)), _map, Missions.fierce(id, list[0], not help.is_empty()), list.size() > 1)
@@ -892,7 +894,7 @@ var _asked: Array = []              # the foes before that: experience counts al
 
 func _for_party(foes: Array) -> Array:
 	_asked = foes
-	return foes.slice(0, foes.size() - 1) if company.party.living().size() == 1 else foes.duplicate()
+	return foes.slice(0, foes.size() - 1) if company.party.living().size() == 1 and foes.size() > 1 else foes.duplicate()
 
 
 func _story(id: String, then: Callable) -> void:

@@ -17,6 +17,7 @@ extends RefCounted
 #         weak (chance: strikes more softly for two turns; with brittle it is frost, and is called Brittle), bare (armour lost for two turns, and what is more than that is extra harm),
 #         counter (answers blows, x normal damage),
 #         lifts (wardall: x harm while hardened), soaks (the next blow does Rules.SOAKED harm), calms (edgeall: and eases this much stress),
+#         cover = takes the blows meant for ONE friend until their next turn, raise = gets a fallen friend up (once a fight)
 #         guards (ward: and takes the blows meant for the others)
 #         beads = how many full beads it takes (beadkeeper), bead = more power for each full one; healall spends them all
 #         deals = what kind of blow, if not the class's own (DEALS)
@@ -25,7 +26,7 @@ extends RefCounted
 # DEALS and BODY: a sword bites into bare flesh and slides off iron; a hammer does not care about iron.
 #   Numbers: x harm. What is not listed is x1. An enemy without "body" is bare flesh. Broken armour is flesh too.
 
-const DEALS := {"oathsworn": "cut", "ninja": "cut", "niamh": "cut", "arbalister": "pierce", "archer": "pierce", "tidespear": "pierce", "stalker": "pierce",
+const DEALS := {"oathsworn": "cut", "godwin": "cut", "ninja": "cut", "niamh": "cut", "arbalister": "pierce", "archer": "pierce", "tidespear": "pierce", "stalker": "pierce",
 	"runesmith": "blunt", "shieldbearer": "blunt", "monk": "blunt", "saintess": "blunt", "slinger": "stone", "lamplighter": "blunt", "beadkeeper": "blunt",
 	"forgepriest": "fire", "talisman": "fire"}      # everyone else: magic
 # What goes on hurting after the blow, every turn, as a part of the striker's strength. Any critical hit
@@ -143,6 +144,11 @@ const SKILLS := {
 		{"name": "Burning charms", "cost": 13, "kind": "all", "icon": "fire", "power": 0.65, "burn": 0.3, "text": "One for every enemy. They may catch fire."},
 		{"name": "Quiet charm", "cost": 8, "kind": "calm", "icon": "moon", "power": 15, "text": "Everyone grows calmer."},
 	],
+	"godwin": [
+		{"name": "Shield of the Dawn", "cost": 8, "kind": "cover", "icon": "shield", "counter": 0.6, "text": "Stand before one friend and take the blows meant for them."},
+		{"name": "Break the Iron", "deals": "blunt", "cost": 9, "kind": "hit", "icon": "hammer", "power": 1.0, "bare": 7, "text": "A blow with the pommel. Armour breaks, and everyone hits harder."},
+		{"name": "On Your Feet!", "cost": 10, "kind": "raise", "icon": "heart", "power": 24, "text": "Pull a fallen friend up again. Only once in a fight."},
+	],
 	"saintess": [
 		{"name": "Dawnstrike", "deals": "magic", "cost": 10, "kind": "row", "icon": "sun", "power": 1.0, "text": "Holy light comes down on a whole enemy row."},
 		{"name": "Hail the Dawn", "cost": 12, "kind": "healall", "icon": "sun", "power": 10, "text": "Her light mends the whole party."},
@@ -178,7 +184,7 @@ const ITEMS := {
 const STRIKES_WITH := {"oathsworn": "str", "shieldbearer": "str", "runesmith": "str", "tidespear": "str", "monk": "str",
 	"arbalister": "dex", "archer": "dex", "stalker": "dex", "ninja": "dex", "slinger": "dex", "lamplighter": "dex", "beadkeeper": "wil"}      # all others: Intellect
 # Chance of a foe to shake off a stun, poison, fire, a cut or weakness: strong bodies, and those who lead.
-const STURDY := {"swallower": 0.2, "orc": 0.1, "cleaver": 0.1, "ironclad": 0.1, "twinblade": 0.1, "ogre": 0.1, "ironogre": 0.1, "captain": 0.4, "mother": 0.4, "unremembered": 0.4, "knight": 0.4, "knight_aura": 0.4}
+const STURDY := {"swallower": 0.2, "orc": 0.1, "cleaver": 0.1, "ironclad": 0.1, "twinblade": 0.1, "ogre": 0.1, "ironogre": 0.1, "captain": 0.4, "vorgath": 0.5, "mother": 0.4, "unremembered": 0.4, "knight": 0.4, "knight_aura": 0.4}
 # What monsters can do besides striking: one skill each, two for a boss (a heavy blow, murmuring, a drum
 # or borrowing counts as one). In FOES: "moves": {name: [on their turn number, then every so many turns]}.
 # In one round only one monster does the same thing, so a pack of hounds does not howl six times.
@@ -186,6 +192,7 @@ const STURDY := {"swallower": 0.2, "orc": 0.1, "cleaver": 0.1, "ironclad": 0.1, 
 #         taunt = calm lost by one, edge = they strike harder themselves, edgeall = all of them do,
 #         wind = a turn of warning, then a terrible blow at whoever is weakest, call = others join,
 #         sweep = a blow at everybody, shell = less damage from every blow for a while,
+#         rage = from now on two turns in every round (below: only under this part of their health; call has it, too),
 #         forget = a blow, and that hero cannot use a skill on their next turn
 const FOE_MOVES := {
 	"cackle": {"name": "Cackle", "kind": "taunt", "calm": 7, "say": "The imp laughs at %s, and it does not stop."},
@@ -199,6 +206,10 @@ const FOE_MOVES := {
 	# --- bosses
 	"banner": {"name": "Raise the banner", "kind": "edgeall", "calm": 4, "say": "He raises the banner, and every demon strikes harder."},
 	"execute": {"name": "Execute", "kind": "wind", "power": 2.3, "say": "He points his blade at %s. Defend, guard them, or stun him!"},
+	"hammer_fall": {"name": "Hammer fall", "kind": "front", "power": 0.55, "stun": 0.15, "say": "The great hammer comes down in front of the whole front row."},
+	"rise_again": {"name": "Rise again", "kind": "call", "who": "orc", "many": 2, "below": 0.85, "say": "Vorgath roars into the gate, and two of his orcs come out. While they stand, his skin is iron!"},
+	"trophy": {"name": "Trophy hunter", "kind": "wind", "power": 2.2, "say": "He points his hammer at %s. Defend, guard them, or stun him!"},
+	"rage": {"name": "Rage", "kind": "rage", "below": 0.5, "say": "Vorgath is hurt, and now he is angry. From now on, he strikes twice in every round!"},
 	"swallow": {"name": "Swallow", "kind": "hit", "power": 0.9, "weak": 1.0, "say": "The slime closes over %s, up to the elbow."},
 	"wave": {"name": "Wave", "kind": "taunt", "calm": 5, "say": "The arm waves at %s. It would be easier if it did not."},
 	"brood": {"name": "Call the brood", "kind": "call", "who": "rat", "many": 2, "say": "The Gnaw-mother screams, and her young come running."},
@@ -213,24 +224,24 @@ const FOE_MOVES := {
 # What an enemy's ordinary blow is called on the name plate; "_heavy" = the great blow it raised its weapon for.
 # What the line at the bottom says when they do it: "The rat" + this.
 const BLOWS := {
-	"oathsworn": "cuts at %s", "shieldbearer": "rams the shield into %s", "runesmith": "swings the hammer at %s", "arbalister": "shoots a bolt at %s", "archer": "shoots an arrow at %s",
+	"oathsworn": "cuts at %s", "godwin": "cuts at %s", "shieldbearer": "rams the shield into %s", "runesmith": "swings the hammer at %s", "arbalister": "shoots a bolt at %s", "archer": "shoots an arrow at %s",
 	"slinger": "slings a stone at %s", "alchemist": "throws acid at %s", "dawnpriest": "calls sunlight down on %s", "druid": "sends sharp leaves at %s", "arcanist": "sings a sharp verse at %s",
 	"talisman": "throws a burning charm at %s", "tidespear": "thrusts the spear at %s", "tidecaller": "throws water at %s", "stalker": "stabs at %s, twice", "ninja": "cuts at %s, twice",
 	"monk": "punches %s", "beadkeeper": "pushes %s with an open palm", "lamplighter": "swings the lantern at %s", "saintess": "swings the staff at %s", "niamh": "cuts at %s with frost",
 	"yue": "pushes %s with an open palm", "imp": "spits blood at %s", "hound": "rakes %s", "thrall": "claws at %s", "goblin": "cuts at %s", "orc": "swings the hammer at %s",
 	"ironclad": "swings the iron hammer at %s", "cleaver": "chops at %s", "drummer": "hits %s with the back of the hand", "ogre": "stomps the ground under %s", "ironogre": "punches %s",
-	"twinblade": "cuts at %s with both blades", "captain": "chops at %s", "knight": "cuts at %s", "knight_aura": "cuts at %s with black Aura", "dreg": "touches %s. It is cold",
+	"twinblade": "cuts at %s with both blades", "captain": "chops at %s", "vorgath": "swings the great hammer at %s", "knight": "cuts at %s", "knight_aura": "cuts at %s with black Aura", "dreg": "touches %s. It is cold",
 	"swallower": "throws its whole weight at %s", "rat": "scratches %s", "snuffer": "spits darkness at %s", "moth": "blows dust at %s", "face": "grabs %s with a borrowed hand",
 	"hollow": "lays an empty hand on %s", "weeper": "weeps over %s", "mother": "tears at %s", "unremembered": "drags %s down",
 }
 const STRIKES := {
-	"oathsworn": "Sword cut", "shieldbearer": "Shield blow", "runesmith": "Hammer blow", "arbalister": "Bolt", "archer": "Blossom arrow", "slinger": "Sling stone",
+	"oathsworn": "Sword cut", "godwin": "Captain's cut", "shieldbearer": "Shield blow", "runesmith": "Hammer blow", "arbalister": "Bolt", "archer": "Blossom arrow", "slinger": "Sling stone",
 	"alchemist": "Acid splash", "dawnpriest": "Sunray", "druid": "Leaf shot", "arcanist": "Sung verse", "talisman": "Fire charm", "tidespear": "Spear thrust",
 	"tidecaller": "Water ball", "stalker": "Knife stab", "ninja": "Crossing cuts", "monk": "Iron fist", "beadkeeper": "Palm strike", "lamplighter": "Lantern swing",
 	"saintess": "Dawn staff", "niamh": "Frost cut",
 	"imp": "Blood spit", "hound": "Rake", "thrall": "Clawing", "goblin": "Jagged cut", "orc": "Hammer blow", "ironclad": "Iron hammer",
 	"cleaver": "Chop", "cleaver_heavy": "Splitting chop", "drummer": "Backhand", "ogre": "Stomp", "ironogre": "Heavy fist",
-	"twinblade": "Twin chop", "captain": "Cleave", "captain_heavy": "Skullsplitter", "knight": "Black cut", "knight_heavy": "Execute", "knight_aura": "Aura cut", "yue": "Open palm",
+	"twinblade": "Twin chop", "captain": "Cleave", "captain_heavy": "Skullsplitter", "vorgath": "War hammer", "vorgath_heavy": "Trophy blow", "knight": "Black cut", "knight_heavy": "Execute", "knight_aura": "Aura cut", "yue": "Open palm",
 	"dreg": "Cold touch", "swallower": "Body slam", "rat": "Scratch", "snuffer": "Spit darkness", "moth": "Wing dust", "face": "Borrowed hand", "hollow": "Empty hand",
 	"weeper": "Sorrow", "mother": "Claws", "mother_heavy": "Crushing claws", "unremembered": "Hands from below",
 }
@@ -244,11 +255,14 @@ const FOES := {
 	"goblin": {"name": "War goblin", "file": "war_goblin", "looks": ["war_goblin", "war_goblin_b"], "hp": 30, "atk": 10, "def": 1, "acc": 84, "eva": 7, "spd": 7, "row": "front", "reach": false, "fear": 1, "moves": {"dirty_cut": [2, 3]}},
 	"ogre":   {"name": "War ogre", "body": "hide", "terror": true, "file": "war_ogre", "hp": 84, "atk": 16, "def": 3, "acc": 76, "eva": 0, "spd": 3, "row": "front", "reach": false, "fear": 4, "moves": {"slam": [2, 3]}},
 	"ironogre": {"name": "Armoured ogre", "body": "armour", "terror": true, "file": "war_ogre_iron", "hp": 88, "atk": 16, "def": 7, "acc": 76, "eva": 0, "spd": 2, "row": "front", "reach": false, "fear": 4, "moves": {"slam": [2, 3]}},
-	# more: extra health by how many of the company fight, where SCALE alone makes it too easy.
+	# more: extra health by how many of the company fight, where SCALE alone makes it too easy (or too hard).   harder: the same for the blows.
 	# The black knight, twice: he can be beaten once. Then his Aura breaks out, and nobody wins that one ("fixed").
 	"knight": {"name": "Black Knight", "body": "armour", "terror": true, "file": "nameless_knight", "hp": 150, "more": {1: 1.5, 2: 1.22, 3: 1.22, 4: 1.5}, "atk": 62, "def": 4, "acc": 86, "eva": 5, "spd": 8, "row": "front", "reach": true, "kneels": true, "winds": "grips his sword", "moves": {"dread": [1, 6], "sweep": [2, 2], "execute": [3, 4]}},
 	"knight_aura": {"name": "Black Knight", "body": "armour", "terror": true, "file": "nameless_knight", "hp": 900, "atk": 20, "def": 10, "acc": 100, "eva": 12, "spd": 9, "row": "front", "reach": true, "grows": 24, "fixed": true, "aura": "knight", "moves": {"aura_shell": [1, 4], "aura_wave": [2, 3], "aura_break": [3, 3]}},
-	"captain": {"name": "Baalzakar", "proper": true, "raises": "Baalzakar raises his blade. Defend, or stun him!", "body": "armour", "terror": true, "file": "raid_captain", "hp": 150, "atk": 18, "def": 7, "acc": 84, "eva": 4, "spd": 7, "row": "front", "reach": false, "fear": 4, "moves": {"banner": [2, 5], "execute": [4, 5]}},
+	"captain": {"name": "Baalzakar", "proper": true, "raises": "Baalzakar raises his blade. Defend, or stun him!", "body": "armour", "terror": true, "file": "raid_captain", "hp": 150, "more": {3: 0.55, 4: 0.8}, "harder": {3: 0.8}, "atk": 18, "def": 7, "acc": 84, "eva": 4, "spd": 7, "row": "front", "reach": false, "fear": 4, "moves": {"banner": [2, 5], "execute": [4, 5]}},
+	# The General of the war demons: the last battle of Act 1. All iron, so hammers and magic hurt him most.
+	# iron = x harm he takes as long as other demons stand beside him.
+	"vorgath": {"name": "Vorgath", "proper": true, "iron": 0.5, "raises": "Vorgath lifts his hammer. Defend, or stun him!", "winds": "hammer raised", "body": "armour", "terror": true, "file": "vorgath", "hp": 240, "more": {1: 2.2, 2: 1.4, 3: 0.8, 4: 0.9}, "harder": {1: 1.6, 2: 1.15, 3: 0.85}, "atk": 19, "def": 7, "acc": 84, "eva": 0, "spd": 5, "row": "front", "reach": false, "fear": 4, "moves": {"rage": [1, 1], "rise_again": [2, 1], "trophy": [3, 4], "hammer_fall": [2, 3]}},
 	# An orc with two cleavers, in furs, no iron.
 	"twinblade": {"name": "Twin-blade orc", "body": "hide", "file": "raid_captain_b", "hp": 62, "atk": 14, "def": 3, "acc": 82, "eva": 2, "spd": 5, "row": "front", "reach": false, "fear": 2, "moves": {"war_cry": [2, 4]}},
 	# The Abyss, floor 1: what leaks up from the Dreamer's sleep, and a rat that has gone wrong.
@@ -302,6 +316,9 @@ const GUESTS := {
 	"saintess": {"name": "The Dawnlit Staff", "cls": "saintess", "file": "res://assets/sprites/characters/story/saintess.png",
 		"hp": 84, "atk": 9, "def": 3, "acc": 92, "eva": 6, "spd": 7, "stamina": 42, "row": "front", "reach": true,
 		"grows": {"hp": 7.0, "atk": 1.25, "def": 0.5, "spd": 0.25, "stamina": 2.0}},      # with every level of the company
+	"godwin": {"name": "Captain Godwin", "cls": "godwin", "file": "res://assets/sprites/characters/city/dawn_captain.png",
+		"hp": 78, "atk": 10, "def": 4, "acc": 88, "eva": 3, "spd": 5, "stamina": 44, "row": "front", "reach": false,
+		"grows": {"hp": 7.0, "atk": 1.1, "def": 0.5, "stamina": 1.5}},
 	"niamh": {"name": "Niamh", "cls": "niamh", "file": "res://assets/sprites/characters/story/niamh_prologue.png",
 		"hp": 48, "atk": 12, "def": 2, "acc": 88, "eva": 10, "spd": 9, "stamina": 44, "row": "front", "reach": true,
 		"grows": {"hp": 6.0, "atk": 1.2, "def": 0.5, "spd": 0.15, "stamina": 2.0}},      # with every level of the company: she is always about as strong as they are

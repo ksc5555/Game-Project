@@ -402,6 +402,7 @@ const BATTLE_HERO_X := [272.0, 214.0, 156.0, 100.0, 46.0]
 const ROW_FULL := 3                 # so many in one row: whoever joins now goes to the other one, if there is more room
 const BATTLE_HERO_SIX := [296.0, 34.0]      # when a story character joins a full party: the first and the last spot, and everybody between them gets room by how wide they are painted
 const BATTLE_SIX_ROW := 0.15          # and this much of a person between the two rows
+const BATTLE_AWAY := 52.0           # px between two people where the place is seen from further away
 const BATTLE_SIX_STEP := 8.0          # px that every second one of a row stands further back, so that nobody hides behind the next one
 const BATTLE_SIX_FOES := 18.0         # px that the enemies move away, as long as they fit
 const BATTLE_FOE_X := [372.0, 440.0, 510.0, 584.0]      # the front row begins at the first, the back row never before the third
@@ -972,6 +973,34 @@ const BATTLE_SCENES := {
 		"shadow_amount": 0.7, "shadow_length": 0.3, "shadow_lean": 0.6,
 		"mist": Color8(58, 62, 58), "haze": 0.16, "dust": Color8(190, 176, 140), "front": "",
 	},
+	"broken_gate": {      # the last battle of Act 1. people = seen from further away; ours, theirs = where everybody stands; gate = where they come out
+		"name": "The Broken Gate",
+		"people": 0.6667, "ours": [324.0, 52.0], "rows": [0.0, -10.0, -20.0], "theirs": [496.0, 414.0, 366.0, 560.0], "gate": 334.0,
+		"tint": Color8(156, 92, 78), "tint_amount": 0.24, "brightness": 1.06, "ink": Color8(22, 13, 15),
+		"rim_color": Color8(255, 92, 56), "rim_amount": 0.6, "light_side": 0,
+		"shade_color": Color8(16, 9, 12), "shade_amount": 0.2,
+		"shadow_amount": 0.78, "shadow_length": 0.3, "shadow_lean": 0.1,
+		"mist": Color8(88, 48, 42), "haze": 0.1, "dust": Color8(255, 100, 60), "front": "",
+	},
+	"ashford_yard": {      # Vorgath in the castle yard: the last battle of Act 1, seen from further away
+		"name": "Ashford, the castle yard",
+		"people": 0.6667, "ours": [324.0, 52.0], "rows": [0.0, -10.0, -20.0], "theirs": [496.0, 414.0, 366.0, 560.0], "gate": 334.0,
+		"tint": Color8(156, 92, 78), "tint_amount": 0.24, "brightness": 1.06, "ink": Color8(22, 13, 15),
+		"rim_color": Color8(255, 92, 56), "rim_amount": 0.6, "light_side": 0,
+		"shade_color": Color8(16, 9, 12), "shade_amount": 0.2,
+		"shadow_amount": 0.78, "shadow_length": 0.3, "shadow_lean": 0.1,
+		"mist": Color8(88, 48, 42), "haze": 0.1, "dust": Color8(255, 100, 60), "front": "",
+	},
+	"broken_gate_shut": {      # the world behind it is gone. people = seen from further away; ours, theirs = where everybody stands; gate = where they come out
+		"name": "The Broken Gate, after the fight",
+		"people": 0.6667, "ours": [324.0, 52.0], "rows": [0.0, -10.0, -20.0], "theirs": [496.0, 414.0, 366.0, 560.0], "gate": 334.0,
+		"layers": "broken_gate_shut",
+		"tint": Color8(196, 160, 134), "tint_amount": 0.3, "brightness": 0.92, "ink": Color8(38, 27, 27),
+		"rim_color": Color8(255, 214, 150), "rim_amount": 0.55, "light_side": -1,
+		"shade_color": Color8(34, 22, 26), "shade_amount": 0.3,
+		"shadow_amount": 0.66, "shadow_length": 0.3, "shadow_lean": 0.95,
+		"mist": Color8(120, 114, 112), "haze": 0.1, "dust": Color8(255, 224, 160), "front": "",
+	},
 	"captains_camp_shut": {      # the summoning stones are dark: the light of the peaceful village
 		"name": "The war camp, after the fight",
 		"layers": "forest_portal_shut",
@@ -993,6 +1022,6 @@ const BATTLE_SCENES := {
 }
 # Every place of Act 1, in story order (Left / Right in the look test).
 const BATTLE_ACT1 := ["village_peace", "forest_edge", "forest_deep", "forest_dead", "deadwood_edge", "forest_portal", "village_left_burning", "city_gate", "city_refugees", "city_square", "city_smiths", "city_guild", "city_guildhall", "city_castle", "city_delvers", "city_camp", "city_labyrinth", "tavern", "cathedral",
-	"war_council", "queens_fields", "border_camp", "long_field", "stone_bridge", "roadside_chapel", "burned_fields", "old_mine", "mine_gate", "frontier_fort", "raider_depot", "village_ruins", "captains_camp"]
+	"war_council", "queens_fields", "border_camp", "long_field", "stone_bridge", "roadside_chapel", "burned_fields", "old_mine", "mine_gate", "frontier_fort", "raider_depot", "village_ruins", "captains_camp", "broken_gate", "ashford_yard"]
 # Who stands there in the look test (Company screen, Enter).
 const BATTLE_TEST_FOES := ["war_goblin", "war_orc", "thrall_slave", "nameless_knight"]

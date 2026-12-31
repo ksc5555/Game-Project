@@ -8,7 +8,7 @@ const Rules = preload("res://scripts/battle/rules.gd")
 
 const WHOM := {"hit": "One enemy", "row": "One enemy row", "all": "All enemies", "show": "One enemy", "heal": "One friend",
 	"ward": "One friend", "edge": "One friend", "healall": "Whole party", "wardall": "Whole party", "edgeall": "Whole party",
-	"calm": "Whole party", "guard": "Protects friends", "lead": "One friend"}
+	"calm": "Whole party", "guard": "Protects friends", "lead": "One friend", "cover": "One friend", "raise": "One fallen friend"}
 
 
 static func _pct(part: float) -> int:
@@ -21,7 +21,7 @@ static func _damage(u: Dictionary, s: Dictionary) -> int:
 
 # How much health it gives back.
 static func heals(u: Dictionary, s: Dictionary) -> int:
-	return roundi((Rules.power(u, s) if s.get("kind", "") in ["heal", "healall"] else float(s.get("mends", 0))) * u.mends * u.grow)
+	return roundi((Rules.power(u, s) if s.get("kind", "") in ["heal", "healall", "raise"] else float(s.get("mends", 0))) * u.mends * u.grow)
 
 
 static func _ward(u: Dictionary, s: Dictionary) -> int:
@@ -57,6 +57,10 @@ static func _short(u: Dictionary, s: Dictionary, kind: String) -> String:
 			return "%d less stress" % calms(u, s)
 		"guard":
 			return "takes hits, hits back" if s.has("counter") else "takes their hits"
+		"cover":
+			return "takes hits, hits back"
+		"raise":
+			return "gets up, +%d health" % heals(u, s)
 		"show":
 			return "nobody misses it"
 		"lead":
@@ -89,6 +93,10 @@ static func facts(u: Dictionary, s: Dictionary) -> String:
 			out.append("Takes %d stress away from everyone in your party." % calms(u, s))
 		"guard":
 			out.append("Until your next turn, blows meant for your friends hit you instead, and do about %d%% less damage." % (roundi((1.0 - Rules.GUARD_TAKEN * (0.75 if u.shield else 1.0)) * 20.0) * 5))
+		"cover":
+			out.append("Until your next turn, blows meant for this friend hit you instead, and do about %d%% less damage." % (roundi((1.0 - Rules.GUARD_TAKEN) * 20.0) * 5))
+		"raise":
+			out.append("Gets one fallen friend up again with %d health. You can do this once in every fight." % heals(u, s))
 		"lead":
 			out.append("One friend gets another turn right away, and does %d%% more damage in it. It takes %d full beads." % [_pct(Rules.EDGE - 1.0), int(s.beads)])
 		"show":

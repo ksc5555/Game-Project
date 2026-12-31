@@ -2,6 +2,11 @@
 
 ## Not released yet
 
+- A new end for Act 1. Baalzakar dies laughing: he was only stalling. The real portal behind his camp is burnt out, and huge footprints lead west to Ashford, where Vorgath of Ruin waits in the castle yard.
+- Vorgath: a hard last fight. He slams the ground, calls two orcs to his side, points at the weakest of us, and strikes twice a round once he is badly hurt. While his orcs stand, he takes half the damage.
+- Captain Godwin fights beside us and the Dawnlit Staff, with three skills of his own: Shield of the Dawn, Break the Iron, and On Your Feet!
+- There we fight in three rows, with the Dawnlit Staff in the middle one. Vorgath and Godwin have sounds of their own.
+- In the prologue the Black Knight and Baalzakar speak of a master who is still to come, and of the blood for the stones. Nobody knows his name until he says it himself.
 - Slimes sit on the floor now. Snuffers and all the others hovered a little above their shadow.
 - What hunger, thirst, tiredness and stress do to us is written smaller under their bars.
 - In the Abyss we fight on the side we met them on: if the monsters stand on the left of the room, they stand on the left in the fight.

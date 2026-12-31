@@ -79,7 +79,7 @@ const GOOD := {
 	"calm": "Less stress, so nobody panics.",
 }
 const GOOD_NAMES := {"edge": "Stronger", "ward": "Hardened", "guard": "Protecting", "rest": "Defending", "again": "Goes again", "regrow": "Growing back", "calm": "Calmer"}
-const BUFFS := ["edge", "edgeall", "ward", "wardall", "guard", "calm", "lead"]      # the kinds of skills (skills.gd) that count as one
+const BUFFS := ["edge", "edgeall", "ward", "wardall", "guard", "calm", "lead", "cover"]      # the kinds of skills (skills.gd) that count as one
 const BUFF := {"id": "buff", "must": "skills", "title": "Skills that help: buffs", "say": {
 	"menu": "Some skills make your party stronger. Open Skills and use one.",
 	"target": "Choose who it is for."}}
@@ -147,6 +147,9 @@ const TIPS := {
 	"Sealing charm": "Good against the most dangerous one.",
 	"Burning charms": "Good when there are many.",
 	"Quiet charm": "Good when somebody is shaken.",
+	"Shield of the Dawn": "Good when an enemy points at a friend.",
+	"Break the Iron": "Good against armour.",
+	"On Your Feet!": "Good when a friend is on the ground.",
 	"Dawnstrike": "Good when they stand together.",
 	"Hail the Dawn": "Good when more than one of you is hurt.",
 	"Hold the line": "Good when a friend is badly hurt.",

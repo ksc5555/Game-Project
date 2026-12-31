@@ -143,7 +143,7 @@ func _play(cls: String, size: int, id: String, way: int, ease_: float, lvl: int)
 		if foes.is_empty():              # nobody fights here
 			return 1.0
 		var r = Rules.new()
-		r.begin(co.party, foes, [M.HELP[id]] if M.HELP.has(id) else [], ease_ * Growth.toughness(M.level(id)) * (float(OS.get_environment("DW_FIERCE")) if OS.has_environment("DW_FIERCE") else M.fierce(id, foes, true)))
+		r.begin(co.party, foes, ([M.HELP[id]] if M.HELP.has(id) else []) + (["godwin"] if M.LORD in foes else []), ease_ * Growth.toughness(M.level(id)) * (float(OS.get_environment("DW_FIERCE")) if OS.has_environment("DW_FIERCE") else M.fierce(id, foes, true)))
 		for u in r.living(true):
 			u.hp -= int(u.max_hp * float(M.TALES[id].ways[way].get("hurt", 0.0)) * (1.0 if first else 0.0))
 		first = false

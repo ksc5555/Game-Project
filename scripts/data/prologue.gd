@@ -40,6 +40,8 @@ const SCENES := {
 			["say", "captain", ["Hah! And how would you know a thing like that?"]],
 			["wait", 0.7],
 			["say", "knight", ["Leave nobody alive to warn the capital, Baalzakar."]],
+			["say", "captain", ["And our master? When does he come? He is far too big for these stones."]],
+			["say", "knight", ["When the stones have had enough blood. Keep feeding them, and I will tell you when to stop."]],
 			["with", "bertram", "bertram", ["The hinge... Only the gate watch knows about that hinge."]],
 			["face", "knight", "left"],
 			["wait", 0.5],
