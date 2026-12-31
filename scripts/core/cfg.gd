@@ -982,6 +982,31 @@ const BATTLE_SCENES := {
 		"shadow_amount": 0.78, "shadow_length": 0.3, "shadow_lean": 0.1,
 		"mist": Color8(88, 48, 42), "haze": 0.1, "dust": Color8(255, 100, 60), "front": "",
 	},
+	"ashford_fire": {
+		"name": "Ashford, burning",
+		"tint": Color8(150, 84, 66), "tint_amount": 0.42, "brightness": 0.82, "ink": Color8(20, 11, 14),
+		"rim_color": Color8(255, 128, 52), "rim_amount": 0.62, "light_side": 0,
+		"shade_color": Color8(8, 4, 8), "shade_amount": 0.26,
+		"shadow_amount": 0.86, "shadow_length": 0.3, "shadow_lean": 0.1,
+		"mist": Color8(96, 38, 26), "haze": 0.26, "dust": Color8(255, 130, 60), "front": "",
+	},
+	"ashford": {
+		"feet": Vector2(12, 6),
+		"name": "Ashford",
+		"tint": Color8(160, 146, 130), "tint_amount": 0.32, "brightness": 0.92, "ink": Color8(28, 24, 25),
+		"rim_color": Color8(244, 210, 164), "rim_amount": 0.46, "light_side": -1,
+		"shade_color": Color8(24, 20, 25), "shade_amount": 0.34,
+		"shadow_amount": 0.62, "shadow_length": 0.3, "shadow_lean": 0.95,
+		"mist": Color8(122, 112, 104), "haze": 0.24, "dust": Color8(230, 206, 170), "front": "",
+	},
+	"knights_hall": {
+		"name": "The Knights' Hall",
+		"tint": Color8(178, 136, 100), "tint_amount": 0.32, "brightness": 0.9, "ink": Color8(26, 20, 18),
+		"rim_color": Color8(255, 176, 100), "rim_amount": 0.52, "light_side": 1,
+		"shade_color": Color8(22, 16, 16), "shade_amount": 0.32,
+		"shadow_amount": 0.68, "shadow_length": 0.3, "shadow_lean": -0.8,
+		"mist": Color8(88, 68, 54), "haze": 0.14, "dust": Color8(255, 196, 120), "front": "",
+	},
 	"ashford_yard": {      # Vorgath in the castle yard: the last battle of Act 1, seen from further away
 		"name": "Ashford, the castle yard",
 		"people": 0.6667, "ours": [324.0, 52.0], "rows": [0.0, -10.0, -20.0], "theirs": [496.0, 414.0, 366.0, 560.0], "gate": 334.0,
@@ -1022,6 +1047,6 @@ const BATTLE_SCENES := {
 }
 # Every place of Act 1, in story order (Left / Right in the look test).
 const BATTLE_ACT1 := ["village_peace", "forest_edge", "forest_deep", "forest_dead", "deadwood_edge", "forest_portal", "village_left_burning", "city_gate", "city_refugees", "city_square", "city_smiths", "city_guild", "city_guildhall", "city_castle", "city_delvers", "city_camp", "city_labyrinth", "tavern", "cathedral",
-	"war_council", "queens_fields", "border_camp", "long_field", "stone_bridge", "roadside_chapel", "burned_fields", "old_mine", "mine_gate", "frontier_fort", "raider_depot", "village_ruins", "captains_camp", "broken_gate", "ashford_yard"]
+	"war_council", "queens_fields", "border_camp", "long_field", "stone_bridge", "roadside_chapel", "burned_fields", "old_mine", "mine_gate", "frontier_fort", "raider_depot", "village_ruins", "captains_camp", "broken_gate", "ashford", "ashford_fire", "ashford_yard", "knights_hall"]
 # Who stands there in the look test (Company screen, Enter).
 const BATTLE_TEST_FOES := ["war_goblin", "war_orc", "thrall_slave", "nameless_knight"]

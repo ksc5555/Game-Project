@@ -96,9 +96,9 @@ func _go() -> void:
 	check(co, "bounty")
 
 	# ---- the war map in the order it can be won, and the Abyss ----
-	for id in ["meadow", "chapel", "fields", "camp", "bridge", "mine", "field", "fort", "forest", "depot", "village", "edge", "deadwood", "captain"]:
+	for id in ["meadow", "chapel", "fields", "camp", "bridge", "mine", "field", "fort", "forest", "depot", "village", "edge", "deadwood", "ashford", "captain", "castle"]:
 		var main := one(co, "Take back our home")
-		ok(main.group == "main" and M.NODES.has(Q.now(main)[2]) or id in ["chapel", "fields"] or not id in ["meadow", "camp", "bridge", "village", "deadwood", "captain"], id + ": the next step can be done")
+		ok(main.group == "main" and M.NODES.has(Q.now(main)[2]) or id in ["chapel", "fields", "ashford"] or not id in ["meadow", "camp", "bridge", "village", "deadwood", "captain"], id + ": the next step can be done")
 		f["map_won"] = M.won(co) + [id]
 		check(co, id)
 	ok(one(co, "Take back our home").group == "done" and one(co, "The army's march").group == "done", "Act 1 is won")

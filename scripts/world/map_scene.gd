@@ -345,7 +345,7 @@ func _colour(id: String) -> Color:
 		return DONE
 	if not id in M.seen(company):
 		return SHUT
-	return EVIL if id == M.BOSS else OPEN
+	return EVIL if id in [M.BOSS, M.LAST] else OPEN
 
 
 func _draw_marks() -> void:
@@ -487,7 +487,7 @@ func _draw_hud() -> void:
 		UI.draw_text(hud, "Unexplored", Vector2(138, PANEL_Y + 14), 10, UI.GOLD)
 		UI.draw_text(hud, "Nobody knows what waits here.", Vector2(138, PANEL_Y + 27), 8, UI.PARCHMENT)
 		return
-	var pic: Texture2D = _picture(n.place)
+	var pic: Texture2D = _picture("ashford_fire" if pick == "ashford" and M.burns(company) else n.place)
 	hud.draw_rect(Rect2(8, PANEL_Y + 2, 122, 70), UI.EDGE)
 	hud.draw_texture(pic, Vector2(9, PANEL_Y + 3))
 	var x := 138.0

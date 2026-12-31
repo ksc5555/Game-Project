@@ -111,7 +111,12 @@ func look(l: Dictionary, who, at: Array, land: Callable) -> void:
 	if l.get("hero", false):                  # the field goes dark, and the sun on her staff is the only light
 		_pool(_hand(who), col, 190.0, 1.5 + rest, 0.8)
 		_pool(Vector2(_middle(who), who.position.y), col, 260.0, 1.3 + rest, 0.45, 0.16)
-	match l.move:
+	var cut: bool = who.cuts() and l.move in ["strike", "leap"]      # one hard cut from standing to the blow
+	match "cut" if cut else l.move:
+		"cut":
+			if who.foe:
+				who.create_tween().tween_method(who._flare, 0.0, 1.0, 0.3)
+			await _wait(0.35)
 		"strike":
 			await _walk(who, aim, l.get("far", 0.0))
 		"leap":
@@ -131,7 +136,9 @@ func look(l: Dictionary, who, at: Array, land: Callable) -> void:
 		await _throw(l, who, at)
 	if l.has("memories") and not at.is_empty():
 		_memories(aim, who, l.memories)
-	if l.has("body"):
+	if cut:                                   # a whole row: it lands in front of the first of them
+		who.cut_to(at.reduce(func(p, q): return q if absf(q.position.x - who.home.x) < absf(p.position.x - who.home.x) else p) if at.size() > 1 else aim)
+	elif l.has("body"):
 		await _wind_up(l.body, who, w)
 	for f in at:
 		for p in l.get("swing", []):
@@ -139,7 +146,7 @@ func look(l: Dictionary, who, at: Array, land: Callable) -> void:
 				_stab(p, who, f, w)
 			else:
 				_put(p, f, w)
-	if l.has("body"):
+	if l.has("body") and not cut:
 		_let_go(l.body, who, w)
 	if l.has("through"):
 		_through(l.through, who, at, w)
@@ -179,8 +186,12 @@ func look(l: Dictionary, who, at: Array, land: Callable) -> void:
 		if x.get("crit", false):
 			_put(["burst_steel", "chest", 0.04], f, w)
 	battle.shake = maxf(battle.shake, l.get("shake", 0.0))
-	await _wait(rest)
-	match l.move:
+	await _wait(maxf(rest, 0.6) if cut else rest)
+	match "cut" if cut else l.move:
+		"cut":
+			who.cut_back()
+			if who.foe:
+				who._flare(0.0)
 		"blink", "drop":
 			await _blink(who, who.home, false)
 		"strike", "leap":

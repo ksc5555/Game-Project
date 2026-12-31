@@ -3,7 +3,14 @@
 ## Not released yet
 
 - A new end for Act 1. Baalzakar dies laughing: he was only stalling. The real portal behind his camp is burnt out, and huge footprints lead west to Ashford, where Vorgath of Ruin waits in the castle yard.
-- Vorgath: a hard last fight. He slams the ground, calls two orcs to his side, points at the weakest of us, and strikes twice a round once he is badly hurt. While his orcs stand, he takes half the damage.
+- The knights of the round table. Bring Captain Harrow's letter to the castle in Morrowgard and meet them in their hall. Sir Hamo is at the stone bridge, Dame Avice on the Long Field, Dame Sabine in the raider depot, and Dame Maude at the edge of the Dead Wood.
+- Ashford, a new place on the war map, east of the northern forest. Sir Rowan, Dame Rosamund and Sir Wystan guard it.
+- After Baalzakar we are back on the map and can rest and save. Then comes the last mission of the act: the people on the road, an hour by the fire, the burning town, and the castle yard.
+- In burning Ashford there is time for two things out of three: the war drums, the archers, or the healer. Each one changes the last battle. In the castle yard, only one of two knights can be saved, and that one fights beside us.
+- The queen's council sits at the round table now.
+- A third way into the raider depot: quietly, with Dame Sabine.
+- Vorgath: a hard last fight, eight of us against him. His hammer blows have a picture of their own.
+- Captain Godwin and the Dawnlit Staff wear the crimson of the round table. He slams the ground, calls two orcs to his side, points at the weakest of us, and strikes twice a round once he is badly hurt. While his orcs stand, he takes half the damage.
 - Captain Godwin fights beside us and the Dawnlit Staff, with three skills of his own: Shield of the Dawn, Break the Iron, and On Your Feet!
 - There we fight in three rows, with the Dawnlit Staff in the middle one. Vorgath and Godwin have sounds of their own.
 - In the prologue the Black Knight and Baalzakar speak of a master who is still to come, and of the blood for the stones. Nobody knows his name until he says it himself.

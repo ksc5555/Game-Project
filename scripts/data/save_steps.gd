@@ -27,7 +27,7 @@ const NOTES := {
 	"[]": ["met", "lessons", "beaten", "bounties", "bounties_done", "bounties_known", "contracts_done", "deeds", "fallen", "farewells", "guild",
 		"guild_on", "lab_bars", "lab_heard", "lab_seen", "map_seen", "map_won", "mend_words", "owed", "run_seen", "told_kin", "walked"],
 	"{}": ["lab", "told"],
-	"0": ["alert", "deaths", "edge", "ending", "guest_hp", "guest_max", "mend_first", "prep", "street", "village", "way"],
+	"0": ["alert", "deaths", "edge", "ending", "guest_hp", "guest_max", "mend_first", "prep", "street", "village", "way", "knight", "left_out"],
 }
 const LAB := {"cell": 0, "torch": 0, "bag": 0, "since": 0, "done": [], "opened": [], "gear": []}
 const NUMBERS := ["lab_bars", "lab_seen", "done", "opened"]      # lists of squares; every other list holds words (or bounties and debts)
@@ -161,6 +161,10 @@ static func tidy(d: Dictionary) -> bool:
 	for k in ["map_won", "map_seen"]:
 		if f.has(k):
 			f[k] = f[k].filter(func(n): return Missions.NODES.has(n))
+	if f.get("act1_won", false) and "captain" in f.get("map_won", []):      # until 0.6.9.7 the act ended with the Raid Captain
+		for n in ["ashford", "castle"]:
+			if not n in f.map_won:
+				f.map_won.append(n)
 	if int(f.get("street", 0)) >= City.PARTS.size():
 		f["street"] = 0
 	if f.get("contract", "") != "" and not City.CONTRACTS.has(f.contract):

@@ -394,6 +394,11 @@ func _streets(part: int, side: int, at := -1.0, words := "") -> void:
 			company.flags["queen"] = true
 			_streets(part, side, 236.0))
 		return
+	if part == CityS.City.CASTLE and Missions.letter(company):
+		_story("m_hall_visit", func():
+			company.flags["hall"] = true
+			_streets(part, side, 236.0))
+		return
 	company.flags["street"] = part
 	for who in company.party.all_back():
 		words = (words + " " if words != "" else "") + "%s was waiting for us at the gate." % who
@@ -658,6 +663,8 @@ func _map(words := [], home := Callable()) -> void:
 
 # One place: the scene and the choice, the fight (or fights), the scene after it, and the reward.
 func _mission(id: String) -> void:
+	if id == "ashford" and Missions.burns(company):
+		id = Missions.LAST
 	var fl: Dictionary = company.flags
 	fl.erase("guest_hp")                 # who joins us here comes rested
 	fl["lit"] = false
@@ -685,7 +692,7 @@ func _mission_fight(id: String, way: Dictionary, list: Array) -> void:
 	var first: bool = list.size() == Missions.fights(company, id, int(company.flags.way)).size()
 	_fight(Missions.picture(id, first, list[0]), _for_party(list[0]), help, func():
 		company.party.battle_done()
-		_breathe(Missions.REST_BOSS if id == Missions.BOSS else Missions.REST, list.size() > 1)
+		_breathe(Missions.rest(company, id, list.size()), list.size() > 1)
 		_found += _spoils(list[0])
 		var at: String = Missions.picture(id, first, list[0])
 		if list.size() > 1:                # the Raid Captain himself, his master, or deeper into the mine
@@ -693,10 +700,19 @@ func _mission_fight(id: String, way: Dictionary, list: Array) -> void:
 			calm.erase("hurt")               # what we prepared only helps in the first fight
 			var then := func(): _mission_fight(id, calm, list.slice(1))
 			var next: String = Missions.between(id, list.size() - 1, int(company.flags.way))
-			_welcome(at, func(): _story("m_%s_%s" % [id, next], then if next != "twist" else func(): _story("m_%s_empty" % id, func(): _story("m_%s_lord" % id, then))))
+			_welcome(at, func(): _chapters(id, Missions.Ashford.AFTER.get(next, [next]), then))
 		else:
 			company.flags.erase("guest_hp")      # whoever was knocked down stands again
-			_welcome(at, func(): _story("m_%s_after" % id, func(): _mission_won(id, way))), float(way.get("hurt", 0.0)), _map, Missions.fierce(id, list[0], not help.is_empty()), list.size() > 1)
+			_welcome(at, func(): _chapters(id, ["after"] + (["empty"] if id == Missions.BOSS else []), func(): _mission_won(id, way))),
+		float(way.get("hurt", 0.0)) if not Missions.LORD in list[0] else Missions.shot(company), _map, Missions.fierce(id, list[0], not help.is_empty(), int(company.flags.get("left_out", -1)) if id == Missions.LAST else -1), list.size() > 1)
+
+
+# Several scenes in a row.
+func _chapters(id: String, list: Array, then: Callable) -> void:
+	if list.is_empty():
+		then.call()
+		return
+	_story("m_%s_%s" % [id, list[0]], func(): _chapters(id, list.slice(1), then))
 
 
 func _mission_won(id: String, way: Dictionary) -> void:
@@ -734,7 +750,12 @@ func _mission_won(id: String, way: Dictionary) -> void:
 		words.append("They heard that far away, and more demons are watching the roads now. Alert: %s." % Missions.ALERTS[fl.alert].to_lower())
 	elif fl.alert < was:
 		words.append("The roads are calmer now. Alert: %s." % Missions.ALERTS[fl.alert].to_lower())
-	if id == Missions.BOSS:
+	if id == Missions.BOSS:              # home is free, and Ashford burns
+		Missions.scatter(company)
+		fl["map_seen"] = fl.get("map_seen", []) + [Missions.LAST]
+		fl["map_goal"] = Missions.LAST
+		words.push_front("The demons run out of our village and out of the Dead Wood. But Ashford is burning!")
+	if id == Missions.LAST:
 		Missions.scatter(company)
 		fl["act1_won"] = true
 		_ending()
@@ -852,7 +873,7 @@ func _run_from(below: bool, back: Callable, place: String) -> void:
 func _dead(place: String, again: Callable) -> void:
 	var early: bool = company.flags.get("stage", "") in Deaths.BEFORE
 	var n: int = 0 if early else company.count_death()
-	var why := _why_beaten(company.flags.get("map_at", "") == Missions.BOSS)
+	var why := _why_beaten(company.flags.get("map_at", "") in [Missions.BOSS, Missions.LAST])
 	Deaths.place = place
 	var choose := func():
 		var list: Array = [{"text": "Go back in time and fight again"}]

@@ -543,7 +543,7 @@ func _map(dt: float) -> void:
 	if fl.get("contract", "") != "" and fl.contract_won:
 		goal = "city"
 	else:
-		for id in ["meadow", "camp", fl.get("contract", ""), "bridge", "mine", "field", "fort", "depot", "forest", "village", "edge", "deadwood", "captain"]:
+		for id in ["meadow", "camp", fl.get("contract", ""), "bridge", "mine", "field", "fort", "depot", "forest", "ashford", "village", "edge", "deadwood", "captain", "castle"]:
 			if id != "" and not id in won:
 				goal = id
 				break
@@ -556,11 +556,11 @@ func _map(dt: float) -> void:
 	while p.stage("thirst") > 0 and p.drink():
 		pass
 	p.wounded().map(p.use_medicine)
-	var low: bool = p.living().any(func(c): return c.hp < c.max_hp() * (0.85 if goal in ["fort", "village", "deadwood", v.M.BOSS] else 0.55) or c.mind < c.max_mind() * 0.35) or p.stage("tiredness") > (0 if goal == v.M.BOSS else 1)
+	var low: bool = p.living().any(func(c): return c.hp < c.max_hp() * (0.85 if goal in ["fort", "village", "deadwood", v.M.BOSS, v.M.LAST] else 0.55) or c.mind < c.max_mind() * 0.35) or p.stage("tiredness") > (0 if goal in [v.M.BOSS, v.M.LAST] else 1)
 	if OS.has_environment("DW_KILL") and p.the_dead().is_empty():      # one of them stays dead the whole way
 		for c in p.living().filter(func(m): return not m.is_leader).slice(0, 1):
 			c.die()
-	var parched: bool = goal == v.M.BOSS and (p.stage("thirst") > 0 or p.stage("hunger") > 0)      # never thirsty to the last fight
+	var parched: bool = goal in [v.M.BOSS, v.M.LAST] and (p.stage("thirst") > 0 or p.stage("hunger") > 0)      # never thirsty to the last fight
 	if (not p.the_dead().is_empty() and not OS.has_environment("DW_KILL")) or parched or (low and rests - 2 * homes >= 2) or (broke == 0 and int(p.supplies.rations) < 5):
 		homes += 1                      # a trip to the city, in short: bed, healers, bread, bounties (not played here)
 		_papers()
@@ -620,7 +620,7 @@ func _map(dt: float) -> void:
 	# Not strong enough yet? Hunt at the strongest place that is ours and not above us.
 	_grow()
 	var we: int = v.Growth.company_level(main.company)
-	var due: int = v.M.level(goal) if goal == v.M.BOSS else v.M.level(goal) - 1
+	var due: int = v.M.level(goal) if goal in [v.M.BOSS, v.M.LAST] else v.M.level(goal) - 1
 	if OS.has_environment("DW_LAB") and goal != "city" and _lab_trip(goal, we, due, won):
 		return
 	if goal != "city" and (we < due or more > 0) and v.M.NODES[goal].has("foes"):
@@ -1140,7 +1140,7 @@ func _finish() -> void:
 		why = "story scenes: %s" % [stories]
 	elif not fell and fights - (lost - lost_out) != FOUGHT[OS.get_environment("DW_FROM")] or co.flags.beaten.size() != 3:
 		why = "%d fights, %d lost" % [fights, lost]
-	elif not co.flags.get("act1_won", false) or co.flags.map_won.size() != 13:
+	elif not co.flags.get("act1_won", false) or co.flags.map_won.size() != 15:
 		why = "the act was not won: %s" % [co.flags.get("map_won", [])]
 	elif not co.flags.get("act1_ended", false):
 		why = "the act did not end"

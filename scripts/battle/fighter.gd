@@ -30,6 +30,8 @@ var _aura: Array = []           # the Aura around them: one loop behind, one in 
 
 var _side := 0.0
 var _hover := 0.0
+var _off := Vector2.ZERO        # where the standing picture hangs, and which part of it is drawn on (pose)
+var _body := Vector2.ZERO
 var turned := false             # a mirrored battle (battle_scene.gd): set before setup()
 var left: bool:                 # the way they face when nothing else turns them
 	get:
@@ -64,6 +66,8 @@ func setup(file_: String, foe_: bool, back_: bool, sc: Dictionary, shadows: Node
 	var lies: float = Cfg.PUDDLES.get(file.get_file().get_basename(), 0)
 	height = (used.size.y - lies) * k + _hover
 	var off := Vector2(-size.x / 2.0, lies - used.end.y)
+	_off = off
+	_body = body
 	mat = ShaderMaterial.new()
 	mat.shader = LIGHT
 	for part in ["tint", "rim_color", "ink", "shade_color"]:
@@ -169,8 +173,37 @@ func pose(name_: String) -> void:
 	var p := _standing() if name_ == "" else file.trim_suffix(".png") + "_%s.png" % name_
 	if not ResourceLoader.exists(p):
 		return
+	var tex: Texture2D = load(p)
+	var off := _off
+	var body := _body
+	if tex.get_size() != (load(_standing()) as Texture2D).get_size():      # a wider picture: its middle is the spot between the feet
+		if not _used.has(p):
+			_used[p] = tex.get_image().get_used_rect()
+		off = Vector2(-tex.get_width() / 2.0, -_used[p].end.y)
+		body = Vector2(_used[p].position.y, _used[p].end.y) / tex.get_height()
 	for s in [sprite, contact, shadow.get_child(0)]:
-		s.texture = load(p)
+		s.texture = tex
+		s.offset = off
+		s.material.set_shader_parameter("body", body)
+
+
+# Two pictures and nothing in between: they stand, and then the blow has already landed. For whoever has a <name>_blow.png.
+const BLOW_REACH := 122.0        # from between the feet to the weapon, in pixels of the picture
+
+func cuts() -> bool:
+	return ResourceLoader.exists(file.trim_suffix(".png") + "_blow.png")
+
+
+func cut_to(target: Node2D) -> void:
+	z_index = 1
+	position = target.position + Vector2(BLOW_REACH * sprite.scale.x * (1.0 if sprite.flip_h else -1.0), 2.0)
+	pose("blow")
+
+
+func cut_back() -> void:
+	pose("")
+	position = home
+	z_index = 0
 
 
 # Aura breaks out of them, and stays. over = seconds until it is all there.
@@ -247,8 +280,16 @@ func _process(dt: float) -> void:
 # Step in, hold the blow for a beat, step back. `landed` is called when the blow lands.
 func strike(target: Node2D, landed: Callable) -> Tween:
 	var reach := 58.0 * (-1.0 if foe else 1.0)
-	z_index = 1
 	var tw := create_tween()
+	if cuts():
+		tw.tween_method(_flare, 0.0, 1.0, 0.35)
+		tw.tween_callback(cut_to.bind(target))
+		tw.tween_callback(landed)
+		tw.tween_interval(0.8)
+		tw.tween_callback(cut_back)
+		tw.tween_method(_flare, 1.0, 0.0, 0.3)
+		return tw
+	z_index = 1
 	if foe:
 		tw.tween_method(_flare, 0.0, 1.0, 0.25)
 	tw.tween_property(self, "position", target.position - Vector2(reach, 0) + Vector2(0, 2), 0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)

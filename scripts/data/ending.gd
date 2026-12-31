@@ -90,6 +90,13 @@ static func scene(company, id: String) -> Dictionary:
 		for s in d.steps:
 			if s[0] == "say" and s[2].has(TUNNEL):
 				s[2][s[2].find(TUNNEL)] = NO_TUNNEL
+	if id == "e_council":                  # whoever lived brings the shield, and names the other one
+		d = d.duplicate(true)
+		var one: bool = Missions.Ashford.alive(company) == "rosamund"
+		d.cast.knight.merge({"file": (Missions.Ashford.ROSAMUND if one else Missions.Ashford.WYSTAN).file, "name": (Missions.Ashford.ROSAMUND if one else Missions.Ashford.WYSTAN).name}, true)
+		for s in d.steps:
+			if s[0] == "say" and s[2].has(FALLEN):
+				s[2][s[2].find(FALLEN)] = FALLEN % ("Wystan" if one else "Rosamund")
 	var back := waiting(company)
 	if id != "e_home" or back.is_empty():
 		return d
@@ -117,6 +124,7 @@ static func join(company) -> void:
 const HOME_AT := 2                  # the step in e_home in which everybody comes running
 
 # What we tell the queen, with and without having been in the old mine.
+const FALLEN := "And %s will never sit here again, either."
 const TUNNEL := "And they were digging towards this city. We found their tunnel in the old mine. What are they looking for?"
 const NO_TUNNEL := "And the orders speak of this city, again and again. What are they looking for here?"
 
@@ -162,18 +170,25 @@ const SCENES := {
 		],
 	},
 	"e_council": {
-		"place": "war_council",
+		"place": "knights_hall",
 		"cast": {
 			"leader": {"x": -40.0}, "c0": {"x": -96.0, "back": true}, "c1": {"x": -150.0}, "c2": {"x": -204.0, "back": true}, "c3": {"x": -256.0},
 			"queen": {"file": P.CITY + "queen.png", "name": "The Queen", "x": 400.0, "left": true},
-			"hale": {"file": P.CITY + "guildmaster.png", "name": "Guildmaster Hale", "x": 460.0, "left": true, "back": true},
-			"scribe": {"file": CITIZENS + "royal_scribe.png", "name": "Royal scribe", "x": 516.0, "left": true},
-			"guard_1": {"file": P.CITY + "bodyguard.png", "name": "Royal guard", "x": 580.0, "left": true, "back": true},
+			"hale": {"file": P.CITY + "guildmaster.png", "name": "Guildmaster Hale", "x": 446.0, "left": true, "back": true},
+			"scribe": {"file": CITIZENS + "royal_scribe.png", "name": "Royal scribe", "x": 494.0, "left": true},
+			"guard_1": {"file": P.CITY + "bodyguard.png", "name": "Royal guard", "x": 536.0, "left": true, "back": true},
+			"sabine": {"file": P.CITY + "knight_sabine.png", "name": "Dame Sabine", "x": 612.0, "left": true, "back": true}, "maude": {"file": P.CITY + "knight_maude.png", "name": "Dame Maude", "x": 576.0, "left": true},
+			"knight": {"file": P.CITY + "knight_rosamund.png", "name": "Dame Rosamund", "x": -20.0, "back": true},
 			"runner": {"file": P.CITY + "rabbit_b.png", "name": "Su Lan", "x": -60.0},
 		},
 		"steps": [
 			["run", {"leader": 300.0, "c0": 246.0, "c1": 192.0, "c2": 138.0, "c3": 84.0}, 3.0],
-			["say", "queen", ["Do you hear the bells? They are ringing for the Dawnlit Staff. She came to me last night, and she told me that she could not have done it without your help. So it was you. And there are so few of you!"]],
+			["say", "queen", ["Sabine rode through the night to tell me about Ashford. So I already know who isn't coming back."]],
+			["walk", "knight", 352.0, 1.8], ["say", "knight", ["I've brought his shield, Your Majesty.", FALLEN]],
+			["wait", 0.8], ["say", "queen", ["Forty years he sat at this table, and I never heard the end of that joke."]],
+			["say", "knight", ["We did. The old knight comes home, and his wife opens the door, and she says: You're late. Supper's cold."]],
+			["wait", 1.4], ["say", "maude", ["...That's not even funny."]], ["say", "queen", ["No. It isn't.", "Put it on his chair, and tie the black cloth around it. ...You're late, Rowan. Supper's cold."]], ["wait", 1.2],
+			["say", "queen", ["Do you hear the bells? They are ringing for the Dawnlit Staff. She told me that she could not have done it without your help. So it was you. And there are so few of you!"]],
 			["say", "leader", ["There were more of us, before that night."]],
 			["wait", 0.7],
 			["say", "queen", ["...Yes. Forgive me. Some of those bells are ringing for you, too. I want to thank you, and I don't even know whom I am thanking. Scribe, write it down. Which lord do they serve?"]],

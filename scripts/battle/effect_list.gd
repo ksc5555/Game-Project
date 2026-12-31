@@ -116,6 +116,8 @@ const LIGHT := {"steel": Color(0.8, 0.78, 0.7), "demon": Color(0.62, 0.26, 0.22)
 const HIT := ["blood", "chest", 0.0]
 const ATTACKS := {
 	"oathsworn": {"col": "steel", "move": "strike", "swing": [["slash_steel", "chest", 0.0]], "hit": [HIT]},
+	"rosamund": {"col": "steel", "move": "strike", "body": "stab", "swing": [["stab_steel", "chest", 0.0]], "hit": [HIT]},
+	"wystan": {"col": "steel", "move": "strike", "swing": [["slash_steel", "chest", 0.0]], "hit": [HIT]},
 	"godwin": {"col": "steel", "move": "strike", "swing": [["slash_steel", "chest", 0.0]], "hit": [HIT]},
 	"arbalister": {"col": "steel", "move": "cast", "fly": ["bolt", 0.0, 0.16], "hit": [HIT]},
 	"alchemist": {"col": "acid", "move": "cast", "fly": ["flask_acid", 40.0, 0.4], "hit": [["split_acid", "chest", 0.0]]},
@@ -259,6 +261,12 @@ const SKILLS := {
 	"Show the Way": {"col": "gold", "move": "cast", "own": [["ring_gold", "ground", 0.05]], "swing": [["lamp", "feet", 0.0]], "lag": 0.45, "dim": 0.45, "rest": 1.0},
 	"Lamp Oil": {"col": "forge", "move": "cast", "fly": ["flask_oil", 44.0, 0.42], "hit": [["oilfire", "feet", 0.0]], "dim": 0.6, "shake": 3.0, "rest": 1.1},
 	"Grow Back": {"col": "honey", "move": "still", "own": [["bubbles", "feet", 0.0]], "dim": 0.7, "lag": 0.6, "rest": 1.1},
+	"Long thrust": {"col": "steel", "move": "strike", "body": "stab", "swing": [["stab_steel", "chest", 0.0]], "hit": [HIT], "shake": 4.0, "dim": 0.75},
+	"Keep away!": {"col": "steel", "move": "strike", "body": "stab", "swing": [["stab_steel", "chest", 0.0]], "hit": [HIT, ["cloud_dust", "feet", 0.05]], "dim": 0.75},
+	"For Ashford!": {"col": "gold", "move": "still", "own": [["shout_steel", "mouth", 0.0]], "hit": [["motes_gold", "feet", 0.1]], "dim": 0.75, "lag": 0.3, "rest": 0.9},
+	"Great swing": {"col": "steel", "move": "strike", "swing": [["slash_steel", "chest", 0.0]], "hit": [HIT], "shake": 5.0, "dim": 0.75},
+	"Split the iron": {"col": "steel", "move": "strike", "body": "smash", "hit": [["clang", "chest", 0.0], ["cloud_dust", "feet", 0.05]], "shake": 6.0, "dim": 0.75},
+	"Come and get me!": {"col": "steel", "move": "still", "own": [["shout_steel", "mouth", 0.0], ["ring_dust", "ground", 0.12]], "dim": 0.75, "shake": 1.5, "rest": 0.9},
 	"Shield of the Dawn": {"col": "gold", "move": "still", "own": [["shield_glint", "feet", 0.0], ["ring_dust", "ground", 0.12]], "hit": [["motes_gold", "feet", 0.1]], "dim": 0.75, "shake": 1.5, "rest": 0.9},
 	"Break the Iron": {"col": "steel", "move": "strike", "body": "smash", "hit": [["clang", "chest", 0.0], ["cloud_dust", "feet", 0.05]], "shake": 6.0, "dim": 0.75},
 	"On Your Feet!": {"col": "gold", "move": "still", "own": [["shout_steel", "mouth", 0.0]], "hit": [["motes_gold", "feet", 0.1]], "dim": 0.75, "lag": 0.3, "rest": 0.9},

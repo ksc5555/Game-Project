@@ -34,9 +34,9 @@ const LINE := preload("res://assets/sprites/ui/book/line.png")
 
 # Quests whose next step is no place on the war map: where to go. And who each quest is about.
 const PLACE := {"The noise beyond the forest": "village_left", "The road to Morrowgard": "city_hill", "Take back our home": "city_castle",
-	"News from the mine": "city_labyrinth", "Beat Me First": "city_guild", "The Other Arm": "city_camp", "The lost expedition": "laby_nest"}
+	"News from the mine": "city_labyrinth", "A letter for the knights": "knights_hall", "Beat Me First": "city_guild", "The Other Arm": "city_camp", "The lost expedition": "laby_nest"}
 const WHO := {"The noise beyond the forest": "elder", "The road to Morrowgard": "queen", "Take back our home": "raid_captain",
-	"The army's march": "saintess", "News from the mine": "archmage", "The raiders' stores": "war_goblin", "The lost patrol": "guard_c",
+	"The army's march": "saintess", "News from the mine": "archmage", "A letter for the knights": "knight_maude", "The last town": "knight_rowan", "The raiders' stores": "war_goblin", "The lost patrol": "guard_c",
 	"The crown's pay": "guildmaster", "The lost expedition": "runesmith_f", "The chapel on the road": "thrall_slave", "Hounds in the burned fields": "horned_hound"}
 
 var company

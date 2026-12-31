@@ -253,7 +253,7 @@ func _fill() -> void:
 				c.open_gear(x[1] == 1))
 
 	P = "The war map"
-	var order: Array = ["meadow", "chapel", "fields", "camp", "bridge", "field", "fort", "mine", "depot", "forest", "village", "edge", "deadwood", "captain"]
+	var order: Array = ["meadow", "chapel", "fields", "camp", "bridge", "field", "fort", "mine", "depot", "forest", "village", "ashford", "edge", "deadwood", "captain", "castle"]
 	_map(P, "The beginning of Act 1", [], "city")
 	for k in order.size():
 		var id: String = order[k]
@@ -267,9 +267,9 @@ func _fill() -> void:
 			if w > 0:
 				_tale(P, "m_%s_%s" % [id, M.between(id, waves.size() - w)], n + ": deeper in" if id != "captain" else n + ": the next rank", won)
 			if not waves[w].is_empty():
-				_battle(P, "Battle: " + n + (" (%d of %d)" % [w + 1, waves.size()] if waves.size() > 1 else ""), M.picture(id, w == 0), waves[w], [M.HELP[id]] if M.HELP.has(id) else [], M.level(id))
+				_battle(P, "Battle: " + n + (" (%d of %d)" % [w + 1, waves.size()] if waves.size() > 1 else ""), M.picture(id, w == 0, waves[w]), waves[w], M.help(probe, id, waves[w]), M.level(id))
 		_tale(P, "m_%s_after" % id, n + ": afterwards", won)
-		if id == "captain":
+		if id == "castle":
 			for x in [["e_home", "The ending: home"], ["e_council", "The ending: the queen's council"], ["e_pass", "The ending: the pass"]]:
 				_tale(P, x[0], x[1], order)
 			_add(P, "The ending: the card", func():

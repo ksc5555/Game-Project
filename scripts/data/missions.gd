@@ -13,12 +13,16 @@ extends RefCounted
 
 const Cfg = preload("res://scripts/core/cfg.gd")
 const Skills = preload("res://scripts/data/skills.gd")
+const Ashford = preload("res://scripts/data/ashford.gd")
 const DIR := "res://assets/sprites/characters/"
 const START := "city"
-const FIERCE := {"fort": 1.27, "captain": 1.2, "mine": 1.1}       # a last stand: tougher demons, but only when the one in HELP fights beside the company
+const FIERCE := {"fort": 1.27, "captain": 1.2, "castle": 1.4, "mine": 1.1}       # a last stand: tougher demons, but only when the one in HELP fights beside the company
 const HELP := {"captain": "saintess", "fort": "saintess", "mine": "tomas"}      # who fights beside the company there, in the story spot
 const BOSS := "captain"
-const LORD := "vorgath"            # who comes out of the real portal when the Raid Captain is dead
+const LAST := "castle"             # the end of the act: burning Ashford. Nobody knows of it before the Raid Captain is dead
+const LORD := "vorgath"            # who came through the real portal, and waits in the castle yard of Ashford
+const DRUMS := 1.07                # Vorgath is stronger while his drums beat
+const SHOT := 0.12                 # the archers of Ashford hit him first, when we have freed them
 const RANK_EASE := 0.88            # the Raid Captain's guard is weaker than he is
 const MINE_EASE := 1.12             # three fights in a row, by people of level 4
 const REST := 0.35                  # how much of what is missing comes back between two fights
@@ -52,8 +56,12 @@ const NODES := {
 		"goal": "The queen's army is fighting the demons here, so nobody is watching the trees. It's our best way into the wood.", "foes": ["cleaver", "orc", "hound", "goblin"]},
 	"deadwood": {"name": "The Dead Wood", "level": 7, "at": Vector2(604, 152), "place": "forest_dead", "kind": "Free the prisoners", "gold": 30, "rest": true, "after": ["edge"],
 		"goal": "Nothing has grown here since the summoning stones woke up. The demons keep their prisoners between the stones.", "foes": ["ogre", "cleaver", "ironclad", "drummer"]},
-	"captain": {"name": "Baalzakar", "level": 8, "at": Vector2(599, 94), "place": "captains_camp", "kind": "Last battle of the act", "gold": 60, "after": ["deadwood"],
+	"captain": {"name": "Baalzakar", "level": 8, "at": Vector2(599, 94), "place": "captains_camp", "kind": "Our enemy", "gold": 40, "after": ["deadwood"],
 		"goal": "Baalzakar burned our home. The Dawnlit Staff wants to put out his summoning stones, and she can't do it alone.", "foes": ["goblin", "orc", "drummer", "captain"]},
+	"ashford": {"name": "Ashford", "level": 5, "at": Vector2(513, 123), "place": "ashford", "kind": "Our own people", "after": ["bridge"],
+		"goal": "This is the last town beyond the river that still stands. Three of the queen's knights guard it."},
+	"castle": {"name": "Ashford Castle", "level": 8, "at": Vector2(513, 86), "place": "ashford_fire", "kind": "Last battle of the act", "gold": 40, "after": ["captain"],
+		"goal": "Ashford is burning. Something huge came through the portal, and it went straight there.", "foes": ["cleaver", "orc", "drummer", "twinblade"]},
 }
 
 const ROADS := [
@@ -77,6 +85,10 @@ const ROADS := [
 	["village", "edge", "safe", [Vector2(610, 206), Vector2(632, 202)]],
 	["edge", "deadwood", "hazardous", [Vector2(632, 168)]],
 	["deadwood", "captain", "patrolled", [Vector2(603, 122)]],
+	["forest", "ashford", "patrolled", [Vector2(478, 128)]],
+	["ashford", "village", "patrolled", [Vector2(516, 140), Vector2(548, 178)]],
+	["ashford", "castle", "safe", [], "captain"],
+	["captain", "castle", "safe", [Vector2(566, 98), Vector2(556, 122)], "captain"],
 ]
 
 const ALERTS := ["Low", "Raised", "High"]
@@ -98,7 +110,7 @@ const TALES := {
 		"ask": "The recruits are watching us. What do we do before we go?", "ways": [
 			{"text": "Show the recruits how to stand.", "foes": [], "tired": 0.5, "calm": 8, "say": "Keep your feet apart and your shield up. And breathe. Everybody forgets to breathe."},
 			{"text": "Help with the hay.", "foes": [], "tired": 0.5, "gain": {"rations": 4}, "say": "Give me that fork. I haven't forgotten how to do this."}],
-		"after": [["say", "farmer", ["You're good people. If you come back this way, my door is open."]], ["say", "cap", ["Go to the camp first. Ask for Sergeant Wyll, and tell him that I haven't forgotten him."]]]},
+		"after": [["say", "farmer", ["You're good people. If you come back this way, my door is open."]], ["say", "cap", ["Go to the camp first. Ask for Sergeant Wyll, and tell him that I haven't forgotten him.", "And when you are back in the city, take this letter to the castle. It's for the knights of the round table."]]]},
 	"camp": {
 		"cast": {"sergeant": {"file": DIR + "city/guard_a.png", "name": "Sergeant Wyll", "x": 372.0, "left": true}, "picket": {"file": DIR + "city/guard_b.png", "name": "Picket", "x": 440.0, "left": true, "back": true}},
 		"before": [["say", "sergeant", ["So you're what the guild sent us? No offence, but I asked for two hundred soldiers.", "The demons swim across the river at dusk. Every night there are more of them and fewer of us."]],
@@ -126,15 +138,16 @@ const TALES := {
 		"after": [["say", "guard", ["You came just in time. The leg will heal. Everybody at the queen's fields will hear who saved me."]],
 			["walk", "farmer", 430.0, 1.8], ["say", "farmer", ["Are they gone? Really gone? Then I can sow again. Ash is good for barley, you know.", "Here, take some of last year's grain. And you, soldier, lean on me. I'll walk you back to your friends."]]], "gain": {"rations": 4}},
 	"bridge": {
-		"cast": {"ser": {"file": DIR + "city/guard_e.png", "name": "Bridge warden Tolly", "x": 372.0, "left": true}, "young": {"file": DIR + "city/guard_c.png", "name": "Spearman", "x": 438.0, "left": true, "back": true}},
+		"cast": {"ser": {"file": DIR + "city/guard_e.png", "name": "Bridge warden Tolly", "x": 372.0, "left": true}, "young": {"file": DIR + "city/guard_c.png", "name": "Spearman", "x": 438.0, "left": true, "back": true}, "hamo": {"file": DIR + "city/knight_hamo.png", "name": "Sir Hamo", "x": 506.0, "left": true}},
 		"before": [["say", "ser", ["Halt! Ah, you're ours. Good. I'm tired of shouting that at things that don't stop."]],
 			["say", "young", ["They tried to cross on the second night, and again on the fifth. We're still here. So is the bridge."]],
-			["say", "ser", ["The queen's land ends at that last stone. Everything beyond it belongs to the demons. I can open the way for you, but I can't send anybody with you."]]],
+			["say", "ser", ["The queen's land ends at that last stone. Everything beyond it belongs to the demons. I can open the way for you, but I can't send anybody with you."]],
+			["say", "hamo", ["Sir Hamo, of the round table! The queen sent me with their supper. I was going to have some of it myself, but have you seen how thin they are?"]]],
 		"ask": "The wardens have been awake for two days. Do we help before we cross?", "ways": [
 			{"text": "Carry their stores up from the cart.", "foes": [], "tired": 0.5, "gain": {"rations": 3, "torches": 1}, "say": "Sit down for an hour, all of you. We'll carry it."},
 			{"text": "Ask what they have seen on the other side.", "foes": [], "say": "You watch that road all day. Tell us everything that moves on it."}],
 		"after": [["say", "ser", ["Their depot lies straight ahead, and the forest is to the north. The burned village is behind all of that.", "But go south first, to the old mine. Demons climb out of it every night, and five Mountain Dwellers are trapped at the bottom. Their friends are at the entrance, and they can't get them out alone."]],
-			["say", "young", ["We'll keep a lamp burning on the bridge. If you have to run, run towards the lamp."]]]},
+			["say", "young", ["We'll keep a lamp burning on the bridge. If you have to run, run towards the lamp."]], ["say", "hamo", ["Take this, too. It's my supper. I insist! ...Take it quickly, please, before I look at it again."]]], "gain": {"rations": 2}},
 	"field": {
 		"cast": {"cap": {"file": DIR + "city/knight_captain.png", "name": "Captain Harrow", "x": 344.0, "back": true}, "orc": {"file": DIR + "demons/war_cleaver.png", "name": "Orc cleaver", "x": 700.0, "foe": true}, "dog": {"file": DIR + "demons/horned_hound_b.png", "name": "Horned hound", "x": 760.0, "foe": true, "back": true}},
 		"before": [["say", "cap", ["The Dawnlit Staff is a day ahead of us. She took the frontier fort with twenty guards, and now she has to hold it until the rest of us get there."]], ["shake", 3.0], ["run", {"orc": 500.0, "dog": 566.0}, 1.2],
@@ -142,8 +155,10 @@ const TALES := {
 		"ask": "They want to keep the army away from the fort. Where do we stand?", "ways": [
 			{"text": "Stand in the line with the soldiers.", "foes": ["cleaver", "hound", "goblin"], "hurt": 0.25, "say": "We'll stand here, next to you. Nobody takes a step back."},
 			{"text": "Run around the side and hit them hard.", "foes": ["cleaver", "goblin"], "loud": true, "say": "Keep them busy, Captain. We're going round!"}],
-		"after_cast": {"cap": {"file": DIR + "city/knight_captain.png", "name": "Captain Harrow", "x": 372.0, "left": true}, "sold": {"file": DIR + "city/guard_c.png", "name": "Soldier", "x": 440.0, "left": true, "back": true}},
-		"after": [["say", "cap", ["We held. Do you know how long it has been since I could say that?"]], ["say", "sold", ["Captain, there is smoke over the fort! They're attacking her right now!"]],
+		"after_cast": {"cap": {"file": DIR + "city/knight_captain.png", "name": "Captain Harrow", "x": 372.0, "left": true}, "sold": {"file": DIR + "city/guard_c.png", "name": "Soldier", "x": 440.0, "left": true, "back": true},
+			"late": {"file": DIR + "demons/war_orc.png", "name": "War orc", "x": 700.0, "foe": true}, "avice": {"file": DIR + "city/knight_avice.png", "name": "Dame Avice", "x": -60.0}},
+		"after": [["shake", 2.0], ["run", {"late": 330.0}, 1.0], ["say", "sold", ["Look out! That one isn't dead!"]], ["sound", "arrow_in"], ["fall", "late"], ["run", {"avice": 312.0}, 1.6],
+			["say", "avice", ["Dame Avice, of the round table. You're welcome."]], ["say", "leader", ["You hit him from up there? With one eye?"]], ["say", "avice", ["I only need one to aim."]], ["say", "cap", ["We held. Do you know how long it has been since I could say that?"]], ["say", "sold", ["Captain, there is smoke over the fort! They're attacking her right now!"]],
 			["say", "cap", ["An army is slow, but you are not. Run ahead and tell her that we're coming."]]]},
 	"fort": {
 		"cast": {"leader": {"x": 214.0}, "c0": {"x": 168.0, "back": true}, "c1": {"x": 122.0}, "c2": {"x": 76.0, "back": true}, "c3": {"x": 32.0},
@@ -169,7 +184,7 @@ const TALES := {
 			["say", "saint", ["Then you know better than anybody why I am here. This is only the first step. We hold this fort, then we cross the river, and then we put out their summoning stones."]],
 			["run", {"cap": 562.0, "s3": 616.0}, 1.4], ["say", "cap", ["The army is here, my lady. All of it, and most of it is out of breath."]], ["say", "s1", ["All hail the Dawn of Purity!"]],
 			["say", "saint", ["Harrow will leave some soldiers on these walls and bring the rest over the river. Godwin rides with me. I must light the wards of the city again, because I can't leave them dark for long. You can find me at the cathedral.", "Thank you for standing with us. When I prayed just now, my goddess told me something. She said that I will see you again, and that it will be on a battlefield."]],
-			["say", "leader", ["Did she say who wins?"]], ["say", "saint", ["No. She never tells me that part."]]]},
+			["say", "godwin", ["And if you cross the river, look in on Ashford. Three knights of our table are guarding it, and one of them will tell you a joke."]], ["say", "leader", ["Did she say who wins?"]], ["say", "saint", ["No. She never tells me that part."]]]},
 	"mine": {                              # Bekele and Tekle wait at the way in; Tekle fights beside us, unless he already came along
 		"cast": {"bekele": {"file": DIR + "city/adv_tunneller_a.png", "name": "Bekele", "x": 366.0, "left": true, "back": true}, "tomas": {"file": DIR + "roster/shieldbearer_m.png", "name": "Tekle", "x": 462.0, "left": true}},
 		"before": [["say", "bekele", ["You have weapons! Please, we need your help! But keep back from that hole. Demons climb out of it.", "I am Bekele, and I used to dig here. Five of our people were on their way to the city when the demons came down the road. So I hid them in the mine. I told them that it was safe."]],
@@ -205,12 +220,14 @@ const TALES := {
 				["with", "bertram", "bertram", ["The very same. I would know them anywhere."]],
 				["say", "leader", ["So they don't want the castle. They want the Abyss. Why would anybody want to break into that place?", "The Unbound Tome has to hear about this."]]]}},
 	"depot": {
-		"cast": {},
+		"cast": {"sabine": {"file": DIR + "city/knight_sabine.png", "name": "Dame Sabine", "x": 330.0, "back": true}},
 		"standing": true, "before": [],
-		"ask": "Everything they stole from us is here, and almost nobody is guarding it. The others can't be far away. What do we do first?", "ways": [
+		"ask": "Everything they stole from us is here. And this knight, Dame Sabine, has been hiding here for two days. She knows which guard sleeps. What do we do first?", "ways": [
 			{"text": "Set fire to all of it.", "foes": ["ironogre", "orc", "drummer"], "loud": true, "hurt": 0.2, "deed": "burnt", "glad": "jun", "sour": "anselm", "say": "Light it. Don't leave a single sack... Wait. What is that coming through the smoke? It's wearing IRON!"},
-			{"text": "Take back as much food as we can carry.", "foes": ["orc", "cleaver", "imp"], "gain": {"rations": 6, "water": 2}, "deed": "food", "glad": "anselm", "say": "Fill your packs first. It was our food anyway."}],
-		"after": [["with", "bertram", "bertram", ["They took our hinges, too. Why would they take the hinges?"]], ["say", "leader", ["One of those sacks had Edda's mark on it. They were eating our turnips!", "Hungry soldiers fight badly. That is true for demons, too."]]]},
+			{"text": "Take back as much food as we can carry.", "foes": ["orc", "cleaver", "imp"], "gain": {"rations": 6, "water": 2}, "deed": "food", "glad": "anselm", "say": "Fill your packs first. It was our food anyway."},
+			{"text": "Go in quietly, the way Sabine shows us.", "foes": ["orc", "cleaver"], "tired": 0.5, "gain": {"rations": 2}, "say": "You lead, and we'll walk where you walk."}],
+		"after_cast": {"sabine": {"file": DIR + "city/knight_sabine.png", "name": "Dame Sabine", "x": 350.0, "left": true}},
+		"after": [["with", "bertram", "bertram", ["They took our hinges, too. Why would they take the hinges?"]], ["say", "leader", ["One of those sacks had Edda's mark on it. They were eating our turnips!", "Hungry soldiers fight badly. That is true for demons, too."]], ["say", "sabine", ["Sabine, of the round table. I'm staying. Somebody has to count who comes looking for his supper. You never saw me."]]]},
 	"forest": {
 		"cast": {},
 		"standing": true, "before": [],
@@ -239,10 +256,11 @@ const TALES := {
 			{"text": "Stand in the front line at once.", "foes": ["cleaver", "orc", "hound"], "hurt": 0.15, "say": "Step back and catch your breath. We'll take your place!"},
 			{"text": "Get the wounded out first.", "foes": ["cleaver", "orc", "hound", "goblin"], "gain": {"medicine": 1}, "say": "Put your arm around my neck. I've got you. ...Now for the demons!"}],
 		"after_cast": {"leader": {"x": 232.0}, "c0": {"x": 180.0, "back": true}, "c1": {"x": 128.0}, "c2": {"x": 76.0, "back": true}, "c3": {"x": 26.0},
-			"cap": {"file": DIR + "city/knight_captain.png", "name": "Captain Harrow", "x": 366.0, "left": true}, "s1": {"file": DIR + "city/guard_c.png", "name": "Soldier", "x": 414.0, "back": true, "down": true}, "s2": {"file": DIR + "city/guard_f.png", "name": "Soldier", "x": 318.0, "back": true}, "s3": {"file": DIR + "city/guard_e.png", "name": "Soldier", "x": 280.0, "down": true}, "s4": {"file": DIR + "city/guard_a.png", "name": "Soldier", "x": 342.0, "back": true}, "s5": {"file": DIR + "city/guard_b.png", "name": "Soldier", "x": 440.0, "back": true},
+			"maude": {"file": DIR + "city/knight_maude.png", "name": "Dame Maude", "x": -60.0}, "cap": {"file": DIR + "city/knight_captain.png", "name": "Captain Harrow", "x": 366.0, "left": true}, "s1": {"file": DIR + "city/guard_c.png", "name": "Soldier", "x": 414.0, "back": true, "down": true}, "s2": {"file": DIR + "city/guard_f.png", "name": "Soldier", "x": 318.0, "back": true}, "s3": {"file": DIR + "city/guard_e.png", "name": "Soldier", "x": 280.0, "down": true}, "s4": {"file": DIR + "city/guard_a.png", "name": "Soldier", "x": 342.0, "back": true}, "s5": {"file": DIR + "city/guard_b.png", "name": "Soldier", "x": 440.0, "back": true},
 			"orc": {"file": DIR + "demons/war_cleaver.png", "name": "Orc cleaver", "x": 486.0, "foe": true, "down": true}, "gob": {"file": DIR + "demons/war_goblin_b.png", "name": "War goblin", "x": 536.0, "foe": true, "back": true}, "orc2": {"file": DIR + "demons/war_orc.png", "name": "War orc", "x": 584.0, "foe": true}, "dog": {"file": DIR + "demons/horned_hound_b.png", "name": "Horned hound", "x": 740.0, "foe": true, "back": true}},
 		"after": [["say", "cap", ["Their first wave is broken! My soldiers will tell their grandchildren about that.", "But listen to those drums. The next wave is already coming."]], ["say", "leader", ["Can you hold them without us? Then we'll go in through the trees and get your people out."]], ["say", "cap", ["We can now. Go quietly. We'll make sure that they keep looking at us."]],
-			["face", "cap", "right"], ["run", {"dog": 540.0}, 0.9], ["strike", "orc2", "s2"], ["strike", "s2", "gob"], ["say", "cap", ["Shields up! For Morrowgard!"]], ["shake", 3.0]]},
+			["run", {"maude": 454.0}, 1.6], ["say", "maude", ["Dame Maude, of the round table! The queen has finally let me out! Where are they?"]], ["say", "cap", ["Everywhere, Dame Maude."]], ["say", "maude", ["GOOD! You go and do what you came for. Nothing gets past me into that wood behind you."]],
+			["face", "cap", "right"], ["run", {"dog": 540.0}, 0.9], ["strike", "maude", "orc2"], ["strike", "orc2", "s2"], ["strike", "s2", "gob"], ["say", "cap", ["Shields up! For Morrowgard!"]], ["shake", 3.0]]},
 	"deadwood": {
 		"cast": {"woman": {"file": DIR + "city/woman_c.png", "name": "Prisoner", "x": 372.0, "back": true}, "sold": {"file": DIR + "city/guard_d.png", "name": "Captured soldier", "x": 424.0, "left": true, "back": true},
 			"orc": {"file": DIR + "demons/war_ironclad.png", "name": "Ironclad orc", "x": 500.0, "foe": true}, "drum": {"file": DIR + "demons/war_drummer.png", "name": "War drummer", "x": 566.0, "foe": true, "back": true}},
@@ -269,20 +287,15 @@ const TALES := {
 		"ask": "This is the one who burned our home.", "ways": [
 			{"text": "This is for Osric, for Hesper, and for all of them.", "foes": [], "say": "This is for every name on that wall."},
 			{"text": "Say nothing, and draw your weapon.", "foes": [], "say": "..."}],
-		"after_cast": {"captain": {"file": DIR + "demons/vorgath.png", "name": "Vorgath", "x": 500.0, "foe": true}, "saint": {"file": DIR + "story/saintess.png", "name": "The Dawnlit Staff", "x": 316.0},
-			"k1": {"file": DIR + "city/dawn_captain.png", "name": "Captain Godwin", "x": 370.0, "back": true}, "s2": {"file": DIR + "city/guard_c.png", "name": "Soldier", "x": -110.0}, "s3": {"file": DIR + "city/guard_f.png", "name": "Soldier", "x": -160.0, "back": true}},
-		"after": [["say", "captain", ["Hah... You think that this is the end? I am only the BEGINNING."]],
-			["say", "captain", ["There are five of us, little candle. Five Generals, and I was only the first one through the door. One of the others is already in your lands, and she never needed a portal."]],
-			["fall", "captain"], ["wait", 0.6], ["say", "saint", ["Five of them..."]], ["say", "leader", ["Four."]], ["shake", 4.0], ["wait", 0.8],
-			["say", "leader", ["Listen! The war drums have stopped, all over the town."]],
-			["say", "saint", ["They're running, and their portal is burnt out. No more of them can come through. Look up! I can feel the morning."]],
-			["run", {"s2": 412.0, "s3": 450.0}, 2.6], ["face", "k1", "left"], ["face", "s2", "left"], ["face", "s3", "left"],
-			["say", "s2", ["He's dead! The Dawnlit Staff has killed the giant!"]], ["say", "k1", ["All hail the Dawnlit Staff!"]], ["shake", 2.0],
-			["say", "saint", ["I struck him down, yes. But not without the help of these people! They broke the ranks of his captain, and they stood beside me until he fell."]],
-			["say", "s3", ["Then we owe them our thanks, too! Who are they?"]], ["say", "leader", ["We're from the village that his demons burned."]], ["say", "s3", ["And they came back to fight them? Three cheers for them!"]], ["shake", 2.0],
-			["face", "saint", "left"], ["say", "saint", ["They'll sing mostly about me, because they know my name. But I will tell everybody who was here."]],
-			["say", "leader", ["You struck the hardest blows. We only came for our home."]], ["say", "saint", ["I couldn't have reached him alone. The queen will hear that from me."]],
-			["say", "leader", ["Baalzakar was carrying orders from somebody called Rhazul, who is gathering her packs in the Sect Lands. That must be the General whom he meant. The Black Knight has gone there, too.", "But not tonight. Tonight, we go home."]]]},
+		"after_cast": {"captain": {"file": DIR + "demons/raid_captain.png", "name": "Baalzakar", "x": 470.0, "foe": true}, "saint": {"file": DIR + "story/saintess.png", "name": "The Dawnlit Staff", "x": 330.0}},
+		"after": [["say", "saint", ["It's over, Baalzakar. Your guards are dead."]],
+			["say", "captain", ["Hah... Hahaha... HAHAHAHA!"]], ["say", "leader", ["Why is he laughing?"]],
+			["say", "captain", ["You fought so hard to reach me. All day long! And I only had to keep you here."]],
+			["say", "leader", ["Keep us here? What for?"]],
+			["say", "captain", ["Go and look behind my camp, little heroes. You're too late. Hahaha... too... late..."]],
+			["fall", "captain"], ["shake", 3.0], ["wait", 0.7], ["say", "saint", ["He was only stalling. Come, quickly!"]]]},
+	"ashford": Ashford.PEACE,
+	"castle": Ashford.FIRE,
 }
 
 # ---- any order ----
@@ -307,6 +320,8 @@ const INSTEAD := [
 	["captain", true, "Thank you for standing with us. When I prayed just now, my goddess told me something. She said that I will see you again, and that it will be on a battlefield.", "Thank you for standing with us. My goddess says that this was not our last battlefield. I'm beginning to think that she likes you."],
 	["captain", true, "Harrow will leave some soldiers on these walls and bring the rest over the river. Godwin rides with me. I must light the wards of the city again, because I can't leave them dark for long. You can find me at the cathedral.", "Harrow and Godwin will hold these walls now. I must light the wards of the city again, because I can't leave them dark for long. You can find me at the cathedral."],
 	["village", true, "There were eight of us. The orcs dragged the other five away to the east, still alive. If you take back that village, we'll hold it for you. We owe you that.", "There were eight of us. The orcs dragged the other five away to the east, still alive. We'll go to your village and help to hold it. We owe you that."],
+	["ashford", true, "Friends? Thank the Mother! The town is lost, but the people aren't. They're all in the castle, and Rowan is holding the door.", "It's YOU! You came back! The town is lost, but the people aren't. They're all in the castle, and Rowan is holding the door. That was the whole plan, remember?"],
+	["captain", true, "And if you cross the river, look in on Ashford. Three knights of our table are guarding it, and one of them will tell you a joke.", "The knights of the round table won't forget your faces. Neither will I."],
 	["village", false, "Go down to the village. The oak is still standing, and nobody will hurt you there.", "Go back west, and don't stop before the stone bridge. The soldiers there will take you in."],
 ]
 # What the war map says about a place: [place, once this is won, words]
@@ -327,7 +342,12 @@ static func goal(company, id: String) -> String:
 	for n in NEWS:
 		if n[0] == id and n[1] in won(company):
 			return n[2]
-	return NODES[id].goal
+	return NODES[LAST].goal if id == "ashford" and burns(company) else NODES[id].goal
+
+
+# Ashford burns: from the Raid Captain's death on. Whoever walks to the town now walks into the last battle.
+static func burns(company) -> bool:
+	return BOSS in won(company)
 
 
 # A step of a scene (or any part of it) with the lines that fit what has been done.
@@ -344,7 +364,7 @@ static func _fitting(company, what: Variant) -> Variant:
 
 # Without their Captain the demons run: the village and the Dead Wood are free, also when we never went there.
 static func scatter(company) -> void:
-	for id in ["village", "deadwood"]:
+	for id in ["village", "deadwood"] + (["ashford"] if LAST in won(company) else []):
 		if not id in won(company):
 			company.flags["map_won"] = won(company) + [id]
 
@@ -365,7 +385,7 @@ static func alert(company) -> int:
 
 
 # Beyond the bridge the land is theirs.
-const EAST := ["mine", "depot", "forest", "village", "edge", "deadwood", "captain"]
+const EAST := ["mine", "depot", "forest", "ashford", "village", "edge", "deadwood", "captain", "castle"]
 
 static func side(id: String) -> String:
 	return "east" if id in EAST else "west"
@@ -479,6 +499,9 @@ static func road(a: String, b: String) -> Array:
 # The fights of a mission, one after another. What was left undone makes the last one harder.
 static func fights(company, id: String, way: int) -> Array:
 	var deeds: Array = company.flags.get("deeds", [])
+	if id == LAST:                       # the road, the street, and the one who came through the portal
+		var street: Array = ["twinblade", "ironclad", "goblin"]
+		return [TALES[id].ways[way].foes.duplicate(), street, [LORD]]
 	if id != BOSS:
 		var foes: Array = TALES[id].ways[way].foes.duplicate()
 		if alert(company) == 2 and foes.size() < 4 and NODES[id].kind in ["Under attack", "Raid", "Liberate"]:
@@ -489,7 +512,7 @@ static func fights(company, id: String, way: int) -> Array:
 			foes.append("imp")
 		var t: Dictionary = TALES[id].known if TALES[id].has("known") and knows_tekle(company) else TALES[id]
 		return [foes] + ([t.second[way]] if t.has("second") else t.get("ranks", []))
-	# The Raid Captain stands behind his guard. When he is dead, his master comes through the gate.
+	# The Raid Captain stands behind his guard.
 	var guard: Array = ["twinblade", "orc", "drummer"]
 	if not "depot" in won(company):
 		guard.insert(2, "goblin")
@@ -498,12 +521,14 @@ static func fights(company, id: String, way: int) -> Array:
 	var last: Array = ["captain", "ironogre"]
 	if not "fort" in won(company):
 		last.append("goblin")
-	return [guard, last, [LORD]]
+	return [guard, last]
 
 
-# Who fights beside the company there: ids of Skills.GUESTS. Tekle only until his people are safe. Against Vorgath, Captain Godwin comes, too.
+# Who fights beside the company there: ids of Skills.GUESTS. Tekle only until his people are safe. Against Vorgath there are three: Godwin, the knight we saved, and the Dawnlit Staff.
 static func help(company, id: String, foes := []) -> Array:
-	return (["godwin"] if LORD in foes else []) + [HELP[id]] if HELP.has(id) and not (id == "mine" and knows_tekle(company)) else []
+	if id == LAST:
+		return ["godwin", Ashford.alive(company), "saintess"] if LORD in foes else []
+	return [HELP[id]] if HELP.has(id) and not (id == "mine" and knows_tekle(company)) else []
 
 
 static func knows_tekle(company) -> bool:
@@ -511,14 +536,36 @@ static func knows_tekle(company) -> bool:
 
 
 # The picture behind a fight or a scene: the first fight for the mine is at the way in, and everything after it is down below.
-# The last battle of the act is at the real portal, behind the camp.
+# The end of the act begins on the road to Ashford, goes through its streets, and ends in the castle yard.
 static func picture(id: String, first: bool, foes := []) -> String:
-	return "ashford_yard" if LORD in foes else "mine_gate" if id == "mine" and first else NODES[id].place
+	if id == LAST:
+		return "ashford_yard" if LORD in foes else "forest_road" if first else NODES[id].place
+	return "mine_gate" if id == "mine" and first else NODES[id].place
 
 
 # How strong the demons of one fight are, beside the level of the place.
-static func fierce(id: String, foes: Array, help: bool) -> float:
-	return (float(FIERCE.get(id, 1.0)) if help else 1.0) * (RANK_EASE if id == BOSS and not BOSS in foes and not LORD in foes else 1.0) * (MINE_EASE if id == "mine" else 1.0)
+static func fierce(id: String, foes: Array, help: bool, left_out := -1) -> float:
+	if id == LAST:                       # left_out 0: his drums still beat (Ashford._burning)
+		return (float(FIERCE[id]) if LORD in foes else 1.0) * (DRUMS if LORD in foes and left_out == 0 else 1.0)
+	return (float(FIERCE.get(id, 1.0)) if help else 1.0) * (RANK_EASE if id == BOSS and not BOSS in foes else 1.0) * (MINE_EASE if id == "mine" else 1.0)
+
+
+# How much comes back after a fight, when so many are left (this one included): a whole hour by the fire before Ashford,
+# and everything once more if we have saved its healer.
+static func rest(company, id: String, left: int) -> float:
+	if id == LAST:
+		return 1.0 if left == 3 or int(company.flags.get("left_out", -1)) != 2 else REST_BOSS
+	return REST_BOSS if id == BOSS else REST
+
+
+# The archers shoot before he reaches us.
+static func shot(company) -> float:
+	return 0.0 if int(company.flags.get("left_out", -1)) == 1 else SHOT
+
+
+# Captain Harrow's letter for the knights in the castle: as long as there is still a war to win.
+static func letter(company) -> bool:
+	return "meadow" in won(company) and not company.flags.get("hall", false) and not BOSS in won(company)
 
 
 # The scene before the next fight, when so many are left. "" = straight on.
@@ -526,12 +573,13 @@ static func between(id: String, left: int, way := 0) -> String:
 	if TALES[id].has("second"):
 		return ["ogre", "gate"][way]
 	if id == BOSS:
-		return "last" if left == 2 else "twist"
+		return "last"
+	if id == LAST:
+		return "camp" if left == 2 else "yard"
 	return ("deep" if left == 2 else "end") if TALES[id].has("ranks") else ""
 
 
 # What happens before the Raid Captain's guard and he himself come on (and deeper in the mine): who runs in, and what is said.
-# twist, empty, lord: his end, the empty portal, and who waits in Ashford; these two are told in steps.
 const RANKS := {
 	"guard": {"come": {"raid_captain_b": 424.0, "war_orc_b": 500.0, "war_drummer": 640.0}, "back": 570.0,
 		"say": [["captain", "Guards! Bring me their heads, and I'll hang them on my banner!"]], "then": [["leader", "He's hiding behind his guard. We'll have to cut our way to him."]]},
@@ -548,41 +596,6 @@ const RANKS := {
 		"say": [["leader", "This is the bottom. Follow the rails. They must be in that tunnel."], ["tomas", "Hold on in there! We're coming!"]], "then": [["leader", "There are more of them down here!"]]},
 	"end": {"come": {"war_ogre": 520.0, "war_goblin": 430.0, "war_orc_b": 598.0},
 		"say": [["leader", "Is that all of them?"], ["tomas", "No. Put your hand on the floor. It's shaking."]], "then": [["leader", "An ogre! They used it to break through the rock!"]]},
-}
-
-
-# Baalzakar was only stalling. The real portal behind his camp is burnt out, and the footprints lead to Ashford, where his master waits.
-const GATE := {
-	"twist": {"place": "captains_camp",
-		"cast": {"captain": {"file": DIR + "demons/raid_captain.png", "name": "Baalzakar", "x": 470.0, "foe": true}, "saint": {"file": DIR + "story/saintess.png", "name": "The Dawnlit Staff", "x": 330.0}},
-		"steps": [["say", "saint", ["It's over, Baalzakar. Your guards are dead."]],
-			["say", "captain", ["Hah... Hahaha... HAHAHAHA!"]], ["say", "leader", ["Why is he laughing?"]],
-			["say", "captain", ["You fought so hard to reach me. All day long! And I only had to keep you here."]],
-			["say", "leader", ["Keep us here? What for?"]],
-			["say", "captain", ["Go and look behind my camp, little heroes. You're too late. Hahaha... too... late..."]],
-			["fall", "captain"], ["shake", 3.0], ["wait", 0.7], ["say", "saint", ["He was only stalling. Come, quickly!"]]]},
-	"empty": {"place": "broken_gate_shut",      # the real portal, burnt out: something has already come through
-		"cast": {"saint": {"file": DIR + "story/saintess.png", "name": "The Dawnlit Staff", "x": 330.0}},
-		"steps": [["say", "leader", ["A portal. It's as big as a cathedral!", "And there's nothing in it. It has burnt out."]],
-			["say", "saint", ["So the stones in the camp only fed this one. It was open, and now it's empty."]],
-			["wait", 0.6], ["say", "leader", ["Then what came through here?"]], ["wait", 0.6],
-			["say", "saint", ["Look at the ground. One footprint is as long as my staff."]],
-			["say", "leader", ["They lead west. What lies that way?"]], ["say", "saint", ["Ashford. The whole town is there. RUN!"]]]},
-	"lord": {"place": "ashford_yard",
-		"cast": {"leader": {"x": 268.0}, "c0": {"x": 216.0, "back": true}, "c1": {"x": 170.0}, "c2": {"x": 122.0, "back": true}, "c3": {"x": 78.0},
-			"saint": {"file": DIR + "story/saintess.png", "name": "The Dawnlit Staff", "x": 314.0, "back": true}, "k1": {"file": DIR + "city/dawn_captain.png", "name": "Captain Godwin", "x": -60.0},
-			"lord": {"file": DIR + "demons/vorgath.png", "name": "???", "veiled": true, "x": 400.0, "foe": true, "hidden": true}},
-		"steps": [["say", "leader", ["The gate is broken, and the castle is quiet. Too quiet."]], ["shake", 4.0], ["wait", 0.5],
-			["show", "lord", 1.2], ["walk", "lord", 496.0, 1.6], ["face", "lord", "left"], ["shake", 3.0],
-			["say", "lord", ["Baalzakar was a good dog. He kept you busy, just as I told him to."]],
-			["say", "saint", ["I have fought demons all my life, and I've never seen anything like you. What are you?"]],
-			["unveil", "lord", "Vorgath"], ["say", "lord", ["I am VORGATH OF RUIN."]], ["wait", 0.6], ["say", "lord", ["This castle is mine now, little candle. When you are dead, the kingdom is next."]],
-			["say", "leader", ["I've never heard that name. But I know what you did to this town."]],
-			["say", "leader", ["Then we can't let him win. Not here, and not today."]],
-			["run", {"k1": 358.0}, 1.6], ["say", "k1", ["My lady! I saw the smoke over Ashford, and I left the trees. You can punish me tomorrow!"]],
-			["say", "saint", ["Then there has to be a tomorrow, Godwin. Stand with us!"]],
-			["say", "lord", ["Do you see these helmets on my belt? The men who wore them said the same thing. I have room for a few more."]],
-			["say", "leader", ["He's all iron! Use hammers and magic. And if he points at somebody, protect them!"]]]},
 }
 
 
@@ -640,6 +653,11 @@ static func _stand(company, node: String, t: Dictionary, place: String, cast: Di
 static func scene(company, id: String) -> Dictionary:
 	var part := id.split("_")
 	var node := part[1]
+	if part[2] in Ashford.CHAPTERS:
+		var d: Dictionary = Ashford.chapter(company, part[2])
+		d.cast = PARTY.duplicate(true).merged(d.cast, true)
+		d.steps = _fitting(company, d.steps)
+		return d.merged({"crowd": ""})
 	var t: Dictionary = TALES[node].duplicate(true)
 	if t.has("known") and knows_tekle(company):
 		t.merge(t.known, true)
@@ -672,10 +690,6 @@ static func scene(company, id: String) -> Dictionary:
 				rank.come.erase("war_orc_b")
 			_rank(cast, steps, rank)
 		steps.append(["dark", 0.5])
-	elif GATE.has(part[2]):              # his end, and who comes after him
-		place = GATE[part[2]].place
-		cast.merge(GATE[part[2]].cast, true)
-		steps += GATE[part[2]].steps + [["dark", 0.6]]
 	elif RANKS.has(part[2]):             # between the fights with the Raid Captain
 		cast.merge(t.cast, true)
 		if node == BOSS:
@@ -700,11 +714,11 @@ static func scene(company, id: String) -> Dictionary:
 		steps.append(["dark", 0.5])
 	else:
 		cast.merge(t.get("after_cast", {}), true)
-		if node in ["camp", "fields", "meadow", "bridge"]:
+		if node in ["camp", "fields", "meadow", "bridge", "ashford"]:
 			cast.merge(t.cast)
-		if node == BOSS:
+		if node == LAST:
 			place = "ashford_yard"
+			var one: Dictionary = Ashford.ROSAMUND if Ashford.alive(company) == "rosamund" else Ashford.WYSTAN
+			cast["knight"] = Ashford.at(one, 384.0)
 		steps += t.after + [["dark", 0.8]]
-		if node == BOSS and not "village" in won(company):      # we came to him first
-			steps.insert(steps.size() - 2, ["say", "saint", ["Listen! They're running, out of the village and out of the Dead Wood. They have nobody left to follow."]])
 	return {"place": place, "crowd": place + ("_third" if cast.has("third") else ""), "cast": cast, "steps": _fitting(company, steps)}

@@ -26,7 +26,7 @@ extends RefCounted
 # DEALS and BODY: a sword bites into bare flesh and slides off iron; a hammer does not care about iron.
 #   Numbers: x harm. What is not listed is x1. An enemy without "body" is bare flesh. Broken armour is flesh too.
 
-const DEALS := {"oathsworn": "cut", "godwin": "cut", "ninja": "cut", "niamh": "cut", "arbalister": "pierce", "archer": "pierce", "tidespear": "pierce", "stalker": "pierce",
+const DEALS := {"oathsworn": "cut", "godwin": "cut", "wystan": "cut", "rosamund": "pierce", "ninja": "cut", "niamh": "cut", "arbalister": "pierce", "archer": "pierce", "tidespear": "pierce", "stalker": "pierce",
 	"runesmith": "blunt", "shieldbearer": "blunt", "monk": "blunt", "saintess": "blunt", "slinger": "stone", "lamplighter": "blunt", "beadkeeper": "blunt",
 	"forgepriest": "fire", "talisman": "fire"}      # everyone else: magic
 # What goes on hurting after the blow, every turn, as a part of the striker's strength. Any critical hit
@@ -149,6 +149,16 @@ const SKILLS := {
 		{"name": "Break the Iron", "deals": "blunt", "cost": 9, "kind": "hit", "icon": "hammer", "power": 1.0, "bare": 7, "text": "A blow with the pommel. Armour breaks, and everyone hits harder."},
 		{"name": "On Your Feet!", "cost": 10, "kind": "raise", "icon": "heart", "power": 24, "text": "Pull a fallen friend up again. Only once in a fight."},
 	],
+	"rosamund": [
+		{"name": "Long thrust", "cost": 9, "kind": "hit", "icon": "spear", "power": 1.3, "text": "The spear goes in deep, where the armour is thin."},
+		{"name": "Keep away!", "cost": 9, "kind": "hit", "icon": "spear", "power": 0.7, "weak": 0.8, "text": "She holds the enemy off. It will probably deal less damage."},
+		{"name": "For Ashford!", "cost": 10, "kind": "calm", "icon": "heart", "power": 14, "text": "Everyone grows calmer."},
+	],
+	"wystan": [
+		{"name": "Great swing", "cost": 11, "kind": "row", "icon": "sword", "power": 0.9, "text": "The battle axe sweeps through a whole enemy row."},
+		{"name": "Split the iron", "deals": "blunt", "cost": 9, "kind": "hit", "icon": "hammer", "power": 1.0, "bare": 6, "text": "The back of the axe breaks armour."},
+		{"name": "Come and get me!", "cost": 8, "kind": "guard", "icon": "shield", "text": "Take every blow meant for the others."},
+	],
 	"saintess": [
 		{"name": "Dawnstrike", "deals": "magic", "cost": 10, "kind": "row", "icon": "sun", "power": 1.0, "text": "Holy light comes down on a whole enemy row."},
 		{"name": "Hail the Dawn", "cost": 12, "kind": "healall", "icon": "sun", "power": 10, "text": "Her light mends the whole party."},
@@ -163,7 +173,7 @@ const SKILLS := {
 
 # What Attack looks like on its card.
 const ATTACK_ICON := {"arbalister": "crossbow", "alchemist": "satchel", "dawnpriest": "sun", "archer": "arrows", "arcanist": "orb",
-	"druid": "leaf", "forgepriest": "fire", "runesmith": "hammer", "tidespear": "spear", "tidecaller": "wave", "stalker": "daggers",
+	"druid": "leaf", "forgepriest": "fire", "runesmith": "hammer", "tidespear": "spear", "rosamund": "spear", "tidecaller": "wave", "stalker": "daggers",
 	"monk": "fist", "ninja": "daggers", "slinger": "stone", "talisman": "charm", "niamh": "glaive", "saintess": "sun", "lamplighter": "lantern", "beadkeeper": "fist"}
 
 # From the pack in the middle of a fight (one each): health, stamina or magic, points off a need.
@@ -224,7 +234,7 @@ const FOE_MOVES := {
 # What an enemy's ordinary blow is called on the name plate; "_heavy" = the great blow it raised its weapon for.
 # What the line at the bottom says when they do it: "The rat" + this.
 const BLOWS := {
-	"oathsworn": "cuts at %s", "godwin": "cuts at %s", "shieldbearer": "rams the shield into %s", "runesmith": "swings the hammer at %s", "arbalister": "shoots a bolt at %s", "archer": "shoots an arrow at %s",
+	"oathsworn": "cuts at %s", "godwin": "cuts at %s", "rosamund": "thrusts the spear at %s", "wystan": "swings the axe at %s", "shieldbearer": "rams the shield into %s", "runesmith": "swings the hammer at %s", "arbalister": "shoots a bolt at %s", "archer": "shoots an arrow at %s",
 	"slinger": "slings a stone at %s", "alchemist": "throws acid at %s", "dawnpriest": "calls sunlight down on %s", "druid": "sends sharp leaves at %s", "arcanist": "sings a sharp verse at %s",
 	"talisman": "throws a burning charm at %s", "tidespear": "thrusts the spear at %s", "tidecaller": "throws water at %s", "stalker": "stabs at %s, twice", "ninja": "cuts at %s, twice",
 	"monk": "punches %s", "beadkeeper": "pushes %s with an open palm", "lamplighter": "swings the lantern at %s", "saintess": "swings the staff at %s", "niamh": "cuts at %s with frost",
@@ -235,7 +245,7 @@ const BLOWS := {
 	"hollow": "lays an empty hand on %s", "weeper": "weeps over %s", "mother": "tears at %s", "unremembered": "drags %s down",
 }
 const STRIKES := {
-	"oathsworn": "Sword cut", "godwin": "Captain's cut", "shieldbearer": "Shield blow", "runesmith": "Hammer blow", "arbalister": "Bolt", "archer": "Blossom arrow", "slinger": "Sling stone",
+	"oathsworn": "Sword cut", "godwin": "Captain's cut", "rosamund": "Spear thrust", "wystan": "Axe blow", "shieldbearer": "Shield blow", "runesmith": "Hammer blow", "arbalister": "Bolt", "archer": "Blossom arrow", "slinger": "Sling stone",
 	"alchemist": "Acid splash", "dawnpriest": "Sunray", "druid": "Leaf shot", "arcanist": "Sung verse", "talisman": "Fire charm", "tidespear": "Spear thrust",
 	"tidecaller": "Water ball", "stalker": "Knife stab", "ninja": "Crossing cuts", "monk": "Iron fist", "beadkeeper": "Palm strike", "lamplighter": "Lantern swing",
 	"saintess": "Dawn staff", "niamh": "Frost cut",
@@ -319,6 +329,12 @@ const GUESTS := {
 	"godwin": {"name": "Captain Godwin", "cls": "godwin", "file": "res://assets/sprites/characters/city/dawn_captain.png",
 		"hp": 78, "atk": 10, "def": 4, "acc": 88, "eva": 3, "spd": 5, "stamina": 44, "row": "front", "reach": false,
 		"grows": {"hp": 7.0, "atk": 1.1, "def": 0.5, "stamina": 1.5}},
+	"rosamund": {"name": "Dame Rosamund", "cls": "rosamund", "file": "res://assets/sprites/characters/city/knight_rosamund.png",
+		"hp": 66, "atk": 12, "def": 3, "acc": 92, "eva": 7, "spd": 7, "stamina": 44, "row": "front", "reach": true,
+		"grows": {"hp": 6.0, "atk": 1.2, "def": 0.4, "stamina": 1.5}},
+	"wystan": {"name": "Sir Wystan", "cls": "wystan", "file": "res://assets/sprites/characters/city/knight_wystan.png",
+		"hp": 74, "atk": 12, "def": 3, "acc": 86, "eva": 4, "spd": 5, "stamina": 44, "row": "front", "reach": false,
+		"grows": {"hp": 6.5, "atk": 1.2, "def": 0.4, "stamina": 1.5}},
 	"niamh": {"name": "Niamh", "cls": "niamh", "file": "res://assets/sprites/characters/story/niamh_prologue.png",
 		"hp": 48, "atk": 12, "def": 2, "acc": 88, "eva": 10, "spd": 9, "stamina": 44, "row": "front", "reach": true,
 		"grows": {"hp": 6.0, "atk": 1.2, "def": 0.5, "spd": 0.15, "stamina": 2.0}},      # with every level of the company: she is always about as strong as they are

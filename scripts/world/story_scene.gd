@@ -232,6 +232,17 @@ func _run(steps: Array) -> void:
 						b.struck()
 						shake = 4.0).finished
 				create_tween().tween_property(self, "lean", 0.0, 0.5)
+			"blow":                         # [who strikes, {whom: at which answer}, flag knight]: one great blow, and they do not get up
+				for k in s[2]:
+					if int(s[2][k]) == int(company.flags.get("knight", 0)):
+						var big = cast[s[1]]
+						var hit = cast[k]
+						await big.strike(hit, func():
+							Sound.play("ground_slam", hit.position.x)
+							hit.struck()
+							shake = 9.0).finished
+						Sound.fall(hit.position.x)
+						await hit.fall().finished
 			"fall":
 				Sound.fall(cast[s[1]].position.x)
 				if not cast[s[1]].foe:

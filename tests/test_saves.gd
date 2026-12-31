@@ -97,7 +97,11 @@ func _open(path: String) -> void:
 			was.erase("safe")
 			ok(co.flags.lab.keys().size() == was.size() and was.keys().all(func(x): return x == "cell" and int(co.flags.lab.cell) == int(was.cell) or JSON.stringify(co.flags.lab.get(x)) == JSON.stringify(was[x])), at + ": the bag and the torch at the stair")
 			continue
-		ok(co.flags.has(k) and JSON.stringify(co.flags[k]) == JSON.stringify(was), "%s: the story, %s" % [at, k])
+		var now = co.flags.get(k)
+		if k == "map_won" and co.flags.get("act1_won", false):      # the act was won before there was an Ashford: it counts as won, too
+			ok("ashford" in now and "castle" in now, "%s: the act stays won" % at)
+			now = now.filter(func(n): return n in was)
+		ok(co.flags.has(k) and JSON.stringify(now) == JSON.stringify(was), "%s: the story, %s" % [at, k])
 	ok(co.summary() != "", at + ": no line for the title screen")
 	# --- the first save sets the old file aside, untouched
 	ok(co.save() and FileAccess.get_file_as_string(CompanyS.base + ".old") == text, at + ": the old save was not set aside")

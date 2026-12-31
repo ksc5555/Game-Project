@@ -61,7 +61,7 @@ func _init() -> void:
 	for id in M.NODES:
 		for a in M.NODES[id].get("after", []):
 			ok(M.level(a) <= M.level(id), "level of " + id)
-	ok(M.NODES.keys().all(func(k): return k == M.BOSS or M.level(k) < M.level(M.BOSS)), "the captain is the strongest")
+	ok(M.NODES.keys().all(func(k): return k in [M.BOSS, M.LAST] or M.level(k) < M.level(M.BOSS)), "the captain is the strongest")
 	const WEAK := ["goblin", "hound", "thrall", "imp"]
 	for id in M.NODES:
 		for r in M.roamers(id):

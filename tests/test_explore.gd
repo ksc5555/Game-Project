@@ -46,7 +46,9 @@ func _run() -> void:
 	var co = fresh()
 	ok(M.seen(co) == ["city"] and M.edge(co) == ["meadow"], "at first only the city, and one road")
 	for id in M.NODES:
-		if id != M.START:
+		if id == M.LAST:                 # nobody knows of it yet
+			ok(M.path(co, M.START, id).is_empty() and not M.path(fresh([M.BOSS]), M.START, id).is_empty(), "the last battle is known after the Raid Captain")
+		elif id != M.START:
 			ok(not M.path(co, M.START, id).is_empty() and M.way(co, M.START, id) == ["meadow"], id + ": can be walked to, up to the first unknown place")
 	# ---- the shortest way, along the painted roads ----
 	var all_ = fresh(["meadow", "chapel", "fields", "camp", "field", "bridge"])
@@ -97,7 +99,7 @@ func _run() -> void:
 	for id in M.TALES:
 		for won in [[], M.TALES.keys().filter(func(k): return k != id)]:
 			var c = fresh(won)
-			for part in ["before", "after"]:
+			for part in ["before", "after"] + (["burning"] if id == M.LAST else []):
 				var said := words(M.scene(c, "m_%s_%s" % [id, part]).steps)
 				for l in M.INSTEAD:
 					if (l[0] in won) == l[1]:
@@ -108,11 +110,11 @@ func _run() -> void:
 	ok(used.size() == M.INSTEAD.size(), "every other line is said somewhere: %d of %d" % [used.size(), M.INSTEAD.size()])
 	# ---- the Raid Captain first ----
 	var c = fresh(["meadow"])
-	ok(words(M.scene(c, "m_captain_after").steps).any(func(w): return "They're running" in w), "his demons run")
+	ok(words(M.scene(c, "m_castle_after").steps).any(func(w): return "They're running" in w), "his demons run")
 	M.scatter(c)
 	ok("edge" in M.won(c), "nobody has to fight for the edge of the wood any more")
 	ok("village" in M.won(c) and "deadwood" in M.won(c), "home is free")
-	c.flags["map_won"] = M.won(c) + ["captain"]
+	c.flags["map_won"] = M.won(c) + ["captain", "castle"]
 	var main_: Array = load("res://scripts/data/quests.gd").all(c).filter(func(q): return q.name == "Take back our home")
 	ok(main_[0].group == "done", "and the quest is done")
 	print("ALL PASSED (%d checks)" % good if bad == 0 else "%d FAILED of %d" % [bad, good + bad])

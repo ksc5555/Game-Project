@@ -33,8 +33,13 @@ const HOME := ["Take back our home", "Demons live in our village now. Every nigh
 	["Free our village.", ["village"]],
 	["Fight beside the queen's army at the edge of the Dead Wood.", ["edge"]],
 	["Free the prisoners in the Dead Wood.", ["deadwood"]],
-	["Help the Dawnlit Staff to defeat the Raid Captain.", ["captain"]]]]
+	["Help the Dawnlit Staff to defeat the Raid Captain.", ["captain"]],
+	["Go to Ashford. Something huge has come through the portal.", ["castle"]]]]
+const LETTER := ["A letter for the knights", "Captain Harrow has given us a letter for the knights of the round table. They sit in the castle.", "book", "meadow", [
+	["Bring the letter to the castle court in Morrowgard.", []]]]
 const SIDE := [
+	["The last town", "Three of the queen's knights guard Ashford, the last town beyond the river that still stands.", "shield", "bridge", [
+		["Visit Ashford, east of the northern forest.", ["ashford"]]]],
 	["The army's march", "The Dawnlit Staff is holding the frontier fort with only a few guards. The queen's army has to reach her in time.", "shield", "bridge", [
 		["Clear the old mine. Bring a torch.", ["mine"]],
 		["Stand with the army on the Long Field.", ["field"]],
@@ -55,8 +60,10 @@ static func all(company) -> Array:
 		return out
 	var won: Array = M.won(company)
 	out.append(_places(HOME, won, "main", [f.get("queen", false), "master" in f.get("met", []) or hired(company), hired(company)]))
+	if f.get("hall", false) or M.letter(company):
+		out.append(_places(LETTER, won, "quest", [f.get("hall", false)]))
 	for s in SIDE:
-		if s[3] in won:
+		if s[3] in won and not (s[4][0][1] == ["ashford"] and M.burns(company) and not "ashford" in won):
 			out.append(_places(s, won, "quest", [f.get("mine_told", false)]))
 	_contracts(company, out)
 	for id in Guild.QUESTS:
@@ -114,7 +121,7 @@ static func _places(d: Array, won: Array, group: String, told: Array) -> Diction
 			list.append([s[0], true if told[k] else false, ""])
 			k += 1
 		else:
-			list.append([s[0], s[1].any(func(p): return p in won) or (d == HOME and M.BOSS in won), s[1][0]])      # with him gone, home is free
+			list.append([s[0], s[1].any(func(p): return p in won) or (d == HOME and M.BOSS in won and s[1][0] != M.LAST), s[1][0]])      # with him gone, home is free
 	var gold: int = d[4].reduce(func(n, s): return n + (int(M.NODES[s[1][0]].get("gold", 0)) if not s[1].is_empty() else 0), 0)
 	return _quest(group, d[0], d[1], list, {"icon": d[2], "from": FROM.get(d[0], "The queen"), "pay": "%d gold" % gold if group != "main" and gold > 0 else ""})
 

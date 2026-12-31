@@ -48,7 +48,7 @@ func _init() -> void:
 				if OS.has_environment("DW_CLASSES"):
 					print("%s: %d%%" % [cls, 100 * w / RUNS])
 			var n: int = Cfg.CLASSES.size() * RUNS
-			var goal := 0.42 if id == M.BOSS else 0.75
+			var goal := 0.42 if id in [M.BOSS, M.LAST] else 0.75
 			if off == 0 and won < n * goal:            # few fights, so it may be bad luck: play many more before saying so
 				for cls in Cfg.CLASSES:
 					for i in MORE:
@@ -143,7 +143,7 @@ func _play(cls: String, size: int, id: String, way: int, ease_: float, lvl: int)
 		if foes.is_empty():              # nobody fights here
 			return 1.0
 		var r = Rules.new()
-		r.begin(co.party, foes, ([M.HELP[id]] if M.HELP.has(id) else []) + (["godwin"] if M.LORD in foes else []), ease_ * Growth.toughness(M.level(id)) * (float(OS.get_environment("DW_FIERCE")) if OS.has_environment("DW_FIERCE") else M.fierce(id, foes, true)))
+		r.begin(co.party, foes, M.help(co, id, foes), ease_ * Growth.toughness(M.level(id)) * (float(OS.get_environment("DW_FIERCE")) if OS.has_environment("DW_FIERCE") else M.fierce(id, foes, true)))
 		for u in r.living(true):
 			u.hp -= int(u.max_hp * float(M.TALES[id].ways[way].get("hurt", 0.0)) * (1.0 if first else 0.0))
 		first = false
@@ -180,7 +180,7 @@ func _play(cls: String, size: int, id: String, way: int, ease_: float, lvl: int)
 		for c in co.party.members:           # as main._breathe
 			if c.hp <= 0:
 				continue
-			c.heal(int(ceil((c.max_hp() - c.hp) * (M.REST_BOSS if id == M.BOSS else M.REST))))
+			c.heal(int(ceil((c.max_hp() - c.hp) * (M.rest(co, id, waves.size() - wave)))))
 			c.stamina += int(ceil((c.max_stamina() - c.stamina) * 0.6))
 			c.magic += int(ceil((c.max_magic() - c.magic) * 0.6))
 	_dead += co.party.the_dead().size()
